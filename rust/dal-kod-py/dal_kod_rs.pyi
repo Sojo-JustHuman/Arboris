@@ -1,0 +1,6 @@
+def dene_toplu(
+    adaylar: str, anlam: str, ornekler: str, parcalar: str, adim: int, yakin_gerek: bool
+) -> tuple[int, list[int], list[tuple[int, int, list[str], int, str | None]]]: ...
+def eslesen_adaylar(
+    adaylar: str, anlam: str, ornekler: str, parcalar: str, adim: int, sinir: int
+) -> tuple[list[int], list[int]]: ...

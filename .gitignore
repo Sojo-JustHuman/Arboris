@@ -1,0 +1,50 @@
+# Depo yalnızca bilinen dosyaları kabul eder: proje klasörüne başka bir şey girse bile
+# (modeller, veriler, deneme betikleri) yanlışlıkla GitHub'a gitmez. Yeni bir klasör eklenecekse
+# aşağıdaki "!" listesine yazılır.
+/*
+!/.gitignore
+!/.github/
+!/src/
+!/tests/
+!/docs/
+!/bench/
+!/rust/
+!/tools/
+!/kisayollar/
+!/experiments/
+!/veri/
+!/README.md
+!/README.en.md
+!/AGENTS.md
+!/CLAUDE.md
+!/YOL_HARITASI.md
+!/SURUM_1.md
+!/SISTEM_HARITASI.md
+!/pyproject.toml
+!/LICENSE
+
+# veri/ altında yalnızca değerlendirme setleri
+/veri/*
+!/veri/degerlendirme/
+# experiments/ altında yalnızca projenin kendi deneyleri
+/experiments/*
+!/experiments/a2_*.py
+!/experiments/a3_*.py
+!/experiments/sonuclar_*
+
+# derleme ve önbellek çıktıları
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+bench/out/
+rust/target/
+*.dallog
+*.dalm
+*.kuruluyor
+# hazır paket derlenirken yazılır (sürüm etiketi)
+src/dal/_paket.py
+wheels/

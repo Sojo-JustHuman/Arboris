@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dal"
+version = "0.1.0"
+description = "Arboris: yerel çalışan, kanıtını gösteren, Türkçe konuşan yapay zekâ"
+readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+dal = "dal.dil.__main__:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6", "mypy>=1.10", "ruff>=0.5"]
+# Yalnızca anlama modelini eğitmek ve (şimdilik) çalıştırmak için. Dal'ın kendisi bunsuz çalışır.
+egitim = ["torch>=2.2"]
+# Yalnızca kod derlemini indirip kurmak için (python -m dal.kodderlem)
+kod = ["huggingface_hub>=0.23", "pyarrow>=14"]
+# Yalnızca dal haritasına PDF bırakmak için (python -m pip install pypdf)
+belge = ["pypdf>=4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"dal.arayuz" = ["*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"  # NumPy tip dosyaları 3.12 sözdizimi kullanıyor; kod 3.11 ile çalışır
+mypy_path = "src"
+packages = ["dal"]
+
+# PyTorch ve NumPy yalnızca eğitimde, isteğe bağlı. Onların iç tip dosyaları denetlenmez
+# (NumPy'ninkiler Python 3.12 sözdizimi kullanıyor); kendi kodumuz denetlenmeye devam eder.
+[[tool.mypy.overrides]]
+module = ["torch", "torch.*", "numpy", "numpy.*", "pyarrow", "pyarrow.*", "huggingface_hub", "huggingface_hub.*"]
+follow_imports = "skip"
+ignore_missing_imports = true
+
+# PyTorch tipleri görülmediği için (yukarıda) bu iki modülde tensörler "Any" olur
+[[tool.mypy.overrides]]
+module = ["dal.dil.model.ag", "dal.dil.model.egit", "dal.onegitim.model", "dal.onegitim.egit", "dal.onegitim.uret", "dal.onegitim.anlama"]
+disallow_subclassing_any = false
+disallow_untyped_decorators = false
+warn_return_any = false
+warn_unused_ignores = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Türkçe karakterler bilerek kullanılıyor
+
+[tool.ruff.lint.per-file-ignores]
+# Kullanıcıya gösterilen Türkçe cümleler bölünmeden okunabilsin
+"src/dal/dil/*" = ["E501"]
+"tests/test_dil*.py" = ["E501"]
+"tests/test_derlem*.py" = ["E501"]
+"tests/test_dunya.py" = ["E501"]
+"src/dal/derlem/*" = ["E501"]
+"src/dal/simulasyon/*" = ["E501"]
+"src/dal/kod/*" = ["E501"]
+"src/dal/kodderlem/*" = ["E501"]
+"src/dal/kodmodel/*" = ["E501"]
+"src/dal/deney/*" = ["E501"]
+"src/dal/denetim.py" = ["E501"]
+"src/dal/harita.py" = ["E501"]
+"src/dal/dongu/*" = ["E501"]
+"tests/test_dongu.py" = ["E501"]
+"tests/test_kod*.py" = ["E501"]
+"tests/test_deney*.py" = ["E501"]
+"tests/test_onegitim_soz.py" = ["E501"]
+"src/dal/bilgi/*" = ["E501"]
+"src/dal/arayuz/*" = ["E501"]
+"tests/test_arayuz.py" = ["E501"]
+"tests/test_bilgi.py" = ["E501"]
+"tests/test_kod.py" = ["E501"]
+"tools/olc_anlama.py" = ["E501"]
+"src/dal/bolucu/*" = ["E501"]
+"tests/test_bolucu.py" = ["E501"]
+"src/dal/onegitim/*" = ["E501"]
+"tests/test_onegitim*.py" = ["E501"]
+"tests/test_onegitim_anlama.py" = ["E501"]

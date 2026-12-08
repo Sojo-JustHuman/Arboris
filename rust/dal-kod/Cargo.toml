@@ -1,0 +1,10 @@
+[package]
+name = "dal-kod"
+version = "0.1.0"
+edition = "2021"
+description = "Kod çözücünün kafada çalıştırma yorumlayıcısı (dal.kod.kesif.yorumla'nın birebir karşılığı)"
+license = "UNLICENSED"
+publish = false
+
+[dependencies]
+serde_json = "1"

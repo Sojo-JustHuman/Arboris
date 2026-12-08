@@ -1,0 +1,10 @@
+[package]
+name = "dal-invent"
+version = "0.1.0"
+edition = "2021"
+description = "Dal yapı taşı icadı — Rust çekirdeği (Python referans sürümüyle birebir uyumlu)"
+license = "UNLICENSED"
+publish = false
+
+[dependencies]
+serde_json = "1"

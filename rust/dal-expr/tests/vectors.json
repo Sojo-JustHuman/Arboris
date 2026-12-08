@@ -1,0 +1,6041 @@
+{
+ "generator": "dal tools/export_conformance.py",
+ "count": 445,
+ "vectors": [
+  {
+   "source": "b != 0",
+   "context": {
+    "b": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(b != 0)"
+   }
+  },
+  {
+   "source": "b ≠ 0",
+   "context": {
+    "b": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(b != 0)"
+   }
+  },
+  {
+   "source": "x in [1, 2]",
+   "context": {
+    "x": 1.5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(x in [1, 2])"
+   }
+  },
+  {
+   "source": "x in [1, 2]",
+   "context": {
+    "x": 2.5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(x in [1, 2])"
+   }
+  },
+  {
+   "source": "dil in {\"python\", \"rust\"}",
+   "context": {
+    "dil": "rust"
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(dil in {\"python\", \"rust\"})"
+   }
+  },
+  {
+   "source": "u.dik == true",
+   "context": {
+    "u": {
+     "dik": true
+    }
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(u.dik == true)"
+   }
+  },
+  {
+   "source": "abs(x - 4) <= 0.5",
+   "context": {
+    "x": 4.4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(abs((x - 4)) <= 0.5)"
+   }
+  },
+  {
+   "source": "not (a > 1) or b <= 2",
+   "context": {
+    "a": 5,
+    "b": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((not (a > 1)) or (b <= 2))"
+   }
+  },
+  {
+   "source": "max(a, b, 3) == 7",
+   "context": {
+    "a": 7,
+    "b": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(max(a, b, 3) == 7)"
+   }
+  },
+  {
+   "source": "-x < 0",
+   "context": {
+    "x": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((-x) < 0)"
+   }
+  },
+  {
+   "source": "a ≥ 4 and a ≤ 9",
+   "context": {
+    "a": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((a >= 4) and (a <= 9))"
+   }
+  },
+  {
+   "source": "1 == true",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(1 == true)"
+   }
+  },
+  {
+   "source": "1 != \"1\"",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(1 != \"1\")"
+   }
+  },
+  {
+   "source": "x / 0 > 1",
+   "context": {
+    "x": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "((x / 0) > 1)"
+   }
+  },
+  {
+   "source": "y > 1",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(y > 1)"
+   }
+  },
+  {
+   "source": "x + \"a\" == 1",
+   "context": {
+    "x": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "((x + \"a\") == 1)"
+   }
+  },
+  {
+   "source": "x and true",
+   "context": {
+    "x": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(x and true)"
+   }
+  },
+  {
+   "source": "s < \"b\"",
+   "context": {
+    "s": "a"
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(s < \"b\")"
+   }
+  },
+  {
+   "source": "__import__(\"os\")",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "open(1)",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "a.b()",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "x < y < z",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "1 +",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "x in 3",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "x = 1",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "x[0]",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "a; b",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "2 * 3 + 4",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 10,
+    "canonical": "((2 * 3) + 4)"
+   }
+  },
+  {
+   "source": "2 * (3 + 4)",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 14,
+    "canonical": "(2 * (3 + 4))"
+   }
+  },
+  {
+   "source": "10 / 4",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 2.5,
+    "canonical": "(10 / 4)"
+   }
+  },
+  {
+   "source": "7 - 2 - 1",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 4,
+    "canonical": "((7 - 2) - 1)"
+   }
+  },
+  {
+   "source": "1e3 > 999",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(1000.0 > 999)"
+   }
+  },
+  {
+   "source": "abs(-2.5)",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 2.5,
+    "canonical": "abs((-2.5))"
+   }
+  },
+  {
+   "source": "min(3)",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 3,
+    "canonical": "min(3)"
+   }
+  },
+  {
+   "source": "abs(1, 2)",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "x in {1, -2, 3.5}",
+   "context": {
+    "x": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(x in {1, -2, 3.5})"
+   }
+  },
+  {
+   "source": "\"a\" in {\"a\"}",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(\"a\" in {\"a\"})"
+   }
+  },
+  {
+   "source": "not not true",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (not true))"
+   }
+  },
+  {
+   "source": "true and false or true",
+   "context": {},
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((true and false) or true)"
+   }
+  },
+  {
+   "source": "((((((((((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))))))))))",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "context": {},
+   "expect": {
+    "compile_error": true
+   }
+  },
+  {
+   "source": "a.b.c > 0",
+   "context": {
+    "a": {
+     "b": {
+      "c": 1
+     }
+    }
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(a.b.c > 0)"
+   }
+  },
+  {
+   "source": "a.b > 0",
+   "context": {
+    "a": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(a.b > 0)"
+   }
+  },
+  {
+   "source": "a == 6.5",
+   "context": {
+    "a": 5,
+    "b": -1,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(a == 6.5)"
+   }
+  },
+  {
+   "source": "((-min(c) * ((4 - b) - (c * 1))) + (max(-3.5, (b * 7), b) / min(2, abs(2))))",
+   "context": {
+    "a": 4,
+    "b": 1.25,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 8.125,
+    "canonical": "(((-min(c)) * ((4 - b) - (c * 1))) + (max((-3.5), (b * 7), b) / min(2, abs(2))))"
+   }
+  },
+  {
+   "source": "(max(-(8 * c), (5 / a)) - (8.5 - -max(b, 7.5, 1)))",
+   "context": {
+    "a": 1.25,
+    "b": 3,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 14.0,
+    "canonical": "(max((-(8 * c)), (5 / a)) - (8.5 - (-max(b, 7.5, 1))))"
+   }
+  },
+  {
+   "source": "(7 != max(7, 5.5)) or (-(5 / 3) in [(1 - 0), abs(6)])",
+   "context": {
+    "a": 0,
+    "b": 4,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((7 != max(7, 5.5)) or ((-(5 / 3)) in [(1 - 0), abs(6)]))"
+   }
+  },
+  {
+   "source": "(c < a) or (((a - a) + 9) in [(c * 3.5), 4])",
+   "context": {
+    "a": 1,
+    "b": -4.75,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((c < a) or (((a - a) + 9) in [(c * 3.5), 4]))"
+   }
+  },
+  {
+   "source": "min(c, -abs((8.5 + a)))",
+   "context": {
+    "a": -5,
+    "b": -4,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -3.5,
+    "canonical": "min(c, (-abs((8.5 + a))))"
+   }
+  },
+  {
+   "source": "2.5",
+   "context": {
+    "a": -1.75,
+    "b": 2.25,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 2.5,
+    "canonical": "2.5"
+   }
+  },
+  {
+   "source": "(5 - -(-2.5 / c))",
+   "context": {
+    "a": 2.25,
+    "b": 3,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 5.625,
+    "canonical": "(5 - (-((-2.5) / c)))"
+   }
+  },
+  {
+   "source": "(6.5 - min(((2 * 9.5) * (9.5 + a)), ((9 * b) - (2.5 * c))))",
+   "context": {
+    "a": -2,
+    "b": -4,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 47.5,
+    "canonical": "(6.5 - min(((2 * 9.5) * (9.5 + a)), ((9 * b) - (2.5 * c))))"
+   }
+  },
+  {
+   "source": "7 in [9, (2 - 9.5)]",
+   "context": {
+    "a": -1,
+    "b": -1,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(7 in [9, (2 - 9.5)])"
+   }
+  },
+  {
+   "source": "min(a)",
+   "context": {
+    "a": 1,
+    "b": 2.25,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1,
+    "canonical": "min(a)"
+   }
+  },
+  {
+   "source": "max(-((3.5 + 5) / 6), 5.5)",
+   "context": {
+    "a": -3.75,
+    "b": 2.25,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 5.5,
+    "canonical": "max((-((3.5 + 5) / 6)), 5.5)"
+   }
+  },
+  {
+   "source": "min((3.5 - 0.5), -a, max(1.5, 2, 4)) <= (4.5 / 8)",
+   "context": {
+    "a": 1,
+    "b": 1,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(min((3.5 - 0.5), (-a), max(1.5, 2, 4)) <= (4.5 / 8))"
+   }
+  },
+  {
+   "source": "7.5 in [(a + c), (c - 1.5)]",
+   "context": {
+    "a": 5,
+    "b": -5,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(7.5 in [(a + c), (c - 1.5)])"
+   }
+  },
+  {
+   "source": "not ((max(c) * (c / 4)) <= b)",
+   "context": {
+    "a": 5,
+    "b": -4.75,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not ((max(c) * (c / 4)) <= b))"
+   }
+  },
+  {
+   "source": "(((6 - 7) + 3) > ((7.5 * a) / 1)) or (-(1 * 5) >= ((a - 7.5) + min(1.5, c)))",
+   "context": {
+    "a": 5.25,
+    "b": -4.75,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((((6 - 7) + 3) > ((7.5 * a) / 1)) or ((-(1 * 5)) >= ((a - 7.5) + min(1.5, c))))"
+   }
+  },
+  {
+   "source": "((min((b + 1), (9.5 / b)) in [7, -9]) or (abs(c) in [min(4.5), (7 / 5.5)])) and (max(max(0.5, 8), (7.5 / 5), (4 / 1.5)) != min((a / b), (2.5 * a), (a - 6)))",
+   "context": {
+    "a": -5,
+    "b": 4,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((min((b + 1), (9.5 / b)) in [7, (-9)]) or (abs(c) in [min(4.5), (7 / 5.5)])) and (max(max(0.5, 8), (7.5 / 5), (4 / 1.5)) != min((a / b), (2.5 * a), (a - 6))))"
+   }
+  },
+  {
+   "source": "max(min(5, c), (8.5 - 8.5), (3 - b)) in [min(2, 8), (b / 1.5)]",
+   "context": {
+    "a": 2,
+    "b": -0.75,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(max(min(5, c), (8.5 - 8.5), (3 - b)) in [min(2, 8), (b / 1.5)])"
+   }
+  },
+  {
+   "source": "min(c, max((-0 + 5)), (b - (b - c)))",
+   "context": {
+    "a": 4.25,
+    "b": -3.75,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 3.25,
+    "canonical": "min(c, max(((-0) + 5)), (b - (b - c)))"
+   }
+  },
+  {
+   "source": "((0 * c) / min(a)) <= 4",
+   "context": {
+    "a": -3.75,
+    "b": 4.25,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((0 * c) / min(a)) <= 4)"
+   }
+  },
+  {
+   "source": "(abs(b) * min(c)) >= (b * 4.5)",
+   "context": {
+    "a": 5,
+    "b": -1,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((abs(b) * min(c)) >= (b * 4.5))"
+   }
+  },
+  {
+   "source": "7.5",
+   "context": {
+    "a": 5,
+    "b": -1.75,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 7.5,
+    "canonical": "7.5"
+   }
+  },
+  {
+   "source": "(-(b - a) < ((5.5 * 3.5) - 3)) and (((3 > ((8 - 2.5) * (0 * 2))) and (((b + 0.5) + (b / 1.5)) <= ((8.5 * c) * (7.5 - 7.5)))) and (not (((1 + 5) - (b * b)) < (3.5 - (b * c)))))",
+   "context": {
+    "a": 5,
+    "b": -3,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-(b - a)) < ((5.5 * 3.5) - 3)) and (((3 > ((8 - 2.5) * (0 * 2))) and (((b + 0.5) + (b / 1.5)) <= ((8.5 * c) * (7.5 - 7.5)))) and (not (((1 + 5) - (b * b)) < (3.5 - (b * c))))))"
+   }
+  },
+  {
+   "source": "(((4.5 - 9) - 9) >= 7.5) or (1.5 in [c, (0 + 4.5)])",
+   "context": {
+    "a": -4.75,
+    "b": -2.75,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((((4.5 - 9) - 9) >= 7.5) or (1.5 in [c, (0 + 4.5)]))"
+   }
+  },
+  {
+   "source": "(7.5 >= (6 / -5)) or (((1 - 8.5) * max(1.5)) > 9)",
+   "context": {
+    "a": -4.75,
+    "b": 1,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((7.5 >= (6 / (-5))) or (((1 - 8.5) * max(1.5)) > 9))"
+   }
+  },
+  {
+   "source": "(-((0.5 / c) * (7 + b)) + 7.5)",
+   "context": {
+    "a": 5.25,
+    "b": 4.25,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 6.176470588235294,
+    "canonical": "((-((0.5 / c) * (7 + b))) + 7.5)"
+   }
+  },
+  {
+   "source": "((8.5 * 9) in [(a * 4.5), (c - 6)]) or ((2.5 / (a + 6)) != -(b / 7.5))",
+   "context": {
+    "a": -4,
+    "b": -1.75,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((8.5 * 9) in [(a * 4.5), (c - 6)]) or ((2.5 / (a + 6)) != (-(b / 7.5))))"
+   }
+  },
+  {
+   "source": "(abs(0.5) - (8 + b)) <= 1.5",
+   "context": {
+    "a": 2,
+    "b": -1,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((abs(0.5) - (8 + b)) <= 1.5)"
+   }
+  },
+  {
+   "source": "-(2.5 * 7) == c",
+   "context": {
+    "a": -4.75,
+    "b": 1.25,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-(2.5 * 7)) == c)"
+   }
+  },
+  {
+   "source": "not (not (((a + c) - c) <= max((5 / 5))))",
+   "context": {
+    "a": 3.25,
+    "b": -4,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not (not (((a + c) - c) <= max((5 / 5)))))"
+   }
+  },
+  {
+   "source": "7",
+   "context": {
+    "a": 5,
+    "b": 4,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 7,
+    "canonical": "7"
+   }
+  },
+  {
+   "source": "(3 * (b + 7)) <= (-1 * (4.5 + a))",
+   "context": {
+    "a": -3.75,
+    "b": -5,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((3 * (b + 7)) <= ((-1) * (4.5 + a)))"
+   }
+  },
+  {
+   "source": "not (abs(-7) >= b)",
+   "context": {
+    "a": 0.25,
+    "b": 0.25,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not (abs((-7)) >= b))"
+   }
+  },
+  {
+   "source": "-1 in [(4.5 + b), (2 + 1.5)]",
+   "context": {
+    "a": -5,
+    "b": 2.25,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-1) in [(4.5 + b), (2 + 1.5)])"
+   }
+  },
+  {
+   "source": "((9.5 / (7.5 + abs(2))) - -max(-2, (b * 5.5), (c * 1)))",
+   "context": {
+    "a": 5,
+    "b": 3.25,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 18.875,
+    "canonical": "((9.5 / (7.5 + abs(2))) - (-max((-2), (b * 5.5), (c * 1))))"
+   }
+  },
+  {
+   "source": "(not ((-a == (6 + (6.5 * 8.5))) or (3 == 6))) or (((((6 + 3) / c) != (max(5.5, 0) + (7.5 / 9))) or (max((8 / b), -b) <= ((9 / 5) * (b + a)))) and (a <= 9))",
+   "context": {
+    "a": 4,
+    "b": 5.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((not (((-a) == (6 + (6.5 * 8.5))) or (3 == 6))) or (((((6 + 3) / c) != (max(5.5, 0) + (7.5 / 9))) or (max((8 / b), (-b)) <= ((9 / 5) * (b + a)))) and (a <= 9)))"
+   }
+  },
+  {
+   "source": "((((4 * 4.5) - 4) / (max(c, 6.5) / min(1.5))) - -c)",
+   "context": {
+    "a": 0.25,
+    "b": -3,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 6.480769230769231,
+    "canonical": "((((4 * 4.5) - 4) / (max(c, 6.5) / min(1.5))) - (-c))"
+   }
+  },
+  {
+   "source": "(b - min(4.5, c, c)) <= (abs(a) - abs(c))",
+   "context": {
+    "a": -1,
+    "b": 4,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((b - min(4.5, c, c)) <= (abs(a) - abs(c)))"
+   }
+  },
+  {
+   "source": "(-c <= ((6 + 7) / 7.5)) or (((4.5 + 8) * min(3.5, c, c)) >= -abs(1.5))",
+   "context": {
+    "a": 0.25,
+    "b": 5.25,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((-c) <= ((6 + 7) / 7.5)) or (((4.5 + 8) * min(3.5, c, c)) >= (-abs(1.5))))"
+   }
+  },
+  {
+   "source": "((a / 6) - -0.5) < -(1 * 0.5)",
+   "context": {
+    "a": 3,
+    "b": 4,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((a / 6) - (-0.5)) < (-(1 * 0.5)))"
+   }
+  },
+  {
+   "source": "not (((0.5 - b) - (5 / 0.5)) in [abs(3), (0.5 + 3)])",
+   "context": {
+    "a": -2.75,
+    "b": 1.25,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (((0.5 - b) - (5 / 0.5)) in [abs(3), (0.5 + 3)]))"
+   }
+  },
+  {
+   "source": "(8 in [(c / b), (2 / 3)]) and ((((1 * 3.5) - -a) in [(3 / 3), -3]) and (-(b * a) != abs((b - 9.5))))",
+   "context": {
+    "a": 3.25,
+    "b": 4.25,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((8 in [(c / b), (2 / 3)]) and ((((1 * 3.5) - (-a)) in [(3 / 3), (-3)]) and ((-(b * a)) != abs((b - 9.5)))))"
+   }
+  },
+  {
+   "source": "(-(c * c) <= (-a + a)) or (7.5 in [8, 4])",
+   "context": {
+    "a": -1,
+    "b": -1.75,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((-(c * c)) <= ((-a) + a)) or (7.5 in [8, 4]))"
+   }
+  },
+  {
+   "source": "(6 / (1.5 + 6)) in [-b, (8 + 9)]",
+   "context": {
+    "a": 5.25,
+    "b": -3,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((6 / (1.5 + 6)) in [(-b), (8 + 9)])"
+   }
+  },
+  {
+   "source": "-(3.5 + ((8 + 3.5) / -9))",
+   "context": {
+    "a": 5.25,
+    "b": 3,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -2.2222222222222223,
+    "canonical": "(-(3.5 + ((8 + 3.5) / (-9))))"
+   }
+  },
+  {
+   "source": "-1.5 in [6.5, 4.5]",
+   "context": {
+    "a": -0.75,
+    "b": -1.75,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-1.5) in [6.5, 4.5])"
+   }
+  },
+  {
+   "source": "9 > c",
+   "context": {
+    "a": -1,
+    "b": -2.75,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(9 > c)"
+   }
+  },
+  {
+   "source": "((7 - 1.5) / 5.5) != (max(b, 3, b) * (6.5 - 5))",
+   "context": {
+    "a": -2,
+    "b": 5,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((7 - 1.5) / 5.5) != (max(b, 3, b) * (6.5 - 5)))"
+   }
+  },
+  {
+   "source": "((2 * (max(b, 8) / a)) / ((a / (5.5 - 8.5)) / (abs(5.5) * (7.5 / 5.5))))",
+   "context": {
+    "a": 4,
+    "b": 5,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -22.5,
+    "canonical": "((2 * (max(b, 8) / a)) / ((a / (5.5 - 8.5)) / (abs(5.5) * (7.5 / 5.5))))"
+   }
+  },
+  {
+   "source": "(a / (9.5 - 3.5)) in [abs(9), (c + b)]",
+   "context": {
+    "a": -5,
+    "b": 0,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((a / (9.5 - 3.5)) in [abs(9), (c + b)])"
+   }
+  },
+  {
+   "source": "-(8.5 + (8 / (9.5 * 0)))",
+   "context": {
+    "a": 1,
+    "b": 0.25,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(-(8.5 + (8 / (9.5 * 0))))"
+   }
+  },
+  {
+   "source": "(4.5 + -7) in [(0.5 * 8), -4.5]",
+   "context": {
+    "a": 3.25,
+    "b": 5.25,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((4.5 + (-7)) in [(0.5 * 8), (-4.5)])"
+   }
+  },
+  {
+   "source": "(abs((-b - -1)) - abs((max(c, 6.5) - c)))",
+   "context": {
+    "a": -1,
+    "b": 2,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -1.25,
+    "canonical": "(abs(((-b) - (-1))) - abs((max(c, 6.5) - c)))"
+   }
+  },
+  {
+   "source": "((((a * 7) - (2.5 / a)) * (b - 0.5)) / c)",
+   "context": {
+    "a": 0.25,
+    "b": 2,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -5.5,
+    "canonical": "((((a * 7) - (2.5 / a)) * (b - 0.5)) / c)"
+   }
+  },
+  {
+   "source": "4.5 == -c",
+   "context": {
+    "a": 2,
+    "b": -3.75,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(4.5 == (-c))"
+   }
+  },
+  {
+   "source": "a in [(2.5 / c), -a]",
+   "context": {
+    "a": -5,
+    "b": 2,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(a in [(2.5 / c), (-a)])"
+   }
+  },
+  {
+   "source": "(abs(9.5) + (1 / 0)) in [min(8.5, c, 9.5), 1]",
+   "context": {
+    "a": 4,
+    "b": 1,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "((abs(9.5) + (1 / 0)) in [min(8.5, c, 9.5), 1])"
+   }
+  },
+  {
+   "source": "9.5 <= -0",
+   "context": {
+    "a": 0.25,
+    "b": 4,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(9.5 <= (-0))"
+   }
+  },
+  {
+   "source": "-5.5",
+   "context": {
+    "a": 2.25,
+    "b": 3.25,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -5.5,
+    "canonical": "(-5.5)"
+   }
+  },
+  {
+   "source": "(max(8, 7, c) < (-1.5 - a)) and ((-(5.5 / c) <= 5) or (not (a != abs((a / 3)))))",
+   "context": {
+    "a": -3.75,
+    "b": 4,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((max(8, 7, c) < ((-1.5) - a)) and (((-(5.5 / c)) <= 5) or (not (a != abs((a / 3))))))"
+   }
+  },
+  {
+   "source": "(abs(4.5) + -5) in [3, 7.5]",
+   "context": {
+    "a": -3,
+    "b": -1.75,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((abs(4.5) + (-5)) in [3, 7.5])"
+   }
+  },
+  {
+   "source": "((b < 4) and ((7 > 2.5) or (((3 + 1.5) * 6.5) >= (2.5 / (b - 0.5))))) or (c <= max(-9.5, (3.5 * 7.5)))",
+   "context": {
+    "a": -3.75,
+    "b": 2.25,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((b < 4) and ((7 > 2.5) or (((3 + 1.5) * 6.5) >= (2.5 / (b - 0.5))))) or (c <= max((-9.5), (3.5 * 7.5))))"
+   }
+  },
+  {
+   "source": "(abs(c) / ((min(4, a, 0.5) - 3.5) * min(a)))",
+   "context": {
+    "a": 4,
+    "b": -4,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -0.08333333333333333,
+    "canonical": "(abs(c) / ((min(4, a, 0.5) - 3.5) * min(a)))"
+   }
+  },
+  {
+   "source": "max(8, min(a, b)) <= 9",
+   "context": {
+    "a": -3.75,
+    "b": 5,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(max(8, min(a, b)) <= 9)"
+   }
+  },
+  {
+   "source": "1",
+   "context": {
+    "a": 5,
+    "b": -2.75,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1,
+    "canonical": "1"
+   }
+  },
+  {
+   "source": "not (((-3.5 + 4.5) in [1, (b + 9)]) or (-(b * b) in [1.5, abs(5.5)]))",
+   "context": {
+    "a": -1,
+    "b": 0.25,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not ((((-3.5) + 4.5) in [1, (b + 9)]) or ((-(b * b)) in [1.5, abs(5.5)])))"
+   }
+  },
+  {
+   "source": "(min(((4.5 / b) * 1.5)) / (max(-9.5, c) - max(7, (a / 9.5), abs(6.5))))",
+   "context": {
+    "a": -0.75,
+    "b": -2,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.34615384615384615,
+    "canonical": "(min(((4.5 / b) * 1.5)) / (max((-9.5), c) - max(7, (a / 9.5), abs(6.5))))"
+   }
+  },
+  {
+   "source": "-max(8.5) > 9.5",
+   "context": {
+    "a": 0.25,
+    "b": 3,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-max(8.5)) > 9.5)"
+   }
+  },
+  {
+   "source": "abs(-b) <= abs(b)",
+   "context": {
+    "a": -2.75,
+    "b": -2.75,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(abs((-b)) <= abs(b))"
+   }
+  },
+  {
+   "source": "((3 + max(b)) * -7)",
+   "context": {
+    "a": 1,
+    "b": -2,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -7,
+    "canonical": "((3 + max(b)) * (-7))"
+   }
+  },
+  {
+   "source": "(-4 - max(7)) > (max(6.5, 4.5, 8.5) * (9.5 * 4))",
+   "context": {
+    "a": 4.25,
+    "b": -2.75,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-4) - max(7)) > (max(6.5, 4.5, 8.5) * (9.5 * 4)))"
+   }
+  },
+  {
+   "source": "max(--(6 / 9.5), (-max(4.5, c, 2) / 4.5))",
+   "context": {
+    "a": -0.75,
+    "b": -0.75,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.631578947368421,
+    "canonical": "max((-(-(6 / 9.5))), ((-max(4.5, c, 2)) / 4.5))"
+   }
+  },
+  {
+   "source": "(abs(3.5) * min(2.5)) == min(7, (b + 6.5), (b - 3))",
+   "context": {
+    "a": -0.75,
+    "b": -3.75,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((abs(3.5) * min(2.5)) == min(7, (b + 6.5), (b - 3)))"
+   }
+  },
+  {
+   "source": "((not (-7 < min(2))) or (b in [a, -0])) or (((4 + c) / (9.5 + 1)) in [-b, (3 / 0)])",
+   "context": {
+    "a": 5,
+    "b": 0,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(((not ((-7) < min(2))) or (b in [a, (-0)])) or (((4 + c) / (9.5 + 1)) in [(-b), (3 / 0)]))"
+   }
+  },
+  {
+   "source": "(0.5 in [(1 + 5.5), (5 + 6.5)]) or (((abs(c) >= --2) and (a <= (-c - (c - c)))) or ((abs(5.5) / (8 - b)) >= min(0.5, (c + 4))))",
+   "context": {
+    "a": 4.25,
+    "b": -3,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((0.5 in [(1 + 5.5), (5 + 6.5)]) or (((abs(c) >= (-(-2))) and (a <= ((-c) - (c - c)))) or ((abs(5.5) / (8 - b)) >= min(0.5, (c + 4)))))"
+   }
+  },
+  {
+   "source": "not (-0.5 in [min(8, 0, b), 6.5])",
+   "context": {
+    "a": 5.25,
+    "b": 0,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not ((-0.5) in [min(8, 0, b), 6.5]))"
+   }
+  },
+  {
+   "source": "b",
+   "context": {
+    "a": -2,
+    "b": 1,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1,
+    "canonical": "b"
+   }
+  },
+  {
+   "source": "-5 > b",
+   "context": {
+    "a": 2,
+    "b": 4,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-5) > b)"
+   }
+  },
+  {
+   "source": "max(((max(6, 0) / (4 - 4)) + ((c - 6.5) - min(0.5, 3, c))), -((8 - 4.5) - 4.5), abs(a))",
+   "context": {
+    "a": 3,
+    "b": -1.75,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "max(((max(6, 0) / (4 - 4)) + ((c - 6.5) - min(0.5, 3, c))), (-((8 - 4.5) - 4.5)), abs(a))"
+   }
+  },
+  {
+   "source": "-8",
+   "context": {
+    "a": 5.25,
+    "b": 4.25,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -8,
+    "canonical": "(-8)"
+   }
+  },
+  {
+   "source": "(a + --abs(c))",
+   "context": {
+    "a": 0,
+    "b": 0.25,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0,
+    "canonical": "(a + (-(-abs(c))))"
+   }
+  },
+  {
+   "source": "8",
+   "context": {
+    "a": -4.75,
+    "b": 3.25,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 8,
+    "canonical": "8"
+   }
+  },
+  {
+   "source": "(max(7, 2, ((5.5 / a) * (1 + 4))) / b)",
+   "context": {
+    "a": 3,
+    "b": 5,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1.8333333333333333,
+    "canonical": "(max(7, 2, ((5.5 / a) * (1 + 4))) / b)"
+   }
+  },
+  {
+   "source": "c",
+   "context": {
+    "a": -5,
+    "b": 3,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 3.25,
+    "canonical": "c"
+   }
+  },
+  {
+   "source": "not (((4 - (c + 1)) >= 9.5) or (((9.5 / c) + (2 / 6.5)) >= 7.5))",
+   "context": {
+    "a": -3,
+    "b": 4.25,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (((4 - (c + 1)) >= 9.5) or (((9.5 / c) + (2 / 6.5)) >= 7.5)))"
+   }
+  },
+  {
+   "source": "(a - max(((2 / 4.5) + (8 * 9)), ((0 * 1) - 8.5)))",
+   "context": {
+    "a": -0.75,
+    "b": 3,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -73.19444444444444,
+    "canonical": "(a - max(((2 / 4.5) + (8 * 9)), ((0 * 1) - 8.5)))"
+   }
+  },
+  {
+   "source": "9.5",
+   "context": {
+    "a": 2,
+    "b": 5.25,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 9.5,
+    "canonical": "9.5"
+   }
+  },
+  {
+   "source": "5.5",
+   "context": {
+    "a": 1.25,
+    "b": 4,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 5.5,
+    "canonical": "5.5"
+   }
+  },
+  {
+   "source": "5 != ((7 / 6) * a)",
+   "context": {
+    "a": 2,
+    "b": -2.75,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(5 != ((7 / 6) * a))"
+   }
+  },
+  {
+   "source": "1.5 in [(b / a), (7 * 3)]",
+   "context": {
+    "a": 3,
+    "b": -2.75,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(1.5 in [(b / a), (7 * 3)])"
+   }
+  },
+  {
+   "source": "((a >= (-3.5 * max(6.5, 3.5, 8.5))) and (((5 - c) + 6.5) >= min(-b))) and (b in [(3 + 3.5), max(b, 1.5, 9)])",
+   "context": {
+    "a": -4,
+    "b": 3.25,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((a >= ((-3.5) * max(6.5, 3.5, 8.5))) and (((5 - c) + 6.5) >= min((-b)))) and (b in [(3 + 3.5), max(b, 1.5, 9)]))"
+   }
+  },
+  {
+   "source": "abs((max(c, 2) - abs(-b)))",
+   "context": {
+    "a": -1.75,
+    "b": -4,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 2,
+    "canonical": "abs((max(c, 2) - abs((-b))))"
+   }
+  },
+  {
+   "source": "(not (((1.5 * b) / (b / 9.5)) <= 1)) and (not (((c * 5) + (b * 3)) < (min(a) - (0.5 + b))))",
+   "context": {
+    "a": -2,
+    "b": -3.75,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((not (((1.5 * b) / (b / 9.5)) <= 1)) and (not (((c * 5) + (b * 3)) < (min(a) - (0.5 + b)))))"
+   }
+  },
+  {
+   "source": "((-8.5 in [(9.5 - 5), (9 / 6.5)]) and (not (a <= max((3 / 0.5), max(5.5, 4, 6))))) or (-(8.5 * 5) < -(b - 7.5))",
+   "context": {
+    "a": -1,
+    "b": -0.75,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((((-8.5) in [(9.5 - 5), (9 / 6.5)]) and (not (a <= max((3 / 0.5), max(5.5, 4, 6))))) or ((-(8.5 * 5)) < (-(b - 7.5))))"
+   }
+  },
+  {
+   "source": "not ((4.5 * (9.5 / 6)) in [c, (1.5 / 0.5)])",
+   "context": {
+    "a": 1.25,
+    "b": 2,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not ((4.5 * (9.5 / 6)) in [c, (1.5 / 0.5)]))"
+   }
+  },
+  {
+   "source": "(5.5 - (a * c)) < -(5 * 7.5)",
+   "context": {
+    "a": 3,
+    "b": -1,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((5.5 - (a * c)) < (-(5 * 7.5)))"
+   }
+  },
+  {
+   "source": "(6 / (8.5 - c)) in [abs(b), b]",
+   "context": {
+    "a": 1,
+    "b": -1,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((6 / (8.5 - c)) in [abs(b), b])"
+   }
+  },
+  {
+   "source": "not ((8 - 2) > 2)",
+   "context": {
+    "a": -0.75,
+    "b": -2,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not ((8 - 2) > 2))"
+   }
+  },
+  {
+   "source": "(2.5 / abs(-abs(b)))",
+   "context": {
+    "a": 1.25,
+    "b": 0.25,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 10.0,
+    "canonical": "(2.5 / abs((-abs(b))))"
+   }
+  },
+  {
+   "source": "(((6 + (a / 9.5)) + (9 / 2)) / ((6 - 7.5) * (8.5 / (8.5 - 4.5))))",
+   "context": {
+    "a": -4,
+    "b": 1.25,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -3.1620227038183697,
+    "canonical": "(((6 + (a / 9.5)) + (9 / 2)) / ((6 - 7.5) * (8.5 / (8.5 - 4.5))))"
+   }
+  },
+  {
+   "source": "(a / 6)",
+   "context": {
+    "a": -4.75,
+    "b": -4.75,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -0.7916666666666666,
+    "canonical": "(a / 6)"
+   }
+  },
+  {
+   "source": "(-4 / (b - c)) > ((8 * a) * 3)",
+   "context": {
+    "a": 3,
+    "b": -5,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(((-4) / (b - c)) > ((8 * a) * 3))"
+   }
+  },
+  {
+   "source": "((b + (max(6.5, a) / (7.5 * b))) / 4.5)",
+   "context": {
+    "a": -2,
+    "b": 4,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.9370370370370371,
+    "canonical": "((b + (max(6.5, a) / (7.5 * b))) / 4.5)"
+   }
+  },
+  {
+   "source": "((9 / 7.5) * -c) < -(5.5 + c)",
+   "context": {
+    "a": -1.75,
+    "b": -5,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((9 / 7.5) * (-c)) < (-(5.5 + c)))"
+   }
+  },
+  {
+   "source": "not (((6.5 + 2) / -8) >= ((c - c) - (c * 1.5)))",
+   "context": {
+    "a": -4.75,
+    "b": -5,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (((6.5 + 2) / (-8)) >= ((c - c) - (c * 1.5))))"
+   }
+  },
+  {
+   "source": "b",
+   "context": {
+    "a": 0.25,
+    "b": 0.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.25,
+    "canonical": "b"
+   }
+  },
+  {
+   "source": "9",
+   "context": {
+    "a": -3,
+    "b": -1.75,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 9,
+    "canonical": "9"
+   }
+  },
+  {
+   "source": "7 in [-c, 2]",
+   "context": {
+    "a": -3.75,
+    "b": 2,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(7 in [(-c), 2])"
+   }
+  },
+  {
+   "source": "((max(c, b, (4.5 - 2.5)) >= (a * 0.5)) and (-c < -(9.5 / a))) or ((-8 - (c - 1)) > -(c / 4))",
+   "context": {
+    "a": 4,
+    "b": 2,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((max(c, b, (4.5 - 2.5)) >= (a * 0.5)) and ((-c) < (-(9.5 / a)))) or (((-8) - (c - 1)) > (-(c / 4))))"
+   }
+  },
+  {
+   "source": "-(2.5 / 7) == 0.5",
+   "context": {
+    "a": -3,
+    "b": 4.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-(2.5 / 7)) == 0.5)"
+   }
+  },
+  {
+   "source": "(--c in [(1.5 + c), -c]) and ((-b <= -(1 / 8.5)) and (((2 * a) - -9.5) in [(5 - a), 4.5]))",
+   "context": {
+    "a": -2,
+    "b": -2,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-(-c)) in [(1.5 + c), (-c)]) and (((-b) <= (-(1 / 8.5))) and (((2 * a) - (-9.5)) in [(5 - a), 4.5])))"
+   }
+  },
+  {
+   "source": "max(7.5, -3.5) in [(0 - 5), min(0.5, 2.5)]",
+   "context": {
+    "a": -1,
+    "b": -4,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(max(7.5, (-3.5)) in [(0 - 5), min(0.5, 2.5)])"
+   }
+  },
+  {
+   "source": "((5.5 != -(9.5 + 9.5)) and (((7 / 4) - 3.5) in [(3.5 - 1.5), (5.5 + 9)])) and ((-2.5 / (7 * c)) < (5 + b))",
+   "context": {
+    "a": 4,
+    "b": 4.25,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((5.5 != (-(9.5 + 9.5))) and (((7 / 4) - 3.5) in [(3.5 - 1.5), (5.5 + 9)])) and (((-2.5) / (7 * c)) < (5 + b)))"
+   }
+  },
+  {
+   "source": "min((3.5 * b)) != c",
+   "context": {
+    "a": -2.75,
+    "b": -3,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(min((3.5 * b)) != c)"
+   }
+  },
+  {
+   "source": "((abs(a) + -3) == b) and (c != ((9 * b) * (0 / 1)))",
+   "context": {
+    "a": -1,
+    "b": -4,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((abs(a) + (-3)) == b) and (c != ((9 * b) * (0 / 1))))"
+   }
+  },
+  {
+   "source": "(1.5 - -(4.5 - 5.5))",
+   "context": {
+    "a": 4.25,
+    "b": 0.25,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.5,
+    "canonical": "(1.5 - (-(4.5 - 5.5)))"
+   }
+  },
+  {
+   "source": "(-b + (((b / c) / a) - ((a / 6.5) + (2 - b))))",
+   "context": {
+    "a": -3.75,
+    "b": 0.25,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -1.398834498834499,
+    "canonical": "((-b) + (((b / c) / a) - ((a / 6.5) + (2 - b))))"
+   }
+  },
+  {
+   "source": "-max(((0 + 0.5) - (6.5 * 8)))",
+   "context": {
+    "a": 1.25,
+    "b": -1.75,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 51.5,
+    "canonical": "(-max(((0 + 0.5) - (6.5 * 8))))"
+   }
+  },
+  {
+   "source": "((abs(c) / -(6 / a)) + -(b * (8.5 + c)))",
+   "context": {
+    "a": 2,
+    "b": 1.25,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -8.104166666666666,
+    "canonical": "((abs(c) / (-(6 / a))) + (-(b * (8.5 + c))))"
+   }
+  },
+  {
+   "source": "((min(c, 4) * (9.5 + a)) in [a, 4]) and (not (((-0 - min(3.5, c)) < ((6.5 - 8.5) * (2 * b))) and (((5 * 9.5) * -3.5) > min(1.5, 1, (0 + c)))))",
+   "context": {
+    "a": -1.75,
+    "b": 5,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((min(c, 4) * (9.5 + a)) in [a, 4]) and (not ((((-0) - min(3.5, c)) < ((6.5 - 8.5) * (2 * b))) and (((5 * 9.5) * (-3.5)) > min(1.5, 1, (0 + c))))))"
+   }
+  },
+  {
+   "source": "(((-5 / 6.5) / (a * -2.5)) / 7.5)",
+   "context": {
+    "a": -4,
+    "b": -2.75,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -0.010256410256410256,
+    "canonical": "((((-5) / 6.5) / (a * (-2.5))) / 7.5)"
+   }
+  },
+  {
+   "source": "not (((min(6, 3.5) + min(8.5)) >= (min(7) + 0)) or (-(3 / 9.5) <= -(0 / 5)))",
+   "context": {
+    "a": -4,
+    "b": 4.25,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not (((min(6, 3.5) + min(8.5)) >= (min(7) + 0)) or ((-(3 / 9.5)) <= (-(0 / 5)))))"
+   }
+  },
+  {
+   "source": "a >= (abs(a) + b)",
+   "context": {
+    "a": 5.25,
+    "b": 5,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(a >= (abs(a) + b))"
+   }
+  },
+  {
+   "source": "not (abs((1 * 2.5)) in [(c + 2.5), a])",
+   "context": {
+    "a": 4,
+    "b": 1.25,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (abs((1 * 2.5)) in [(c + 2.5), a]))"
+   }
+  },
+  {
+   "source": "-2 in [-a, a]",
+   "context": {
+    "a": 4.25,
+    "b": 1,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((-2) in [(-a), a])"
+   }
+  },
+  {
+   "source": "(4.5 + 9) <= abs(0)",
+   "context": {
+    "a": 0,
+    "b": 2,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((4.5 + 9) <= abs(0))"
+   }
+  },
+  {
+   "source": "6 != 7.5",
+   "context": {
+    "a": -1.75,
+    "b": 4.25,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(6 != 7.5)"
+   }
+  },
+  {
+   "source": "((7 - (c * 2)) == a) and (((a * 9.5) / (b / 6)) in [(3.5 + 4), 2.5])",
+   "context": {
+    "a": -1.75,
+    "b": 1.25,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((7 - (c * 2)) == a) and (((a * 9.5) / (b / 6)) in [(3.5 + 4), 2.5]))"
+   }
+  },
+  {
+   "source": "not (8.5 >= ((8.5 * 1.5) - (2 * 3.5)))",
+   "context": {
+    "a": 4,
+    "b": 2,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not (8.5 >= ((8.5 * 1.5) - (2 * 3.5))))"
+   }
+  },
+  {
+   "source": "(b + ((1.5 + (1 + 2)) * -2.5))",
+   "context": {
+    "a": -2,
+    "b": 5,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -6.25,
+    "canonical": "(b + ((1.5 + (1 + 2)) * (-2.5)))"
+   }
+  },
+  {
+   "source": "((4.5 * 5) / (c - a)) >= -1.5",
+   "context": {
+    "a": 1,
+    "b": -1,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((4.5 * 5) / (c - a)) >= (-1.5))"
+   }
+  },
+  {
+   "source": "(((2 / 8.5) + (c * 7)) > abs((9.5 + 5))) and (not (4 > ((c / 0) + (0.5 / b))))",
+   "context": {
+    "a": -2.75,
+    "b": -1,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((((2 / 8.5) + (c * 7)) > abs((9.5 + 5))) and (not (4 > ((c / 0) + (0.5 / b)))))"
+   }
+  },
+  {
+   "source": "b in [(b / a), (2.5 - 7.5)]",
+   "context": {
+    "a": -1.75,
+    "b": 2.25,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(b in [(b / a), (2.5 - 7.5)])"
+   }
+  },
+  {
+   "source": "((-1.5 / (7.5 * 4)) >= -4) or ((6.5 - 4) <= -a)",
+   "context": {
+    "a": -0.75,
+    "b": 3,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((((-1.5) / (7.5 * 4)) >= (-4)) or ((6.5 - 4) <= (-a)))"
+   }
+  },
+  {
+   "source": "4.5",
+   "context": {
+    "a": 0.25,
+    "b": 5.25,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 4.5,
+    "canonical": "4.5"
+   }
+  },
+  {
+   "source": "-max(min((7.5 - b), abs(4)), 2, 1)",
+   "context": {
+    "a": 1,
+    "b": -4,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -4,
+    "canonical": "(-max(min((7.5 - b), abs(4)), 2, 1))"
+   }
+  },
+  {
+   "source": "(1 >= (4.5 * max(3, a, 3))) and ((((abs(5) - (a * b)) > 1.5) and (-abs(6.5) < 7.5)) and ((-2.5 / max(5.5)) >= 1.5))",
+   "context": {
+    "a": -4.75,
+    "b": 1,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((1 >= (4.5 * max(3, a, 3))) and ((((abs(5) - (a * b)) > 1.5) and ((-abs(6.5)) < 7.5)) and (((-2.5) / max(5.5)) >= 1.5)))"
+   }
+  },
+  {
+   "source": "(4 / (min(c, (8.5 + 4.5), (8 * 1.5)) + (8.5 / (4.5 / c))))",
+   "context": {
+    "a": -0.75,
+    "b": 1.25,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.26373626373626374,
+    "canonical": "(4 / (min(c, (8.5 + 4.5), (8 * 1.5)) + (8.5 / (4.5 / c))))"
+   }
+  },
+  {
+   "source": "-(0 + c) in [6.5, (0 * a)]",
+   "context": {
+    "a": 5.25,
+    "b": 2,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-(0 + c)) in [6.5, (0 * a)])"
+   }
+  },
+  {
+   "source": "(((c + b) * -9.5) >= ((b * c) + -1.5)) or (((b * 5.5) - -7) > ((8.5 / 9) - (6.5 - 3.5)))",
+   "context": {
+    "a": -4,
+    "b": 0,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((((c + b) * (-9.5)) >= ((b * c) + (-1.5))) or (((b * 5.5) - (-7)) > ((8.5 / 9) - (6.5 - 3.5))))"
+   }
+  },
+  {
+   "source": "(abs(2) / a) < min(5.5)",
+   "context": {
+    "a": -1,
+    "b": -1,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((abs(2) / a) < min(5.5))"
+   }
+  },
+  {
+   "source": "not ((1.5 in [-3, 4.5]) or (8 > (abs(7.5) - (b + c))))",
+   "context": {
+    "a": 1.25,
+    "b": 5,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not ((1.5 in [(-3), 4.5]) or (8 > (abs(7.5) - (b + c)))))"
+   }
+  },
+  {
+   "source": "(7.5 - -(min(5.5, 2.5, 1.5) + max(a, 2)))",
+   "context": {
+    "a": 0,
+    "b": -1.75,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 11.0,
+    "canonical": "(7.5 - (-(min(5.5, 2.5, 1.5) + max(a, 2))))"
+   }
+  },
+  {
+   "source": "abs(-b) in [9.5, 5.5]",
+   "context": {
+    "a": -5,
+    "b": -0.75,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(abs((-b)) in [9.5, 5.5])"
+   }
+  },
+  {
+   "source": "(((8.5 + a) + 4.5) in [(b - 6.5), (3 * c)]) and (5.5 in [-6, 0])",
+   "context": {
+    "a": 1,
+    "b": -5,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((((8.5 + a) + 4.5) in [(b - 6.5), (3 * c)]) and (5.5 in [(-6), 0]))"
+   }
+  },
+  {
+   "source": "(7.5 in [5, 0.5]) and ((not (((a - 7) * 0.5) < 6.5)) or ((abs(1) / (c - 9)) < ((5.5 / b) / (0.5 * 7.5))))",
+   "context": {
+    "a": 2,
+    "b": -0.75,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((7.5 in [5, 0.5]) and ((not (((a - 7) * 0.5) < 6.5)) or ((abs(1) / (c - 9)) < ((5.5 / b) / (0.5 * 7.5)))))"
+   }
+  },
+  {
+   "source": "c >= (6 - c)",
+   "context": {
+    "a": 4,
+    "b": -4.75,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(c >= (6 - c))"
+   }
+  },
+  {
+   "source": "((b / 6.5) / b) < c",
+   "context": {
+    "a": -3.75,
+    "b": 1.25,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((b / 6.5) / b) < c)"
+   }
+  },
+  {
+   "source": "((1.5 + b) * min(9, 1)) < ((9.5 / 2) / -1)",
+   "context": {
+    "a": 5,
+    "b": 2.25,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((1.5 + b) * min(9, 1)) < ((9.5 / 2) / (-1)))"
+   }
+  },
+  {
+   "source": "(not ((0 == (b + (7.5 + 6))) or (min((4 - a)) >= (-9 / (3 / b))))) or ((-7 / 7.5) >= 9.5)",
+   "context": {
+    "a": -5,
+    "b": -2.75,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((not ((0 == (b + (7.5 + 6))) or (min((4 - a)) >= ((-9) / (3 / b))))) or (((-7) / 7.5) >= 9.5))"
+   }
+  },
+  {
+   "source": "max(1)",
+   "context": {
+    "a": 5.25,
+    "b": -0.75,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1,
+    "canonical": "max(1)"
+   }
+  },
+  {
+   "source": "((not (1 > (min(a) - -0.5))) or ((abs((1.5 + 4.5)) > (5 + (3.5 / 4))) and ((8 - (8.5 / 0)) >= (6.5 + 0)))) or ((--5.5 in [-b, c]) or (max(abs(8.5), -8.5) in [b, -c]))",
+   "context": {
+    "a": -2.75,
+    "b": 1.25,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(((not (1 > (min(a) - (-0.5)))) or ((abs((1.5 + 4.5)) > (5 + (3.5 / 4))) and ((8 - (8.5 / 0)) >= (6.5 + 0)))) or (((-(-5.5)) in [(-b), c]) or (max(abs(8.5), (-8.5)) in [b, (-c)])))"
+   }
+  },
+  {
+   "source": "min((c * 9.5), 2.5) == ((a * 6) * 7.5)",
+   "context": {
+    "a": -1.75,
+    "b": 1,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(min((c * 9.5), 2.5) == ((a * 6) * 7.5))"
+   }
+  },
+  {
+   "source": "(not (b in [max(3.5, 2.5, 1), a])) or ((-2 * (2.5 * 1.5)) < b)",
+   "context": {
+    "a": 0.25,
+    "b": 3.25,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((not (b in [max(3.5, 2.5, 1), a])) or (((-2) * (2.5 * 1.5)) < b))"
+   }
+  },
+  {
+   "source": "(9.5 * 6) in [max(1, c), a]",
+   "context": {
+    "a": 4.25,
+    "b": 1.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((9.5 * 6) in [max(1, c), a])"
+   }
+  },
+  {
+   "source": "(((max((6.5 + 8.5), 1) > 2) and ((0 * (4 * c)) <= 8)) or ((b / -3) < ((5 - 6.5) + b))) and ((b <= 8) and (not (c < abs(min(4.5, 3.5, b)))))",
+   "context": {
+    "a": 3,
+    "b": 4,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((((max((6.5 + 8.5), 1) > 2) and ((0 * (4 * c)) <= 8)) or ((b / (-3)) < ((5 - 6.5) + b))) and ((b <= 8) and (not (c < abs(min(4.5, 3.5, b))))))"
+   }
+  },
+  {
+   "source": "(((((1.5 - 3) / -a) >= abs(5.5)) and ((-c - (a - b)) >= max(8.5, abs(0.5)))) and ((((8.5 * 6.5) + 9) >= ((c * 0.5) + (3.5 * 5.5))) or (--7 != min(-2, -1)))) or (a in [(6.5 + 9.5), -7.5])",
+   "context": {
+    "a": 0,
+    "b": -4.75,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "((((((1.5 - 3) / (-a)) >= abs(5.5)) and (((-c) - (a - b)) >= max(8.5, abs(0.5)))) and ((((8.5 * 6.5) + 9) >= ((c * 0.5) + (3.5 * 5.5))) or ((-(-7)) != min((-2), (-1))))) or (a in [(6.5 + 9.5), (-7.5)]))"
+   }
+  },
+  {
+   "source": "-2 <= (abs(b) * (c + a))",
+   "context": {
+    "a": 4,
+    "b": -4,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((-2) <= (abs(b) * (c + a)))"
+   }
+  },
+  {
+   "source": "not (not ((-(0 / b) > 5.5) or ((0 + 3) != (b * 0.5))))",
+   "context": {
+    "a": -4.75,
+    "b": 0,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(not (not (((-(0 / b)) > 5.5) or ((0 + 3) != (b * 0.5)))))"
+   }
+  },
+  {
+   "source": "max((a - b), -0) < ((8.5 * b) - (b / b))",
+   "context": {
+    "a": -4,
+    "b": 1,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(max((a - b), (-0)) < ((8.5 * b) - (b / b)))"
+   }
+  },
+  {
+   "source": "(((2.5 * (8.5 + 7.5)) <= min((4 - c), -3)) or (5.5 > -(4.5 - 5.5))) or ((-a in [(5.5 / 6.5), 8.5]) and (--5.5 != --4))",
+   "context": {
+    "a": 3.25,
+    "b": 2.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((((2.5 * (8.5 + 7.5)) <= min((4 - c), (-3))) or (5.5 > (-(4.5 - 5.5)))) or (((-a) in [(5.5 / 6.5), 8.5]) and ((-(-5.5)) != (-(-4)))))"
+   }
+  },
+  {
+   "source": "7.5 <= 1",
+   "context": {
+    "a": 4,
+    "b": 0.25,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(7.5 <= 1)"
+   }
+  },
+  {
+   "source": "not (((2.5 - 7) * b) == ((4 / b) * (7 / 4.5)))",
+   "context": {
+    "a": 4,
+    "b": -3,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (((2.5 - 7) * b) == ((4 / b) * (7 / 4.5))))"
+   }
+  },
+  {
+   "source": "(not ((8 - -b) >= a)) and ((8.5 in [b, (a + c)]) or (((4 / 1.5) - a) in [-2, 8.5]))",
+   "context": {
+    "a": -0.75,
+    "b": -2.75,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((not ((8 - (-b)) >= a)) and ((8.5 in [b, (a + c)]) or (((4 / 1.5) - a) in [(-2), 8.5])))"
+   }
+  },
+  {
+   "source": "(0 - (3 + b)) != c",
+   "context": {
+    "a": -5,
+    "b": -0.75,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((0 - (3 + b)) != c)"
+   }
+  },
+  {
+   "source": "(1.5 / (b + c)) == max(b)",
+   "context": {
+    "a": -2,
+    "b": 1.25,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((1.5 / (b + c)) == max(b))"
+   }
+  },
+  {
+   "source": "not (-9 in [min(6), 5])",
+   "context": {
+    "a": 1,
+    "b": -2.75,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not ((-9) in [min(6), 5]))"
+   }
+  },
+  {
+   "source": "max((a * c), -6) == (3 / (9 - b))",
+   "context": {
+    "a": -3,
+    "b": 5,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(max((a * c), (-6)) == (3 / (9 - b)))"
+   }
+  },
+  {
+   "source": "(5 / (7.5 / b)) in [(6.5 - b), (7 - c)]",
+   "context": {
+    "a": 2,
+    "b": -1.75,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((5 / (7.5 / b)) in [(6.5 - b), (7 - c)])"
+   }
+  },
+  {
+   "source": "((4.5 - c) + (3.5 / c)) in [-4.5, (9 - a)]",
+   "context": {
+    "a": 2.25,
+    "b": 1.25,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((4.5 - c) + (3.5 / c)) in [(-4.5), (9 - a)])"
+   }
+  },
+  {
+   "source": "max(-c, (3.5 - 0.5)) in [6.5, -2]",
+   "context": {
+    "a": 1,
+    "b": -1.75,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(max((-c), (3.5 - 0.5)) in [6.5, (-2)])"
+   }
+  },
+  {
+   "source": "(abs(2) / (9.5 * 7)) != 0",
+   "context": {
+    "a": -1.75,
+    "b": -3,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((abs(2) / (9.5 * 7)) != 0)"
+   }
+  },
+  {
+   "source": "abs(-9.5) >= abs(-2)",
+   "context": {
+    "a": -2,
+    "b": 4.25,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(abs((-9.5)) >= abs((-2)))"
+   }
+  },
+  {
+   "source": "not ((max((9.5 / c), -a) < c) or ((b / (b - 2.5)) <= (max(c) * -c)))",
+   "context": {
+    "a": 3,
+    "b": 2.25,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not ((max((9.5 / c), (-a)) < c) or ((b / (b - 2.5)) <= (max(c) * (-c)))))"
+   }
+  },
+  {
+   "source": "((b * a) - min(c, 9)) == (min(a) / 9.5)",
+   "context": {
+    "a": 5.25,
+    "b": 1.25,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((b * a) - min(c, 9)) == (min(a) / 9.5))"
+   }
+  },
+  {
+   "source": "(((--a == (-c / 3)) and (((7 - 3) * (b + 0.5)) > (5.5 + -6))) and (((b + 7) - c) <= (9.5 / -6))) and (max(-c) == ((2 + 8.5) + a))",
+   "context": {
+    "a": -3.75,
+    "b": 4,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((((-(-a)) == ((-c) / 3)) and (((7 - 3) * (b + 0.5)) > (5.5 + (-6)))) and (((b + 7) - c) <= (9.5 / (-6)))) and (max((-c)) == ((2 + 8.5) + a)))"
+   }
+  },
+  {
+   "source": "0",
+   "context": {
+    "a": -3.75,
+    "b": -5,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0,
+    "canonical": "0"
+   }
+  },
+  {
+   "source": "-3.5 in [(a - a), (4 * 7.5)]",
+   "context": {
+    "a": -0.75,
+    "b": 4.25,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-3.5) in [(a - a), (4 * 7.5)])"
+   }
+  },
+  {
+   "source": "-(-abs(a) - 6.5)",
+   "context": {
+    "a": 5,
+    "b": 3,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 11.5,
+    "canonical": "(-((-abs(a)) - 6.5))"
+   }
+  },
+  {
+   "source": "((abs(c) * (2.5 + c)) == ((8 + c) / c)) and (((6 * 1.5) * max(1)) in [(7.5 * 2.5), max(a, 0.5, a)])",
+   "context": {
+    "a": -3.75,
+    "b": 0,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((abs(c) * (2.5 + c)) == ((8 + c) / c)) and (((6 * 1.5) * max(1)) in [(7.5 * 2.5), max(a, 0.5, a)]))"
+   }
+  },
+  {
+   "source": "min((5 + 4.5), 0) != max((7.5 / 9.5), b, 0.5)",
+   "context": {
+    "a": 5,
+    "b": 4,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(min((5 + 4.5), 0) != max((7.5 / 9.5), b, 0.5))"
+   }
+  },
+  {
+   "source": "(((2.5 / b) - 3) <= -(4.5 - b)) or (not (min(1) <= (c - 4.5)))",
+   "context": {
+    "a": 2,
+    "b": 3,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((((2.5 / b) - 3) <= (-(4.5 - b))) or (not (min(1) <= (c - 4.5))))"
+   }
+  },
+  {
+   "source": "(1 / 9)",
+   "context": {
+    "a": -4,
+    "b": 4,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.1111111111111111,
+    "canonical": "(1 / 9)"
+   }
+  },
+  {
+   "source": "-(0.5 / 4.5) <= max(0, 3.5)",
+   "context": {
+    "a": -3,
+    "b": -1,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((-(0.5 / 4.5)) <= max(0, 3.5))"
+   }
+  },
+  {
+   "source": "-c == (6 * -0)",
+   "context": {
+    "a": -1,
+    "b": -2.75,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-c) == (6 * (-0)))"
+   }
+  },
+  {
+   "source": "4.5 != ((8 / 9) + 9)",
+   "context": {
+    "a": -2,
+    "b": 3.25,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(4.5 != ((8 / 9) + 9))"
+   }
+  },
+  {
+   "source": "3 == --8",
+   "context": {
+    "a": 1,
+    "b": 2.25,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(3 == (-(-8)))"
+   }
+  },
+  {
+   "source": "((a - 9.5) + 8) < -(3.5 + a)",
+   "context": {
+    "a": -1,
+    "b": -3,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((a - 9.5) + 8) < (-(3.5 + a)))"
+   }
+  },
+  {
+   "source": "c",
+   "context": {
+    "a": 5,
+    "b": 5.25,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 5,
+    "canonical": "c"
+   }
+  },
+  {
+   "source": "((0 * 6) / b) in [(9.5 - 6), -0]",
+   "context": {
+    "a": -2.75,
+    "b": 1.25,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((0 * 6) / b) in [(9.5 - 6), (-0)])"
+   }
+  },
+  {
+   "source": "((8 * 1) * abs(0)) in [(c * 1), a]",
+   "context": {
+    "a": -1,
+    "b": -3.75,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((8 * 1) * abs(0)) in [(c * 1), a])"
+   }
+  },
+  {
+   "source": "not (-b >= (abs(5.5) + -a))",
+   "context": {
+    "a": -3.75,
+    "b": -4,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not ((-b) >= (abs(5.5) + (-a))))"
+   }
+  },
+  {
+   "source": "(b * (c - c)) in [(3 + 5.5), abs(5.5)]",
+   "context": {
+    "a": 1,
+    "b": -4,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((b * (c - c)) in [(3 + 5.5), abs(5.5)])"
+   }
+  },
+  {
+   "source": "((-9 + (2.5 + -b)) + -(a - 6.5))",
+   "context": {
+    "a": -2.75,
+    "b": -2,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 4.75,
+    "canonical": "(((-9) + (2.5 + (-b))) + (-(a - 6.5)))"
+   }
+  },
+  {
+   "source": "3",
+   "context": {
+    "a": -0.75,
+    "b": -2,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 3,
+    "canonical": "3"
+   }
+  },
+  {
+   "source": "((b + 0.5) * a) in [4, (1 * 9)]",
+   "context": {
+    "a": -2,
+    "b": 3,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((b + 0.5) * a) in [4, (1 * 9)])"
+   }
+  },
+  {
+   "source": "-a < (abs(a) / abs(c))",
+   "context": {
+    "a": -3.75,
+    "b": 0.25,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-a) < (abs(a) / abs(c)))"
+   }
+  },
+  {
+   "source": "not (not (max((2 + 1.5), 2.5, (7.5 + 4)) > min((2.5 / 9.5))))",
+   "context": {
+    "a": -2.75,
+    "b": -2.75,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (not (max((2 + 1.5), 2.5, (7.5 + 4)) > min((2.5 / 9.5)))))"
+   }
+  },
+  {
+   "source": "8",
+   "context": {
+    "a": 5.25,
+    "b": 2.25,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 8,
+    "canonical": "8"
+   }
+  },
+  {
+   "source": "min(1) <= ((1 / 8) * (6.5 + 6))",
+   "context": {
+    "a": -1,
+    "b": 4,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(min(1) <= ((1 / 8) * (6.5 + 6)))"
+   }
+  },
+  {
+   "source": "((6.5 + 3.5) - (c - c)) >= 9.5",
+   "context": {
+    "a": -4.75,
+    "b": -1,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((6.5 + 3.5) - (c - c)) >= 9.5)"
+   }
+  },
+  {
+   "source": "(abs(-(a - 6)) + max(((7.5 + 5.5) * -2.5)))",
+   "context": {
+    "a": 5,
+    "b": -3,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -31.5,
+    "canonical": "(abs((-(a - 6))) + max(((7.5 + 5.5) * (-2.5))))"
+   }
+  },
+  {
+   "source": "not ((((-1.5 / max(3.5, 8)) == min(max(6, b, b), 6)) and ((min(a) * max(2, 6)) < (-6 - (a + a)))) and (not ((-a - (6 - a)) == 1.5)))",
+   "context": {
+    "a": 0,
+    "b": 1.25,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (((((-1.5) / max(3.5, 8)) == min(max(6, b, b), 6)) and ((min(a) * max(2, 6)) < ((-6) - (a + a)))) and (not (((-a) - (6 - a)) == 1.5))))"
+   }
+  },
+  {
+   "source": "((6.5 + 2.5) + c) != ((8.5 + 1) * (3 - 0))",
+   "context": {
+    "a": 4,
+    "b": -0.75,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((6.5 + 2.5) + c) != ((8.5 + 1) * (3 - 0)))"
+   }
+  },
+  {
+   "source": "((a - (7.5 - 9.5)) in [-9, (a + 9.5)]) or (not ((6.5 == 3) or (5.5 == ((a - 4) - -6))))",
+   "context": {
+    "a": -2.75,
+    "b": -1,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((a - (7.5 - 9.5)) in [(-9), (a + 9.5)]) or (not ((6.5 == 3) or (5.5 == ((a - 4) - (-6))))))"
+   }
+  },
+  {
+   "source": "not (a in [(4.5 + 0), (6.5 / 5.5)])",
+   "context": {
+    "a": -4.75,
+    "b": -4.75,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (a in [(4.5 + 0), (6.5 / 5.5)]))"
+   }
+  },
+  {
+   "source": "not ((((-3 * max(0)) == 1.5) and (2.5 <= 2.5)) or (not (((1.5 / 1) / -1.5) > 3.5)))",
+   "context": {
+    "a": 3.25,
+    "b": 2,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not (((((-3) * max(0)) == 1.5) and (2.5 <= 2.5)) or (not (((1.5 / 1) / (-1.5)) > 3.5))))"
+   }
+  },
+  {
+   "source": "3.5",
+   "context": {
+    "a": -2,
+    "b": -1.75,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 3.5,
+    "canonical": "3.5"
+   }
+  },
+  {
+   "source": "((c / (5 + b)) == (6.5 * b)) and (not (0 in [0, a]))",
+   "context": {
+    "a": 2,
+    "b": 1,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((c / (5 + b)) == (6.5 * b)) and (not (0 in [0, a])))"
+   }
+  },
+  {
+   "source": "((max(2.5) / ((2 + 9.5) + (7 - a))) * -(-4.5 * 0.5))",
+   "context": {
+    "a": 1.25,
+    "b": -1.75,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.32608695652173914,
+    "canonical": "((max(2.5) / ((2 + 9.5) + (7 - a))) * (-((-4.5) * 0.5)))"
+   }
+  },
+  {
+   "source": "9 <= (max(8, 5.5, 6.5) / 8.5)",
+   "context": {
+    "a": 3.25,
+    "b": -4,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(9 <= (max(8, 5.5, 6.5) / 8.5))"
+   }
+  },
+  {
+   "source": "not (c in [4.5, b])",
+   "context": {
+    "a": -3.75,
+    "b": 4.25,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (c in [4.5, b]))"
+   }
+  },
+  {
+   "source": "(-b - (a + 6)) < max(6, (8.5 - b))",
+   "context": {
+    "a": -4.75,
+    "b": -4.75,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((-b) - (a + 6)) < max(6, (8.5 - b)))"
+   }
+  },
+  {
+   "source": "((7 / a) * -9) in [min(b), 8]",
+   "context": {
+    "a": 5,
+    "b": 1,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((7 / a) * (-9)) in [min(b), 8])"
+   }
+  },
+  {
+   "source": "(not (not ((4.5 / min(3, a, 1)) == min(4.5, max(c, a))))) and (-3.5 != 9.5)",
+   "context": {
+    "a": -5,
+    "b": 0,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((not (not ((4.5 / min(3, a, 1)) == min(4.5, max(c, a))))) and ((-3.5) != 9.5))"
+   }
+  },
+  {
+   "source": "(7.5 * (0.5 / 8.5)) in [(b + b), (1.5 * c)]",
+   "context": {
+    "a": -0.75,
+    "b": -3.75,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((7.5 * (0.5 / 8.5)) in [(b + b), (1.5 * c)])"
+   }
+  },
+  {
+   "source": "b >= -max(2.5)",
+   "context": {
+    "a": 4.25,
+    "b": 0.25,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(b >= (-max(2.5)))"
+   }
+  },
+  {
+   "source": "abs(-max(b, b, (1 + b)))",
+   "context": {
+    "a": 1,
+    "b": 4,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 5,
+    "canonical": "abs((-max(b, b, (1 + b))))"
+   }
+  },
+  {
+   "source": "min(max(2), c) > ((1 * a) * (c / 9.5))",
+   "context": {
+    "a": -3.75,
+    "b": 5.25,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(min(max(2), c) > ((1 * a) * (c / 9.5)))"
+   }
+  },
+  {
+   "source": "max(c) in [min(c), min(4)]",
+   "context": {
+    "a": 5,
+    "b": 1.25,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(max(c) in [min(c), min(4)])"
+   }
+  },
+  {
+   "source": "max((6 + 6), 9.5, 6) != b",
+   "context": {
+    "a": 2,
+    "b": 0.25,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(max((6 + 6), 9.5, 6) != b)"
+   }
+  },
+  {
+   "source": "-2.5 < (b + (b - 3.5))",
+   "context": {
+    "a": 3,
+    "b": -5,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-2.5) < (b + (b - 3.5)))"
+   }
+  },
+  {
+   "source": "(5 > -(b / 6)) and (((2.5 - 0.5) / 0.5) > max((a / 4.5)))",
+   "context": {
+    "a": 0,
+    "b": 0.25,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((5 > (-(b / 6))) and (((2.5 - 0.5) / 0.5) > max((a / 4.5))))"
+   }
+  },
+  {
+   "source": "not ((b / 0.5) != ((7 + c) * 9.5))",
+   "context": {
+    "a": 4.25,
+    "b": 1.25,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not ((b / 0.5) != ((7 + c) * 9.5)))"
+   }
+  },
+  {
+   "source": "c",
+   "context": {
+    "a": 3.25,
+    "b": -4,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -0.75,
+    "canonical": "c"
+   }
+  },
+  {
+   "source": "a >= max(3, (b + a), (9.5 + 5.5))",
+   "context": {
+    "a": -5,
+    "b": 5,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(a >= max(3, (b + a), (9.5 + 5.5)))"
+   }
+  },
+  {
+   "source": "-(3 * 2) < abs(max(6, 0.5, 8.5))",
+   "context": {
+    "a": 4,
+    "b": -4.75,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((-(3 * 2)) < abs(max(6, 0.5, 8.5)))"
+   }
+  },
+  {
+   "source": "(((9.5 * 6) + (2.5 / 4)) in [a, abs(2)]) and (-(6 + c) < min((b * a)))",
+   "context": {
+    "a": -1.75,
+    "b": -2,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((((9.5 * 6) + (2.5 / 4)) in [a, abs(2)]) and ((-(6 + c)) < min((b * a))))"
+   }
+  },
+  {
+   "source": "-max(9.5)",
+   "context": {
+    "a": -3.75,
+    "b": 1.25,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -9.5,
+    "canonical": "(-max(9.5))"
+   }
+  },
+  {
+   "source": "4",
+   "context": {
+    "a": 5.25,
+    "b": 0.25,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 4,
+    "canonical": "4"
+   }
+  },
+  {
+   "source": "(5.5 in [4.5, min(a, 4)]) and (((7.5 - 4.5) + (c / 7.5)) in [c, 5])",
+   "context": {
+    "a": 3.25,
+    "b": 0.25,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((5.5 in [4.5, min(a, 4)]) and (((7.5 - 4.5) + (c / 7.5)) in [c, 5]))"
+   }
+  },
+  {
+   "source": "min(-max(a, max(7.5), -a))",
+   "context": {
+    "a": -4,
+    "b": 0.25,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -7.5,
+    "canonical": "min((-max(a, max(7.5), (-a))))"
+   }
+  },
+  {
+   "source": "b",
+   "context": {
+    "a": -4,
+    "b": -5,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -5,
+    "canonical": "b"
+   }
+  },
+  {
+   "source": "(1.5 / (2.5 / 5.5)) in [-7.5, (8 * b)]",
+   "context": {
+    "a": -1.75,
+    "b": 2,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((1.5 / (2.5 / 5.5)) in [(-7.5), (8 * b)])"
+   }
+  },
+  {
+   "source": "(a / 9) >= ((a * 8.5) + max(4.5, a))",
+   "context": {
+    "a": 1.25,
+    "b": 1.25,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((a / 9) >= ((a * 8.5) + max(4.5, a)))"
+   }
+  },
+  {
+   "source": "b == a",
+   "context": {
+    "a": -2,
+    "b": -5,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(b == a)"
+   }
+  },
+  {
+   "source": "min(-4, 7.5) in [(4.5 / 8.5), b]",
+   "context": {
+    "a": -1,
+    "b": 3.25,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(min((-4), 7.5) in [(4.5 / 8.5), b])"
+   }
+  },
+  {
+   "source": "abs(b) < 6.5",
+   "context": {
+    "a": -4,
+    "b": -4.75,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(abs(b) < 6.5)"
+   }
+  },
+  {
+   "source": "9",
+   "context": {
+    "a": 3,
+    "b": 2.25,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 9,
+    "canonical": "9"
+   }
+  },
+  {
+   "source": "-min(1, 2, 2) in [a, (6 / c)]",
+   "context": {
+    "a": -1.75,
+    "b": 2.25,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-min(1, 2, 2)) in [a, (6 / c)])"
+   }
+  },
+  {
+   "source": "((-(0 / 2) * ((9 + c) + (4.5 + b))) * max((4.5 - (c / 9.5)), 0, -7))",
+   "context": {
+    "a": 3.25,
+    "b": 4,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -0.0,
+    "canonical": "(((-(0 / 2)) * ((9 + c) + (4.5 + b))) * max((4.5 - (c / 9.5)), 0, (-7)))"
+   }
+  },
+  {
+   "source": "(abs(2) * (1.5 / 2.5)) <= -(a - 3.5)",
+   "context": {
+    "a": -2.75,
+    "b": 5.25,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((abs(2) * (1.5 / 2.5)) <= (-(a - 3.5)))"
+   }
+  },
+  {
+   "source": "4 < -a",
+   "context": {
+    "a": 3,
+    "b": -0.75,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(4 < (-a))"
+   }
+  },
+  {
+   "source": "2.5 >= ((a + b) / (9 - c))",
+   "context": {
+    "a": 4.25,
+    "b": -2.75,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(2.5 >= ((a + b) / (9 - c)))"
+   }
+  },
+  {
+   "source": "not (not (abs((c + 1)) in [1, 9]))",
+   "context": {
+    "a": -5,
+    "b": -2.75,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (not (abs((c + 1)) in [1, 9])))"
+   }
+  },
+  {
+   "source": "(((2.5 - (9.5 / c)) - (3.5 / min(c))) / (7 - -(b * b)))",
+   "context": {
+    "a": 5.25,
+    "b": 2,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1.4090909090909092,
+    "canonical": "(((2.5 - (9.5 / c)) - (3.5 / min(c))) / (7 - (-(b * b))))"
+   }
+  },
+  {
+   "source": "((9.5 / 7.5) - -7) < max(-9)",
+   "context": {
+    "a": 5.25,
+    "b": -2.75,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((9.5 / 7.5) - (-7)) < max((-9)))"
+   }
+  },
+  {
+   "source": "((((2 - a) <= 5.5) and (-max(3.5, 5.5) == max((c + a), 5.5, (3.5 / 0.5)))) or (-(0.5 / b) in [(1.5 + 0), (c / 6.5)])) and ((-5 / max(2.5, a)) in [-6.5, 7.5])",
+   "context": {
+    "a": -3,
+    "b": -1,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((((2 - a) <= 5.5) and ((-max(3.5, 5.5)) == max((c + a), 5.5, (3.5 / 0.5)))) or ((-(0.5 / b)) in [(1.5 + 0), (c / 6.5)])) and (((-5) / max(2.5, a)) in [(-6.5), 7.5]))"
+   }
+  },
+  {
+   "source": "((8.5 * a) * 7.5) < (max(9, 5, b) - (6 * 4))",
+   "context": {
+    "a": 4.25,
+    "b": 1.25,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((8.5 * a) * 7.5) < (max(9, 5, b) - (6 * 4)))"
+   }
+  },
+  {
+   "source": "(not ((max(3.5, (9 / 0.5)) == c) or (-(5.5 + b) <= ((1.5 + 8) - (b * a))))) or (((7.5 * b) / (a / a)) in [(6.5 * 5), -c])",
+   "context": {
+    "a": 4.25,
+    "b": -1,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((not ((max(3.5, (9 / 0.5)) == c) or ((-(5.5 + b)) <= ((1.5 + 8) - (b * a))))) or (((7.5 * b) / (a / a)) in [(6.5 * 5), (-c)]))"
+   }
+  },
+  {
+   "source": "-(a / 0) < (-0 + 7)",
+   "context": {
+    "a": -1.75,
+    "b": 2.25,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "((-(a / 0)) < ((-0) + 7))"
+   }
+  },
+  {
+   "source": "7",
+   "context": {
+    "a": 5.25,
+    "b": 3,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 7,
+    "canonical": "7"
+   }
+  },
+  {
+   "source": "max(9, abs(-(1.5 / c)), (abs(0.5) + ((a - b) / min(b))))",
+   "context": {
+    "a": -1,
+    "b": 4.25,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 9,
+    "canonical": "max(9, abs((-(1.5 / c))), (abs(0.5) + ((a - b) / min(b))))"
+   }
+  },
+  {
+   "source": "((b * 9.5) + (2.5 * (3 - (9.5 / 9.5))))",
+   "context": {
+    "a": 2.25,
+    "b": -0.75,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -2.125,
+    "canonical": "((b * 9.5) + (2.5 * (3 - (9.5 / 9.5))))"
+   }
+  },
+  {
+   "source": "(c * -b) >= max(-b, 8.5, (c + b))",
+   "context": {
+    "a": 0.25,
+    "b": 2,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((c * (-b)) >= max((-b), 8.5, (c + b)))"
+   }
+  },
+  {
+   "source": "abs((9.5 - 7)) != -7.5",
+   "context": {
+    "a": -3,
+    "b": -2,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(abs((9.5 - 7)) != (-7.5))"
+   }
+  },
+  {
+   "source": "c",
+   "context": {
+    "a": -2,
+    "b": 2.25,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -4.75,
+    "canonical": "c"
+   }
+  },
+  {
+   "source": "4 in [-4.5, 7.5]",
+   "context": {
+    "a": 4,
+    "b": 1.25,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(4 in [(-4.5), 7.5])"
+   }
+  },
+  {
+   "source": "(not (3.5 in [(1 / 9), a])) or (not (--3.5 > min(-7.5)))",
+   "context": {
+    "a": 2.25,
+    "b": -3,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((not (3.5 in [(1 / 9), a])) or (not ((-(-3.5)) > min((-7.5)))))"
+   }
+  },
+  {
+   "source": "(4 - -(-7 - c))",
+   "context": {
+    "a": 1.25,
+    "b": -5,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -4,
+    "canonical": "(4 - (-((-7) - c)))"
+   }
+  },
+  {
+   "source": "5 < abs(-a)",
+   "context": {
+    "a": -4.75,
+    "b": -1.75,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(5 < abs((-a)))"
+   }
+  },
+  {
+   "source": "(-min(2.5, 7.5) == c) and ((abs((0 * 5.5)) <= 5) and (--b in [(4.5 + 2), (6.5 / 0)]))",
+   "context": {
+    "a": -1,
+    "b": -3.75,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-min(2.5, 7.5)) == c) and ((abs((0 * 5.5)) <= 5) and ((-(-b)) in [(4.5 + 2), (6.5 / 0)])))"
+   }
+  },
+  {
+   "source": "not (max(2, 8, min(3.5, 2)) > (7 * -6.5))",
+   "context": {
+    "a": -1.75,
+    "b": -2.75,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not (max(2, 8, min(3.5, 2)) > (7 * (-6.5))))"
+   }
+  },
+  {
+   "source": "((5.5 + 8) * 6.5) <= (min(1) + (0 * a))",
+   "context": {
+    "a": 2,
+    "b": -2,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((5.5 + 8) * 6.5) <= (min(1) + (0 * a)))"
+   }
+  },
+  {
+   "source": "(-(2 + 6.5) > (5.5 * a)) or ((3 + b) > max((c * c)))",
+   "context": {
+    "a": -2.75,
+    "b": -5,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((-(2 + 6.5)) > (5.5 * a)) or ((3 + b) > max((c * c))))"
+   }
+  },
+  {
+   "source": "1.5",
+   "context": {
+    "a": 2.25,
+    "b": 4,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1.5,
+    "canonical": "1.5"
+   }
+  },
+  {
+   "source": "(((-0 + 3.5) < ((b / 4) / -8)) and (((b * 0) + a) <= ((b + 3) * (a * a)))) or (abs((9 - 8)) != b)",
+   "context": {
+    "a": -1,
+    "b": -1.75,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((((-0) + 3.5) < ((b / 4) / (-8))) and (((b * 0) + a) <= ((b + 3) * (a * a)))) or (abs((9 - 8)) != b))"
+   }
+  },
+  {
+   "source": "(2.5 + -abs((6 / 1.5)))",
+   "context": {
+    "a": 2.25,
+    "b": -2.75,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -1.5,
+    "canonical": "(2.5 + (-abs((6 / 1.5))))"
+   }
+  },
+  {
+   "source": "(not (-(c / 9) in [-4.5, (a / a)])) and ((7 * min(c, 6.5, 5)) >= (a / -c))",
+   "context": {
+    "a": -3,
+    "b": 4,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((not ((-(c / 9)) in [(-4.5), (a / a)])) and ((7 * min(c, 6.5, 5)) >= (a / (-c))))"
+   }
+  },
+  {
+   "source": "9.5",
+   "context": {
+    "a": 5,
+    "b": 4,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 9.5,
+    "canonical": "9.5"
+   }
+  },
+  {
+   "source": "1.5 > -(3.5 * b)",
+   "context": {
+    "a": 0.25,
+    "b": 2,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(1.5 > (-(3.5 * b)))"
+   }
+  },
+  {
+   "source": "(((-4.5 / min(2)) + c) - -(9.5 + (8 * 1.5)))",
+   "context": {
+    "a": 5,
+    "b": 3.25,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 20.25,
+    "canonical": "((((-4.5) / min(2)) + c) - (-(9.5 + (8 * 1.5))))"
+   }
+  },
+  {
+   "source": "3.5 <= (9.5 + (c - b))",
+   "context": {
+    "a": 4,
+    "b": -1.75,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(3.5 <= (9.5 + (c - b)))"
+   }
+  },
+  {
+   "source": "not (8 >= -(a * 8.5))",
+   "context": {
+    "a": 0.25,
+    "b": 0.25,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not (8 >= (-(a * 8.5))))"
+   }
+  },
+  {
+   "source": "((-a * c) in [-a, (c * c)]) and (abs((a + 6)) in [9, (1.5 + 6.5)])",
+   "context": {
+    "a": -1,
+    "b": 4.25,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((((-a) * c) in [(-a), (c * c)]) and (abs((a + 6)) in [9, (1.5 + 6.5)]))"
+   }
+  },
+  {
+   "source": "(1.5 / (((0.5 + a) + abs(3)) + abs(max(b, 8.5))))",
+   "context": {
+    "a": -2.75,
+    "b": -3.75,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.16216216216216217,
+    "canonical": "(1.5 / (((0.5 + a) + abs(3)) + abs(max(b, 8.5))))"
+   }
+  },
+  {
+   "source": "a in [b, (8.5 / 3)]",
+   "context": {
+    "a": -5,
+    "b": -3.75,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(a in [b, (8.5 / 3)])"
+   }
+  },
+  {
+   "source": "c",
+   "context": {
+    "a": -1.75,
+    "b": -5,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 2,
+    "canonical": "c"
+   }
+  },
+  {
+   "source": "((7.5 * b) + (b + a)) >= (6.5 + (a / 5))",
+   "context": {
+    "a": 3.25,
+    "b": 3,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((7.5 * b) + (b + a)) >= (6.5 + (a / 5)))"
+   }
+  },
+  {
+   "source": "a >= abs(min(a, 9.5))",
+   "context": {
+    "a": 2,
+    "b": 0,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(a >= abs(min(a, 9.5)))"
+   }
+  },
+  {
+   "source": "abs(((3 / a) + min(-8.5, (a + a), (3.5 + 2))))",
+   "context": {
+    "a": 5.25,
+    "b": 5.25,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 7.928571428571429,
+    "canonical": "abs(((3 / a) + min((-8.5), (a + a), (3.5 + 2))))"
+   }
+  },
+  {
+   "source": "((((2 / 3) - -0) * (a - a)) + -((b + 1) + (b / b)))",
+   "context": {
+    "a": 1.25,
+    "b": -2.75,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.75,
+    "canonical": "((((2 / 3) - (-0)) * (a - a)) + (-((b + 1) + (b / b))))"
+   }
+  },
+  {
+   "source": "8",
+   "context": {
+    "a": 5.25,
+    "b": -0.75,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 8,
+    "canonical": "8"
+   }
+  },
+  {
+   "source": "c",
+   "context": {
+    "a": -1,
+    "b": 1,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -4.75,
+    "canonical": "c"
+   }
+  },
+  {
+   "source": "((3 - c) * (b / 4)) in [(4 / b), -6.5]",
+   "context": {
+    "a": -2,
+    "b": 5,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((3 - c) * (b / 4)) in [(4 / b), (-6.5)])"
+   }
+  },
+  {
+   "source": "(abs(c) * -0) in [5.5, (4.5 - 5.5)]",
+   "context": {
+    "a": -1.75,
+    "b": 4,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((abs(c) * (-0)) in [5.5, (4.5 - 5.5)])"
+   }
+  },
+  {
+   "source": "((1 - 2.5) / (b + 9)) > max(min(2.5), abs(b))",
+   "context": {
+    "a": 2,
+    "b": -1,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((1 - 2.5) / (b + 9)) > max(min(2.5), abs(b)))"
+   }
+  },
+  {
+   "source": "((4.5 - b) * -1) > c",
+   "context": {
+    "a": 0.25,
+    "b": 4.25,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((4.5 - b) * (-1)) > c)"
+   }
+  },
+  {
+   "source": "-(8.5 * 4.5) > (abs(2) * 1)",
+   "context": {
+    "a": -0.75,
+    "b": 2.25,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-(8.5 * 4.5)) > (abs(2) * 1))"
+   }
+  },
+  {
+   "source": "1 >= a",
+   "context": {
+    "a": -4,
+    "b": -5,
+    "c": 4.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(1 >= a)"
+   }
+  },
+  {
+   "source": "((9 * 8) / (1 - 3.5)) in [(4.5 / 4), -4]",
+   "context": {
+    "a": -4.75,
+    "b": 5,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((9 * 8) / (1 - 3.5)) in [(4.5 / 4), (-4)])"
+   }
+  },
+  {
+   "source": "not (max(max(b, 5.5), (3 - 6.5), -7.5) > 6)",
+   "context": {
+    "a": -3.75,
+    "b": -4.75,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (max(max(b, 5.5), (3 - 6.5), (-7.5)) > 6))"
+   }
+  },
+  {
+   "source": "((b - c) <= (-1.5 - -3.5)) and ((-(9 / b) in [-5.5, 7]) or (min(min(b, b, c), abs(7), min(a)) < -min(6.5)))",
+   "context": {
+    "a": 0,
+    "b": 1,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((b - c) <= ((-1.5) - (-3.5))) and (((-(9 / b)) in [(-5.5), 7]) or (min(min(b, b, c), abs(7), min(a)) < (-min(6.5)))))"
+   }
+  },
+  {
+   "source": "not (min((9.5 - c), 6) in [3, 1.5])",
+   "context": {
+    "a": -3,
+    "b": 2,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (min((9.5 - c), 6) in [3, 1.5]))"
+   }
+  },
+  {
+   "source": "((8.5 + 5.5) - -6.5) > -(c + 2)",
+   "context": {
+    "a": 2.25,
+    "b": -2.75,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((8.5 + 5.5) - (-6.5)) > (-(c + 2)))"
+   }
+  },
+  {
+   "source": "(-6 + (4 + a)) in [(0 + 8.5), -0.5]",
+   "context": {
+    "a": -3,
+    "b": 3,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-6) + (4 + a)) in [(0 + 8.5), (-0.5)])"
+   }
+  },
+  {
+   "source": "b in [(a - b), (9 - 5)]",
+   "context": {
+    "a": -4.75,
+    "b": 3,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(b in [(a - b), (9 - 5)])"
+   }
+  },
+  {
+   "source": "((min(3.5, 8.5) - 5.5) > ((c - a) * 0)) and ((((-5.5 + (4.5 + a)) >= -7) or (max(0, (6 + 6.5), a) != 4.5)) or (a < (min(c, 0, 5.5) + (8.5 * a))))",
+   "context": {
+    "a": -0.75,
+    "b": 2.25,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((min(3.5, 8.5) - 5.5) > ((c - a) * 0)) and (((((-5.5) + (4.5 + a)) >= (-7)) or (max(0, (6 + 6.5), a) != 4.5)) or (a < (min(c, 0, 5.5) + (8.5 * a)))))"
+   }
+  },
+  {
+   "source": "min((c - b), -a) in [abs(a), c]",
+   "context": {
+    "a": 0.25,
+    "b": 0,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(min((c - b), (-a)) in [abs(a), c])"
+   }
+  },
+  {
+   "source": "(-(2 / 8) in [-3.5, (3 + 4)]) and ((((5 * c) * -0.5) <= (7 * (7 * 1.5))) and (b in [-0.5, -3.5]))",
+   "context": {
+    "a": -1.75,
+    "b": -3.75,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-(2 / 8)) in [(-3.5), (3 + 4)]) and ((((5 * c) * (-0.5)) <= (7 * (7 * 1.5))) and (b in [(-0.5), (-3.5)])))"
+   }
+  },
+  {
+   "source": "(1 + (4.5 - 6)) in [(3.5 / 6.5), 5]",
+   "context": {
+    "a": -4,
+    "b": 4,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((1 + (4.5 - 6)) in [(3.5 / 6.5), 5])"
+   }
+  },
+  {
+   "source": "-(7.5 + 8.5) >= 4.5",
+   "context": {
+    "a": 2,
+    "b": -3,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-(7.5 + 8.5)) >= 4.5)"
+   }
+  },
+  {
+   "source": "(max(a) * 3) in [(0 * c), 5.5]",
+   "context": {
+    "a": 2,
+    "b": -3,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((max(a) * 3) in [(0 * c), 5.5])"
+   }
+  },
+  {
+   "source": "not (((abs(a) + min(6.5)) != 5) and (not (abs((c / 7.5)) <= (-5.5 + c))))",
+   "context": {
+    "a": -1.75,
+    "b": 2,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not (((abs(a) + min(6.5)) != 5) and (not (abs((c / 7.5)) <= ((-5.5) + c)))))"
+   }
+  },
+  {
+   "source": "(b + (9.5 * b)) <= ((c - 8.5) / 7)",
+   "context": {
+    "a": -0.75,
+    "b": 2.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((b + (9.5 * b)) <= ((c - 8.5) / 7))"
+   }
+  },
+  {
+   "source": "7.5 >= 9",
+   "context": {
+    "a": -4,
+    "b": 4.25,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(7.5 >= 9)"
+   }
+  },
+  {
+   "source": "max((((2.5 + 0.5) + 8) / -9), -6, ((8 - c) * c))",
+   "context": {
+    "a": 3.25,
+    "b": -5,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 12.9375,
+    "canonical": "max((((2.5 + 0.5) + 8) / (-9)), (-6), ((8 - c) * c))"
+   }
+  },
+  {
+   "source": "(c + (b - a)) != min((8.5 / c))",
+   "context": {
+    "a": -0.75,
+    "b": -4,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((c + (b - a)) != min((8.5 / c)))"
+   }
+  },
+  {
+   "source": "5 in [min(c, b, 6.5), (6.5 / 5.5)]",
+   "context": {
+    "a": 1,
+    "b": 0,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(5 in [min(c, b, 6.5), (6.5 / 5.5)])"
+   }
+  },
+  {
+   "source": "(c - ((3.5 / a) * 4.5))",
+   "context": {
+    "a": -0.75,
+    "b": -3,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 25.0,
+    "canonical": "(c - ((3.5 / a) * 4.5))"
+   }
+  },
+  {
+   "source": "7.5",
+   "context": {
+    "a": 1,
+    "b": -5,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 7.5,
+    "canonical": "7.5"
+   }
+  },
+  {
+   "source": "(abs(max(7, a)) == (7.5 / (c / c))) or (((a <= abs((5.5 / 7))) or (((0.5 - 7.5) - (7 - 3)) >= 5.5)) or (((1.5 / 8) < 8) or ((-9.5 / max(b)) >= 8)))",
+   "context": {
+    "a": -3,
+    "b": -4.75,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((abs(max(7, a)) == (7.5 / (c / c))) or (((a <= abs((5.5 / 7))) or (((0.5 - 7.5) - (7 - 3)) >= 5.5)) or (((1.5 / 8) < 8) or (((-9.5) / max(b)) >= 8))))"
+   }
+  },
+  {
+   "source": "0 <= 9",
+   "context": {
+    "a": 1.25,
+    "b": 2.25,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(0 <= 9)"
+   }
+  },
+  {
+   "source": "((min((c / 5), max(4, 6.5, 8.5), abs(9)) + ((8.5 - b) - (9 - 0.5))) - ((7.5 * (4 - 2.5)) / abs(2.5)))",
+   "context": {
+    "a": 3.25,
+    "b": -2,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -3.45,
+    "canonical": "((min((c / 5), max(4, 6.5, 8.5), abs(9)) + ((8.5 - b) - (9 - 0.5))) - ((7.5 * (4 - 2.5)) / abs(2.5)))"
+   }
+  },
+  {
+   "source": "(not (((9 + 7.5) + -1.5) != 7)) or (not (not (0.5 > -(4 * 4))))",
+   "context": {
+    "a": 2,
+    "b": -4.75,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((not (((9 + 7.5) + (-1.5)) != 7)) or (not (not (0.5 > (-(4 * 4))))))"
+   }
+  },
+  {
+   "source": "b in [(a / b), 7]",
+   "context": {
+    "a": 2,
+    "b": -5,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(b in [(a / b), 7])"
+   }
+  },
+  {
+   "source": "max(max((2 - abs(a)), abs((5.5 + 0.5)), abs(b)), (abs(-4.5) - b))",
+   "context": {
+    "a": -1.75,
+    "b": -4,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 8.5,
+    "canonical": "max(max((2 - abs(a)), abs((5.5 + 0.5)), abs(b)), (abs((-4.5)) - b))"
+   }
+  },
+  {
+   "source": "max(4, 7, min(a, 4, a)) >= (min(c, 0.5, 1) + (2.5 - 6.5))",
+   "context": {
+    "a": -3.75,
+    "b": 1,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(max(4, 7, min(a, 4, a)) >= (min(c, 0.5, 1) + (2.5 - 6.5)))"
+   }
+  },
+  {
+   "source": "(2.5 - (b / 4.5)) == ((0 * 2) / -7.5)",
+   "context": {
+    "a": -2.75,
+    "b": -0.75,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((2.5 - (b / 4.5)) == ((0 * 2) / (-7.5)))"
+   }
+  },
+  {
+   "source": "--8.5 in [(0 + a), -0.5]",
+   "context": {
+    "a": 0.25,
+    "b": -3.75,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-(-8.5)) in [(0 + a), (-0.5)])"
+   }
+  },
+  {
+   "source": "(-8 == (max(2.5, 1.5) * 4)) or (-max(1, 4, a) < (-c * max(4.5, 0)))",
+   "context": {
+    "a": -4,
+    "b": 4,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((-8) == (max(2.5, 1.5) * 4)) or ((-max(1, 4, a)) < ((-c) * max(4.5, 0))))"
+   }
+  },
+  {
+   "source": "(9 + (a + c)) in [abs(c), (a - 3.5)]",
+   "context": {
+    "a": 0.25,
+    "b": -5,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((9 + (a + c)) in [abs(c), (a - 3.5)])"
+   }
+  },
+  {
+   "source": "9",
+   "context": {
+    "a": -2.75,
+    "b": 1.25,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 9,
+    "canonical": "9"
+   }
+  },
+  {
+   "source": "a",
+   "context": {
+    "a": 1,
+    "b": -1,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1,
+    "canonical": "a"
+   }
+  },
+  {
+   "source": "not (((-5.5 - -7) in [c, 7]) and (((6 - 4.5) + (7.5 + a)) <= min(3, -c)))",
+   "context": {
+    "a": -3.75,
+    "b": -1.75,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not ((((-5.5) - (-7)) in [c, 7]) and (((6 - 4.5) + (7.5 + a)) <= min(3, (-c)))))"
+   }
+  },
+  {
+   "source": "1.5",
+   "context": {
+    "a": 5,
+    "b": 0.25,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1.5,
+    "canonical": "1.5"
+   }
+  },
+  {
+   "source": "(a * -a)",
+   "context": {
+    "a": -1,
+    "b": 5,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -1,
+    "canonical": "(a * (-a))"
+   }
+  },
+  {
+   "source": "(7.5 in [(1 + 0.5), abs(b)]) or (1.5 >= 6.5)",
+   "context": {
+    "a": 5.25,
+    "b": 1.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((7.5 in [(1 + 0.5), abs(b)]) or (1.5 >= 6.5))"
+   }
+  },
+  {
+   "source": "-(c * 7.5) > ((b / 2) - (3 * 0))",
+   "context": {
+    "a": 4.25,
+    "b": -3.75,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((-(c * 7.5)) > ((b / 2) - (3 * 0)))"
+   }
+  },
+  {
+   "source": "not (not (((0 / 2.5) + 2) < (c - max(c, 3.5))))",
+   "context": {
+    "a": -2.75,
+    "b": -4.75,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not (not (((0 / 2.5) + 2) < (c - max(c, 3.5)))))"
+   }
+  },
+  {
+   "source": "((a + c) + abs(8)) > (-c + 8.5)",
+   "context": {
+    "a": 4.25,
+    "b": 0.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((a + c) + abs(8)) > ((-c) + 8.5))"
+   }
+  },
+  {
+   "source": "a",
+   "context": {
+    "a": -1,
+    "b": -4.75,
+    "c": 2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -1,
+    "canonical": "a"
+   }
+  },
+  {
+   "source": "(-max(a) == ((8.5 + a) + b)) or (-a > (abs(b) * (0.5 / a)))",
+   "context": {
+    "a": -3.75,
+    "b": 5,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((-max(a)) == ((8.5 + a) + b)) or ((-a) > (abs(b) * (0.5 / a))))"
+   }
+  },
+  {
+   "source": "(2 + (a + c)) in [7, 9.5]",
+   "context": {
+    "a": -4.75,
+    "b": 1.25,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((2 + (a + c)) in [7, 9.5])"
+   }
+  },
+  {
+   "source": "(max(4) + (b - 3)) == (9.5 + (6 * 3))",
+   "context": {
+    "a": 4,
+    "b": 4,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((max(4) + (b - 3)) == (9.5 + (6 * 3)))"
+   }
+  },
+  {
+   "source": "(5 / (-1.5 * -(3 + 8)))",
+   "context": {
+    "a": 3.25,
+    "b": -3.75,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.30303030303030304,
+    "canonical": "(5 / ((-1.5) * (-(3 + 8))))"
+   }
+  },
+  {
+   "source": "not ((3.5 != abs((a - 7.5))) or (not (3 > (3.5 - -9.5))))",
+   "context": {
+    "a": -1,
+    "b": 2,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(not ((3.5 != abs((a - 7.5))) or (not (3 > (3.5 - (-9.5))))))"
+   }
+  },
+  {
+   "source": "((9 - b) + (1.5 * 0)) == -abs(4)",
+   "context": {
+    "a": 0,
+    "b": 3.25,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((9 - b) + (1.5 * 0)) == (-abs(4)))"
+   }
+  },
+  {
+   "source": "-(c - 1.5) == 5",
+   "context": {
+    "a": 5.25,
+    "b": 3.25,
+    "c": -1.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-(c - 1.5)) == 5)"
+   }
+  },
+  {
+   "source": "(max((abs(3) - (a + b))) / 3.5)",
+   "context": {
+    "a": -4.75,
+    "b": 3.25,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1.2857142857142858,
+    "canonical": "(max((abs(3) - (a + b))) / 3.5)"
+   }
+  },
+  {
+   "source": "((not (1.5 < ((c - 2) / 5))) and (-b >= (0.5 * (c - c)))) or (((5.5 > ((c + 3) - 4.5)) or (((1 / 7) + max(9.5)) > -(8 - 5))) or ((--b > 6.5) or (0.5 >= (min(5, 4, b) - 0.5))))",
+   "context": {
+    "a": -4.75,
+    "b": 3,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((not (1.5 < ((c - 2) / 5))) and ((-b) >= (0.5 * (c - c)))) or (((5.5 > ((c + 3) - 4.5)) or (((1 / 7) + max(9.5)) > (-(8 - 5)))) or (((-(-b)) > 6.5) or (0.5 >= (min(5, 4, b) - 0.5)))))"
+   }
+  },
+  {
+   "source": "((b + 9.5) - 1.5) <= c",
+   "context": {
+    "a": -2,
+    "b": 3.25,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((b + 9.5) - 1.5) <= c)"
+   }
+  },
+  {
+   "source": "(2.5 / (9 - 1.5)) <= min((b + 8))",
+   "context": {
+    "a": 4.25,
+    "b": 5,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((2.5 / (9 - 1.5)) <= min((b + 8)))"
+   }
+  },
+  {
+   "source": "((abs(1) - 1) > min((6 * c))) or (-9 < ((0.5 * 4.5) + (c - 2)))",
+   "context": {
+    "a": -1.75,
+    "b": -2,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((abs(1) - 1) > min((6 * c))) or ((-9) < ((0.5 * 4.5) + (c - 2))))"
+   }
+  },
+  {
+   "source": "(max((3 / c), (b * c), -1.5) > (6 / (1 - 5))) or (-5 <= ((9.5 - b) - (c * 8)))",
+   "context": {
+    "a": -3,
+    "b": 2,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((max((3 / c), (b * c), (-1.5)) > (6 / (1 - 5))) or ((-5) <= ((9.5 - b) - (c * 8))))"
+   }
+  },
+  {
+   "source": "-(c - -(8 / 7))",
+   "context": {
+    "a": -3,
+    "b": 0,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -4.392857142857142,
+    "canonical": "(-(c - (-(8 / 7))))"
+   }
+  },
+  {
+   "source": "not (((c / b) / abs(5)) == -(c + a))",
+   "context": {
+    "a": 3.25,
+    "b": 1.25,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (((c / b) / abs(5)) == (-(c + a))))"
+   }
+  },
+  {
+   "source": "((b - 3.5) * -2) < --c",
+   "context": {
+    "a": -4.75,
+    "b": 1.25,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((b - 3.5) * (-2)) < (-(-c)))"
+   }
+  },
+  {
+   "source": "(abs((c - a)) < 6) or ((max(7.5, (a - 8)) in [(c - 9.5), (3 * 5)]) or (b < min((6 - 0), -1, (a / b))))",
+   "context": {
+    "a": 0.25,
+    "b": -3,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((abs((c - a)) < 6) or ((max(7.5, (a - 8)) in [(c - 9.5), (3 * 5)]) or (b < min((6 - 0), (-1), (a / b)))))"
+   }
+  },
+  {
+   "source": "min(5.5, max(-(7.5 - c), 9.5, (2 * min(0, 2.5))))",
+   "context": {
+    "a": -5,
+    "b": -4.75,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 5.5,
+    "canonical": "min(5.5, max((-(7.5 - c)), 9.5, (2 * min(0, 2.5))))"
+   }
+  },
+  {
+   "source": "5.5",
+   "context": {
+    "a": 5,
+    "b": -4,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 5.5,
+    "canonical": "5.5"
+   }
+  },
+  {
+   "source": "(b / -a) > c",
+   "context": {
+    "a": -5,
+    "b": 5.25,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((b / (-a)) > c)"
+   }
+  },
+  {
+   "source": "a",
+   "context": {
+    "a": 0.25,
+    "b": -2,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.25,
+    "canonical": "a"
+   }
+  },
+  {
+   "source": "(8 / --(7.5 - c))",
+   "context": {
+    "a": -3,
+    "b": 5,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 0.64,
+    "canonical": "(8 / (-(-(7.5 - c))))"
+   }
+  },
+  {
+   "source": "(-(1.5 - b) >= c) or (0 in [a, (c + a)])",
+   "context": {
+    "a": -1,
+    "b": 1,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-(1.5 - b)) >= c) or (0 in [a, (c + a)]))"
+   }
+  },
+  {
+   "source": "(-abs(2) in [(b * b), min(9.5)]) or (--1.5 == abs((a - 2.5)))",
+   "context": {
+    "a": 3,
+    "b": 0.25,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-abs(2)) in [(b * b), min(9.5)]) or ((-(-1.5)) == abs((a - 2.5))))"
+   }
+  },
+  {
+   "source": "((-5 * 8) in [4.5, max(7.5, c)]) or ((((c - a) * max(a, a)) != (-1 + min(7, 9))) and (a == (min(c) * 9.5)))",
+   "context": {
+    "a": -5,
+    "b": -3,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((((-5) * 8) in [4.5, max(7.5, c)]) or ((((c - a) * max(a, a)) != ((-1) + min(7, 9))) and (a == (min(c) * 9.5))))"
+   }
+  },
+  {
+   "source": "4",
+   "context": {
+    "a": 1,
+    "b": 3,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 4,
+    "canonical": "4"
+   }
+  },
+  {
+   "source": "4",
+   "context": {
+    "a": -4.75,
+    "b": 5,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 4,
+    "canonical": "4"
+   }
+  },
+  {
+   "source": "(-1.5 / b)",
+   "context": {
+    "a": -1.75,
+    "b": 0,
+    "c": 5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "((-1.5) / b)"
+   }
+  },
+  {
+   "source": "(((9.5 - b) - 2.5) in [abs(5), -c]) and ((b == -min(b, 5.5, 3.5)) and (((-8 + 6) < ((8 + 5) + abs(5))) and (((b + 4) + (0.5 - c)) == ((8.5 - 3.5) / 4.5))))",
+   "context": {
+    "a": 1.25,
+    "b": -3,
+    "c": -1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((((9.5 - b) - 2.5) in [abs(5), (-c)]) and ((b == (-min(b, 5.5, 3.5))) and ((((-8) + 6) < ((8 + 5) + abs(5))) and (((b + 4) + (0.5 - c)) == ((8.5 - 3.5) / 4.5)))))"
+   }
+  },
+  {
+   "source": "6.5 in [5, (7 / 0)]",
+   "context": {
+    "a": 1,
+    "b": 0,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": true,
+    "canonical": "(6.5 in [5, (7 / 0)])"
+   }
+  },
+  {
+   "source": "(9 != ((1.5 / 9) / (1 * 3.5))) and ((2.5 in [9.5, max(1.5, 2)]) or (7 <= c))",
+   "context": {
+    "a": 3,
+    "b": 5.25,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((9 != ((1.5 / 9) / (1 * 3.5))) and ((2.5 in [9.5, max(1.5, 2)]) or (7 <= c)))"
+   }
+  },
+  {
+   "source": "(--max(8.5) / (min(max(8, 8), 6.5, (3 - 4)) + -(a / 6)))",
+   "context": {
+    "a": -4.75,
+    "b": -4,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -40.79999999999999,
+    "canonical": "((-(-max(8.5))) / (min(max(8, 8), 6.5, (3 - 4)) + (-(a / 6))))"
+   }
+  },
+  {
+   "source": "((b - 8.5) * (6.5 / b)) == min(-6.5, (a + 5))",
+   "context": {
+    "a": 1.25,
+    "b": 5,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((b - 8.5) * (6.5 / b)) == min((-6.5), (a + 5)))"
+   }
+  },
+  {
+   "source": "(((a * 7) + -1) <= 1) and (((6.5 - 3.5) - (0.5 / 4)) > 1.5)",
+   "context": {
+    "a": -3,
+    "b": 1.25,
+    "c": 3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((((a * 7) + (-1)) <= 1) and (((6.5 - 3.5) - (0.5 / 4)) > 1.5))"
+   }
+  },
+  {
+   "source": "-abs(((8 + 6) * 7.5))",
+   "context": {
+    "a": 5,
+    "b": -1,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -105.0,
+    "canonical": "(-abs(((8 + 6) * 7.5)))"
+   }
+  },
+  {
+   "source": "-abs(((b * 4) / c))",
+   "context": {
+    "a": 3,
+    "b": 0,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -0.0,
+    "canonical": "(-abs(((b * 4) / c)))"
+   }
+  },
+  {
+   "source": "-8.5 == b",
+   "context": {
+    "a": 5,
+    "b": 2.25,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-8.5) == b)"
+   }
+  },
+  {
+   "source": "-(0.5 * c) == (6 / min(7.5, 0.5))",
+   "context": {
+    "a": 5,
+    "b": 4.25,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-(0.5 * c)) == (6 / min(7.5, 0.5)))"
+   }
+  },
+  {
+   "source": "--((c + 5) / -2)",
+   "context": {
+    "a": -1,
+    "b": -2,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": -3.0,
+    "canonical": "(-(-((c + 5) / (-2))))"
+   }
+  },
+  {
+   "source": "(1.5 == min(-0, 8.5, abs(a))) and (((a - a) + a) in [5.5, (b / 2.5)])",
+   "context": {
+    "a": -3,
+    "b": 1.25,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((1.5 == min((-0), 8.5, abs(a))) and (((a - a) + a) in [5.5, (b / 2.5)]))"
+   }
+  },
+  {
+   "source": "((7 * abs(1)) >= min(-7, min(c), (c - 2.5))) or (((b - b) + min(8.5, 9, a)) == --b)",
+   "context": {
+    "a": -2.75,
+    "b": -3,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(((7 * abs(1)) >= min((-7), min(c), (c - 2.5))) or (((b - b) + min(8.5, 9, a)) == (-(-b))))"
+   }
+  },
+  {
+   "source": "(3.5 / (-c - c))",
+   "context": {
+    "a": -1,
+    "b": 1,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 2.3333333333333335,
+    "canonical": "(3.5 / ((-c) - c))"
+   }
+  },
+  {
+   "source": "((((c - 6.5) / c) - 7) * a)",
+   "context": {
+    "a": -0.75,
+    "b": 4.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 5.71875,
+    "canonical": "((((c - 6.5) / c) - 7) * a)"
+   }
+  },
+  {
+   "source": "9 in [0, a]",
+   "context": {
+    "a": 3.25,
+    "b": -5,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(9 in [0, a])"
+   }
+  },
+  {
+   "source": "8",
+   "context": {
+    "a": 1.25,
+    "b": 1,
+    "c": -4.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 8,
+    "canonical": "8"
+   }
+  },
+  {
+   "source": "not (-2.5 > max(-a, (0.5 / 9.5)))",
+   "context": {
+    "a": 0,
+    "b": -1,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not ((-2.5) > max((-a), (0.5 / 9.5))))"
+   }
+  },
+  {
+   "source": "(-4.5 + (a * b)) >= (c - -6.5)",
+   "context": {
+    "a": -4,
+    "b": 1.25,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-4.5) + (a * b)) >= (c - (-6.5)))"
+   }
+  },
+  {
+   "source": "5.5",
+   "context": {
+    "a": -5,
+    "b": 3,
+    "c": 3.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 5.5,
+    "canonical": "5.5"
+   }
+  },
+  {
+   "source": "(min((6 - 0.5), min(5, 7.5), -7.5) in [-c, (2 / 2.5)]) and (c > abs((7.5 * 6)))",
+   "context": {
+    "a": 0.25,
+    "b": 4.25,
+    "c": 1
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((min((6 - 0.5), min(5, 7.5), (-7.5)) in [(-c), (2 / 2.5)]) and (c > abs((7.5 * 6))))"
+   }
+  },
+  {
+   "source": "((a - 8.5) + min(b)) >= max(4)",
+   "context": {
+    "a": 4,
+    "b": 0,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((a - 8.5) + min(b)) >= max(4))"
+   }
+  },
+  {
+   "source": "-1 > abs(-5)",
+   "context": {
+    "a": -3,
+    "b": 3.25,
+    "c": -5
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((-1) > abs((-5)))"
+   }
+  },
+  {
+   "source": "(not (8.5 <= (9.5 * (a - 4)))) or (max(abs(4), -0.5, c) in [-1, -b])",
+   "context": {
+    "a": -5,
+    "b": 2,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((not (8.5 <= (9.5 * (a - 4)))) or (max(abs(4), (-0.5), c) in [(-1), (-b)]))"
+   }
+  },
+  {
+   "source": "3.5 in [max(4.5), (6 * 5.5)]",
+   "context": {
+    "a": -2,
+    "b": 1,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(3.5 in [max(4.5), (6 * 5.5)])"
+   }
+  },
+  {
+   "source": "(((b * c) + 3) != (2.5 / (a / c))) and (min(-0, 5, 0.5) != b)",
+   "context": {
+    "a": 2,
+    "b": 0.25,
+    "c": 0.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((((b * c) + 3) != (2.5 / (a / c))) and (min((-0), 5, 0.5) != b))"
+   }
+  },
+  {
+   "source": "(((-(3 + c) == a) or (5 == (c * max(a, 5.5)))) and (not (((6.5 + a) + (b * 4)) == (-5 * (5 - 2))))) and (((7 + 9) - (3.5 - a)) in [(0 / b), 0])",
+   "context": {
+    "a": 5.25,
+    "b": 5.25,
+    "c": 2.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((((-(3 + c)) == a) or (5 == (c * max(a, 5.5)))) and (not (((6.5 + a) + (b * 4)) == ((-5) * (5 - 2))))) and (((7 + 9) - (3.5 - a)) in [(0 / b), 0]))"
+   }
+  },
+  {
+   "source": "((9.5 - 3.5) / abs(((a * 2.5) * a)))",
+   "context": {
+    "a": 1.25,
+    "b": -2,
+    "c": 5.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 1.536,
+    "canonical": "((9.5 - 3.5) / abs(((a * 2.5) * a)))"
+   }
+  },
+  {
+   "source": "(-(1.5 / 8.5) in [(7.5 * b), -b]) and (((min(4, a) / (a + a)) <= abs((4.5 * 4))) and ((--a < c) and (7 != ((1.5 - 6.5) * c))))",
+   "context": {
+    "a": 3,
+    "b": -2,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((-(1.5 / 8.5)) in [(7.5 * b), (-b)]) and (((min(4, a) / (a + a)) <= abs((4.5 * 4))) and (((-(-a)) < c) and (7 != ((1.5 - 6.5) * c)))))"
+   }
+  },
+  {
+   "source": "abs(max(7.5, a, 8)) == a",
+   "context": {
+    "a": 2.25,
+    "b": 0.25,
+    "c": 4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(abs(max(7.5, a, 8)) == a)"
+   }
+  },
+  {
+   "source": "((7 / a) * (4.5 * 4)) in [(a - 9.5), 6.5]",
+   "context": {
+    "a": 1,
+    "b": -3,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(((7 / a) * (4.5 * 4)) in [(a - 9.5), 6.5])"
+   }
+  },
+  {
+   "source": "2.5",
+   "context": {
+    "a": -2,
+    "b": -2.75,
+    "c": -3.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 2.5,
+    "canonical": "2.5"
+   }
+  },
+  {
+   "source": "max(abs(3)) in [(a / a), min(b)]",
+   "context": {
+    "a": 3.25,
+    "b": -1,
+    "c": -4
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(max(abs(3)) in [(a / a), min(b)])"
+   }
+  },
+  {
+   "source": "-(((5.5 * c) / (5.5 - b)) * (abs(2.5) + (5.5 + 8)))",
+   "context": {
+    "a": -2,
+    "b": -1,
+    "c": -2
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": 27.076923076923077,
+    "canonical": "(-(((5.5 * c) / (5.5 - b)) * (abs(2.5) + (5.5 + 8))))"
+   }
+  },
+  {
+   "source": "(9.5 < a) and ((min((7 + a), (7 + 1.5)) != ((6.5 * c) * (7 + 8.5))) and ((((3 - 4) / -b) <= c) and (2 == (-3 - (c + 1)))))",
+   "context": {
+    "a": 1,
+    "b": 0.25,
+    "c": -0.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((9.5 < a) and ((min((7 + a), (7 + 1.5)) != ((6.5 * c) * (7 + 8.5))) and ((((3 - 4) / (-b)) <= c) and (2 == ((-3) - (c + 1))))))"
+   }
+  },
+  {
+   "source": "not (not ((-c - 3) >= --c))",
+   "context": {
+    "a": -2,
+    "b": 4.25,
+    "c": -2.75
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "(not (not (((-c) - 3) >= (-(-c)))))"
+   }
+  },
+  {
+   "source": "min(0, (1 / 6)) in [(a + 8), (8.5 / 3.5)]",
+   "context": {
+    "a": -4.75,
+    "b": 0,
+    "c": 0
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "(min(0, (1 / 6)) in [(a + 8), (8.5 / 3.5)])"
+   }
+  },
+  {
+   "source": "(max(2.5, (3 * c), -1) != 7) or (min((1 + 0.5)) >= ((7.5 * 5) / max(b)))",
+   "context": {
+    "a": -1,
+    "b": -2,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": true,
+    "canonical": "((max(2.5, (3 * c), (-1)) != 7) or (min((1 + 0.5)) >= ((7.5 * 5) / max(b))))"
+   }
+  },
+  {
+   "source": "(max((0 - 4.5), -9.5) in [1, (b / 9)]) and ((abs(1) - (c + 8.5)) in [(c - a), 6])",
+   "context": {
+    "a": -1,
+    "b": 5.25,
+    "c": 1.25
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((max((0 - 4.5), (-9.5)) in [1, (b / 9)]) and ((abs(1) - (c + 8.5)) in [(c - a), 6]))"
+   }
+  },
+  {
+   "source": "(9.5 / (0.5 + 7.5)) == -(9 / 3.5)",
+   "context": {
+    "a": 3.25,
+    "b": -3,
+    "c": -3
+   },
+   "expect": {
+    "compile_error": false,
+    "eval_error": false,
+    "value": false,
+    "canonical": "((9.5 / (0.5 + 7.5)) == (-(9 / 3.5)))"
+   }
+  }
+ ]
+}

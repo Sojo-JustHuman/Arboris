@@ -1,0 +1,98 @@
+# Hazır paketler: Python kurmadan çalışan tek dosyalık Arboris (Windows, macOS, Linux).
+# Haftalık yayın etiketi (vNN) gönderilince kendiliğinden çalışır; dosyalar yayın sayfasına eklenir.
+# Ready-made packages: single-file Arboris that runs without installing Python (Windows, macOS, Linux).
+# Runs when the weekly release tag (vNN) is pushed; the files are attached to the release page.
+name: Paketler
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  paket:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            ad: Arboris-Windows.exe
+          - os: macos-latest
+            ad: Arboris-macOS
+          - os: ubuntu-latest
+            ad: Arboris-Linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Araçlar
+        run: python -m pip install pyinstaller pypdf
+      - name: Sürüm etiketini pakete yaz (Eğitim bileşeni aynı sürümün kaynak kodunu kursun)
+        shell: bash
+        run: echo "ETIKET = \"${GITHUB_REF_NAME}\"" > src/dal/_paket.py
+      - name: Paketle
+        run: >
+          pyinstaller --onefile --name Arboris --collect-data dal --collect-submodules dal
+          --paths src paket/arboris.py
+      - name: Sına (kum havuzu paketin içindeki Python'la çalışıyor mu)
+        shell: bash
+        run: |
+          cikti=$(./dist/Arboris* --dal-kum-havuzu "import statistics; print(statistics.median([1, 3, 5]) * 14)")
+          echo "$cikti"
+          test "$(echo "$cikti" | tr -d '\r')" = "42"
+      - name: Adlandır
+        shell: bash
+        run: mv dist/Arboris* "dist/${{ matrix.ad }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.ad }}
+          path: dist/${{ matrix.ad }}
+      - name: Yayın sayfasına ekle
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ matrix.ad }}
+          make_latest: true
+
+  # Rust hızlandırıcıları (isteğe bağlı): kod çözücünün yorumlayıcısı (dal_kod_rs) ve aritmetik icadı
+  # (dal_invent_rs). Windows için hazır tekerlekler; kurulu değilse Arboris aynı sonuçları Python'la, daha
+  # yavaş üretir. Kurmak: kisayollar/15-Rust-Kur.cmd. Rust accelerators (optional) as Windows wheels.
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Tekerlekler
+        shell: bash
+        run: |
+          python -m pip install "maturin>=1.5,<2"
+          cd rust
+          maturin build --release -m dal-kod-py/Cargo.toml -o ../wheels -i python
+          maturin build --release -m dal-invent-py/Cargo.toml -o ../wheels -i python
+      - name: Sına (Rust ile Python aynı sonucu veriyor mu)
+        shell: bash
+        run: |
+          python -m pip install wheels/*.whl
+          python -m pip install -e ".[kod]" pytest
+          python -m pytest -q tests/test_kod_rust.py tests/test_invent_rust.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-py${{ matrix.python }}
+          path: wheels/*.whl
+      - name: Yayın sayfasına ekle
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: wheels/*.whl

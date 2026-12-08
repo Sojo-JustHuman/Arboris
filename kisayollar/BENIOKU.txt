@@ -1,0 +1,42 @@
+Arboris kısayolları: çift tıkla, çalışsın.
+
+1-Arboris-Ac.cmd            Sohbet ekranını açar (tarayıcıda).
+2-Dongu-Baslat.cmd          Arboris döngüsünü başlatır. Pencere açık kaldıkça Arboris kendi
+                            kendine çalışır: kuyruktaki eğitimler, deneyler, sınavlar.
+3-Dongu-Durum.cmd           Döngü ne yapıyor, ne bitti, ne başarısız oldu.
+4-Dongu-Durdur.cmd          Döngüyü durdurur (eğitimler son kayıttan sürer).
+5-Denetim.cmd               Sağlık kontrolü.
+6-Guncelle.cmd              İndirilenler klasöründeki en yeni dal-proje-vNN.zip'i açar, kurar,
+                            git'e kaydeder ve denetler. Artık komut yapıştırman gerekmez.
+7-Fizik-Deneyi.cmd          Fizik keşif deneyi.
+8-Masaustune-Kisayol-Ekle.cmd  Masaüstüne Arboris, Döngü Başlat, Döngü Durumu ve Güncelle
+                            kısayollarını ekler (bir kez çalıştırman yeter).
+9-Romanlari-Indir.cmd       Telifi düşmüş Türkçe romanları ve hikâyeleri Vikikaynak'tan
+                            D:\dal\veri\romanlar klasörüne indirir (kaynaklarıyla).
+10-Haftalik-Yayin.cmd       Haftanın sonunda: o haftanın paketlerini (82.1, 82.2 …) GitHub'a
+                            gönderir ve "v82" diye etiketler. Önce geçmişi ve gizli bilgileri
+                            denetler. 6-Guncelle GitHub'a göndermez, yalnızca kurar ve yerelde
+                            kaydeder. (Eski 10-GitHuba-Gonder.cmd de aynı işi yapar.)
+11-Ingilizce-Derlem.cmd     İngilizce derlemi (Vikipedi Mart 2022 + Project Gutenberg) döngüye
+                            ekler ve başlatır. ~45 GB indirir, saatler sürer; pencere açık kalsın.
+                            Yarıda kalırsa yeniden çift tıkla, kaldığı yerden sürer.
+
+12-Arka-Plani-Baslat.cmd    Uzun eğitimleri kuyruğa ekler ve başlatır: A5 (kendi anlama modeli,
+                            ~125M) ve ardından B1 (350 milyonluk model). Haftalar sürer. Windows'a
+                            her girişte kendiliğinden yeniden başlar (Başlangıç klasörü), kaldığı
+                            yerden sürer. İlerleme: Arboris ekranında "Arka plan" düğmesi.
+                            Verinin hangi diske yazılacağı da orada seçilir ("Depolama yerleri";
+                            eğitim verisi için SSD önerilir).
+14-Tampon-Kur.cmd           Geçici tampon modeli kurar ve açar: Ollama + qwen3:4b-instruct-2507 (~2,5 GB,
+                            Apache 2.0). Yalnızca bu bilgisayarda çalışır; bilgi vermez, yalnızca
+                            anlamaya ve sohbete yardım eder. Kapatmak: Arboris'te "tampon" düğmesi.
+15-Rust-Kur.cmd             İsteğe bağlı hızlandırıcılar: kod çözücünün yorumlayıcısı ve aritmetik icadı
+                            Rust'la (aramalar 2 kat ve üstü hızlı). Hazır tekerlekleri GitHub yayın
+                            sayfasından indirir; Rust kurmak gerekmez. Kurulmazsa her şey Python'la
+                            aynı sonucu, daha yavaş verir.
+13-Arka-Plani-Durdur.cmd    Bilgisayarı kapatmadan önce: eğitimler durumlarını kaydeder ve durur.
+                            Çalıştırmadan kapatırsan da çoğu kurtulur: eğitim 20-30 dakikada bir
+                            kendiliğinden kaydedilir.
+
+Bilgisayar açılınca döngünün kendiliğinden başlaması için bir kez (12 bunu zaten yapar):
+    python -m dal.dongu baslangica-ekle

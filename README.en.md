@@ -1,0 +1,344 @@
+# Arboris
+
+[Türkçe](README.md) · **English**
+
+> **Status: early development, version 0.1 (pre-alpha).** Names like `dal-proje-v82.3` that appear
+> during development are *sequence numbers of development packages* (week.package), not product
+> versions. This repository is updated once a week; each week's packages arrive together and are tagged
+> like `v82`. Arboris is nowhere near 1.0 yet. The conditions 1.0 must meet, and the milestones on the way (0.2 … 0.9), are
+> listed with measurable thresholds in [SURUM_1.md](SURUM_1.md) (English version in the second half).
+
+**A local AI that shows its evidence and never claims to be "100% sure".**
+Its focus is software, mathematics and science. It speaks Turkish best and is learning English.
+
+### Download and try
+
+**[Latest release page →](https://github.com/Sojo-JustHuman/Arboris/releases/latest)**: download the file for your system and double-click it. You don't need to
+install Python or anything else; Arboris opens in your browser and runs only on your computer.
+
+| System | File | First launch |
+|---|---|---|
+| Windows | `Arboris-Windows.exe` | The file isn't signed, so Windows may say it “protected your PC”: **More info → Run anyway**. |
+| macOS | `Arboris-macOS` | Right-click → **Open** (or in Terminal: `xattr -d com.apple.quarantine Arboris-macOS`). |
+| Linux | `Arboris-Linux` | `chmod +x Arboris-Linux && ./Arboris-Linux` |
+
+Things to try: `47 times 36`, `how did you find it`, `write in python: 3 -> 9, 5 -> 25`, `what does split do`.
+This package is Arboris's core; heavy work such as training models needs the source install below.
+
+Arboris keeps everything it knows as explicit, bounded, evidence-backed **branches** (*dallar* in
+Turkish). It runs entirely on your own computer, shows what each answer is based on, says "I don't
+know" instead of guessing, and learns from the person using it.
+
+## Why
+
+* **Local and private.** Nothing leaves your computer: conversations, memory, the documents you give it. The one
+  exception is the "Chat with internet" window, which you open knowingly; even there only the topic of your request
+  leaves.
+* **Evidence-backed.** You can see what every answer rests on: was the calculation verified, did the
+  code pass its tests, which source states the fact. Without evidence it says "I don't know".
+* **Transparent.** Every piece of knowledge is a branch. The branch map in the interface shows all of
+  them, how they are connected, where each one came from and how often it was verified. You can
+  delete a wrong branch.
+* **Its own knowledge.** Arboris learns only from human-written, license-compatible sources and from
+  discoveries it has verified itself. It is never trained on text produced by another AI.
+
+## What it can do today (honestly)
+
+* Computes and explains how it got the result; infers the rule of a new operation you teach it from examples.
+* Builds a working Python function from input → output examples, and explains Python code by actually running it.
+  Examples may use whole numbers, decimals (`2.5`), lists, text or true/false; if a program it wrote is wrong you
+  correct it with `yanlış, [1, 2, 3, 4] -> 2.5` ("wrong, …").
+* Learns programs **by name** ("ortalama şu demek: …" — "average means: …") and later writes, extends and combines them by name.
+* Answers factual questions with sources, from a local Wikipedia index and from documents you drop in.
+* Discovers a physical law from a table of measurements on its own and tests it on new measurements.
+* **Understanding requests:** when you write a long, multi-part request, it first lists what it
+  understood (goal, requested items, conditions, what it is unsure about) and waits for your "yes" or
+  corrections. After doing the work it gives an item-by-item delivery report: what it did and why it
+  could not do the rest.
+* **Understanding exam:** your own real messages become an exam. You mark whether Arboris understood
+  each one; the score and its daily history answer "how well does it understand me?"
+* **English conversation:** it detects the language of each message and answers in the same language
+  (calculations, “how did you find it”, “are you sure”, code requests, long-request understanding and
+  delivery reports). Its English is rule-based for now; when it can only say something in Turkish, it says so.
+* An English corpus (Wikipedia, March 2022 — before ChatGPT — and Project Gutenberg) is being prepared for
+  its own bilingual models.
+* **Understanding from suffixes:** when its rules don't understand a Turkish sentence, Arboris solves it from
+  the roles that Turkish suffixes give each word rather than from word order (“şunu bir de ikiyle çarp bakalım ne
+  çıkıyor”: *çarp* is the operation, *şunu* the previous result, *ikiyle* “two” + instrumental suffix). Words with
+  no role are ignored, and the answer says which ones. It does not guess on word problems, negation, conditions,
+  several operations at once, or words that change the operation (“half”, “percent”). Nothing is memorised; it
+  is tested on phrasings never seen before.
+* Its Turkish understanding is still largely rule-based. Understanding and language models are being
+  developed; see the roadmap ([YOL_HARITASI.md](YOL_HARITASI.md), in Turkish).
+
+## What's new this week (v82)
+
+**Programs and learning**
+* **Teaching by example:** `hesap makinesi şu demek: (3, +, 4) -> 7, …` ("a calculator means …"). Arboris builds the
+  program, verifies it and stores it by name; then "make me a calculator", "add exponentiation to the calculator: …".
+* **Decimals and true division:** `ortalama şu demek: [2, 4] -> 3.0, [10, 20, 30] -> 20.0, [1, 2, 3, 4] -> 2.5`
+  ("average means …") → `sum(x) / len(x)`. Arboris found what "/" does by running it in Python, like its other
+  building blocks.
+* **Correcting a program it just wrote:** right after a program, `yanlış, [1, 2, 3, 4] -> 2.5` ("wrong, …"). Arboris
+  first checks what the program actually gives for that input, then rebuilds it.
+* **K0 exam and building blocks:** `python -m dal.kod k0` measures with 30 sentences and no examples; Python's
+  built-ins (`sorted`, `sum`, `max`…) became building blocks for the solver. Score today: 25/30.
+* **Learning a concept from the internet with a plain sentence:** in the internet chat, "learn to find the
+  largest"; if the Turkish docs lack it, Arboris searches the English ones and keeps confirmed word pairs in its
+  own dictionary.
+* **Combining concepts:** "sort the list, then reverse it", "the sum of the largest and the smallest".
+* **Accumulation and arms:** it collects parts as it solves; one mind runs many tasks at once.
+* **Fast search in Rust (optional):** the code solver's in-head interpreter runs in Rust; a hard task 3.4 s →
+  1.6 s. Install with `kisayollar\15-Rust-Kur.cmd`.
+
+**Conversation**
+* **Conversation memory and getting to know you:** "what did I just ask", "multiply the first result by 2",
+  "what's my name". Facts about you can be deleted in **Settings**.
+* **Step-by-step calculation:** "multiply 47 by 36, add 12, then divide by 4".
+* **"Explain in more detail"** really goes deeper instead of repeating itself.
+* **Honest answers about itself:** "can you write code?", "how do you work?" are answered by Arboris, not the
+  buffer model; what it can't do, it says "no" to.
+
+**Interface and reliability**
+* **Crowded groups on the branch map:** calculation results (addition, subtraction…) no longer stretch the map;
+  clicking the group opens a searchable list in the right column. Groups like the Python documentation keep
+  their first 30 branches on the map and the rest in the list.
+* **Against making things up:** the buffer model can't claim abilities ("I can do this") or cite fake sources
+  ("according to Wikipedia"), and its rewrite can't bring in a topic your message didn't mention.
+* **Says what it can't read:** it doesn't guess a value it can't read (it used to read "2.5" silently as "2").
+* **Fixes:** old conversations open again; on an "access denied" error the page reloads itself; the setup
+  warning about "files Arboris didn't create" is gone.
+
+## Decimals, true division and correcting a program
+
+Examples may contain decimals: `2.5`, `[1.5, 2]`, or with a Turkish decimal comma `-> 2,5`. If one result is a
+decimal, all are: `[2, 4] -> 3, [1, 2, 3, 4] -> 2.5` is an average, and `3` means `3.0`. True division (`/`, 7 / 2 =
+3.5) is a new building block whose meaning Arboris found by running it in Python. Addition, subtraction,
+multiplication and comparison work with decimals; floor division, remainder and list positions need whole numbers.
+Blocks added later don't change the ids of older ones, so programs you taught before keep working. Limit: 1/3 is
+0.3333333333333333, so an example written as `0.33` won't match.
+
+Right after Arboris writes a program, a message starting with `yanlış`, `hayır`, `olmadı` or `doğru değil`
+("wrong", "no") that contains examples is a correction to that program. Arboris first checks what the program
+actually returns for that input (if it already returns what you said, it tells you), replaces an old example with
+the same input, and rebuilds the program; if nothing fits, the old taught program stays as it was. Outside a
+program, "yanlış, 21 olmalı" is still a calculation correction.
+
+## Conversation memory and getting to know you
+
+Large language models keep a conversation in a limited window; as it grows, the beginning is forgotten. Arboris
+keeps the whole conversation and **searches it** when needed; the number of messages doesn't matter, and answers
+come as quotes from the record (Turkish phrasings for now): "what did I just ask", "what was my first question",
+"what was my 151st message", "what did you say about photosynthesis" (if a topic appears in several places it
+shows the candidates instead of guessing), "which results did we get", "multiply the first result by 2" (every
+result is stored with the message it came from, so it can be reused even after reopening an old conversation).
+
+What you say about yourself ("my name is …", "I'm 23", "I live in …") is kept in mind, without a notice, like a
+person would. It stays on this computer only (`~/.dal/kullanici.json`) and never goes into contribution packages
+or training data. In **Settings** you can delete items one by one or all at once, or switch remembering off.
+
+## K0: a program from a sentence, without examples
+
+`python -m dal.kod k0` asks Arboris 30 Turkish sentences without examples and scores its programs with hidden
+tests in the sandbox, in three groups: single concept, composite, and not expected today (number arguments,
+filtering). This score is the project's main measure. Two things raise it: **building blocks** (Python's
+built-ins such as `sorted`, `sum`, `str.split` become solver parts from the atlas Arboris built by its own
+experiments; only safe ones are run in its head) and **concept names** (taught by example; when several names
+appear in a sentence they're chained in order of appearance, which in Turkish is usually the order of
+operations). Today: 0/30 with nothing taught; 25/30 after 15 basic concepts (`--ders`, measurement only).
+Honest note: the sentences and lesson names were written by the same hand; your own sentences are the real test.
+
+## Learning a concept from the internet with a plain sentence
+
+In the internet chat you don't need Python's name for a thing: "learn to find the largest" (in Turkish for now).
+Arboris extracts the concept, reads the **Turkish** translation of the Python docs, and offers only candidates
+among its own building blocks, shown with its own test examples: "I found `max`. [3, 1, 2] → 3. Is this what you
+mean?" Yes teaches the concept; no moves to the next candidate or asks for examples. Nothing is bound without
+confirmation. Parts of the translation are still English (e.g. `reversed`); then Arboris searches the original
+English docs with keywords from its own dictionary or, failing that, suggested by the buffer model. The buffer
+only suggests search keys; the answer says so, and nothing is learned without confirmation. A confirmed pair
+("ters" ↔ "reverse") enters Arboris's own dictionary as a branch with evidence, so the buffer isn't asked again.
+
+## Teaching by example: “a calculator means…”
+
+Arboris can't write a program from a sentence yet, but you can teach it a program **by name and examples**
+(Turkish phrasing for now: `hesap makinesi şu demek: (3, +, 4) -> 7, (10, +, 5) -> 15, …`). It splits the examples
+by the operator (divide and solve), finds a small program for each group (using parts from accumulation), joins
+them with an “if operator is '+' …” chain, verifies it in real Python and stores it **by name**, persistently.
+Then “make me a calculator” writes the learned program, and “add exponentiation to the calculator: …” solves old
+and new examples together and replaces the program only if nothing old breaks. Only the name is memorized; the
+program is found by search and works on inputs that weren't in the examples. A branch with one example isn't
+guessed; branches with two examples come with a warning that several programs may fit.
+
+## Accumulation: getting stronger by solving
+
+Accumulation lives in Arboris's core (`dal.core.birikim`) and knows no domain. When a domain solves a task and
+verifies it with its own verifier, it writes the solution as a **part**; later searches start from candidates
+built with parts. The core stores parts (persistent `soyutlama` branches with evidence and dependencies), filters
+them by type, tries the ones that worked before first, and builds candidates simplest-first. A part only
+changes where the search starts: every solution built from parts still goes through the domain's own verifier.
+A domain added tomorrow only has to say how to run a solution and how to write its expressions.
+
+Today the code solver and arithmetic invention use the core. `python -m dal.kod birikim` solves the same 20
+tasks twice: from scratch 15/20 tasks and 136,246 candidates; cumulatively 20/20 tasks and 84,852 candidates.
+Composite tasks are never found from scratch and are found in 4–524 candidates cumulatively. The cost: at most
+1,000 candidates spent on parts in unrelated tasks (a budget).
+
+## Arms: one mind, many tasks at once
+
+Other systems connect several AIs; each is a separate mind passing information to the others as text. Arboris
+has one mind and many arms (`dal.core.kollar`): all arms share the same memory, accumulation and evidence
+system. An arm is **thinking** (uses a CPU core; at most half the cores think at once), **waiting** (sandbox,
+internet, the buffer model; uses nothing while another arm thinks) or **sleeping** on an event (an arm that
+needs a part that doesn't exist yet sleeps and wakes when another arm finds it; if no one is left to wake it,
+it gives up, so there's no deadlock). Writing to memory goes through a single gate.
+
+The **brain** decides who gets a core. Arms split their work into slices (at most 1,000 candidates); after each
+slice the brain gives the core to the most promising arm. The score estimates "will this slice solve it" and is
+learned from experience (in which slice tasks of the same type were solved, how often part-built slices
+worked). Fresh arms go first, long hopeless searches fall behind, an arm that may find a part others are waiting
+for moves up, and waiting arms age upwards. A sleeping arm wakes only for a part it can use and then tries only
+candidates built with the new parts. Every decision's reason is recorded.
+
+`python -m dal.kod kollar` solves 44 tasks (20 known, 17 composite, 7 unsolvable with today's structures) in a
+mixed order. On a 2-core machine: in order, one arm: 18/44 in 6.5 s; best order (as if someone knew it): 37/44
+in 6.5 s; arms with the simple brain: 39/44 in 18.4 s (half done by 14.1 s); arms with the smart brain: 39/44
+in 15.5 s (half done by 9.3 s). Arms don't depend on order and solve 2 more than even the best order; the cost
+is that on 2 cores they're slower than the best order, because each new part is retried in many arms.
+
+## Step-by-step calculation
+
+Sequential requests such as “multiply 47 by 36, add 12, then divide by 4” (in Turkish for now) are split into
+steps; each step is understood and verified on its own, and the answer shows every step. If a step isn't
+understood, nothing is guessed: the steps done so far and the one that failed are shown. Nested expressions are
+not supported yet.
+
+## “Explain in more detail”
+
+A request for more detail opens the previous answer according to its kind, and the same text is never pasted
+twice: after “what can you do”, “explain” gives the general detail; asking again lists the sections (math,
+Python, memory…) and the chosen one is explained in depth. The topic can also be in the sentence itself.
+
+## Add-ons and community
+
+**Add-ons** in the sidebar has three parts:
+
+* **Components:** install heavy parts the core doesn't need, from inside the app. The *buffer model* (Ollama and
+  the non-thinking Qwen3-4B, ~3.5 GB) and *Training and models* (PyTorch matching your graphics card; `cu128`,
+  `cu126`, `cu118` or the CPU build is picked from your driver, ~3 GB). Before installing, it shows how much will
+  be downloaded and where it will connect; the install log is shown live. In the ready-made package, "Training"
+  installs a separate Python environment (with `uv`) and full Arboris next to your models; the package then
+  starts the full version on its next launch.
+* **Community models:** add models trained by others, from an address or a file. Arboris's rules are for
+  official Arboris; using another model is the user's decision. So there is no ban, only a warning: when a model
+  is added it says plainly that what it was trained on can't be verified; while in use every answer carries a
+  "community model" label; it never mixes into official Arboris or its training. An understanding model can be
+  measured with your own understanding exam. **The one ban is for safety:** only Arboris's `.dalm` format is
+  accepted; `.pt`/`.pkl` files are refused because they can run code when opened.
+* **Share:** share what you taught (including what was learned from the internet by testing) as a contribution
+  package (the receiving Arboris re-tests everything itself), how to share a model, and how to suggest code. Code
+  never goes from the app to other users: a suggestion is opened as a GitHub pull request and passes tests and
+  review.
+
+## Chat with internet
+
+In the main window Arboris never connects to the internet. **Chat with internet** in the sidebar opens a separate
+window; the first time, it explains what will happen and asks you to confirm, and while it is open an "Internet on"
+bar stays at the top.
+
+* **Where it connects:** only Wikipedia, the Python documentation (docs.python.org, the page for your own Python
+  version) and an address you write in your message. It never runs a general web search on its own. Every connection
+  is listed above its answer.
+* **It doesn't copy; it looks, runs, compares and learns.** Ask `learn the statistics module from the python docs`
+  and it runs every definition's `>>>` examples in its own sandbox and compares the result with the documentation.
+  It learns what matches; what contradicts the documentation (e.g. behaves differently in another Python version)
+  it doesn't learn, and says so. It never runs examples of modules with possible side effects (files, network,
+  processes).
+* **What it learns stays:** later it explains it in every window, offline (`what does statistics.median do`). It
+  appears on the branch map under "Learned from the internet" and can be deleted.
+* **What it can't test, it doesn't learn:** a concept missing from the local index is looked up on Wikipedia and
+  passed on with its title, date, address and licence (CC BY-SA 4.0), without becoming a branch.
+* **Document from an address:** `learn this book https://…/book.pdf` downloads only that address and feeds it to
+  the document-learning pipeline (formulas are tested against the book's own examples).
+
+## Buffer model (temporary)
+
+Arboris's own language model can't yet understand the messages people write every day. Until it can, an openly
+licensed model (Qwen3-4B by default, Apache 2.0) may serve as a **temporary conversation layer**. It is optional and
+off by default; install with `kisayollar\14-Tampon-Kur.cmd`. It runs on this computer only (Ollama, 127.0.0.1), on
+the CPU so the GPU stays free for training.
+
+Its limits are strict: it rewrites a message Arboris didn't understand into a request Arboris does understand (the
+answer still comes from Arboris's evidence-based core), or replies naturally to everyday conversation. **It gives no
+facts**, can't write to memory, and what it writes is never used to train Arboris's own models. Every answer it wrote
+or helped understand is labelled (replies claiming Arboris's abilities or citing a source are rejected, and a rewrite
+can't bring in a topic your message didn't mention), and the "tampon" button turns it off with one click. Its persona lives in
+`src/dal/tampon/kisilik.txt`.
+
+One deliberate exception: when one of its rewrites works, Arboris does **not** memorise the sentence. From the
+difference between the sentence and the rewrite it draws small **rules of understanding**: "bi" is a filler word,
+the suffix "-ıver" doesn't change the root's meaning, "anlat" means "nedir" here. It keeps only the smallest set of
+rules with which its own core understands the sentence and gives the same answer; if none works, nothing is learned.
+So a rule learned from "çarpıver" also works on "bölüver", never seen before. A rule grows stronger as it works in
+different sentences (3 different sentences: verified); saying "wrong" right after marks an error, and a rule whose
+errors catch up with its successes becomes suspect and is no longer used. Facts and conversational sentences are
+never learned. Rules appear separately on the branch map under "Rules learned from the buffer model", can be deleted
+one by one or all at once, and are not used in the understanding measurements (A1). It will be removed once Arboris's own model passes the understanding (A1) and
+natural-writing (B2) thresholds; 1.0 contains no buffer model (`SURUM_1.md`).
+
+## Interface language
+
+On first start Arboris asks which interface language to use (Türkçe / English) and saves the choice in
+`~/.dal/ayarlar.json`; the **TR / EN** button at the top changes it later. This only affects buttons,
+menus and help text: in chat, Arboris replies to each message in the language it was written in.
+
+## Branch map, documents and contributions
+
+* **Branch map:** a tree (Arboris → category → group → branch) in calm colours, with filters by
+  category, type and state. Click a branch to read, in plain words, what it means, where it came from
+  and how much it is trusted. Right-click to delete; branches that depend on it are marked suspect.
+  Groups that can grow into thousands don't stretch the map: calculation results show as one box, and
+  clicking it opens the branches as a scrollable, searchable list in the right column ("← back to the
+  list" keeps your search). Other groups keep their first 30 branches on the map and list the rest.
+* **Documents:** drag and drop a PDF, Word, text, Markdown, HTML or code file. Arboris reads it into a
+  local library and cites it (file name and paragraph) when answering. It also **learns from it**:
+  formulas (`E = h·f`) and constants are extracted, and every formula is checked against the book's own
+  worked examples (Arboris recomputes the result and checks the units). They appear under "Learned from
+  documents" as verified, not verified, or failed the check; only verified ones are trusted.
+* **Documents and copyright:** when adding a document, Arboris asks where it came from (openly
+  licensed / a legal copy / not sure). The document itself is never sent anywhere. What can be shared is
+  verified facts with their source, never the book's text; facts from "not sure" documents stay local.
+  You may add a copyrighted book for your own use if you obtained it legally; for pirated copies, the
+  person adding the document is responsible.
+* **Contributions:** users may *choose* to share what they taught their Arboris (branches,
+  corrections, exam marks — never conversations or documents) as a plain-text package under CC0 1.0,
+  submitted through the [contribution form](https://github.com/Sojo-JustHuman/Arboris/issues/new?template=katki.yml). Incoming packages are read as data
+  only, kept apart from the main memory, and re-verified by Arboris's own calculations where possible.
+
+## Installation (from source)
+
+If you only want to try it, the ready-made package above is enough. To develop or train models:
+on Windows the easiest way is to double-click the files in the `kisayollar` folder (see `BENIOKU.txt`).
+From the command line:
+
+```bash
+pip install -e ".[dev]"
+python -m dal.arayuz        # opens the chat screen in your browser (this computer only)
+python -m dal.denetim       # health check: tests, memory, project rules
+```
+
+The internal package name is `dal` (Turkish for "branch"). Most of the code, comments and the
+technical log in [README.md](README.md) are in Turkish.
+
+## About development
+
+Part of this project's code was written with the help of AI tools; all code is reviewed and checked by
+the developer, and the project also contains code written by the developer himself. Arboris's
+*knowledge* is separate from this: as described above, it comes only from human-written sources and
+from its own verification. Project rules: [AGENTS.md](AGENTS.md) (in Turkish).
+
+## License
+
+[GNU Affero General Public License v3 (AGPL-3.0)](LICENSE). You may use, modify and share Arboris; any
+software derived from it — including software offered as a service over a network — must remain open
+under the same license. For other terms, contact the developer.

@@ -1,0 +1,80 @@
+// İkinci elle yazılmış değerlendirme seti. EĞİTİMDE ASLA KULLANILMAZ. 1 Aralık 2026'da, yeni şablon aileleri yazılmadan ÖNCE yazıldı. "yazan": kim yazdı.
+{"metin": "yirmi üç ile on dokuzu toplayıver", "hedef": {"niyet": "hesap", "islem": "+", "a": 23, "b": 19}, "yazan": "claude"}
+{"metin": "84'ten 27'yi çıkarır mısın", "hedef": {"niyet": "hesap", "islem": "-", "a": 84, "b": 27}, "yazan": "claude"}
+{"metin": "6 kere 7 kaç ediyor", "hedef": {"niyet": "hesap", "islem": "*", "a": 6, "b": 7}, "yazan": "claude"}
+{"metin": "144'ü 12'ye bölünce ne çıkıyor", "hedef": {"niyet": "hesap", "islem": "/", "a": 144, "b": 12}, "yazan": "claude"}
+{"metin": "beşin küpü kaç", "hedef": {"niyet": "hesap", "islem": "^", "a": 5, "b": 3}, "yazan": "claude"}
+{"metin": "3'ün 4. kuvveti ne", "hedef": {"niyet": "hesap", "islem": "^", "a": 3, "b": 4}, "yazan": "claude"}
+{"metin": "9'un karesini söyler misin", "hedef": {"niyet": "hesap", "islem": "^", "a": 9, "b": 2}, "yazan": "claude"}
+{"metin": "56 ile 44'ün toplamını bul", "hedef": {"niyet": "hesap", "islem": "+", "a": 56, "b": 44}, "yazan": "claude"}
+{"metin": "250'den 75 eksilt", "hedef": {"niyet": "hesap", "islem": "-", "a": 250, "b": 75}, "yazan": "claude"}
+{"metin": "1000'i 4 eşit parçaya böl", "hedef": {"niyet": "hesap", "islem": "/", "a": 1000, "b": 4}, "yazan": "claude"}
+{"metin": "iki yüz elliyle dördü çarp", "hedef": {"niyet": "hesap", "islem": "*", "a": 250, "b": 4}, "yazan": "claude"}
+{"metin": "17 ve 26'yı toplasana", "hedef": {"niyet": "hesap", "islem": "+", "a": 17, "b": 26}, "yazan": "claude"}
+{"metin": "şunları çarp: 15 ve 6", "hedef": {"niyet": "hesap", "islem": "*", "a": 15, "b": 6}, "yazan": "claude"}
+{"metin": "48 bölü 6 kaç yapıyor acaba", "hedef": {"niyet": "hesap", "islem": "/", "a": 48, "b": 6}, "yazan": "claude"}
+{"metin": "otuz beşe on beş eklesene", "hedef": {"niyet": "hesap", "islem": "+", "a": 35, "b": 15}, "yazan": "claude"}
+{"metin": "önce 10'dan 4'ü çıkar, sonra 3 ile çarp", "hedef": {"niyet": "hesap", "ifade": "(10-4)*3"}, "yazan": "claude"}
+{"metin": "2 ile 5'i topla, çıkan sonucu 4'e böl", "hedef": {"niyet": "hesap", "ifade": "(2+5)/4"}, "yazan": "claude"}
+{"metin": "6 ile 7'yi çarpıp 8 ekle", "hedef": {"niyet": "hesap", "ifade": "6*7+8"}, "yazan": "claude"}
+{"metin": "20'yi 5'e böl ve sonuca 3 ekle", "hedef": {"niyet": "hesap", "ifade": "20/5+3"}, "yazan": "claude"}
+{"metin": "9 ile 1'in toplamını 2 ile çarp", "hedef": {"niyet": "hesap", "ifade": "(9+1)*2"}, "yazan": "claude"}
+{"metin": "on beşten beşi çıkar sonra ikiye böl", "hedef": {"niyet": "hesap", "ifade": "(15-5)/2"}, "yazan": "claude"}
+{"metin": "bunun yarısı ne", "hedef": {"niyet": "hesap", "islem": "/", "a": "onceki", "b": 2}, "yazan": "claude"}
+{"metin": "peki bunun üç katı?", "hedef": {"niyet": "hesap", "islem": "*", "a": "onceki", "b": 3}, "yazan": "claude"}
+{"metin": "sonucun iki katı kaç", "hedef": {"niyet": "hesap", "islem": "*", "a": "onceki", "b": 2}, "yazan": "claude"}
+{"metin": "bunun küpü", "hedef": {"niyet": "hesap", "islem": "^", "a": "onceki", "b": 3}, "yazan": "claude"}
+{"metin": "çıkan sayıdan 7 çıkar", "hedef": {"niyet": "hesap", "islem": "-", "a": "onceki", "b": 7}, "yazan": "claude"}
+{"metin": "buna 15 ekler misin", "hedef": {"niyet": "hesap", "islem": "+", "a": "onceki", "b": 15}, "yazan": "claude"}
+{"metin": "o sayıyı 4'e böl", "hedef": {"niyet": "hesap", "islem": "/", "a": "onceki", "b": 4}, "yazan": "claude"}
+{"metin": "8 çarpı 9 72 eder, değil mi?", "hedef": {"niyet": "guven", "soru": {"niyet": "hesap", "islem": "*", "a": 8, "b": 9}}, "yazan": "claude"}
+{"metin": "15 artı 27 42 mi ediyor", "hedef": {"niyet": "guven", "soru": {"niyet": "hesap", "islem": "+", "a": 15, "b": 27}}, "yazan": "claude"}
+{"metin": "100 bölü 4 25 oluyor değil mi", "hedef": {"niyet": "guven", "soru": {"niyet": "hesap", "islem": "/", "a": 100, "b": 4}}, "yazan": "claude"}
+{"metin": "bundan ne kadar eminsin", "hedef": {"niyet": "guven"}, "yazan": "claude"}
+{"metin": "bu sonuca gerçekten güvenebilir miyim", "hedef": {"niyet": "guven"}, "yazan": "claude"}
+{"metin": "bunu nasıl bulduğunu anlatır mısın", "hedef": {"niyet": "aciklama"}, "yazan": "claude"}
+{"metin": "adımlarını göster", "hedef": {"niyet": "aciklama"}, "yazan": "claude"}
+{"metin": "neden böyle oldu", "hedef": {"niyet": "aciklama"}, "yazan": "claude"}
+{"metin": "12 çarpı 13'ü nasıl hesaplarsın, anlat", "hedef": {"niyet": "aciklama", "soru": {"niyet": "hesap", "islem": "*", "a": 12, "b": 13}}, "yazan": "claude"}
+{"metin": "11 çarpı 11 121 eder", "hedef": {"niyet": "iddia", "islem": "*", "a": 11, "b": 11, "deger": 121}, "yazan": "claude"}
+{"metin": "şunu bil: 7 artı 5 = 12", "hedef": {"niyet": "iddia", "islem": "+", "a": 7, "b": 5, "deger": 12}, "yazan": "claude"}
+{"metin": "20 # 4 = 6", "hedef": {"niyet": "iddia", "islem": "#", "a": 20, "b": 4, "deger": 6}, "yazan": "claude"}
+{"metin": "9 eksi 3 6 eder", "hedef": {"niyet": "iddia", "islem": "-", "a": 9, "b": 3, "deger": 6}, "yazan": "claude"}
+{"metin": "yok öyle değil, 132 olacak", "hedef": {"niyet": "duzeltme", "deger": 132}, "yazan": "claude"}
+{"metin": "hatalı, cevap 64", "hedef": {"niyet": "duzeltme", "deger": 64}, "yazan": "claude"}
+{"metin": "olmamış, doğru cevap 1000", "hedef": {"niyet": "duzeltme", "deger": 1000}, "yazan": "claude"}
+{"metin": "yanlış söyledin", "hedef": {"niyet": "duzeltme"}, "yazan": "claude"}
+{"metin": "evet aynen öyle", "hedef": {"niyet": "onay"}, "yazan": "claude"}
+{"metin": "doğru cevap, aferin", "hedef": {"niyet": "onay"}, "yazan": "claude"}
+{"metin": "bunu sana kim söyledi", "hedef": {"niyet": "koken"}, "yazan": "claude"}
+{"metin": "bu bilgiyi nereden aldın", "hedef": {"niyet": "koken"}, "yazan": "claude"}
+{"metin": "neler yapabildiğini söyler misin", "hedef": {"niyet": "yetenek"}, "yazan": "claude"}
+{"metin": "bana nasıl yardımcı olabilirsin", "hedef": {"niyet": "yetenek"}, "yazan": "claude"}
+{"metin": "sen kimsin ya", "hedef": {"niyet": "kimsin"}, "yazan": "claude"}
+{"metin": "selam dal", "hedef": {"niyet": "selam"}, "yazan": "claude"}
+{"metin": "merhabalar", "hedef": {"niyet": "selam"}, "yazan": "claude"}
+{"metin": "eline sağlık", "hedef": {"niyet": "tesekkur"}, "yazan": "claude"}
+{"metin": "teşekkürler, çok işime yaradı", "hedef": {"niyet": "tesekkur"}, "yazan": "claude"}
+{"metin": "şimdilik hoşça kal", "hedef": {"niyet": "veda"}, "yazan": "claude"}
+{"metin": "görüşmek üzere", "hedef": {"niyet": "veda"}, "yazan": "claude"}
+{"metin": "artık hesap yapmadan sadece bildiklerinle cevap ver", "hedef": {"niyet": "kip", "hesap": false}, "yazan": "claude"}
+{"metin": "tamam, hesaplamaya geri dönebilirsin", "hedef": {"niyet": "kip", "hesap": true}, "yazan": "claude"}
+{"metin": "çarpmayı kendin bulmaya çalış", "hedef": {"niyet": "icat"}, "yazan": "claude"}
+{"metin": "bölmenin yöntemini sen keşfet", "hedef": {"niyet": "icat"}, "yazan": "claude"}
+{"metin": "bunlardan genel bir kural çıkarabilir misin", "hedef": {"niyet": "genelle"}, "yazan": "claude"}
+{"metin": "az önce öğrettiğimi unut", "hedef": {"niyet": "unut"}, "yazan": "claude"}
+{"metin": "yarın saat 9'da beni uyandır", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "2022 dünya kupasını kim kazandı", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "3 kişilik bir masa ayırt", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "evde 2 kedim var", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "bu ayki faturam 450 lira geldi", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "100 metreyi kaç saniyede koşarım", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "otobüs 15 dakika gecikti", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "bana 5 film öner", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "kardeşim 12 yaşında", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "şarkı söyler misin", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "canım sıkılıyor", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "pizza mı yesem hamburger mi", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "ankara'dan istanbul'a kaç saat sürer", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "1 kilo domates ne kadar", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "4 kişiye 3 pizza nasıl paylaştırılır", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}

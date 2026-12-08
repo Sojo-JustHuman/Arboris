@@ -1,0 +1,16 @@
+[package]
+name = "dal-kod-py"
+version = "0.1.0"
+edition = "2021"
+description = "dal-kod için Python köprüsü (PyO3)"
+license = "UNLICENSED"
+publish = false
+
+[lib]
+name = "dal_kod_rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+dal-kod = { path = "../dal-kod" }
+pyo3 = { version = "0.25", features = ["extension-module"] }
+serde_json = "1"

@@ -1,0 +1,119 @@
+// Elle yazılmış değerlendirme cümleleri. EĞİTİMDE ASLA KULLANILMAZ. "yazan": kim yazdı.
+{"metin": "12 artı 7 kaç", "hedef": {"niyet": "hesap", "islem": "+", "a": 12, "b": 7}, "yazan": "claude"}
+{"metin": "12+7=?", "hedef": {"niyet": "hesap", "islem": "+", "a": 12, "b": 7}, "yazan": "claude"}
+{"metin": "on iki ile yediyi toplar mısın", "hedef": {"niyet": "hesap", "islem": "+", "a": 12, "b": 7}, "yazan": "claude"}
+{"metin": "şu ikisini toplasana: 45 ve 38", "hedef": {"niyet": "hesap", "islem": "+", "a": 45, "b": 38}, "yazan": "claude"}
+{"metin": "45'e 38 eklersen kaç olur", "hedef": {"niyet": "hesap", "islem": "+", "a": 45, "b": 38}, "yazan": "claude"}
+{"metin": "yüz yirmi üç artı dört yüz elli altı", "hedef": {"niyet": "hesap", "islem": "+", "a": 123, "b": 456}, "yazan": "claude"}
+{"metin": "1250 + 3750 ne eder", "hedef": {"niyet": "hesap", "islem": "+", "a": 1250, "b": 3750}, "yazan": "claude"}
+{"metin": "sekiz yüz ile iki yüzün toplamı", "hedef": {"niyet": "hesap", "islem": "+", "a": 800, "b": 200}, "yazan": "claude"}
+{"metin": "1000 eksi 1", "hedef": {"niyet": "hesap", "islem": "-", "a": 1000, "b": 1}, "yazan": "claude"}
+{"metin": "binden bir çıkarsan kaç kalır", "hedef": {"niyet": "hesap", "islem": "-", "a": 1000, "b": 1}, "yazan": "claude"}
+{"metin": "50'den 17 çıkar", "hedef": {"niyet": "hesap", "islem": "-", "a": 50, "b": 17}, "yazan": "claude"}
+{"metin": "17'yi 50'den çıkar", "hedef": {"niyet": "hesap", "islem": "-", "a": 50, "b": 17}, "yazan": "claude"}
+{"metin": "500 ile 120'nin farkı nedir", "hedef": {"niyet": "hesap", "islem": "-", "a": 500, "b": 120}, "yazan": "claude"}
+{"metin": "9000 - 1 kac", "hedef": {"niyet": "hesap", "islem": "-", "a": 9000, "b": 1}, "yazan": "claude"}
+{"metin": "seksen eksi yirmi beş", "hedef": {"niyet": "hesap", "islem": "-", "a": 80, "b": 25}, "yazan": "claude"}
+{"metin": "7 çarpı 8 kaç", "hedef": {"niyet": "hesap", "islem": "*", "a": 7, "b": 8}, "yazan": "claude"}
+{"metin": "yedi kere sekiz", "hedef": {"niyet": "hesap", "islem": "*", "a": 7, "b": 8}, "yazan": "claude"}
+{"metin": "7x8", "hedef": {"niyet": "hesap", "islem": "*", "a": 7, "b": 8}, "yazan": "claude"}
+{"metin": "7*8 kaç eder", "hedef": {"niyet": "hesap", "islem": "*", "a": 7, "b": 8}, "yazan": "claude"}
+{"metin": "12 ile 12'yi çarp", "hedef": {"niyet": "hesap", "islem": "*", "a": 12, "b": 12}, "yazan": "claude"}
+{"metin": "15'i 4 ile çarpar mısın", "hedef": {"niyet": "hesap", "islem": "*", "a": 15, "b": 4}, "yazan": "claude"}
+{"metin": "25 ile 4'ün çarpımı", "hedef": {"niyet": "hesap", "islem": "*", "a": 25, "b": 4}, "yazan": "claude"}
+{"metin": "bin kere bin", "hedef": {"niyet": "hesap", "islem": "*", "a": 1000, "b": 1000}, "yazan": "claude"}
+{"metin": "123456 çarpı 789", "hedef": {"niyet": "hesap", "islem": "*", "a": 123456, "b": 789}, "yazan": "claude"}
+{"metin": "48 bölü 6", "hedef": {"niyet": "hesap", "islem": "/", "a": 48, "b": 6}, "yazan": "claude"}
+{"metin": "48'i 6'ya böl", "hedef": {"niyet": "hesap", "islem": "/", "a": 48, "b": 6}, "yazan": "claude"}
+{"metin": "100'ü 8'e bölersen ne çıkar", "hedef": {"niyet": "hesap", "islem": "/", "a": 100, "b": 8}, "yazan": "claude"}
+{"metin": "72 / 9", "hedef": {"niyet": "hesap", "islem": "/", "a": 72, "b": 9}, "yazan": "claude"}
+{"metin": "dokuz yüzün otuza bölümü", "hedef": {"niyet": "hesap", "islem": "/", "a": 900, "b": 30}, "yazan": "claude"}
+{"metin": "1 bölü 3 kaç", "hedef": {"niyet": "hesap", "islem": "/", "a": 1, "b": 3}, "yazan": "claude"}
+{"metin": "2 üzeri 10", "hedef": {"niyet": "hesap", "islem": "^", "a": 2, "b": 10}, "yazan": "claude"}
+{"metin": "2'nin 10. kuvveti", "hedef": {"niyet": "hesap", "islem": "^", "a": 2, "b": 10}, "yazan": "claude"}
+{"metin": "9'un karesi", "hedef": {"niyet": "hesap", "islem": "^", "a": 9, "b": 2}, "yazan": "claude"}
+{"metin": "on beşin karesi kaç", "hedef": {"niyet": "hesap", "islem": "^", "a": 15, "b": 2}, "yazan": "claude"}
+{"metin": "üçün küpü", "hedef": {"niyet": "hesap", "islem": "^", "a": 3, "b": 3}, "yazan": "claude"}
+{"metin": "3^4", "hedef": {"niyet": "hesap", "islem": "^", "a": 3, "b": 4}, "yazan": "claude"}
+{"metin": "uc yuz artı iki yuz", "hedef": {"niyet": "hesap", "islem": "+", "a": 300, "b": 200}, "yazan": "claude"}
+{"metin": "dort carpi bes", "hedef": {"niyet": "hesap", "islem": "*", "a": 4, "b": 5}, "yazan": "claude"}
+{"metin": "Yirmi Beş Bölü Beş", "hedef": {"niyet": "hesap", "islem": "/", "a": 25, "b": 5}, "yazan": "claude"}
+{"metin": "onbeş artı onbeş", "hedef": {"niyet": "hesap", "islem": "+", "a": 15, "b": 15}, "yazan": "claude"}
+{"metin": "1.000.000 bölü 1.000", "hedef": {"niyet": "hesap", "islem": "/", "a": 1000000, "b": 1000}, "yazan": "claude"}
+{"metin": "3,5 artı 1,5", "hedef": {"niyet": "hesap", "islem": "+", "a": 3.5, "b": 1.5}, "yazan": "claude"}
+{"metin": "12 arti 7", "hedef": {"niyet": "hesap", "islem": "+", "a": 12, "b": 7}, "yazan": "claude"}
+{"metin": "12artı7", "hedef": {"niyet": "hesap", "islem": "+", "a": 12, "b": 7}, "yazan": "claude"}
+{"metin": "12 artı7", "hedef": {"niyet": "hesap", "islem": "+", "a": 12, "b": 7}, "yazan": "claude"}
+{"metin": "12 artı 7 kaçç", "hedef": {"niyet": "hesap", "islem": "+", "a": 12, "b": 7}, "yazan": "claude"}
+{"metin": "3 + 4 * 5", "hedef": {"niyet": "hesap", "ifade": "3+4*5"}, "yazan": "claude"}
+{"metin": "(3+4)*5", "hedef": {"niyet": "hesap", "ifade": "(3+4)*5"}, "yazan": "claude"}
+{"metin": "üç artı dört çarpı beş", "hedef": {"niyet": "hesap", "ifade": "3+4*5"}, "yazan": "claude"}
+{"metin": "2 artı 3 artı 4", "hedef": {"niyet": "hesap", "ifade": "2+3+4"}, "yazan": "claude"}
+{"metin": "10 - 2 - 3", "hedef": {"niyet": "hesap", "ifade": "10-2-3"}, "yazan": "claude"}
+{"metin": "önce 3 ile 4'ü topla sonra 5 ile çarp", "hedef": {"niyet": "hesap", "ifade": "(3+4)*5"}, "yazan": "claude"}
+{"metin": "bunu 3 ile çarp", "hedef": {"niyet": "hesap", "islem": "*", "a": "onceki", "b": 3}, "yazan": "claude"}
+{"metin": "sonuca 10 ekle", "hedef": {"niyet": "hesap", "islem": "+", "a": "onceki", "b": 10}, "yazan": "claude"}
+{"metin": "bundan 5 çıkar", "hedef": {"niyet": "hesap", "islem": "-", "a": "onceki", "b": 5}, "yazan": "claude"}
+{"metin": "bunu ikiye böl", "hedef": {"niyet": "hesap", "islem": "/", "a": "onceki", "b": 2}, "yazan": "claude"}
+{"metin": "bunun karesi ne", "hedef": {"niyet": "hesap", "islem": "^", "a": "onceki", "b": 2}, "yazan": "claude"}
+{"metin": "bulduğun sayıyı 2 ile çarp", "hedef": {"niyet": "hesap", "islem": "*", "a": "onceki", "b": 2}, "yazan": "claude"}
+{"metin": "peki bunun yarısı?", "hedef": {"niyet": "hesap", "islem": "/", "a": "onceki", "b": 2}, "yazan": "claude"}
+{"metin": "nasıl buldun", "hedef": {"niyet": "aciklama"}, "yazan": "claude"}
+{"metin": "bunu nasıl hesapladın?", "hedef": {"niyet": "aciklama"}, "yazan": "claude"}
+{"metin": "neden 56?", "hedef": {"niyet": "aciklama"}, "yazan": "claude"}
+{"metin": "adım adım göster", "hedef": {"niyet": "aciklama"}, "yazan": "claude"}
+{"metin": "emin misin", "hedef": {"niyet": "guven"}, "yazan": "claude"}
+{"metin": "bundan ne kadar eminsin", "hedef": {"niyet": "guven"}, "yazan": "claude"}
+{"metin": "doğru mu bu?", "hedef": {"niyet": "guven"}, "yazan": "claude"}
+{"metin": "nereden biliyorsun bunu", "hedef": {"niyet": "koken"}, "yazan": "claude"}
+{"metin": "bunu sana kim öğretti", "hedef": {"niyet": "koken"}, "yazan": "claude"}
+{"metin": "yanlış, 56 olmalı", "hedef": {"niyet": "duzeltme", "deger": 56}, "yazan": "claude"}
+{"metin": "hayır doğrusu 56", "hedef": {"niyet": "duzeltme", "deger": 56}, "yazan": "claude"}
+{"metin": "bence yanlış hesapladın", "hedef": {"niyet": "duzeltme"}, "yazan": "claude"}
+{"metin": "yanlış", "hedef": {"niyet": "duzeltme"}, "yazan": "claude"}
+{"metin": "olmadı, 546 olacaktı", "hedef": {"niyet": "duzeltme", "deger": 546}, "yazan": "claude"}
+{"metin": "evet", "hedef": {"niyet": "onay"}, "yazan": "claude"}
+{"metin": "evet doğru", "hedef": {"niyet": "onay"}, "yazan": "claude"}
+{"metin": "aynen öyle", "hedef": {"niyet": "onay"}, "yazan": "claude"}
+{"metin": "doğru bildin", "hedef": {"niyet": "onay"}, "yazan": "claude"}
+{"metin": "3 # 4 = 15", "hedef": {"niyet": "iddia", "islem": "#", "a": 3, "b": 4, "deger": 15}, "yazan": "claude"}
+{"metin": "2 # 5 12 eder", "hedef": {"niyet": "iddia", "islem": "#", "a": 2, "b": 5, "deger": 12}, "yazan": "claude"}
+{"metin": "7 çarpı 8 = 57", "hedef": {"niyet": "iddia", "islem": "*", "a": 7, "b": 8, "deger": 57}, "yazan": "claude"}
+{"metin": "7 çarpı 8 57 eder değil mi", "hedef": {"niyet": "guven", "soru": {"niyet": "hesap", "islem": "*", "a": 7, "b": 8}}, "yazan": "claude"}
+{"metin": "5 @ 6 kaç", "hedef": {"niyet": "hesap", "islem": "@", "a": 5, "b": 6}, "yazan": "claude"}
+{"metin": "bundan bir kural çıkar", "hedef": {"niyet": "genelle"}, "yazan": "claude"}
+{"metin": "hesap yapmadan cevapla", "hedef": {"niyet": "kip", "hesap": false}, "yazan": "claude"}
+{"metin": "sadece bildiklerinle cevap ver", "hedef": {"niyet": "kip", "hesap": false}, "yazan": "claude"}
+{"metin": "artık hesaplayabilirsin", "hedef": {"niyet": "kip", "hesap": true}, "yazan": "claude"}
+{"metin": "hesap yapmadan söyle: 98765 çarpı 4321", "hedef": {"niyet": "kip", "hesap": false, "soru": {"niyet": "hesap", "islem": "*", "a": 98765, "b": 4321}}, "yazan": "claude"}
+{"metin": "kendi yöntemini bul", "hedef": {"niyet": "icat"}, "yazan": "claude"}
+{"metin": "toplamayı kendin keşfet", "hedef": {"niyet": "icat"}, "yazan": "claude"}
+{"metin": "bunu unut", "hedef": {"niyet": "unut"}, "yazan": "claude"}
+{"metin": "merhaba", "hedef": {"niyet": "selam"}, "yazan": "claude"}
+{"metin": "selam nasılsın", "hedef": {"niyet": "selam"}, "yazan": "claude"}
+{"metin": "teşekkürler", "hedef": {"niyet": "tesekkur"}, "yazan": "claude"}
+{"metin": "sağol", "hedef": {"niyet": "tesekkur"}, "yazan": "claude"}
+{"metin": "görüşürüz", "hedef": {"niyet": "veda"}, "yazan": "claude"}
+{"metin": "kimsin sen", "hedef": {"niyet": "kimsin"}, "yazan": "claude"}
+{"metin": "ne yapabiliyorsun", "hedef": {"niyet": "yetenek"}, "yazan": "claude"}
+{"metin": "sana neler sorabilirim", "hedef": {"niyet": "yetenek"}, "yazan": "claude"}
+{"metin": "bugün hava nasıl", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "5 elma ile 3 armut", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "12 tane yedili grupta kaç kişi var", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "ahmet'in 5 kalemi var, 2'sini verdi, kaç kaldı", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "saat 3'te buluşalım mı", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "ben 30 yaşındayım", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "bu telefon 15000 lira", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "karekök 16", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "16'nın karekökü kaç", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "istanbul'un nüfusu kaç", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "2023'te ne oldu", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "bana bir şiir yaz", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "10 numaralı odaya git", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "en sevdiğin sayı kaç", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "pi sayısı kaç", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "10 5", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "3 ve 4", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "yüzde 20 indirim ne kadar eder 500 liraya", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "100 dolar kaç lira", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}
+{"metin": "1 kilo kaç gram", "hedef": {"niyet": "bilinmiyor"}, "yazan": "claude"}

@@ -1,0 +1,36 @@
+name: Katkı paketi / Contribution package
+description: Arboris'e öğrettiklerini paylaş. / Share what you taught your Arboris.
+title: "Katkı: "
+labels: ["katki"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Teşekkürler! Arboris'teki **Dallar → Katkı → Gönder** bölümünde oluşturduğun
+        `arboris-katki-….txt` dosyasını aşağıdaki kutuya sürükleyip bırak.
+
+        Paket yalnızca senin seçtiklerini içerir; konuşmaların ve belgelerin pakete girmez.
+        Paketteki bilgiler CC0 1.0 ile kamu malı olarak paylaşılır.
+
+        *English:* In Arboris, open **Dallar → Katkı → Gönder**, create the `arboris-katki-….txt`
+        package and drop it below. It contains only what you selected (never conversations or documents)
+        and is shared under CC0 1.0.
+  - type: textarea
+    id: paket
+    attributes:
+      label: Katkı paketi / Package
+      description: Dosyayı buraya sürükle bırak. / Drag and drop the file here.
+    validations:
+      required: true
+  - type: textarea
+    id: not
+    attributes:
+      label: Not (isteğe bağlı) / Note (optional)
+      description: Ne öğrettin, nerede zorlandın? / What did you teach, where did it struggle?
+  - type: checkboxes
+    id: onay
+    attributes:
+      label: Onay / Consent
+      options:
+        - label: Bu paketteki bilgileri ben öğrettim ya da yazdım; başka bir yapay zekânın ürettiği metin içermez ve CC0 1.0 ile paylaşıyorum. / I taught or wrote this myself; it contains no AI-generated text, and I share it under CC0 1.0.
+          required: true

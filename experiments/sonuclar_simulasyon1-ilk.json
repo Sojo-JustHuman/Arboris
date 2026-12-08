@@ -1,0 +1,7258 @@
+{
+ "ozet": {
+  "h1": true,
+  "h2": false,
+  "h3": true,
+  "egri": [
+   [
+    1,
+    913.6,
+    913.6
+   ],
+   [
+    2,
+    1123.75,
+    1054.15
+   ],
+   [
+    3,
+    338.15,
+    822.35
+   ],
+   [
+    4,
+    381.7,
+    1269.25
+   ],
+   [
+    5,
+    223.25,
+    645.65
+   ],
+   [
+    6,
+    413.75,
+    1105.25
+   ],
+   [
+    7,
+    40.9,
+    840.9
+   ],
+   [
+    8,
+    43,
+    933.3
+   ],
+   [
+    9,
+    44.6,
+    1052.6
+   ]
+  ],
+  "h1_oran": 0.33781535453715633,
+  "h2_oran": 1.1923892197436157
+ },
+ "olcumler": [
+  {
+   "sira": 0,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.00571202200001153,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 0,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 80,
+   "dogrulayici": 92,
+   "saniye": 0.018318817000022136,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 0,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 3337,
+   "dogrulayici": 138,
+   "saniye": 0.09369426000000658,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 0,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 39,
+   "dogrulayici": 92,
+   "saniye": 0.008433874999980162,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 0,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.012278954999999314,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 0,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 58,
+   "dogrulayici": 132,
+   "saniye": 0.13820130999999947,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 0,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 58,
+   "dogrulayici": 132,
+   "saniye": 0.05260811900001272,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 0,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.018093025000041507,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 0,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.0030193779999763137,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 0,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.005049221000035686,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 0,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.018178915000021334,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 0,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1952,
+   "dogrulayici": 138,
+   "saniye": 0.07385586800000965,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 0,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.009130639999966661,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 0,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.011983342999997149,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 0,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1879,
+   "dogrulayici": 138,
+   "saniye": 0.12504492800002254,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 0,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1879,
+   "dogrulayici": 138,
+   "saniye": 0.06994374900000366,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 0,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.014617951999980505,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 0,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0022376469999585424,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 1,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.016923340999994707,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 1,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 26,
+   "dogrulayici": 92,
+   "saniye": 0.0023142790000179048,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 1,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 28,
+   "dogrulayici": 92,
+   "saniye": 0.0043940180000277,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 1,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 32,
+   "dogrulayici": 92,
+   "saniye": 0.008151989999987563,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 4
+  },
+  {
+   "sira": 1,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.005115364999994654,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 4
+  },
+  {
+   "sira": 1,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 3766,
+   "dogrulayici": 138,
+   "saniye": 0.04409745500004192,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 1,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.01549390399998174,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 1,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 45,
+   "dogrulayici": 92,
+   "saniye": 0.05400756099999171,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 1,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 65,
+   "dogrulayici": 132,
+   "saniye": 0.10763940600003252,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 1,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.017391290000034587,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 1,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0032663260000163064,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 1,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.005265146999988701,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 1,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.014344332999996823,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 1,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.011700636000000486,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 1,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1950,
+   "dogrulayici": 138,
+   "saniye": 0.040856555000004846,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 1,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.015855751000003693,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 1,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1869,
+   "dogrulayici": 98,
+   "saniye": 0.0635786459999963,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 1,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1677,
+   "dogrulayici": 138,
+   "saniye": 0.12995715599998903,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 2,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.008155592999969485,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 2,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 26,
+   "dogrulayici": 92,
+   "saniye": 0.0027911770000059732,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 2,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 32,
+   "dogrulayici": 92,
+   "saniye": 0.007797947000028671,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 4
+  },
+  {
+   "sira": 2,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.015262402000018938,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 4
+  },
+  {
+   "sira": 2,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 30,
+   "dogrulayici": 92,
+   "saniye": 0.005202268000005006,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 4
+  },
+  {
+   "sira": 2,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 3768,
+   "dogrulayici": 138,
+   "saniye": 0.15002165199996398,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 2,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.015241231999993943,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 2,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 45,
+   "dogrulayici": 92,
+   "saniye": 0.07356822100001636,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 2,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 47,
+   "dogrulayici": 92,
+   "saniye": 0.024921110000036606,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 2,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.009281228000020292,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 2,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0025703000000021348,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 2,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.015771568999980445,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 2,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.018924708000042756,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 2,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004310793999991347,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 2,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1952,
+   "dogrulayici": 138,
+   "saniye": 0.13438274900005354,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 2,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.015058027999998558,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 2,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1635,
+   "dogrulayici": 98,
+   "saniye": 0.07150662699996246,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 2,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.033059127000001354,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 3,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.25068421299999954,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 3,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 33,
+   "dogrulayici": 92,
+   "saniye": 0.017118544999959795,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 3,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.002555514000050607,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 3,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.03304970900001081,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 3,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.028335874999982025,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 3,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.016537395000000288,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 3,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.006221393000032549,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 3,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 57,
+   "dogrulayici": 132,
+   "saniye": 0.15329576800002087,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 3,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.007619648000002144,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 3,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.24274960700000747,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 3,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.017542283000011594,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 3,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.002448432999983652,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 3,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1870,
+   "dogrulayici": 98,
+   "saniye": 0.03380987599996388,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 3,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.015207506999956877,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 3,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.010804615999973066,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 3,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004464686999995138,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 3,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1847,
+   "dogrulayici": 138,
+   "saniye": 0.12538435499999423,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 3,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.009384869000029994,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 4,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1869,
+   "dogrulayici": 98,
+   "saniye": 0.1122608180000384,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 4,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 33,
+   "dogrulayici": 92,
+   "saniye": 0.12363691400003063,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 4
+  },
+  {
+   "sira": 4,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 32,
+   "dogrulayici": 92,
+   "saniye": 0.004361410000001342,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 4,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.005421447000003354,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 4,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.015970894000020053,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 4,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.018180636000010963,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 4,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.056741204999980255,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 4,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.010086209999997209,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 4,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.007655583000030219,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 4,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1869,
+   "dogrulayici": 98,
+   "saniye": 0.08028612800001156,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 4,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1910,
+   "dogrulayici": 98,
+   "saniye": 0.127570363000018,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 4,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.003456464999999298,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 4,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004322342999955708,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 4,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.014929445000007036,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 4,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.017469786999981807,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 4,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1941,
+   "dogrulayici": 98,
+   "saniye": 0.26992461499997944,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 4,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.010218112000018209,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 4,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.008662509999965096,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 5,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1839,
+   "dogrulayici": 98,
+   "saniye": 0.12271047100000487,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 5,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 33,
+   "dogrulayici": 92,
+   "saniye": 0.007316252999999051,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 5,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.05433198100001846,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 5,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.023039884000013444,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 5,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.01555148500000314,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 5,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.004873771000006855,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 5,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.0025027929999623666,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 5,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.018269072999999025,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 5,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.010005858999988959,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 5,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1839,
+   "dogrulayici": 98,
+   "saniye": 0.12090837199997395,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 5,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.008890604000043822,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 5,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1941,
+   "dogrulayici": 98,
+   "saniye": 0.06938010099997882,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 5,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.03470722800000203,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 5,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.014805429999967146,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 5,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004351720000045134,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 5,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.002257582000027014,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 5,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.017413040000008095,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 5,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.010512717999972665,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 6,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.017275863999998364,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 6,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 26,
+   "dogrulayici": 92,
+   "saniye": 0.014967545999979848,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 6,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 32,
+   "dogrulayici": 92,
+   "saniye": 0.005002646999969329,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 4
+  },
+  {
+   "sira": 6,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.007970783000018855,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 4
+  },
+  {
+   "sira": 6,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 3716,
+   "dogrulayici": 98,
+   "saniye": 0.03644243200000119,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 6,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 45,
+   "dogrulayici": 92,
+   "saniye": 0.12581822999999304,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 6,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.002694603999998435,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 6,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.004721566000000621,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 6,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 47,
+   "dogrulayici": 92,
+   "saniye": 0.07014007800000854,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 6,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.017427272000020366,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 6,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.01490615299996989,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 6,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.007100567999998475,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 6,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.010227752999981021,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 6,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.03324891500000149,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 6,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1668,
+   "dogrulayici": 98,
+   "saniye": 0.4276897740000436,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 6,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.002360235000026023,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 6,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004368985000041903,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 6,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1866,
+   "dogrulayici": 98,
+   "saniye": 0.07999740700000757,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 7,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1849,
+   "dogrulayici": 138,
+   "saniye": 0.09035314599998401,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 7,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 30,
+   "dogrulayici": 92,
+   "saniye": 0.00271211800003357,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 7,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.004527838999990763,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 7,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 39,
+   "dogrulayici": 92,
+   "saniye": 0.010233085999971081,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 7,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.020492751999995562,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 7,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.015243611000016699,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 7,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.007358686000031867,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 7,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.10939275399999815,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 7,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.017464662000008957,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 7,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1849,
+   "dogrulayici": 138,
+   "saniye": 0.0922850599999947,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 7,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.002469808999990164,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 7,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004399527999964903,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 7,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.010267313999975158,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 7,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1942,
+   "dogrulayici": 98,
+   "saniye": 0.23222512400002415,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 7,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.015085840000040207,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 7,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.0070564189999799964,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 7,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1665,
+   "dogrulayici": 98,
+   "saniye": 0.12269462799997655,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 7,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.017668039000000135,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 8,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.01044885700002851,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 8,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 2802,
+   "dogrulayici": 138,
+   "saniye": 0.13267773799998395,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 8,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.0026157639999837556,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 8,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.02282206600000336,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 8,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.004729547000010825,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 8,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.09523897700000816,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 8,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.01674367800001164,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 8,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.027498371999968185,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 8,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.009226861000001918,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 8,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.01594413599997324,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 8,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1881,
+   "dogrulayici": 138,
+   "saniye": 0.15329187800000454,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 8,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0024352369999860457,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 8,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1942,
+   "dogrulayici": 98,
+   "saniye": 0.046975875999976324,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 8,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004608017999998992,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 8,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1941,
+   "dogrulayici": 98,
+   "saniye": 0.1055950129999701,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 8,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.015090799000006427,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 8,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.018026155000029576,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 8,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.007609634999994341,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 9,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.007042061999982252,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 9,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 26,
+   "dogrulayici": 92,
+   "saniye": 0.002994810000018333,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 9,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 32,
+   "dogrulayici": 92,
+   "saniye": 0.008095227000012528,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 4
+  },
+  {
+   "sira": 9,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 3638,
+   "dogrulayici": 98,
+   "saniye": 0.04093287800003509,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 9,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.015190421999989212,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 9,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 45,
+   "dogrulayici": 92,
+   "saniye": 0.05635054999999056,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 9,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 47,
+   "dogrulayici": 92,
+   "saniye": 0.14312663399999792,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 9,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 45,
+   "dogrulayici": 92,
+   "saniye": 0.015441030999966188,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 9,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.0048073400000134825,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 9,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.007242074000032517,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 9,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.002208846000030462,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 9,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.009941917999981342,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 9,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.036157306000006884,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 9,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.014590920999978607,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 9,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1665,
+   "dogrulayici": 98,
+   "saniye": 0.0638983749999511,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 9,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1870,
+   "dogrulayici": 98,
+   "saniye": 0.13740477999999712,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 9,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.02207299500003046,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 9,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.006462877999979355,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 10,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.023250759999996262,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 10,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 2747,
+   "dogrulayici": 98,
+   "saniye": 0.14231304800000544,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 10,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.005993895000017346,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 10,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.07500488499999847,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 10,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.018913463999979285,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 10,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.012400621000040246,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 10,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.00813060799998766,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 10,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.003989151000041602,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 10,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.04175981999998157,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 10,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.01741242800000009,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 10,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1838,
+   "dogrulayici": 98,
+   "saniye": 0.12356927199999745,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 10,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0043741619999764225,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 10,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1634,
+   "dogrulayici": 98,
+   "saniye": 0.07399559000003819,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 10,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.014927512000042498,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 10,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.011005576000002293,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 10,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.007012609000014436,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 10,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0022476999999980762,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 10,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1870,
+   "dogrulayici": 98,
+   "saniye": 0.040246937000006255,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 11,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1678,
+   "dogrulayici": 138,
+   "saniye": 0.1620314769999709,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 11,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 30,
+   "dogrulayici": 92,
+   "saniye": 0.003224192999994102,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 11,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 39,
+   "dogrulayici": 92,
+   "saniye": 0.05814980100001321,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 11,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 57,
+   "dogrulayici": 132,
+   "saniye": 0.059707639999999174,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 11,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.018748465999976816,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 11,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.010174264999989191,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 11,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.007524401000011949,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 11,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.015425726000046325,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 11,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.00486013400001184,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 11,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1678,
+   "dogrulayici": 138,
+   "saniye": 0.20818412900001704,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 11,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0023380139999744642,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 11,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.19091958699999623,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 11,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1674,
+   "dogrulayici": 138,
+   "saniye": 0.06257211999997025,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 11,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.017475988000001053,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 11,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.010157623999987209,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 11,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.010717878999969344,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 11,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.01598281799999768,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 11,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004399589999991349,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 12,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0022603499999718224,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 12,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 2705,
+   "dogrulayici": 138,
+   "saniye": 0.23928451699998732,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 12,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 39,
+   "dogrulayici": 92,
+   "saniye": 0.010868595999966146,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 12,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 56,
+   "dogrulayici": 132,
+   "saniye": 0.09956000599999015,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 12,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 56,
+   "dogrulayici": 132,
+   "saniye": 0.18832411500000035,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 12,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.02719008799999756,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 12,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.017605598000045575,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 12,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.009995489999994334,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 12,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.004796193999993648,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 12,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0023266179999836822,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 12,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1881,
+   "dogrulayici": 138,
+   "saniye": 0.2339306830000396,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 12,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.008145402000025115,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 12,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1676,
+   "dogrulayici": 138,
+   "saniye": 0.17134862099999282,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 12,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1878,
+   "dogrulayici": 138,
+   "saniye": 0.1322656500000221,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 12,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.01890330300000187,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 12,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.018248443999993924,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 12,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.013129959999957919,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 12,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.006000776999997015,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 13,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.008875514999999723,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 13,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 2791,
+   "dogrulayici": 98,
+   "saniye": 0.057746899999983725,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 13,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 39,
+   "dogrulayici": 92,
+   "saniye": 0.15964701899997635,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 13,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.005659785999966971,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 13,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 61,
+   "dogrulayici": 132,
+   "saniye": 0.06064906599999631,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 13,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.0028549959999963903,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 13,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.01623968699999523,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 13,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.01616643599999179,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 13,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 43,
+   "dogrulayici": 92,
+   "saniye": 0.008786105000012867,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 13,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.007768984999984241,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 13,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.052478786999984095,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 13,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1910,
+   "dogrulayici": 98,
+   "saniye": 0.20415484299996933,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 13,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.007143790000043282,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 13,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1950,
+   "dogrulayici": 138,
+   "saniye": 0.12054341800001112,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 13,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004085371000030591,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 13,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.031634503000020686,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 13,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.02728703600001836,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 13,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.018221240999992006,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 14,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.014921089999972992,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 14,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 2822,
+   "dogrulayici": 98,
+   "saniye": 0.05773613900004193,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 14,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.004652819999989788,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 14,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 39,
+   "dogrulayici": 92,
+   "saniye": 0.010071078999999372,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 14,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.002503703000002133,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 14,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.017718059999992875,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 14,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.17048363300000346,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 14,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.011685147999969558,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 14,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 56,
+   "dogrulayici": 132,
+   "saniye": 0.09767751900000121,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 14,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.02617873200000531,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 14,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1944,
+   "dogrulayici": 98,
+   "saniye": 0.09151347199997417,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 14,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0071055359999832035,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 14,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.015457874999981414,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 14,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.002322068000012223,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 14,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.018290124000031938,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 14,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1941,
+   "dogrulayici": 98,
+   "saniye": 0.14485543500001086,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 14,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.007445323000013104,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 14,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1848,
+   "dogrulayici": 138,
+   "saniye": 0.07847807299998522,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 15,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.015134474000035425,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 15,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 2851,
+   "dogrulayici": 98,
+   "saniye": 0.13377009000004136,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 15,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 34,
+   "dogrulayici": 92,
+   "saniye": 0.002588436999985788,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 15,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 39,
+   "dogrulayici": 92,
+   "saniye": 0.06748239400002376,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 15,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.004634174999978313,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 15,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.018188746000021183,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 15,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.010810867000031976,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 15,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 56,
+   "dogrulayici": 132,
+   "saniye": 0.05225210700001526,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 15,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.007208468000044377,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 15,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.01564554300000509,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 15,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1941,
+   "dogrulayici": 98,
+   "saniye": 0.13876827799998637,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 15,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.00596485300002314,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 15,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.09272308599997814,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 15,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.00477749499998481,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 15,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.01963386699998182,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 15,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.013103757999999743,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 15,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1880,
+   "dogrulayici": 138,
+   "saniye": 0.2731981660000429,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 15,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.007276316000002225,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 16,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.019230759000038233,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 16,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 2821,
+   "dogrulayici": 98,
+   "saniye": 0.04876987799997323,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 16,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 39,
+   "dogrulayici": 92,
+   "saniye": 0.012278047999984665,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 16,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.10952840200002356,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 16,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.0034136729999545423,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 16,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.15967200799997272,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 16,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.01097153400002071,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 16,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.006857421000006525,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 16,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.027703557999984696,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 16,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.02530134400001316,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 16,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1944,
+   "dogrulayici": 98,
+   "saniye": 0.0660903350000126,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 16,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.015760892999992393,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 16,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1870,
+   "dogrulayici": 98,
+   "saniye": 0.1877686980000135,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 16,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.00355982500002483,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 16,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1941,
+   "dogrulayici": 98,
+   "saniye": 0.191649171999984,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 16,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.011427976999982548,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 16,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.006484931999978016,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 16,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.029385379999951056,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 17,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.011437437000040518,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 17,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 2487,
+   "dogrulayici": 98,
+   "saniye": 0.3248380830000315,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 5
+  },
+  {
+   "sira": 17,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 54,
+   "dogrulayici": 132,
+   "saniye": 0.036631199999987984,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 17,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.00921702299996241,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 17,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.01542875100000174,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 17,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 43,
+   "dogrulayici": 92,
+   "saniye": 0.12274339800001144,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 17,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.00699096499999996,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 17,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.0037547030000268933,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 17,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.01582461800001056,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 8
+  },
+  {
+   "sira": 17,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.0077041480000161755,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 17,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1666,
+   "dogrulayici": 98,
+   "saniye": 0.2838298569999438,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 17,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1879,
+   "dogrulayici": 138,
+   "saniye": 0.056603637000023355,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 17,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.01059166599998207,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 17,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.018139753000014025,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 17,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1872,
+   "dogrulayici": 98,
+   "saniye": 0.14005063199999768,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 17,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.0048931310000170924,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 17,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.002321600000016133,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 17,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.01599669099999801,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 18,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.010618953000005149,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 18,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 26,
+   "dogrulayici": 92,
+   "saniye": 0.002635199999986071,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 18,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 2790,
+   "dogrulayici": 98,
+   "saniye": 0.06260381100003087,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 18,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.004720584999972743,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 18,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 36,
+   "dogrulayici": 92,
+   "saniye": 0.015425757999992129,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 18,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 40,
+   "dogrulayici": 92,
+   "saniye": 0.007341078000024481,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 18,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 42,
+   "dogrulayici": 92,
+   "saniye": 0.017841633999978512,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 18,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 59,
+   "dogrulayici": 132,
+   "saniye": 0.056951859999969656,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 18,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 59,
+   "dogrulayici": 132,
+   "saniye": 0.15729214000003822,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 18,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.010266096000009384,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 18,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.002736205000019254,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 18,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1666,
+   "dogrulayici": 98,
+   "saniye": 0.07168365100000074,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 18,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004568473000006179,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 18,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.02834774100000459,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 18,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.013361568999982865,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 18,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.030697025999984362,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 18,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1878,
+   "dogrulayici": 138,
+   "saniye": 0.10741643299996895,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 18,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1920,
+   "dogrulayici": 138,
+   "saniye": 0.2420529259999853,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 19,
+   "kosul": "ortak",
+   "konum": 1,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.02633603999998968,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 19,
+   "kosul": "ortak",
+   "konum": 2,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 80,
+   "dogrulayici": 92,
+   "saniye": 0.0273674270000015,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 19,
+   "kosul": "ortak",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 28,
+   "dogrulayici": 92,
+   "saniye": 0.004138650000015787,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 19,
+   "kosul": "ortak",
+   "konum": 4,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 3276,
+   "dogrulayici": 98,
+   "saniye": 0.19477967799997487,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 6
+  },
+  {
+   "sira": 19,
+   "kosul": "ortak",
+   "konum": 5,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 39,
+   "dogrulayici": 92,
+   "saniye": 0.012593393999964064,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 19,
+   "kosul": "ortak",
+   "konum": 6,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 38,
+   "dogrulayici": 92,
+   "saniye": 0.00795584300004748,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 19,
+   "kosul": "ortak",
+   "konum": 7,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.017712106999965727,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 19,
+   "kosul": "ortak",
+   "konum": 8,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 41,
+   "dogrulayici": 92,
+   "saniye": 0.07957918500000005,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 19,
+   "kosul": "ortak",
+   "konum": 9,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 58,
+   "dogrulayici": 132,
+   "saniye": 0.02032011500000408,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 7
+  },
+  {
+   "sira": 19,
+   "kosul": "ayri",
+   "konum": 1,
+   "dunya": "maks-13",
+   "tur": "maks",
+   "tur_ilk": true,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.014913751999984015,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 19,
+   "kosul": "ayri",
+   "konum": 2,
+   "dunya": "tasimasiz-11",
+   "tur": "tasimasiz",
+   "tur_ilk": true,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.017942018999974607,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 19,
+   "kosul": "ayri",
+   "konum": 3,
+   "dunya": "maks-4",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.002274029000034261,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 19,
+   "kosul": "ayri",
+   "konum": 4,
+   "dunya": "standart-12",
+   "tur": "standart",
+   "tur_ilk": true,
+   "deneme": 1910,
+   "dogrulayici": 98,
+   "saniye": 0.1255019500000003,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 19,
+   "kosul": "ayri",
+   "konum": 5,
+   "dunya": "tasimasiz-6",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 977,
+   "dogrulayici": 98,
+   "saniye": 0.007645835999994688,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 19,
+   "kosul": "ayri",
+   "konum": 6,
+   "dunya": "maks-7",
+   "tur": "maks",
+   "tur_ilk": false,
+   "deneme": 22,
+   "dogrulayici": 92,
+   "saniye": 0.004254758000001857,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 19,
+   "kosul": "ayri",
+   "konum": 7,
+   "dunya": "tasimasiz-8",
+   "tur": "tasimasiz",
+   "tur_ilk": false,
+   "deneme": 1025,
+   "dogrulayici": 98,
+   "saniye": 0.010521805999985645,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 2
+  },
+  {
+   "sira": 19,
+   "kosul": "ayri",
+   "konum": 8,
+   "dunya": "standart-9",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1636,
+   "dogrulayici": 98,
+   "saniye": 0.0807837820000259,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  },
+  {
+   "sira": 19,
+   "kosul": "ayri",
+   "konum": 9,
+   "dunya": "standart-5",
+   "tur": "standart",
+   "tur_ilk": false,
+   "deneme": 1881,
+   "dogrulayici": 138,
+   "saniye": 0.031732709999971576,
+   "bulunan": [
+    "*",
+    "+"
+   ],
+   "dogruluk": {
+    "+": 1.0,
+    "*": 1.0
+   },
+   "kutuphane": 3
+  }
+ ]
+}

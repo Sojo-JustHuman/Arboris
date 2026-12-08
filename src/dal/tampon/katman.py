@@ -1,0 +1,219 @@
+"""Tamponun işi: Arboris'in çekirdeği bir mesajı anlamadığında devreye girmek.
+
+1. **Çeviri:** mesajı (konuşmanın son birkaç turuyla birlikte) Arboris'in anladığı bir isteğe çevirmeyi dener
+   (``"47'yi 12 ile çarpsana bi"`` → ``"bunu 12 ile çarp"``). Çeviri varsa cevabı **Arboris'in çekirdeği**
+   verir; tampon yalnızca anlamaya yardım etmiştir ve bu cevapta yazar.
+2. **Sohbet:** mesaj gündelik konuşmaysa ya da çekirdeğin yapabildiklerinden biri değilse, tampon kişilik
+   dosyasındaki (``kisilik.txt``; düzenlenebilir) kurallarla kısa ve doğal karşılık verir. Bilgi vermez:
+   cevabında kullanıcının söylemediği bir sayı varsa bir kez daha denenir, yine varsa dürüst bir
+   "bilmiyorum" cevabı verilir.
+
+Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
+    Kullandıkları: dil.anlama, dil.ingilizce, dil.metin, tampon.istemci
+    Kullananlar: arayuz.sunucu
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from dal.tampon.istemci import OllamaIstemci
+
+KISILIK = Path(__file__).with_name("kisilik.txt")
+GECMIS_TUR = 6
+
+CEVIRI_ISTEMI = """Görevin yalnızca bir yönlendirme kararı vermek. Bilgi verme, hesap yapma, soruyu cevaplama.
+Arboris adlı yerel asistanın çekirdeği yalnızca şu kalıplardaki istekleri anlıyor:
+- hesap: "47 çarpı 36 kaç", "(3+4)*5", "9'un karesi", önceki sonuca: "bunu 12 ile çarp", "bundan 5 çıkar"
+- önceki cevap hakkında: "nasıl buldun", "emin misin", "nereden biliyorsun"
+- bilgi sorusu: "<kavram> nedir" (ör. "fotosentez nedir")
+- örnekten python: "python'da şunu yaz: 3 -> 9, 5 -> 25"
+- python açıklama: "<sözcük> ne yapar" (ör. "split ne yapar")
+- belgeden öğrenilmiş formül: "<büyüklük> nasıl hesaplanır", "<büyüklük> kaç, <ad> <değer> <birim>"
+  (ör. "fotonun enerjisi nasıl hesaplanır", "frekansı 5e14 Hz olan fotonun enerjisi kaç")
+- Arboris hakkında: "ne yapabiliyorsun", "sen kimsin"
+Kullanıcının son mesajı bunlardan birine karşılık geliyorsa onu o kalıpla, Türkçe ve kısa yeniden yaz.
+Karşılık gelmiyorsa (selamlaşma, duygu, sohbet, Arboris'in yapamadığı bir istek) "sohbet" de.
+Yalnızca JSON döndür: {"tur": "arboris", "istek": "<kalıba uygun istek>"} ya da {"tur": "sohbet"}"""
+
+_SAYI = re.compile(r"\d+(?:[.,]\d+)?")
+#: Tampon kendi adına bilgi ya da yetenek iddia edemez, kaynak gösteremez: bunlar yalnızca çekirdeğin işi.
+#: (Bir sohbette "diferansiyel denklemleri çözebilirim" dedi ve uydurma bir Vikipedi maddesi gösterdi.)
+_IDDIA = re.compile(
+    r"vikipedi|wikipedia|maddesi|kaynağ|kaynak:|according to|"
+    r"\b(?:çöz|hesapla|anla|oluştur|yaz|yap|bul|kanıtla|açıkla|türet|integral|türev)\w*(?:abil|ebil)(?:ir|iyor)"
+    r"(?:im|um|üm|ım)\b|\bkanıtlar(?:ım)\b|\bçözerim\b|\bhesaplarım\b",
+    re.IGNORECASE,
+)
+#: Çeviri isteğinde geçebilecek, kullanıcının cümlesinde aynen bulunması gerekmeyen kalıp sözcükleri
+_KALIP = {
+    "arti", "eksi", "carpi", "bolu", "topla", "cikar", "carp", "kac", "nedir", "hesapla", "python",
+    "pythonda", "sunu", "yaz", "acikla", "nasil", "buldun", "emin", "misin", "nereden", "biliyorsun",
+    "bunu", "sonucu", "ile", "ekle", "karesi", "kupu", "yanlis", "olmali", "dogru", "unut", "yontemini",
+    "kendi", "bul", "hesap", "yapmadan", "cevapla", "neler", "yapabiliyorsun", "kimsin",
+}
+
+
+def _dayanakli(istek: str, metin: str) -> bool:
+    """Çevirinin içerik sözcükleri kullanıcının **bu** mesajında geçmeli (ekli hâlleri de olur). Yoksa tampon
+    isteği konuşmanın eski bir yerinden doldurmuş olur ("sisteminden bahsediyorum" → "fotosentez nedir")."""
+    from dal.dil.metin import fold, tr_lower
+
+    yazilan = re.findall(r"\w+", fold(tr_lower(metin)))
+    for s in re.findall(r"[^\W\d_]+", fold(tr_lower(istek))):
+        if len(s) < 4 or s in _KALIP:
+            continue
+        if not any(w.startswith(s[:4]) or s.startswith(w[:4]) for w in yazilan if len(w) >= 3):
+            return False
+    return True
+
+
+def kisilik() -> str:
+    try:
+        return KISILIK.read_text(encoding="utf-8").strip()
+    except OSError:
+        return "Sen Arboris'sin. Kısa ve doğal konuş; bilgi verme."
+
+
+def _gecmis(gecmis: list[dict[str, Any]]) -> list[dict[str, str]]:
+    out = []
+    for m in gecmis[-2 * GECMIS_TUR :]:
+        rol = "user" if m.get("rol") == "ben" else "assistant"
+        out.append({"role": rol, "content": str(m.get("metin", ""))[:600]})
+    return out
+
+
+def _json(s: str) -> dict[str, Any]:
+    m = re.search(r"\{.*\}", s, re.DOTALL)
+    try:
+        v = json.loads(m.group(0)) if m else {}
+    except ValueError:
+        v = {}
+    return v if isinstance(v, dict) else {}
+
+
+class Tampon:
+    def __init__(self, istemci: OllamaIstemci) -> None:
+        self.istemci = istemci
+
+    def cevir(self, metin: str, gecmis: list[dict[str, Any]]) -> str | None:
+        """Mesajı çekirdeğin anlayacağı bir isteğe çevirir; sohbetse None."""
+        mesajlar = [
+            {"role": "system", "content": CEVIRI_ISTEMI},
+            *_gecmis(gecmis),
+            {"role": "user", "content": metin},
+        ]
+        v = _json(self.istemci.sohbet(mesajlar, json_bicim=True, sicaklik=0.0, en_cok=80))
+        istek = str(v.get("istek", "")).strip()
+        if v.get("tur") != "arboris" or not istek or istek.casefold() == metin.casefold():
+            return None
+        # Sayı bekçisi: çeviri kullanıcının yazmadığı bir sayı içeremez. Yoksa tampon isteği kendisi doldurmuş
+        # olur (ör. "hesap makinesi yap" → uydurulmuş "2, 3 -> 5" örnekleri); bu da bilgi vermek demektir.
+        yazilan = {s.replace(",", ".") for s in _SAYI.findall(metin)}
+        for m in gecmis[-2 * GECMIS_TUR :]:
+            if m.get("rol") == "ben":
+                yazilan |= {s.replace(",", ".") for s in _SAYI.findall(str(m.get("metin", "")))}
+        if any(s.replace(",", ".") not in yazilan for s in _SAYI.findall(istek)):
+            return None
+        if not _dayanakli(istek, metin):
+            return None
+        return istek
+
+    def ingilizce_sozcukler(self, kavram: str) -> list[str]:
+        """Türkçe bir programlama kavramı için Python'un İngilizce belgesinde aranacak 1-3 sözcük. Yalnızca
+        arama anahtarıdır: bulunan aday Arboris'in kendi denemeleriyle gösterilir, kullanıcı onaylamadan
+        hiçbir şey öğrenilmez. Biçime uymayan cevap (cümle, kod, uzun metin) yok sayılır."""
+        mesajlar = [
+            {"role": "system", "content": "Türkçe bir programlama kavramını, Python'un İngilizce "
+             "belgelerinde aranacak 1-3 İngilizce sözcükle karşıla. Açıklama yazma. Yalnızca JSON döndür: "
+             '{"sozcukler": ["...", "..."]}'},
+            {"role": "user", "content": kavram},
+        ]
+        v = _json(self.istemci.sohbet(mesajlar, json_bicim=True, sicaklik=0.0, en_cok=40))
+        sozcukler = v.get("sozcukler", [])
+        if not isinstance(sozcukler, list):
+            return []
+        return [s.strip().lower() for s in sozcukler[:3]
+                if isinstance(s, str) and re.fullmatch(r"[A-Za-z][A-Za-z ]{1,24}", s.strip())]
+
+    def sohbet(self, metin: str, gecmis: list[dict[str, Any]], dil: str = "tr") -> str:
+        izinli = set(_SAYI.findall(metin)) | {
+            s for m in gecmis for s in _SAYI.findall(str(m.get("metin", "")))
+        }
+        sistem = kisilik()
+        for deneme in range(2):
+            ek = (
+                ""
+                if deneme == 0
+                else "\nUYARI: önceki cevabın kullanıcının söylemediği bir sayı, bilgi, kaynak ya da bir "
+                "şeyi yapabildiğine dair bir iddia içeriyordu. Bilgi verme, kaynak gösterme, yeteneğin "
+                "hakkında konuşma."
+            )
+            mesajlar = [
+                {"role": "system", "content": sistem + ek},
+                *_gecmis(gecmis),
+                {"role": "user", "content": metin},
+            ]
+            cevap = self.istemci.sohbet(mesajlar, sicaklik=0.6, en_cok=220)
+            if cevap and not (set(_SAYI.findall(cevap)) - izinli) and not _IDDIA.search(cevap):
+                return cevap
+        return (
+            "I don't know that yet, so I'd rather not guess. I can calculate, explain how I got a result, "
+            "or look things up in your documents."
+            if dil == "en"
+            else "Bunu henüz bilmiyorum, uydurmak da istemem. Hesap yapabilir, sonucu nasıl bulduğumu "
+            "gösterebilir ya da belgelerinde arama yapabilirim."
+        )
+
+    def cevapla(
+        self,
+        metin: str,
+        gecmis: list[dict[str, Any]],
+        cekirdek: Callable[[str], Any],
+        anlamadi_mi: Callable[[Any], bool],
+        dil: str = "tr",
+    ) -> dict[str, Any]:
+        """Çeviri tutarsa {"tur": "arboris", "istek", "yanit"}; yoksa {"tur": "sohbet", "metin"}."""
+        istek = self.cevir(metin, gecmis)
+        if istek:
+            y = cekirdek(istek)
+            if not anlamadi_mi(y):
+                return {"tur": "arboris", "istek": istek, "yanit": y}
+        return {"tur": "sohbet", "metin": self.sohbet(metin, gecmis, dil)}
+
+
+def anlamadi_mi(y: Any) -> bool:
+    """Çekirdeğin cevabı aslında "anlamadım" mı (açıkça ya da kılık değiştirmiş)?"""
+    from dal.dil.anlama import Anlamadim, Duzeltme, KodIste
+    from dal.dil.ingilizce import ANLAMADIM
+
+    n, m = getattr(y, "niyet", None), str(getattr(y, "metin", ""))
+    # Anlamadim niyeti çekirdekte "düz yanıt" için de kullanılır (anladıklarım listesi, formül cevabı…):
+    # yalnızca gerçekten "anlamadım" diyen cevaplar sayılır.
+    gercek = isinstance(n, Anlamadim) and (m.startswith("Bunu anlayamadım") or m.startswith(ANLAMADIM[:40]))
+    return (
+        gercek
+        or (isinstance(n, Duzeltme) and m.startswith("Neyin yanlış"))
+        or (isinstance(n, KodIste) and "henüz bilmiyorum" in m)
+    )
+
+
+def duzeltme_mi(y: Any, metin: str) -> bool:
+    """Kullanıcı bir önceki cevabın yanlış olduğunu mu söylüyor?"""
+    from dal.dil.anlama import Duzeltme
+
+    m = metin.casefold().strip()
+    return isinstance(getattr(y, "niyet", None), Duzeltme) or m.startswith(
+        ("yanlış", "yanlis", "hayır", "hayir", "öyle demedim", "onu demedim", "wrong", "no,", "that's not")
+    )
+
+
+def sohbet_mi(y: Any) -> bool:
+    """Çekirdeğin hazır kalıpla geçiştirdiği gündelik konuşma (selam, veda): tampon daha doğal karşılar."""
+    from dal.dil.anlama import Selam, Veda
+
+    return isinstance(getattr(y, "niyet", None), Selam | Veda)
