@@ -11,6 +11,14 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 }
 if (-not (Test-Path .git)) { git init -q; git config user.name "Akif"; git config user.email "akif@yerel" }
 
+# Haftanin etiketi en son kurulan paketten gelir ("dal-proje-v82.35" -> "v82"). Once hesaplanir: temiz baslangic
+# ya da "Yayin oncesi kayit" son kaydin adini degistirse de etiket kaybolmaz.
+function SonPaket {
+    $m = git log --format=%s 2>$null | Select-String -Pattern '^dal-proje-v(\d+)(\.\d+)?$' | Select-Object -First 1
+    if ($m) { return $m.Line } else { return $null }
+}
+$sonPaket = SonPaket
+
 Write-Host "1/4  Bekleyen degisiklikler kaydediliyor..."
 git add -A
 git diff --cached --quiet; if ($LASTEXITCODE -ne 0) { git commit -q -m "Yayin oncesi kayit" }
@@ -45,7 +53,8 @@ function TemizBaslangic {
     git checkout -q --orphan main
     git rm -r -q --cached . 2>$null | Out-Null
     git add -A
-    git commit -q -m "Arboris: ilk yayin"
+    $mesaj = if ($sonPaket) { $sonPaket } else { "Arboris: ilk yayin" }
+    git commit -q -m $mesaj
     Write-Host "     Temiz baslangic yapildi. Eski gecmis bu bilgisayarda '$eski' dalinda duruyor; GitHub'a gitmez."
 }
 
@@ -106,15 +115,21 @@ if ($LASTEXITCODE -ne 0) {
 }
 if ($LASTEXITCODE -eq 0) {
     # Haftanin etiketi: son paketin hafta numarasi ("dal-proje-v82.3" -> "v82"); o hafta yeniden yayinlanirsa tasinir.
-    $son = git log -1 --format=%s
-    $h = [regex]::Match($son, 'dal-proje-v(\d+)')
+    $son = if ($sonPaket) { $sonPaket } else { SonPaket }
+    $h = [regex]::Match("$son", 'dal-proje-v(\d+)')
     if ($h.Success) {
         $etiket = "v" + $h.Groups[1].Value
         $paketler = (git log --format=%s | Select-String -Pattern ("^dal-proje-v" + $h.Groups[1].Value + "(\.\d+)?$") |
                      ForEach-Object { $_.Line -replace '^dal-proje-', '' }) -join ", "
+        if (-not $paketler) { $paketler = $son -replace '^dal-proje-', '' }
         git tag -f -a $etiket -m "Haftalik surum $etiket ($paketler)" | Out-Null
         git push -f origin $etiket 2>&1 | ForEach-Object { "$_" } | Out-Host
         Write-Host "Etiket: $etiket ($paketler)"
+        Write-Host "     Hazir paketler GitHub Actions'ta derleniyor (10-15 dk): depo sayfasinda Actions sekmesi."
+    } else {
+        Write-Host ""
+        Write-Host "!! Haftanin etiketi olusturulamadi: gecmiste 'dal-proje-vNN' kaydi yok." -ForegroundColor Red
+        Write-Host "   Etiket olmadan surum sayfasi ve hazir paketler olusmaz. Once 6-Guncelle ile bir paket kur."
     }
     Write-Host ""; Write-Host "Tamam: bu haftanin surumu GitHub'da." -ForegroundColor Green
 } else {
