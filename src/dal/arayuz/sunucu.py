@@ -21,6 +21,7 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import re
 import secrets
@@ -1012,8 +1013,18 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
     return Isleyici
 
 
+def _cikti_dayanikli() -> None:
+    """Çıktı bir dosyaya yönlendirilince Windows eski kodlamayı (cp1252) kullanır; "Hafıza" yazarken "ı" yüzünden
+    program kapanmasın: yazılamayan harfin yerine "?" yazılır. Konsola yazarken bir şey değişmez."""
+    for akis in (sys.stdout, sys.stderr):
+        with contextlib.suppress(AttributeError, ValueError):
+            akis.reconfigure(errors="replace")  # type: ignore[union-attr]
+
+
 def main(argv: list[str] | None = None) -> int:
     from dal import URUN_ADI
+
+    _cikti_dayanikli()
     from dal.dil.anlayicilar import OTOMATIK
 
     ap = argparse.ArgumentParser(prog="python -m dal.arayuz", description=f"{URUN_ADI}: yerel sohbet ekranı (tarayıcıda)")
