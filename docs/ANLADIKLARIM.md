@@ -540,6 +540,12 @@ Hiçbirini düzeltmedim; karar senin.
     - **Akif'in notu (2026-12-16):** B1'in amacı bitmek değil, arka planda sürüp ilerlemek (yarılamak).
       Bu bulgu süreyle ilgili değil bellekle ilgili: koddaki hâliyle B1 4 GB kartta hiç ilerleyemez.
       Arka plan panelinde B1'in ilerlediği görüldüyse bu hesap yanlıştır (?).
+    - **Düzeltme (2026-12-16):** B1 Akif'in bilgisayarında **%0,4** ilerlemiş; yani "hiç başlamaz" hesabım
+      yanlıştı. ? Olası açıklama: Windows'taki NVIDIA sürücüsü kart belleği yetmeyince sistem belleğine
+      taşar (sysmem fallback); eğitim çalışır ama çok yavaşlar. Ya da eğitim işlemcide yürüyordur.
+      Günlükteki cihaz satırı ve kimlik/sn hızı bunu gösterir.
+    - **Kullanım ile eğitim ayrı:** B1'i proje (Akif) eğitir; kullanıcılar eğitilmiş modeli indirir. Kimse
+      haftalarca beklemez. 4 GB sınırı eğitimi yavaşlatır, kullanımı (G2: cevap süresi) ayrıca ölçülmeli.
 
 ---
 
