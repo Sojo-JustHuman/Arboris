@@ -554,6 +554,48 @@ Hiçbirini düzeltmedim; karar senin.
 
 ---
 
+## 18a. Kod taraması (2026-12-16, v82.51) (TR)
+
+Yöntem: `ruff`, `mypy` (projenin kendi sıkı ayarıyla), README'deki örneklerle ve uç durumlarla sohbeti
+çalıştırmak (boş, geçici hafızayla), riskli yerleri okumak. Hiçbir şeyi düzeltmedim.
+
+**Gerçek hatalar (çalıştırarak gördüm):**
+
+1. **Birleşik istekte bilinmeyen adım sessizce atlanıyor.** Yalnızca "sırala" öğretilmişken "listeyi sırala
+   sonra ters çevir" (ya da "… ve tekrarları kaldır") denince Arboris yalnızca `sorted(x)`'i verir; "ters
+   çevir"i bilmediğini söylemez. Neden: `kod/ogretim.py` `cevapla` → `birlestir` 2'den az ad bulunca `None`
+   döner, sonra `adlari_bul` tek ad bulur ve `yaz(p)` o programı tam cevapmış gibi verir. "Yapamadığında
+   söyler" (C4) ilkesine aykırı.
+2. **Mastarla öğretilen kavram cümlede tanınmıyor.** "sıralamak şu demek: …" öğrenilir, ama sonra "listeyi
+   sırala" → "anlayamadım". "ters çevirmek" de aynı. Neden: `_adlar_konumlu`'daki önek kuralı
+   (`k[:max(3, len(k) - 2)]`): "siralamak" → "siralam", "sirala" bununla başlamıyor. Türkçede bir işi
+   öğretirken mastar (-mak/-mek) en doğal biçim.
+3. **Açıklamada yanlış bilgi.** `dil/aciklama.py:155-157`: iki tam sayıdan ondalıklı sonuç çıkan her işlemde
+   "gösterilen değer yuvarlandı; kesir olarak a/b" yazılıyor. `7 ÷ 2 = 3,5` yuvarlanmadığı hâlde
+   "yuvarlandı" deniyor; `2 ^ -1 = 0,5` için "kesir olarak 2/-1" deniyor, bu yanlış (2/-1 = -2). İşlemin
+   bölme olup olmadığına ve gösterimin gerçekten yuvarlanıp yuvarlanmadığına bakılmıyor.
+4. **Kendisi hakkında eski bilgi.** "kod yazabiliyor musun" → "cümleden program yazmayı henüz bilmiyorum"
+   (`dil/ayrinti.py:116`, `dil/sohbet.py:966`). Oysa öğretilmiş kavramlarla cümleden yazıyor (K0 25/30).
+
+**Küçük ya da kullanım sorunları:**
+
+5. Kavram öğretilmemişken "listeyi sırala" yalnızca genel "anlayamadım" alır. "Bu kavramı henüz öğrenmedim;
+   şöyle öğretebilirsin" yolu yalnızca cümlede "öğren" fiili varsa açılıyor (`kavram_istegi`).
+6. `mypy` (projenin `strict` ayarı) geçmiyor: isteğe bağlı modüller dışında 15 hata, çoğu en yeni kodda
+   (`donanim/sema.py`, `donanim/gercek.py`, `donanim/__main__.py`, `arayuz/sunucu.py`). Baktıklarım yalnızca tip
+   gevşekliği (`None` kaynak `sabit()` ile korunuyor), çalışma hatası görmedim. Denetim mypy'yi
+   çalıştırmadığı için bu fark edilmemiş.
+7. `ruff`: 2 uyarı (`tampon/kurallar.py`, `os.path.commonprefix`); harf harf karşılaştırma burada bilerek
+   yapılıyor gibi görünüyor, hata değil.
+
+**Sağlam bulduklarım:**
+- Hesap: ondalık, virgül, büyük sayı, eksi, üs, parantez, 0/0, yazıyla sayı, çok adımlı hesap, önceki sonuca
+  gönderme doğru.
+- Sunucu: yalnızca 127.0.0.1; Host/Origin denetimi ve oturum anahtarı var. Hafızaya yazan uçlar aynı kilidi
+  kullanıyor. Belgeler kendi kilidini kullanıyor.
+
+---
+
 ## 18b. Bekleyen görevler (TR)
 
 Henüz yapılmadı. Asıl kopya netleşince `YOL_HARITASI.md`'nin "Sonra" listesine taşınacak.
