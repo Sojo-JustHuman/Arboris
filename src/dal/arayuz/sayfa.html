@@ -655,7 +655,7 @@
   <button class="yan-eylem" id="dallar-dugme" title="Dal haritası: öğrendiklerim, bağları ve belgeler" data-t-title="dallar_ipucu"><span class="daire"><svg><use href="#i-dallar"/></svg></span><span class="gizlenir" data-t="dallar">Dallar</span></button>
   <button class="yan-eylem" id="donanim-dugme" title="Donanım keşfi: bilinmeyen bir cihazı deneyerek çözer" data-t-title="donanim_ipucu"><span class="daire"><svg><use href="#i-donanim"/></svg></span><span class="gizlenir" data-t="donanim">Donanım</span></button>
   <button class="yan-eylem" id="anlama-dugme" title="Anlama sınavı: Arboris derdini yüzde kaç anlıyor" data-t-title="anlama_ipucu"><span class="daire"><svg><use href="#i-anlama"/></svg></span><span class="gizlenir" data-t="anlama">Anlama sınavı</span></button>
-  <button class="yan-eylem" id="arka-dugme" title="Arka planda süren eğitimler" data-t-title="arka_ipucu"><span class="daire"><svg><use href="#i-arka"/></svg><i class="nabiz"></i></span><span class="gizlenir" data-t="arka">Arka plan</span></button>
+  <button class="yan-eylem" id="arka-dugme" style="display:none" title="Arka planda süren eğitimler" data-t-title="arka_ipucu"><span class="daire"><svg><use href="#i-arka"/></svg><i class="nabiz"></i></span><span class="gizlenir" data-t="arka">Arka plan</span></button>
   <button class="yan-eylem" id="ayar-dugme" title="Ayarlar" data-t-title="ay_dugme"><span class="daire"><svg><use href="#i-ayar"/></svg></span><span class="gizlenir" data-t="ay_dugme">Ayarlar</span></button>
   <div id="ara-kutu" class="gizlenir"><input id="ara" type="search" placeholder="Konuşmalarda ara…" data-t-ph="ara_ph" autocomplete="off"></div>
   <div class="yan-baslik gizlenir" data-t="son_konusmalar">Son konuşmalar</div>
@@ -2449,7 +2449,14 @@ function rEgri(e) {
 }
 async function rYukle() {
   let v; try { v = await al("/arka-plan"); } catch (e) { v = { hata: "ulasilamadi" }; }
-  document.getElementById("arka-dugme").classList.toggle("calisiyor", !!(v && v.dongu === "calisiyor"));
+  const arkaDugme = document.getElementById("arka-dugme");
+  arkaDugme.classList.toggle("calisiyor", !!(v && v.dongu === "calisiyor"));
+  // Arka plan yalnızca model eğitenler içindir: kuyrukta iş yoksa ve döngü çalışmıyorsa düğme görünmez
+  // (hazır paketi kullanan için boş bir "eğitimler" düğmesi anlamsız). Sunucuya ulaşılamıyorsa görünür kalır:
+  // eğitimin sürdüğünü söyleyen uyarı oradan okunur.
+  const arkaGerekli = !!v && (v.hata === "ulasilamadi" || (!v.hata && ((v.isler && v.isler.length) || v.dongu === "calisiyor")));
+  if (arkaGerekli) arkaDugme.style.display = "";
+  else if (!v || v.hata !== "ulasilamadi") { arkaDugme.style.display = "none"; arkaPencere.classList.remove("acik"); }
   if (!arkaPencere.classList.contains("acik")) return;
   const liste = document.getElementById("r-liste");
   if (!v || v.hata) {
