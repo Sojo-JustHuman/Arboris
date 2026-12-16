@@ -554,6 +554,39 @@ Hiçbirini düzeltmedim; karar senin.
 
 ---
 
+## 18b. Bekleyen görevler (TR)
+
+Henüz yapılmadı. Asıl kopya netleşince `YOL_HARITASI.md`'nin "Sonra" listesine taşınacak.
+
+### G-1: Arka planı hafifletmek (2026-12-16, Akif onayladı)
+
+**Neden:** arka plandaki eğitim bilgisayarı aşırı zorluyor (⚠ 18.12).
+
+**Yapılacaklar:**
+
+1. **Düşük öncelik:** döngü (`dongu/kuyruk.py`) işleri düşük öncelikte başlatır. Windows'ta
+   `BELOW_NORMAL_PRIORITY_CLASS` (ayarla `IDLE`), Linux/macOS'ta `nice`.
+2. **Çekirdek sınırı:** işlemci işlerinde ve eğitimde iş parçacığı sayısı sınırlanır (`torch.set_num_threads`,
+   `OMP_NUM_THREADS`). Varsayılan çekirdeklerin yarısı; kollardaki ilkeyle aynı, arayüze pay kalır.
+3. **Hafif kip (ayar):** bilgisayar kullanılıyorsa (kullanıcı girdisi son N dakikada) eğitim yeni dilime
+   geçmeden bekler; boşta kalınca sürer. Durdurma `dur_istendi` gibi kayıtla değil, bekleyerek olur; iş
+   kaybı yoktur. Arayüzde "Arka plan" panelinde açılıp kapanır, şu anki hâli ("bekliyor: bilgisayar
+   kullanılıyor") görünür.
+4. **Aynı anda iki iş seçeneği:** ekran kartı işi sürerken işlemci işinin de çalışması ayarla
+   kapatılabilir.
+
+**Bitti tanımı:**
+- Testler: süreç önceliğinin düştüğü; hafif kipte kullanıcı etkinken yeni adım atılmadığı, boşta sürdüğü;
+  kip kapalıyken davranışın eskisiyle aynı olduğu.
+- Eğitim sonucu değişmez: aynı tohumla aynı kayıp eğrisi.
+- `python -m dal.denetim` geçer.
+- K0 düşmez.
+
+**Ölçü:** hafif kip açıkken arayüzün cevap süresi ve bilgisayarın kullanılabilirliği (Akif'in gözlemi);
+kapalıyken eğitim hızı (kimlik/sn) eskisine göre yazılır.
+
+---
+
 ## 19. ? Sorular (TR)
 
 1. **Çalışma düzeni:**
