@@ -281,8 +281,9 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `derlem.viki` | Vikipedi işaretlemesinden (wikitext) düz Türkçe metin. | 0 | 2 |
 | `dil` | Dil katmanı: Türkçe cümleyi anlamak (niyet), cevabı kurmak, açıklamak ve sohbeti yürütmek. | 0 | 0 |
 | `dil.__main__` | Komut satırında Dal ile konuşma. | 4 | 0 |
+| `dil.a4_sinavi` | A4 sınavı: belirsiz bir istekte Arboris tahmin mi ediyor, soru mu soruyor? **Yalnızca ölçüm içindir.** | 2 | 0 |
 | `dil.aciklama` | Açıklama planı: Dal ne zaman, ne kadar açıklayacağına içerikten karar verir. | 3 | 1 |
-| `dil.anlama` | Anlama: Türkçe cümleden niyete. | 2 | 16 |
+| `dil.anlama` | Anlama: Türkçe cümleden niyete. | 2 | 17 |
 | `dil.anlama_karsilastir` | Anlama modelini kurallarla karşılaştırmak: anlama sınavındaki işaretli mesajlarda (SURUM_1, A1 ve A5). | 4 | 1 |
 | `dil.anlama_sinavi` | Anlama sınavı: "Arboris derdimi yüzde kaç anlıyor?" | 0 | 2 |
 | `dil.anlayicilar` | Dal'ın hangi anlayıcılarla çalışacağını seçmek ve kurulu anlama modellerini bulmak. | 6 | 5 |
@@ -304,7 +305,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `dil.ozet` | Çıktı bütçesi: hiçbir cevap destana dönüşmesin — nereden gelirse gelsin. | 0 | 1 |
 | `dil.roller` | Eklerden anlamak: Türkçe hesap cümlelerini sözcük sırasına değil, eklerin verdiği **rollere** bakarak çözmek. | 2 | 1 |
 | `dil.sema` | Niyet şeması: bir cümlenin anlamının tek ve kanonik JSON biçimi. | 2 | 10 |
-| `dil.sohbet` | Sohbet: anlaşılan niyeti Dal'ın dallarına, doğrulayıcısına ve kanıtına bağlar. | 34 | 7 |
+| `dil.sohbet` | Sohbet: anlaşılan niyeti Dal'ın dallarına, doğrulayıcısına ve kanıtına bağlar. | 34 | 8 |
 | `dil.uretec` | Anlama modeli için Türkçe eğitim verisi üreteci. | 2 | 2 |
 | `dil.zincir` | Çok adımlı hesap: cümleyi sıralı adımlara böler (“47'yi 36 ile çarp, sonra 12 ekle”). | 1 | 1 |
 | `donanim` | Donanım keşfi: Dal, bilmediği bir cihazı deneyerek, kanıtla ve içine girmeden çözer. | 3 | 0 |

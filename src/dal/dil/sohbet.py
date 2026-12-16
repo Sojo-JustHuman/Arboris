@@ -17,8 +17,8 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
         dil.roller, dil.sema, dil.zincir, interfaces, invent, kod.acikla, kod.cozucu, kod.istek,
         kod.kesif, kod.ogretim, kullanici, learn.synthesis, math, math.expression,
         math.verifier, pipeline, pipeline.pipeline
-    Kullananlar: arayuz.sunucu, bilgi.__main__, dil.__main__, dil.anlama_karsilastir,
-        dil.anlayicilar, dil.ogret, onegitim.soz
+    Kullananlar: arayuz.sunucu, bilgi.__main__, dil.__main__, dil.a4_sinavi,
+        dil.anlama_karsilastir, dil.anlayicilar, dil.ogret, onegitim.soz
 """
 
 from __future__ import annotations
