@@ -546,6 +546,11 @@ Hiçbirini düzeltmedim; karar senin.
       Günlükteki cihaz satırı ve kimlik/sn hızı bunu gösterir.
     - **Kullanım ile eğitim ayrı:** B1'i proje (Akif) eğitir; kullanıcılar eğitilmiş modeli indirir. Kimse
       haftalarca beklemez. 4 GB sınırı eğitimi yavaşlatır, kullanımı (G2: cevap süresi) ayrıca ölçülmeli.
+12. **Arka plan bilgisayarı çok zorluyor** (Akif, 2026-12-16). Koda baktım (`dongu/kuyruk.py`,
+    `dongu/ilerleme.py`, `onegitim/egit.py`): iş süreçlerinin önceliği düşürülmüyor (Windows'ta "normalin
+    altı / boşta" yok), torch'un iş parçacığı sayısı sınırlanmıyor, "bilgisayar kullanılırken yavaşla ya da
+    bekle" diye bir kip yok. Aynı anda 1 ekran kartı işi + 1 işlemci işi çalışabiliyor. Uyku engeli de açık.
+    4 GB kartta bellek sistem belleğine taşıyorsa (bkz. 11) bellek de zorlanıyor olabilir (?).
 
 ---
 
