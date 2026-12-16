@@ -537,6 +537,9 @@ Hiçbirini düzeltmedim; karar senin.
       durumunu işlemci belleğine almak ya da 8 bitlik optimizer (kod değişikliği gerekir), ya da daha küçük
       bir B1 (SURUM_1 eşiği 350M; eşik düşürülemez).
     - Dizüstünde haftalarca süren eğitim ısınma ve güç ayarlarına da takılabilir (?).
+    - **Akif'in notu (2026-12-16):** B1'in amacı bitmek değil, arka planda sürüp ilerlemek (yarılamak).
+      Bu bulgu süreyle ilgili değil bellekle ilgili: koddaki hâliyle B1 4 GB kartta hiç ilerleyemez.
+      Arka plan panelinde B1'in ilerlediği görüldüyse bu hesap yanlıştır (?).
 
 ---
 
