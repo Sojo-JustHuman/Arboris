@@ -361,7 +361,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `kodmodel` | P3: Arboris'in kendi kod modeli. Bölücü, derlemi kodlama, eğitim (onegitim ile) ve sınav. | 0 | 0 |
 | `kodmodel.__main__` | python -m dal.kodmodel <komut>  —  Arboris'in kendi kod modeli (P3). | 6 | 0 |
 | `kodmodel.bolucu` | Kod bölücüsü: Python kodu için kayıpsız, girinti dostu BPE. | 1 | 3 |
-| `kodmodel.gorevler` | Kod modeli sınavı: 100 görev. **Yalnızca ölçüm içindir; hiçbir eğitimde kullanılmaz.** | 0 | 2 |
+| `kodmodel.gorevler` | Kod modeli sınavı: 109 görev. **Yalnızca ölçüm içindir; hiçbir eğitimde kullanılmaz.** | 0 | 2 |
 | `kodmodel.kodla` | Kod derlemini kimliklere çevirir: ``egitim.bin`` / ``dogrulama.bin`` (küçük uçlu ``uint16``). | 1 | 1 |
 | `kodmodel.sinav` | Kod modeli sınavı: model fonksiyon gövdesini yazar, Arboris kum havuzunda sınar. | 2 | 3 |
 | `kullanici` | Seni tanıma: kullanıcının kendisi hakkında söylediklerini aklında tutmak. | 1 | 2 |

@@ -205,8 +205,10 @@ def yarim_is_var_mi(yedek_yolu: Path) -> dict[str, object] | None:
 
 def yedekten_geri_yukle(tasiyici: Tasiyici, veri: dict[str, object]) -> list[str]:
     """Kaydedilmiş bir yedeği (çökmeden kalan) cihaza geri yazar; yalnızca yazılabilir kanallar denenir."""
-    degerler: dict[str, int] = {k: int(v) for k, v in dict(veri.get("degerler", {})).items()}  # type: ignore[arg-type]
-    yazilabilir = set(veri.get("yazilabilir", list(degerler)))  # type: ignore[arg-type]
+    ham = veri.get("degerler", {})
+    degerler: dict[str, int] = {str(k): int(v) for k, v in ham.items()} if isinstance(ham, dict) else {}
+    yaz = veri.get("yazilabilir")
+    yazilabilir = set(yaz) if isinstance(yaz, (list, tuple, set)) else set(degerler)
     geri = []
     for ad, deger in degerler.items():
         if ad not in yazilabilir:

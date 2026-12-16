@@ -38,6 +38,27 @@ _ISLEM_ISARETI = {"topla": "+", "cikar": "−", "carp": "×", "bol": "÷"}
 _TUR_ADI = {"liste": "liste", "sayi": "sayı", "ondalik": "ondalıklı sayı", "metin": "metin", "mantik": "doğru/yanlış"}
 _YAP = re.compile(r"\b(yap|yaz|olustur|kur|hazirla|ver|goster|lazim|ister)\w*")
 _EKLE = re.compile(r"\bekle\w*")
+# birden çok adım isteyen cümlelerin bağlaçları (katlanmış yazım) ve ulaç ekleri ("sıralayıp", "toplayıp")
+_ZINCIR_BAGLAC = frozenset({"sonra", "ardindan", "sonrasinda", "ve", "ile", "daha"})
+_ULAC_EKLERI = ("ip", "up", "yip", "yup")
+# adım sayılmayan sözcükler: nesne ("listeyi"), istek ("yap", "misin"), dolgu ("bi", "lutfen")
+_DOLGU = frozenset({"bana", "bir", "bi", "su", "sunu", "bunu", "onu", "lutfen", "hadi", "yap", "yaz", "ver",
+                    "goster", "olustur", "mi", "mu", "misin", "musun", "miyim", "python", "pythonda", "kod", "kodu",
+                    "program", "programi", "fonksiyon", "fonksiyonu", "x", "icin", "de", "da", "sayilari", "sayilar",
+                    "metni", "metin", "cumleyi", "cumle"})
+
+
+def _dolgu_mu(w: str) -> bool:
+    return w in _DOLGU or w.startswith("liste")
+
+
+def _mastarsiz(k: str) -> str:
+    """Öğretilen adın sözcüğünü mastar ekinden arındırır: "sıralamak" ile öğretilen kavram "listeyi sırala"da da
+    tanınsın ("siralamak" → "sirala", "cevirmek" → "cevir")."""
+    for ek in ("mak", "mek"):
+        if k.endswith(ek) and len(k) - len(ek) >= 3:
+            return k[: -len(ek)]
+    return k
 
 
 def ad_kimligi(ad: str) -> str:
@@ -114,7 +135,8 @@ class Ogretim:
             if sozler[i] == "kac":
                 sozler[i:i + 2] = [sozler[i + 1], "sayisi"]
             i += 1
-        adlar = [(p, re.findall(r"\w+", fold(tr_lower(p.aciklama)))) for p in self.programlar()]
+        adlar = [(p, [_mastarsiz(k) for k in re.findall(r"\w+", fold(tr_lower(p.aciklama)))])
+                 for p in self.programlar()]
         adlar.sort(key=lambda a: -len(a[1]))
         bulunan: list[tuple[Parca, int, int]] = []
         i = 0
@@ -211,6 +233,29 @@ class Ogretim:
             "örneklerinde şunu veriyor: " + "; ".join(deneme) + ".\n\nYanlış bağladıysam doğru sonucu bir örnekle "
             "söyle, ona göre düzelteyim.", kod, govde=govde, parametreler=("x",))
 
+    def _eksik_adim(self, metin: str) -> OgretimCevabi | None:
+        """Cümle birden çok adım istiyor ("… sonra …", "… ile …", "sıralayıp …") ama yalnızca bir kavramı
+        biliyorsam: bildiğim kavramın programını tam cevapmış gibi vermek yerine bilmediğim kısmı söylerim."""
+        sozler, konumlar = self._adlar_konumlu(metin)
+        if len(konumlar) != 1:
+            return None
+        p, bas, son = konumlar[0]
+        kalan = sozler[:bas] + sozler[son:]
+        baglac = any(w in _ZINCIR_BAGLAC for w in kalan) or (
+            son > bas and sozler[son - 1].endswith(_ULAC_EKLERI) and son < len(sozler))
+        icerik = [i for i, w in enumerate(sozler) if not bas <= i < son and w not in _ZINCIR_BAGLAC
+                  and not _dolgu_mu(w)]
+        if not baglac or not icerik:
+            return None
+        asil = re.findall(r"\w+", tr_lower(metin))
+        goster = asil if len(asil) == len(sozler) else sozler
+        bilinmeyen = " ".join(goster[i] for i in icerik)
+        return OgretimCevabi(
+            f"Cümlende “{p.aciklama}” kavramını tanıdım ama geri kalanını (“{bilinmeyen}”) henüz bilmiyorum. "
+            f"Yalnızca “{p.aciklama}” programını verirsem istediğinin bir kısmını yapmış olurum; bu yüzden vermiyorum.\n\n"
+            "Bilmediğim kısmı bana iki örnekle gösterebilirsin, ör. “<ad> şu demek: [3, 1, 2] -> …, [5, 4] -> …”; "
+            "sonra aynı cümleyi yeniden yaz.")
+
     @staticmethod
     def _uyusmaz(once: list[str], p: Parca, tur: str) -> OgretimCevabi:
         onceki = once[-1] if once else "girdi"
@@ -258,6 +303,10 @@ class Ogretim:
             p = tek[0] if len(tek) == 1 else None
         if p is None:
             return None
+        if not ornekler and not re.search(r"\d", f):
+            eksik = self._eksik_adim(metin)
+            if eksik is not None:
+                return eksik
         if not ornekler and not re.search(r"\d", f) and (_YAP.search(f) or len(f.split()) <= 6):
             return self.yaz(p)
         if ornekler and _EKLE.search(f):

@@ -16,9 +16,9 @@ dependencies = []
 dal = "dal.dil.__main__:main"
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "hypothesis>=6", "mypy>=1.10", "ruff>=0.5"]
+dev = ["pytest>=8", "hypothesis>=6", "mypy>=1.10", "ruff>=0.5", "numpy>=1.26"]  # numpy: fizik deneyi (G1) ve testi
 # Yalnızca anlama modelini eğitmek ve (şimdilik) çalıştırmak için. Dal'ın kendisi bunsuz çalışır.
-egitim = ["torch>=2.2"]
+egitim = ["torch>=2.2", "numpy>=1.26"]
 # Yalnızca kod derlemini indirip kurmak için (python -m dal.kodderlem)
 kod = ["huggingface_hub>=0.23", "pyarrow>=14"]
 # Yalnızca dal haritasına PDF bırakmak için (python -m pip install pypdf)
@@ -43,7 +43,8 @@ packages = ["dal"]
 # PyTorch ve NumPy yalnızca eğitimde, isteğe bağlı. Onların iç tip dosyaları denetlenmez
 # (NumPy'ninkiler Python 3.12 sözdizimi kullanıyor); kendi kodumuz denetlenmeye devam eder.
 [[tool.mypy.overrides]]
-module = ["torch", "torch.*", "numpy", "numpy.*", "pyarrow", "pyarrow.*", "huggingface_hub", "huggingface_hub.*"]
+module = ["torch", "torch.*", "numpy", "numpy.*", "pyarrow", "pyarrow.*", "huggingface_hub", "huggingface_hub.*",
+          "pypdf", "pypdf.*", "dal_kod_rs", "dal_invent_rs"]  # isteğe bağlı; kurulu olmayabilir
 follow_imports = "skip"
 ignore_missing_imports = true
 

@@ -557,7 +557,12 @@ Hiçbirini düzeltmedim; karar senin.
 ## 18a. Kod taraması (2026-12-16, v82.51) (TR)
 
 Yöntem: `ruff`, `mypy` (projenin kendi sıkı ayarıyla), README'deki örneklerle ve uç durumlarla sohbeti
-çalıştırmak (boş, geçici hafızayla), riskli yerleri okumak. Hiçbir şeyi düzeltmedim.
+çalıştırmak (boş, geçici hafızayla), riskli yerleri okumak.
+
+**Düzeltildi (2026-12-16, Akif'in isteğiyle; `claude/cool-pasteur-yz6h6q` dalında, v82.51'in üstünde):**
+1, 2, 3, 4 ve 6; ayrıca ⚠ 18.3 (numpy `dev` ve `egitim` gruplarına eklendi), 18.4 (test alt sürece `src`'yi
+veriyor), 18.5 (açıklama 109 görev). Her düzeltmenin testi var. Sonrası: denetim geçti (553 test), `mypy`
+temiz, K0 25/30 (düşmedi). Açık kalanlar: 5 (yönlendirme) ve 7 (ruff, bilerek).
 
 **Gerçek hatalar (çalıştırarak gördüm):**
 

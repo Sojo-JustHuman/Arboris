@@ -102,3 +102,15 @@ def test_uzun_hesabin_aciklamasi_ayni_cumleyi_tekrarlamaz() -> None:
     m = d.soyle("nasıl buldun").metin
     assert m.startswith("Bu 157 adımlı bir hesaptı.") and "gruplayarak denetim" in m
     assert m.count("•") <= 3 and len(m) < 900
+
+
+def test_yuvarlanmayan_sonuca_yuvarlandi_denmez() -> None:
+    d = Dal(None)
+    _, adim, _ = _plan(d, "7 bölü 2")
+    assert not any("yuvarlandı" in a for a in adim)
+    _, adim, metin = _plan(d, "2 üssü -1")
+    assert not any("yuvarlandı" in a for a in adim) and "2/-1" not in metin
+    _, adim, _ = _plan(d, "3 üssü -1")
+    assert any("yuvarlandı; kesir olarak 1/3" in a for a in adim)
+    _, adim, _ = _plan(d, "1000 bölü 7")
+    assert any("kesir olarak 1.000/7" in a for a in adim)

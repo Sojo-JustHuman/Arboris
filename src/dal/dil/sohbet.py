@@ -963,12 +963,12 @@ class Dal:
             return Yanit(f"Örneklerini okudum ama kullanamadım: {n.sorun}.", n)
         if not n.ornekler:
             return Yanit(
-                "Bunu kod isteği olarak anladım ama cümleden program yazmayı henüz bilmiyorum, o yüzden "
-                "uydurmayacağım.\n\n"
+                "Bunu kod isteği olarak anladım ama cümlende bana öğrettiğin bir kavram yok; öğretilmemiş bir "
+                "şeyi cümleden yazamam, o yüzden uydurmayacağım.\n\n"
                 "**Şu an yapabildiğim:** verdiğin girdi → çıktı örneklerinden küçük bir Python fonksiyonu "
                 "kurmak, gerçek Python'da çalıştırarak doğrulamak ve nasıl bulduğumu satır satır açıklamak.\n\n"
                 "**Henüz yapamadığım:** kullanıcıdan girdi okuyan, menüsü ve ekranı olan tam bir program; "
-                "cümleden doğrudan program yazmak.\n\n"
+                "öğretmediğin kavramları cümleden yazmak.\n\n"
                 "**Bana örnekle öğretebilirsin:** bir programı adıyla ve örnekleriyle anlatırsan onu kurar, "
                 "doğrular ve adıyla hatırlarım. Ör.\n"
                 "```\nhesap makinesi şu demek: (3, +, 4) -> 7, (10, +, 5) -> 15, (9, -, 5) -> 4, (10, -, 3) -> 7, "

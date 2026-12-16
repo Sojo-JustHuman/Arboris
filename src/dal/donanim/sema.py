@@ -119,10 +119,10 @@ class SemaSonucu:
 
     def etkiler(self) -> list[tuple[str, str, str]]:
         """Çözülmüş (tek hipotez kalmış) ve sabit olmayan sensörler: (kaynak, sensör, tür)."""
-        out = []
+        out: list[tuple[str, str, str]] = []
         for s, hs in self.sema.items():
             if len(hs) == 1 and not hs[0].sabit():
-                out.append((hs[0].kaynak, s, hs[0].tur))
+                out.append((hs[0].kaynak or "", s, hs[0].tur or ""))
         return sorted(out)
 
     def belirsiz(self) -> list[str]:
@@ -140,7 +140,7 @@ _YALIN = {"ikili": 0, "ters": 1, "oranli": 2}  # ayrışmayanlar arasında en ya
 def _denk(h1: Hipotez, h2: Hipotez, kb: dict[str, KanalBilgi], sb: KanalBilgi) -> bool:
     """İki hipotez, kaynaklarının sürülebilen tüm değerlerinde aynı sensör değerini mi öngörüyor?
     Öyleyse bu cihazda ayırt edilemezler (aynı şeydirler)."""
-    if h1.sabit() or h2.sabit() or h1.kaynak != h2.kaynak:
+    if h1.sabit() or h2.sabit() or h1.kaynak != h2.kaynak or h1.kaynak is None:
         return False
     k = kb[h1.kaynak]
     for v in {k.alt, *_degerler(k)}:
@@ -216,7 +216,8 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
 
     # güven: hangi kanalları AKTİF sürebiliriz? (okuma ve dinlenmeye/kapalıya almak serbest)
     if guven == "salt_okur":
-        surulebilir, izin_yok = [], list(yazilir)
+        surulebilir: list[str] = []
+        izin_yok = list(yazilir)
     elif guven == "dikkatli":
         surulebilir, izin_yok = [], []
         for k in yazilir:

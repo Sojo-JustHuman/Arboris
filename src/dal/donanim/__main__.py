@@ -14,6 +14,7 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
 from __future__ import annotations
 
 import sys
+from typing import cast
 
 from dal.donanim.olcum import olc
 from dal.donanim.sema import semayla_kesfet
@@ -49,7 +50,7 @@ def adb_kontrol() -> int:
     print("=" * 40)
     if te.get("adb"):
         print(f"Kullanılan ADB: {te['adb']}")
-    for g in te.get("gorulen", []) or []:  # type: ignore[union-attr]
+    for g in cast("list[dict[str, str]]", te.get("gorulen") or []):
         print(f"Görülen cihaz: {g['model']}  ({g['seri']}, durum: {g['durum']})")
     if te.get("ayrinti"):
         print(f"Ayrıntı: {te['ayrinti']}")
@@ -59,7 +60,7 @@ def adb_kontrol() -> int:
         print(f"  {i}. {a}")
     if te["kod"] == "adb_yok":
         print("\nAradığım yerler:")
-        for a in te.get("aranan", []) or []:  # type: ignore[union-attr]
+        for a in cast("list[str]", te.get("aranan") or []):
             print(f"  {a}")
     return 0 if te["kod"] == "tamam" else 1
 

@@ -35,7 +35,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 ADRES = "127.0.0.1"
 PORT = 8642
@@ -835,7 +835,7 @@ class _Dal:
 
         te = adb_teshis(self._tasiyici_yap(kaynak))
         cihazlar = [{"kimlik": g["seri"], "etiket": g["model"]}
-                    for g in te.get("gorulen", []) if g["durum"] == "device"]  # type: ignore[union-attr]
+                    for g in cast("list[dict[str, str]]", te.get("gorulen") or []) if g["durum"] == "device"]
         return {"cihazlar": cihazlar, "kaynak": kaynak, "teshis": te}
 
     def donanim_bagla(self, kaynak: str, kimlik: str, seviye: str) -> dict[str, Any]:
@@ -858,7 +858,7 @@ class _Dal:
             yarim = yarim_is_var_mi(yol)
             return {"tamam": True, "kimlik": kimlik, "seviye": seviye, "kanallar": kanallar,
                     "yasam_hatti": list(self._gercek._yasam),
-                    "yarim_is": {"zaman": yarim.get("zaman"), "kanal_sayisi": len(yarim.get("degerler", {}))}
+                    "yarim_is": {"zaman": yarim.get("zaman"), "kanal_sayisi": len(cast("dict[str, Any]", yarim.get("degerler") or {}))}
                     if yarim else None}
         except TasiyiciHatasi as e:
             return {"tamam": False, "hata": str(e)}

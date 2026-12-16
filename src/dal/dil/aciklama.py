@@ -30,6 +30,7 @@ import itertools
 import math
 import re
 from dataclasses import asdict, dataclass, field
+from fractions import Fraction
 from typing import Any
 
 from dal.dil.metin import fmt_number, fmt_question
@@ -90,6 +91,27 @@ def tercih_oku(metin: str) -> str | None:
 
 def _sayi(v: Any) -> str:
     return fmt_number(v)
+
+
+def _tam_kesir(op: str, a: int, b: int) -> Fraction | None:
+    """İki tam sayının bölme ya da üs alma sonucunun tam (kesir) değeri; başka işlemde ya da hesaplanamıyorsa None."""
+    try:
+        if op == "/" and b != 0:
+            return Fraction(a, b)
+        if op == "^" and a != 0 and -64 <= b < 0:
+            return Fraction(a) ** b
+    except (ArithmeticError, ValueError):
+        return None
+    return None
+
+
+def _yuvarlandi(v: float, tam: Fraction) -> bool:
+    """Ekranda gösterilen değer (``fmt_number``: en çok 10 anlamlı basamak) tam değerden farklı mı?"""
+    gosterilen = f"{v:.10g}"
+    try:
+        return Fraction(gosterilen) != tam
+    except ValueError:
+        return True
 
 
 def _ters_denetim(op: str, a: Any, b: Any, v: Any) -> str | None:
@@ -153,8 +175,10 @@ def hesap_adimlari(cevaplar: list[Answer], ayrintili: bool) -> tuple[list[str], 
         if len(gecerli) == 1:
             adim.append(f"{fmt_question(c.question.op, a, b)} = {_sayi(v)}")
         if isinstance(v, float) and not v.is_integer() and all(isinstance(x, int) for x in (a, b)):
-            neden.append((ORTA, "kesirli sonuç yuvarlanarak gösterildi"))
-            adim.append(f"gösterilen değer yuvarlandı; kesir olarak {_sayi(a)}/{_sayi(b)}")
+            tam = _tam_kesir(c.question.op, a, b)
+            if tam is not None and _yuvarlandi(v, tam):
+                neden.append((ORTA, "kesirli sonuç yuvarlanarak gösterildi"))
+                adim.append(f"gösterilen değer yuvarlandı; kesir olarak {_sayi(tam.numerator)}/{_sayi(tam.denominator)}")
         if not c.exact:
             neden.append((ORTA, "sonuç yaklaşık"))
             adim.append("bu sonuç yaklaşık")
