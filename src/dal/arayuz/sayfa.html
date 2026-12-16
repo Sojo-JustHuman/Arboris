@@ -72,6 +72,31 @@
   .yan-alt { border-top: 1px solid var(--cizgi); padding: 10px 14px; color: var(--soluk); font-size: .8em; white-space: nowrap; }
   @media (max-width: 760px) { #yan { position: fixed; z-index: 10; } body:not(.kapali) .ana { margin-left: 56px; } }
 
+  #dal-akis { width: 264px; flex: none; height: 100%; display: flex; flex-direction: column; background: var(--yan);
+              border-left: 1px solid var(--cizgi); }
+  body.akis-gizli #dal-akis { display: none; }
+  @media (max-width: 980px) { #dal-akis { display: none; } }
+  .da-ust { display: flex; align-items: center; gap: 8px; padding: 13px 14px 10px; min-height: 52px; box-sizing: border-box;
+            border-bottom: 1px solid var(--cizgi); font-weight: 600; font-size: .95em; }
+  .da-nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--vurgu); flex: none; }
+  @media (prefers-reduced-motion: no-preference) { .da-nokta { animation: da-nabiz 2s ease-in-out infinite; } }
+  @keyframes da-nabiz { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  #da-liste { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .da-oge { display: flex; gap: 9px; align-items: flex-start; padding: 8px 9px; border-radius: 9px; background: var(--kart);
+            border: 1px solid var(--cizgi); cursor: pointer; }
+  .da-oge:hover { border-color: var(--vurgu); }
+  .da-yaprak { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+  .da-govde { min-width: 0; flex: 1; }
+  .da-etiket { font-size: .9em; line-height: 1.35; word-break: break-word; }
+  .da-kat { font-size: .76em; color: var(--soluk); margin-top: 2px; }
+  .da-bos { color: var(--soluk); font-size: .85em; line-height: 1.5; padding: 14px; text-align: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .da-oge.yeni { animation: da-gir .5s cubic-bezier(.2,.7,.3,1); }
+    .da-oge.yeni .da-yaprak { animation: da-filiz .6s ease; transform-origin: 50% 90%; }
+  }
+  @keyframes da-gir { from { opacity: 0; transform: translateY(-8px); background: var(--vurgu); } to { opacity: 1; transform: none; } }
+  @keyframes da-filiz { 0% { transform: scale(.3); opacity: .4; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+
   header { display: flex; align-items: center; gap: 8px; padding: 10px 18px; }
   .marka { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 1.02em; }
   .marka .yaprak { width: 22px; height: 22px; }
@@ -137,6 +162,107 @@
   #harita { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; background: var(--bg); color: var(--metin);
             font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   #harita.acik { display: flex; }
+  #donanim { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; background: var(--bg); color: var(--metin);
+             font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #donanim.acik { display: flex; }
+  #don-icerik { flex: 1; overflow-y: auto; padding: 18px 22px; max-width: 980px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+  #don-icerik h3 { font-size: 1.02em; margin: 22px 0 6px; }
+  #don-icerik h3:first-child { margin-top: 0; }
+  #don-icerik .ipucu { color: var(--soluk); font-size: .88em; margin: 0 0 10px; }
+  .don-bos { color: var(--soluk); padding: 40px 0; text-align: center; line-height: 1.6; }
+  .don-kanal { display: inline-block; margin: 0 6px 6px 0; padding: 4px 9px; border: 1px solid var(--cizgi); border-radius: 7px; background: var(--kart); font-size: .85em; }
+  .don-kanal b { font-weight: 600; } .don-kanal span { color: var(--soluk); }
+  table.don-iz { border-collapse: collapse; font-size: .85em; width: 100%; }
+  table.don-iz th, table.don-iz td { border: 1px solid var(--cizgi); padding: 5px 8px; text-align: center; }
+  table.don-iz th { background: var(--kart); font-weight: 600; } table.don-iz td.ad { text-align: left; font-weight: 600; }
+  table.don-iz td.coz { background: var(--ben); color: var(--vurgu); font-weight: 600; }
+  table.don-iz td.cok { color: var(--soluk); }
+  .don-etki { border: 1px solid var(--cizgi); border-radius: 10px; padding: 11px 13px; margin: 8px 0; background: var(--kart); }
+  .don-etki .ust { display: flex; align-items: center; gap: 8px; } .don-etki .ok { font-weight: 600; }
+  .don-etki .rozet { font-size: .78em; padding: 2px 7px; border-radius: 20px; background: var(--ben); color: var(--vurgu); }
+  .don-etki .uyari { font-size: .82em; color: #b5523b; margin-top: 4px; }
+  .don-etki .alt { color: var(--soluk); font-size: .85em; margin-top: 3px; }
+  .don-not { color: var(--soluk); font-size: .88em; margin: 6px 0; }
+  .don-sekmeler { display: inline-flex; gap: 2px; margin-left: 14px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 8px; padding: 2px; }
+  .don-sekme { font: inherit; font-size: .85em; padding: 4px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--soluk); cursor: pointer; }
+  .don-sekme.etkin { background: var(--ben); color: var(--vurgu); font-weight: 600; }
+  .don-araclar { display: flex; align-items: center; gap: 8px; padding: 10px 20px 0; flex-wrap: wrap; }
+  .don-kaynak-et { font-size: .85em; color: var(--soluk); }
+  ol.dg-adim { margin: 4px 0 10px; padding-left: 22px; line-height: 1.6; font-size: .92em; }
+  ol.dg-adim li { margin: 3px 0; }
+  .don-araclar[hidden], #don-icerik[hidden], #don-gercek[hidden] { display: none; }
+  #don-gercek { padding: 0 20px 20px; overflow: auto; }
+  .dg-cihaz { display: block; width: 100%; text-align: left; font: inherit; padding: 9px 12px; margin: 6px 0; border: 1px solid var(--cizgi); border-radius: 9px; background: var(--kart); color: var(--metin); cursor: pointer; }
+  .dg-cihaz:hover { border-color: var(--vurgu); }
+  .dg-cihaz b { font-weight: 600; } .dg-cihaz span { color: var(--soluk); font-size: .85em; }
+  .dg-seviye { display: inline-flex; gap: 2px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 8px; padding: 2px; margin: 0 6px; }
+  .dg-seviye button { font: inherit; font-size: .85em; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--soluk); cursor: pointer; }
+  .dg-seviye button.etkin { background: var(--ben); color: var(--vurgu); font-weight: 600; }
+  .dg-uyari { border-left: 3px solid #b5523b; background: #b5523b14; color: #b5523b; padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 8px 0; font-size: .9em; line-height: 1.5; }
+  table.dg-kanal { border-collapse: collapse; width: 100%; font-size: .85em; margin-top: 8px; }
+  table.dg-kanal th, table.dg-kanal td { border: 1px solid var(--cizgi); padding: 5px 8px; text-align: left; }
+  table.dg-kanal th { background: var(--kart); font-weight: 600; }
+  table.dg-kanal td.yasam { color: #b5523b; }
+  table.dg-gunluk { border-collapse: collapse; width: 100%; font-size: .82em; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  table.dg-gunluk th, table.dg-gunluk td { border: 1px solid var(--cizgi); padding: 4px 7px; text-align: left; }
+  table.dg-gunluk th { background: var(--kart); font-weight: 600; }
+  table.dg-gunluk td.korundu { color: #b5523b; }
+  .dg-mod { display: inline-flex; gap: 2px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 8px; padding: 2px; }
+  .dg-mod button { font: inherit; font-size: .85em; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--soluk); cursor: pointer; }
+  .dg-mod button.etkin { background: var(--ben); color: var(--vurgu); font-weight: 600; }
+  .dg-izinler { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+  .dg-izinler label { font-size: .85em; display: inline-flex; align-items: center; gap: 4px; }
+  .dg-satir { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  /* Donanım: katmanlı, sıcak, canlı — insana önce hikâye, teknik ayrıntı bir tık ötede */
+  #don-icerik h3, #don-gercek h3 { font-size: .9em; margin: 18px 0 7px; color: var(--metin); font-weight: 600; }
+  .don-ozet { display: flex; gap: 11px; align-items: flex-start; margin: 14px 0 10px; padding: 13px 15px; border-radius: 13px;
+    background: color-mix(in srgb, var(--vurgu) 7%, var(--kart)); border: 1px solid color-mix(in srgb, var(--vurgu) 24%, var(--cizgi)); }
+  .don-ozet .fil { flex: none; width: 24px; height: 24px; color: var(--vurgu); margin-top: 1px; }
+  .don-ozet .cum { font-size: 1.02em; line-height: 1.45; } .don-ozet .cum b { font-weight: 600; }
+  .don-ozet .alt { color: var(--soluk); font-size: .9em; margin-top: 3px; line-height: 1.45; }
+  .don-ozet.koptu { background: #b5523b12; border-color: #b5523b55; } .don-ozet.koptu .fil { color: #b5523b; }
+  .don-cipler { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .durum-cip { display: inline-flex; align-items: center; gap: 5px; font-size: .78em; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .durum-cip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .durum-cip.coz { background: color-mix(in srgb, var(--vurgu) 15%, transparent); color: var(--vurgu); }
+  .durum-cip.bel { background: var(--asi-zemin); color: var(--asi); }
+  .durum-cip.ikaz { background: #b5523b1c; color: #b5523b; }
+  .don-etki { border: 1px solid var(--cizgi); border-left: 3px solid var(--vurgu); border-radius: 11px; padding: 11px 14px; margin: 8px 0;
+    background: var(--kart); box-shadow: var(--golge); }
+  .don-etki.ikaz { border-left-color: #b5523b; }
+  .don-etki .ust { display: flex; align-items: center; gap: 9px; } .don-etki .ok { font-weight: 600; font-size: 1.03em; }
+  .don-etki .rozet { font-size: .76em; padding: 2px 9px; border-radius: 20px; background: color-mix(in srgb, var(--vurgu) 14%, transparent); color: var(--vurgu); }
+  .don-etki .gloss { color: var(--govde); font-size: .91em; margin-top: 4px; line-height: 1.45; }
+  .don-etki .alt { color: var(--soluk); font-size: .83em; margin-top: 4px; }
+  .don-etki .uyari { font-size: .84em; color: #b5523b; margin-top: 5px; }
+  .don-ayrinti { margin: 12px 0; border: 1px solid var(--cizgi); border-radius: 11px; background: var(--kart); overflow: hidden; }
+  .don-ayrinti > summary { cursor: pointer; padding: 10px 14px; font-size: .9em; color: var(--soluk); display: flex; align-items: center; gap: 8px; list-style: none; user-select: none; }
+  .don-ayrinti > summary::-webkit-details-marker { display: none; }
+  .don-ayrinti > summary .ik { transition: transform .15s ease; font-size: .8em; }
+  .don-ayrinti[open] > summary .ik { transform: rotate(90deg); }
+  .don-ayrinti > summary:hover { color: var(--metin); }
+  .don-ayrinti .ic { padding: 2px 14px 13px; }
+  .kanal-cip { display: inline-flex; align-items: baseline; gap: 7px; padding: 7px 11px; border: 1px solid var(--cizgi); border-radius: 9px;
+    background: var(--kart); font-size: .85em; margin: 0 7px 7px 0; }
+  .kanal-cip b { font-weight: 600; } .kanal-cip .d { color: var(--vurgu); font-variant-numeric: tabular-nums; font-weight: 600; } .kanal-cip .y { color: var(--soluk); font-size: .82em; }
+  .kanal-cip.yasam { border-color: #b5523b44; background: #b5523b0a; } .kanal-cip.yasam b { color: #b5523b; }
+  @media (prefers-reduced-motion: no-preference) {
+    .don-canli > * { animation: don-filiz .42s cubic-bezier(.2,.7,.3,1) backwards; }
+    .don-canli > *:nth-child(1){animation-delay:.02s} .don-canli > *:nth-child(2){animation-delay:.09s}
+    .don-canli > *:nth-child(3){animation-delay:.16s} .don-canli > *:nth-child(4){animation-delay:.23s}
+    .don-canli > *:nth-child(n+5){animation-delay:.3s}
+    .don-ozet { animation: don-filiz .42s cubic-bezier(.2,.7,.3,1) backwards; }
+  }
+  @keyframes don-filiz { from { opacity: 0; transform: translateY(9px) scale(.985); } to { opacity: 1; transform: none; } }
+  .don-sec { font: inherit; font-size: .85em; padding: 4px 8px; border: 1px solid var(--cizgi); border-radius: 7px; background: var(--kart); color: var(--metin); }
+  .don-birikim { border-left: 3px solid var(--vurgu); padding: 6px 12px; margin: 10px 0; background: var(--kart); border-radius: 0 8px 8px 0; font-size: .9em; line-height: 1.55; }
+  .don-birikim .uyari { color: #b5523b; }
+  table.don-olc { border-collapse: collapse; font-size: .9em; width: 100%; margin-top: 8px; }
+  table.don-olc th, table.don-olc td { border: 1px solid var(--cizgi); padding: 6px 9px; text-align: left; vertical-align: top; }
+  table.don-olc th { background: var(--kart); font-weight: 600; }
+  table.don-olc td.sayi { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.don-olc td.iyi { color: var(--vurgu); font-weight: 600; }
+  table.don-olc .alt { color: var(--soluk); font-size: .85em; }
   .h-ust { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--cizgi); flex-wrap: wrap; }
   .h-ust .h-baslik { font-weight: 600; font-size: 1.05em; margin-right: 6px; display: flex; align-items: center; gap: 8px; }
   .h-ust .h-baslik svg { width: 22px; height: 22px; }
@@ -180,6 +306,13 @@
   #h-ayrinti ul.dal-liste li:hover { background: var(--ben); }
   #h-ayrinti ul.dal-liste li .alt { color: var(--soluk); font-size: .85em; }
   #h-ayrinti ul.dal-liste li.arsiv { opacity: .55; } #h-ayrinti ul.dal-liste li.supheli { border-left: 2px dashed var(--soluk); }
+  #h-ayrinti .duzenle-dugmeler { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  #h-ayrinti .duzenle { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--cizgi); border-radius: 10px; background: var(--kart); }
+  #h-ayrinti .duzenle label { display: block; color: var(--soluk); font-size: .9em; margin: 6px 0 3px; }
+  #h-ayrinti .duzenle input, #h-ayrinti .duzenle select { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--metin);
+    border: 1px solid var(--cizgi); border-radius: 8px; font: inherit; padding: 5px 8px; outline: none; }
+  #h-ayrinti .duzenle input:focus, #h-ayrinti .duzenle select:focus { border-color: var(--vurgu); }
+  #h-ayrinti .duzenle .hata { color: #b5523b; margin: 6px 0 0; }
   #h-ayrinti .geri { display: inline-block; margin-bottom: 8px; color: var(--vurgu); }
   #h-ayrinti .yardim b { color: var(--metin); } #h-ayrinti .yardim p { margin: 0 0 10px; }
   #h-birak { margin: 12px; border: 1.5px dashed var(--cizgi); border-radius: 12px; padding: 16px 12px; text-align: center; color: var(--soluk);
@@ -492,7 +625,8 @@
     </symbol>
     <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 4.5v15" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-dallar" viewBox="0 0 24 24"><circle cx="5.5" cy="6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18.5" cy="6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="18" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.3 7.5l3.4 8.6M16.7 7.5l-3.4 8.6M7.8 6h8.4" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-donanim" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="4" height="4" rx="1" fill="currentColor"/><path d="M9 4v3M12 4v3M15 4v3M9 17v3M12 17v3M15 17v3M4 9h3M4 12h3M4 15h3M17 9h3M17 12h3M17 15h3" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-dallar" viewBox="0 0 24 24"><circle cx="5.5" cy="6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18.5" cy="6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="18" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.3 7.5l3.4 8.6M16.7 7.5l-3.4 8.6M7.8 6h8.4" stroke="currentColor" stroke-width="1.4"/></symbol>
     <symbol id="i-arka" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-anlama" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 10.5l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-dunya" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 12h16.4M12 3.8c2.4 2.3 3.6 5 3.6 8.2s-1.2 5.9-3.6 8.2c-2.4-2.3-3.6-5-3.6-8.2s1.2-5.9 3.6-8.2z" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
@@ -519,6 +653,7 @@
   <button class="yan-eylem" id="bilesen-dugme" title="Ek bileşenler, topluluk modelleri ve paylaşım" data-t-title="eb_ipucu"><span class="daire"><svg><use href="#i-bilesen"/></svg></span><span class="gizlenir" data-t="eb_dugme">Ek bileşenler</span></button>
   <button class="yan-eylem" id="ara-dugme" title="Konuşmalarda ara" data-t-title="ara_ipucu"><span class="daire"><svg><use href="#i-ara"/></svg></span><span class="gizlenir" data-t="ara">Ara</span></button>
   <button class="yan-eylem" id="dallar-dugme" title="Dal haritası: öğrendiklerim, bağları ve belgeler" data-t-title="dallar_ipucu"><span class="daire"><svg><use href="#i-dallar"/></svg></span><span class="gizlenir" data-t="dallar">Dallar</span></button>
+  <button class="yan-eylem" id="donanim-dugme" title="Donanım keşfi: bilinmeyen bir cihazı deneyerek çözer" data-t-title="donanim_ipucu"><span class="daire"><svg><use href="#i-donanim"/></svg></span><span class="gizlenir" data-t="donanim">Donanım</span></button>
   <button class="yan-eylem" id="anlama-dugme" title="Anlama sınavı: Arboris derdini yüzde kaç anlıyor" data-t-title="anlama_ipucu"><span class="daire"><svg><use href="#i-anlama"/></svg></span><span class="gizlenir" data-t="anlama">Anlama sınavı</span></button>
   <button class="yan-eylem" id="arka-dugme" title="Arka planda süren eğitimler" data-t-title="arka_ipucu"><span class="daire"><svg><use href="#i-arka"/></svg><i class="nabiz"></i></span><span class="gizlenir" data-t="arka">Arka plan</span></button>
   <button class="yan-eylem" id="ayar-dugme" title="Ayarlar" data-t-title="ay_dugme"><span class="daire"><svg><use href="#i-ayar"/></svg></span><span class="gizlenir" data-t="ay_dugme">Ayarlar</span></button>
@@ -535,6 +670,7 @@
   <button class="dugme" id="dil" title="Arayüz dili" data-t-title="dil_ipucu">TR</button>
   <button class="dugme" id="tema" title="Açık / koyu" data-t-title="tema_ipucu" data-t="tema">tema</button>
   <button class="dugme" id="tampon-dugme" title="Tampon model (geçici sohbet katmanı)" data-t-title="tp_ipucu">tampon</button>
+  <button class="dugme" id="akis-dugme" title="Dallar oluşuyor paneli" data-t-title="da_ipucu"><svg style="width:17px;height:17px;vertical-align:-3px"><use href="#i-dallar"/></svg></button>
   <button class="dugme" id="bilgi" title="Durum" data-t-title="durum_ipucu" data-t="durum">durum</button>
 </header>
 <div id="durum"></div>
@@ -549,6 +685,38 @@
   </div>
   <div class="not" data-t="not">__AD__ bu bilgisayarda çalışıyor; yazdıkların hiçbir yere gönderilmez. Enter gönderir, Shift+Enter alt satıra geçer.</div>
 </footer>
+</div>
+<aside id="dal-akis">
+  <div class="da-ust"><span class="da-nokta"></span><span data-t="da_baslik">Dallar oluşuyor</span></div>
+  <div id="da-liste"></div>
+  <div class="da-bos" id="da-bos" data-t="da_bos">Bir şey sor ya da öğret; Arboris çözdükçe yeni dallar burada canlı belirir.</div>
+</aside>
+<div id="donanim">
+  <div class="h-ust">
+    <span class="h-baslik"><svg><use href="#i-donanim"/></svg><span data-t="don_baslik">Donanım keşfi</span></span>
+    <div class="don-sekmeler">
+      <button class="don-sekme etkin" id="don-sek-taklit" data-sekme="taklit" data-t="don_sek_taklit">Taklit keşif</button>
+      <button class="don-sekme" id="don-sek-gercek" data-sekme="gercek" data-t="don_sek_gercek">Gerçek cihaz</button>
+    </div>
+    <span style="margin-left:auto"></span>
+    <button class="h-dugme" id="don-kapat" title="Kapat">✕</button>
+  </div>
+  <div id="don-arac-taklit" class="don-araclar">
+    <select id="don-cihaz" class="don-sec" title="Cihaz" data-t-title="don_sec">
+      <option value="ornek" data-t="don_c_ornek">örnek cihaz</option>
+      <option value="A" data-t="don_c_A">Kutu A</option>
+      <option value="A2" data-t="don_c_A2">Kutu A, ikinci birim</option>
+      <option value="B" data-t="don_c_B">Kutu B, benzer model</option>
+    </select>
+    <button class="h-dugme etkin" id="don-kesfet" data-t="don_kesfet">Cihazı keşfet</button>
+    <button class="h-dugme" id="don-olc" data-t="don_olc" title="Birikimi ölç" data-t-title="don_olc_ipucu">Birikimi ölç</button>
+  </div>
+  <div id="don-arac-gercek" class="don-araclar" hidden>
+    <span class="don-kaynak-et" data-t="don_kaynak_adb">USB hata ayıklama (ADB)</span>
+    <button class="h-dugme etkin" id="don-tara" data-t="don_tara">Cihazları tara</button>
+  </div>
+  <div id="don-icerik"><div class="don-bos" data-t="don_bos">“Cihazı keşfet”e bas: Arboris bilmediği bir taklit cihazı deneyerek çözsün. Aklındaki şemaları ve oluşturduğu dalları burada göreceksin.</div></div>
+  <div id="don-gercek" hidden><div class="don-bos" data-t="don_g_bos">Bir bağlantı seç ve “Cihazları tara”ya bas. Arboris karşısında yalnızca bir cihaz görür; ne olduğunu deneyerek kendisi bulur.</div></div>
 </div>
 <div id="dil-sec">
   <div class="ds-kutu">
@@ -834,6 +1002,151 @@ const S = {
                 ["learn the statistics module from the python docs", "what does statistics.median do", "mitokondri nedir"]],
   ara: ["Ara", "Search"], ara_ipucu: ["Konuşmalarda ara", "Search chats"], ara_ph: ["Konuşmalarda ara…", "Search chats…"],
   dallar: ["Dallar", "Branches"], dallar_ipucu: ["Dal haritası: öğrendiklerim, bağları ve belgeler", "Branch map: what Arboris knows, how it's connected, documents"],
+  da_baslik: ["Dallar oluşuyor", "Branches forming"],
+  da_bos: ["Bir şey sor ya da öğret; Arboris çözdükçe yeni dallar burada canlı belirir.",
+           "Ask or teach something; as Arboris works, new branches appear here live."],
+  da_ipucu: ["Dalların canlı oluşumunu gösteren paneli aç/kapat", "Show or hide the live branch-forming panel"],
+  da_kat: ["{0} · yeni dal", "{0} · new branch"],
+  donanim: ["Donanım", "Hardware"],
+  donanim_ipucu: ["Donanım keşfi: bilinmeyen bir cihazı deneyerek çözer; şemaları ve dalları burada",
+                  "Hardware discovery: solves an unknown device by experiment; schemas and branches here"],
+  don_baslik: ["Donanım keşfi", "Hardware discovery"],
+  don_kesfet: ["Cihazı keşfet", "Discover device"],
+  don_kesfediyor: ["keşfediyor…", "discovering…"],
+  don_bos: ["“Cihazı keşfet”e bas: Arboris bilmediği bir taklit cihazı deneyerek çözsün. Aklındaki şemaları ve oluşturduğu dalları burada göreceksin.",
+            "Press “Discover device”: let Arboris solve an unknown simulated device by experiment. You'll see the schemas in its head and the branches it forms here."],
+  don_kanallar: ["Cihazın kanalları (anlamları bilinmiyor)", "Device channels (meanings unknown)"],
+  don_semalar: ["Aklındaki şemalar — adaylar nasıl daraldı", "Schemas in its head — how candidates narrowed"],
+  don_sema_acik: ["Her sensör için birçok aday açıklama tutar; her gözlem yanlış olanı eler. Sayı 1’e inince o sensör çözülmüştür.",
+                  "It keeps several candidate explanations per sensor; each observation eliminates the wrong ones. When the count reaches 1, that sensor is solved."],
+  don_sensor: ["Sensör", "Sensor"],
+  don_etkiler: ["Keşfettiği etkiler — dal oldu", "Effects it discovered — now branches"],
+  don_etki_bos: ["Hiçbir etki çözülemedi.", "No effect could be resolved."],
+  don_deneme: ["{0} denemede doğrulandı", "confirmed in {0} trials"],
+  don_geri_alinamaz: ["⚠ geri alınamaz (sürünce eski hâline dönmedi)", "⚠ irreversible (did not return to its prior state)"],
+  don_belirsiz: ["Belirsiz kalanlar: {0}", "Left uncertain: {0}"],
+  don_izin_yok: ["Sürülmeyenler (izin yok): {0}", "Not driven (no permission): {0}"],
+  don_bitti: ["{0} etki keşfedildi ve dal oldu; haritada ve canlı panelde de görünür.",
+              "Discovered {0} effects as branches; they also show on the map and the live panel."],
+  don_sec: ["Keşfedilecek cihaz", "Device to discover"],
+  don_c_ornek: ["örnek cihaz", "sample device"],
+  don_c_A: ["Kutu A", "Box A"],
+  don_c_A2: ["Kutu A, ikinci birim", "Box A, second unit"],
+  don_c_B: ["Kutu B, benzer model", "Box B, similar model"],
+  don_test: ["{0} test yaptı", "ran {0} tests"],
+  don_birikim_yok: ["İlk kez görüyor: kanalları tek tek, dikkatle sürdü.",
+                    "Seeing it for the first time: drove channels one at a time, carefully."],
+  don_birikim_var: ["Önceki keşfinden yararlandı: “{0}” kartı (benzerlik %{1}). Orada güvenle sürdüğü kanalları birlikte sürdü.",
+                    "Drew on an earlier discovery: the “{0}” card ({1}% similar). Drove the channels it had safely driven there together."],
+  don_kacinilan: ["Dokunmadı (orada geri alınamazdı): {0}", "Left untouched (irreversible there): {0}"],
+  don_tuttu: ["Önceki şema burada da doğrulandı: {0}", "Earlier schema confirmed here too: {0}"],
+  don_tutmadi: ["Önceki şema burada çürüdü, yeniden öğrendi: {0}", "Earlier schema failed here, relearned: {0}"],
+  don_onbilgiden: ["Burada denemedi, önceki cihazdan biliyor: {0}", "Not tried here, known from the earlier device: {0}"],
+  don_sabit: ["sabit", "constant"],
+  don_olc: ["Birikimi ölç", "Measure accumulation"],
+  don_olc_ipucu: ["Her cihazı bir kez bilgisiz, bir kez önceki keşiflerin bilgisiyle çözer; senin dallarına dokunmaz.",
+                  "Solves each device once with no prior knowledge and once using earlier discoveries; your branches are untouched."],
+  don_olc_calisiyor: ["ölçüyor…", "measuring…"],
+  don_olc_baslik: ["Birikim: önceki keşifler sonrakini hızlandırıyor mu?", "Accumulation: do earlier discoveries speed up the next?"],
+  don_olc_acik: ["Her cihaz iki kez çözüldü: bilgisiz (ilk kez görüyormuş gibi) ve sırayla biriktirerek. Doğruluk cihazın gizli kablolamasıyla ölçüldü; bu ölçüm senin dallarına yazılmaz.",
+                 "Each device was solved twice: with no prior knowledge (as if seen for the first time) and in sequence, accumulating. Accuracy is checked against the device's hidden wiring; this measurement does not write to your branches."],
+  don_olc_cihaz: ["Cihaz", "Device"],
+  don_olc_bilgisiz: ["Bilgisiz", "No prior"],
+  don_olc_biriktirerek: ["Biriktirerek", "Accumulating"],
+  don_olc_satir: ["{0} test · {1}/{2} doğru", "{0} tests · {1}/{2} correct"],
+  don_olc_onb: ["+{0} önceki cihazdan", "+{0} from earlier device"],
+  don_olc_geri: ["geri alınamaz değişiklik: {0}", "irreversible changes: {0}"],
+  don_olc_kaynak: ["önbilgi: “{0}”", "prior: “{0}”"],
+  don_sek_taklit: ["Taklit keşif", "Simulated"],
+  don_sek_gercek: ["Gerçek cihaz", "Real device"],
+  don_kaynak_adb: ["USB hata ayıklama (ADB)", "USB debugging (ADB)"],
+  don_tara: ["Cihazları tara", "Scan devices"],
+  don_tariyor: ["taranıyor…", "scanning…"],
+  don_g_bos: ["Bir bağlantı seç ve “Cihazları tara”ya bas. Arboris karşısında yalnızca bir cihaz görür; ne olduğunu deneyerek kendisi bulur.",
+              "Pick a connection and press “Scan devices”. Arboris sees only a device; it works out what it is by experiment."],
+  don_g_cihaz_yok: ["Takılı cihaz bulunamadı. {0}", "No attached device found. {0}"],
+  don_g_sec: ["Bir cihaz seç", "Pick a device"],
+  don_ts_adb_yok_b: ["Bilgisayarda ADB bulunamadı, bu yüzden telefona ulaşamıyorum.", "ADB wasn't found on this computer, so I can't reach the phone."],
+  don_ts_cihaz_yok_b: ["ADB çalışıyor ama hiçbir cihaz görünmüyor.", "ADB is running but no device shows up."],
+  don_ts_izin_yok_b: ["Telefon görünüyor ama bu bilgisayara henüz izin verilmemiş.", "The phone is visible but hasn't allowed this computer yet."],
+  don_ts_cevrimdisi_b: ["Telefon görünüyor ama çevrimdışı.", "The phone is visible but offline."],
+  don_ts_hata_b: ["ADB bir hata verdi: {0}", "ADB returned an error: {0}"],
+  don_ts_tamam_b: ["Cihaz hazır.", "Device ready."],
+  don_ts_a1: ["Android platform araçlarını (SDK Platform-Tools for Windows) indir.", "Download Android platform tools (SDK Platform-Tools for Windows)."],
+  don_ts_a2: ["Zip'i C:\\platform-tools klasörüne aç; Arboris orayı kendisi bulur (PATH'e eklemen gerekmez). Sonra yeniden tara.", "Unzip it to C:\\platform-tools; Arboris finds it there by itself (no need to edit PATH). Then scan again."],
+  don_ts_c1: ["Telefonda: Ayarlar › Geliştirici seçenekleri › USB hata ayıklama açık olsun.", "On the phone: Settings › Developer options › USB debugging must be on."],
+  don_ts_c2: ["Samsung için Windows'ta \"Samsung USB Driver for Mobile Phones\" kurulu olmalı; yoksa ADB telefonu hiç görmez.", "For Samsung on Windows, install \"Samsung USB Driver for Mobile Phones\"; without it ADB won't see the phone at all."],
+  don_ts_c3: ["Kablo veri taşımalı: yalnızca şarj kablosuysa telefon görünmez. Başka kablo ya da USB girişi dene.", "The cable must carry data: a charge-only cable won't work. Try another cable or USB port."],
+  don_ts_c4: ["Telefonun kilidini aç; bildirimden USB modunu \"Dosya aktarımı\" yap.", "Unlock the phone; set USB mode to \"File transfer\" from the notification."],
+  don_ts_i1: ["Telefonun ekranına bak: \"USB hata ayıklamaya izin verilsin mi?\" penceresinde \"Bu bilgisayara her zaman izin ver\"i işaretle, İzin ver'e bas.", "Look at the phone screen: in \"Allow USB debugging?\" tick \"Always allow from this computer\" and tap Allow."],
+  don_ts_i2: ["Pencere çıkmadıysa kabloyu çıkarıp tak ya da Geliştirici seçeneklerinde \"USB hata ayıklama yetkilerini iptal et\"e bas, sonra yeniden tak.", "If no prompt appears, replug the cable or tap \"Revoke USB debugging authorisations\" in Developer options, then replug."],
+  don_ts_o1: ["Kabloyu çıkarıp yeniden tak, telefonun kilidini aç ve yeniden tara.", "Unplug and replug the cable, unlock the phone and scan again."],
+  don_ts_gorulen: ["ADB'nin gördükleri:", "What ADB sees:"],
+  don_ts_adb: ["Kullanılan ADB: {0}", "ADB in use: {0}"],
+  don_ts_aranan: ["ADB'yi aradığım yerler", "Where I looked for ADB"],
+  don_ts_yine: ["Yeniden tara", "Scan again"],
+  don_g_seviye: ["Erişim seviyesi", "Access level"],
+  don_sev_sinirli: ["Sınırlı", "Limited"],
+  don_sev_orta: ["Orta", "Medium"],
+  don_sev_tam: ["Tam", "Full"],
+  don_sev_sinirli_ac: ["Yalnızca ayar değerleri; hepsi geri alınabilir. Kurulum, root, sistem dosyası ve kişisel veri yok.",
+                       "Only setting values; all reversible. No install, root, system files or personal data."],
+  don_sev_orta_ac: ["Ayarlara ek olarak sistem durum dökümleri (sensör, pil) okunur. Yazılan yine yalnızca ayarlar; kişisel veri yok.",
+                    "In addition to settings, system status dumps (sensors, battery) are read. Only settings are written; no personal data."],
+  don_sev_tam_ac: ["⚠ Tam erişim: olay/komut kanalları açılır. Burada geri alınamaz şeyler olabilir (bir arama başlamak, bir şeyin silinmesi); yedek bunları geri getiremez. Yalnızca kendi cihazında ve kaybetmeyi göze alıyorsan aç.",
+                   "⚠ Full access: event/command channels open. Some things here may be irreversible (placing a call, deleting something); a backup can't bring those back. Only on your own device, only if you can afford to lose it."],
+  don_g_bagla: ["Bağlan", "Connect"],
+  don_g_bagliyor: ["bağlanıyor…", "connecting…"],
+  don_g_bagli: ["Bağlandı: {0}", "Connected: {0}"],
+  don_g_kanallar: ["Cihazın kanalları (anlamları bilinmez)", "Device channels (meanings unknown)"],
+  don_g_kanal: ["Kanal", "Channel"],
+  don_g_yon: ["Yön", "Dir"],
+  don_g_deger: ["Değer", "Value"],
+  don_g_yasam: ["can damarı — dokunulmaz", "lifeline — never touched"],
+  don_g_mod: ["Yazma modu", "Write mode"],
+  don_mod_salt_okur: ["Salt-okur", "Read-only"],
+  don_mod_dikkatli: ["Dikkatli", "Careful"],
+  don_mod_serbest: ["Serbest", "Free"],
+  don_mod_salt_okur_ac: ["Hiçbir şeye yazmaz; yalnızca kanalları ve değerleri okur. Varsayılan.",
+                    "Writes nothing; only reads channels and values. Default."],
+  don_mod_dikkatli_ac: ["Yalnızca aşağıda işaretlediğin kanalları sürer; ötekilere dokunmaz.",
+                        "Drives only the channels you tick below; leaves the rest untouched."],
+  don_mod_serbest_ac: ["⚠ İşaretli tüm kanalları sor-madan sürer. Yalnızca kaybetmeyi göze aldığın cihazda kullan.",
+                       "⚠ Drives all ticked channels without asking. Only on a device you can afford to lose."],
+  don_g_izinli: ["Sürülmesine izin verdiklerin", "Channels you allow driving"],
+  don_g_kesfet: ["Keşfet", "Discover"],
+  don_g_kesfediyor: ["keşfediyor…", "discovering…"],
+  don_g_geri: ["Geri yükle", "Restore"],
+  don_g_geri_calisiyor: ["geri yükleniyor…", "restoring…"],
+  don_g_koptu: ["⚠ Bağlantı koptu. Olanlar kaydedildi; cihaz yeniden bağlanınca geri yükleme önerilir.",
+                "⚠ Connection lost. What happened was recorded; restore will be offered when the device reconnects."],
+  don_g_yarim: ["⚠ Yarıda kalmış bir deneme bulundu ({0} kanal). Geri yükleyeyim mi?",
+                "⚠ A half-finished attempt was found ({0} channels). Restore it?"],
+  don_g_yarim_geri: ["Yarım işi geri yükle", "Restore the half-finished attempt"],
+  don_g_dokum: ["Yazma dökümü", "Write log"],
+  don_g_dk_zaman: ["zaman", "time"], don_g_dk_kanal: ["kanal", "channel"], don_g_dk_eski: ["eski", "old"],
+  don_g_dk_yeni: ["yeni", "new"], don_g_dk_geri: ["geri", "back"], don_g_dk_korundu: ["korundu", "protected"],
+  don_g_degisen: ["Yedeğe göre hâlâ farklı: {0}. “Geri yükle” ile eski hâline döner.",
+                  "Still different from the backup: {0}. “Restore” returns it."],
+  don_g_yerinde: ["Her şey yerinde: yedeğe göre fark yok.", "All in place: no difference from the backup."],
+  don_g_geri_bitti: ["Geri yüklendi: {0}", "Restored: {0}"],
+  don_oz_taklit: ["<b>{0}</b> — ilk kez gördü ve deneyerek çözdü.", "<b>{0}</b> — first encounter, worked out by experiment."],
+  don_oz_taklit_bilgili: ["<b>{0}</b> — çözdü; daha önce çözdüğü benzer bir cihazdan yararlandı.", "<b>{0}</b> — solved, drawing on a similar device it had seen before."],
+  don_oz_test_sifir: ["Hiç deneme yapmadı; yalnızca baktı.", "Ran no trials; it only looked."],
+  don_oz_test: ["{0} küçük deneme yaptı, sonra her şeyi eski hâline koydu.", "Ran {0} small trials, then put everything back."],
+  don_oz_gercek: ["<b>{0}</b> — {1} modda keşfetti.", "<b>{0}</b> — explored in {1} mode."],
+  don_oz_zarar_yok: ["Hiçbir şeye zarar vermedi; can damarına dokunmadı, her şeyi yerine koydu.", "Harmed nothing; left the lifeline untouched and put everything back."],
+  don_oz_degisti: ["Yedeğe göre hâlâ farklı olan var; aşağıdan geri yükleyebilirsin.", "Something still differs from the backup; you can restore it below."],
+  don_cip_etki: ["{0} etki çözüldü", "{0} effects solved"],
+  don_cip_belirsiz: ["{0} belirsiz", "{0} uncertain"],
+  don_cip_ack: ["{0} açıklanamadı", "{0} unexplained"],
+  don_cip_korundu: ["can damarı korundu", "lifeline protected"],
+  don_nasil: ["Nasıl buldu — aklındaki şemalar", "How it figured it out — the schemas in its head"],
+  don_dokum_ac: ["Yazma dökümü — ne yazdı, ne korudu", "Write log — what it wrote, what it protected"],
+  don_kanallar_ac: ["Cihazın kanalları (anlamları bilinmez)", "The device's channels (meanings unknown)"],
+  don_gl_ikili: ["{0}’e değer yazınca {1} açılıyor.", "writing to {0} turns {1} on."],
+  don_gl_oranli: ["{1}, {0}’e yazılan değeri izliyor.", "{1} follows the value written to {0}."],
+  don_gl_ters: ["{0} kapalıyken {1} yanıyor, açılınca sönüyor.", "{1} is on while {0} is off, and off when it's on."],
   anlama: ["Anlama sınavı", "Understanding exam"], anlama_ipucu: ["Anlama sınavı: Arboris derdini yüzde kaç anlıyor", "Understanding exam: how well Arboris understands you"],
   son_konusmalar: ["Son konuşmalar", "Recent chats"], yan_alt: ["Konuşmalar yalnızca bu bilgisayarda saklanır.", "Chats are stored on this computer only."],
   kucult: ["Yazıyı küçült", "Smaller text"], buyut: ["Yazıyı büyüt", "Larger text"], dil_ipucu: ["Arayüz dili", "Interface language"],
@@ -879,7 +1192,21 @@ const S = {
   d_kutuphane: ["kütüphanede", "in the library"],
   dal_n: ["{0} dal", "{0} branches"], ac: ["aç", "expand"],
   listede: ["▸ sağda listele", "▸ list on the right"], daha_n: ["+{0} dal daha", "+{0} more branches"],
-  listeye_don: ["← listeye dön", "← back to the list"], listede_ara: ["Bu grupta ara…", "Search this group…"],
+  listeye_don: ["← listeye dön", "← back to the list"],
+  duzenle: ["Düzenle", "Edit"], kitaptakine_don: ["Kitaptan okunan hâline dön", "Back to how it was read"],
+  ogrenme_bunu: ["Formül ya da sabit değil", "Not a formula or constant"],
+  d_tur: ["Ne bu?", "What is it?"], d_formul: ["Formül (ör. t1 = t0 + 2*q_c)", "Formula (e.g. t1 = t0 + 2*q_c)"],
+  d_sabit: ["Sabit (ör. h = 6,626 × 10^-34 J·s)", "Constant (e.g. h = 6.626 × 10^-34 J·s)"],
+  d_dogrusu: ["Doğrusu", "Correct form"], d_kitapta: ["Belgeden okunan: {0}", "Read from the document: {0}"],
+  d_ipucu: ["Çarpım için * ya da · yaz; qc gibi yazılan tek bir semboldür. Üs için ^, kök için sqrt( ) ya da √.",
+            "Use * or · for multiplication; qc is one symbol. Use ^ for powers, sqrt( ) or √ for roots."],
+  kaydet: ["Kaydet ve sına", "Save and check"],
+  d_sonuc: ["Düzelttim: {0}. {1}", "Corrected: {0}. {1}"],
+  d_dogrulandi: ["Kitabın örneğiyle sınadım: doğrulandı, artık hesapta kullanırım.", "Checked against the book's example: verified, I'll use it in calculations."],
+  d_sinanmadi: ["Yakında çözümlü bir örnek yok; sınanmadı, hesapta kullanmam.", "No worked example nearby; not verified, so I won't calculate with it."],
+  d_supheli: ["Kitabın örneğiyle sınadım ama tutmadı; hesapta kullanmam.", "Checked against the book's example but it didn't match; I won't use it."],
+  d_kaynakta: ["Sabit olarak kaydettim.", "Saved as a constant."],
+  d_geri_alindi: ["Düzeltmeyi kaldırdım; kitaptan okunan hâline döndü.", "Removed the correction; it's back to how it was read."], listede_ara: ["Bu grupta ara…", "Search this group…"],
   liste_bos: ["Aramana uyan dal yok.", "No branch matches your search."], liste_say: ["{0} / {1} dal", "{0} / {1} branches"],
   daha_goster: ["{0} dal daha göster", "Show {0} more"],
   sayac: ["{0} dal, {1} belge gösteriliyor · hafızada toplam {2} dal", "Showing {0} branches, {1} documents · {2} branches in memory"],
@@ -1679,11 +2006,45 @@ function hSec(id) {
     `<div class="satir"><b>${t("yeri")}</b>${kacis(x.kategori)} › ${kacis(x.grup)}</div>` +
     `<details><summary>${t("teknik")}</summary><pre>${kacis(JSON.stringify(x.bilgi, null, 2))}</pre>` +
     `<div class="satir"><b>${t("tur")}</b>${kacis(x.tur)}</div><div class="satir"><b>${t("kimlik")}</b>${kacis(x.id)}</div></details>` +
+    (x.belge_kaynakli && x.id.startsWith("ogr-") ? `<div class="duzenle-dugmeler"><button class="h-dugme" id="h-duzenle-ac">${t("duzenle")}</button>` +
+      (x.duzeltildi ? `<button class="h-dugme" id="h-duzenle-geri">${t("kitaptakine_don")}</button>` : "") + `</div><div id="h-duzenle-yer"></div>` : "") +
     `<p class="ipucu">${t("sil_ipucu")} <a href="#" id="h-yardim-ac">${t("dallar_nedir")}</a></p>`;
   document.getElementById("h-yardim-ac").onclick = (e) => { e.preventDefault(); hSecili = null; hListe = null; document.getElementById("h-ayrinti").innerHTML = t(H_YARDIM_K); hCiz(); };
+  const dAc = document.getElementById("h-duzenle-ac");
+  if (dAc) dAc.onclick = () => hDuzenleFormu(x);
+  const dGeri = document.getElementById("h-duzenle-geri");
+  if (dGeri) dGeri.onclick = async () => {
+    const r = await istek("/dal-duzenle", { id: x.id, geri_al: true });
+    if (r.tamam) { hMesaj(t("d_geri_alindi"), true); await hYukle(); hSec(x.id); } else hMesaj(r.hata || t("bilinmeyen"), false);
+  };
   const geri = document.getElementById("h-listeye");
   if (geri) geri.onclick = (e) => { e.preventDefault(); hSecili = null; hListeCiz(); hCiz(); };
   hCiz();
+}
+// belgeden öğrenilen formül ya da sabiti düzeltmek: Arboris düzeltilmiş hâli kitabın aynı yerindeki örneklerle sınar
+function hDuzenleFormu(x) {
+  const yer = document.getElementById("h-duzenle-yer"); if (!yer) return;
+  const tur = x.ogr_tur === "sabit" ? "sabit" : "formul";
+  yer.innerHTML = `<div class="duzenle"><label for="h-d-tur">${t("d_tur")}</label><select id="h-d-tur">` +
+    `<option value="formul"${tur === "formul" ? " selected" : ""}>${kacis(t("d_formul"))}</option>` +
+    `<option value="sabit"${tur === "sabit" ? " selected" : ""}>${kacis(t("d_sabit"))}</option></select>` +
+    `<label for="h-d-metin">${t("d_dogrusu")}</label><input id="h-d-metin" autocomplete="off" value="${kacis(x.etiket)}">` +
+    `<p class="ipucu">${kacis(t("d_kitapta", x.kitaptan || x.etiket))}<br>${t("d_ipucu")}</p>` +
+    `<p class="hata" id="h-d-hata" hidden></p><div class="duzenle-dugmeler">` +
+    `<button class="h-dugme etkin" id="h-d-kaydet">${t("kaydet")}</button><button class="h-dugme" id="h-d-vazgec">${t("vazgec")}</button>` +
+    `<button class="h-dugme" id="h-d-degil">${t("ogrenme_bunu")}</button></div></div>`;
+  const giris = document.getElementById("h-d-metin"); giris.focus(); giris.select();
+  const hata = document.getElementById("h-d-hata");
+  const kaydet = async () => {
+    const r = await istek("/dal-duzenle", { id: x.id, tur: document.getElementById("h-d-tur").value, metin: giris.value });
+    if (!r.tamam) { hata.textContent = r.hata || t("bilinmeyen"); hata.hidden = false; return; }
+    hMesaj(t("d_sonuc", r.metin, t("d_" + r.durum)), r.durum !== "supheli");
+    await hYukle(); hSec(x.id);
+  };
+  document.getElementById("h-d-kaydet").onclick = kaydet;
+  giris.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); kaydet(); } };
+  document.getElementById("h-d-vazgec").onclick = () => { yer.innerHTML = ""; };
+  document.getElementById("h-d-degil").onclick = (e) => { e.stopPropagation(); const b = e.currentTarget.getBoundingClientRect(); hSilMenu(x, b.left, b.bottom); };
 }
 // sağ sütunda bir grubun bütün dalları: aşağı kaydırılır, grubun içinde aranır
 function hListeAc(anah) {
@@ -2129,6 +2490,340 @@ document.getElementById("r-kapat").onclick = () => arkaPencere.classList.remove(
 document.addEventListener("keydown", e => { if (e.key === "Escape" && arkaPencere.classList.contains("acik")) arkaPencere.classList.remove("acik"); });
 setInterval(() => rYukle(), 15000);
 rYukle();
+
+// ---- canlı dal akışı paneli: yeni dal oluştukça küçük animasyonla belirir ----
+let daSon = null, daKuyruk = [], daReveal = false;
+async function daYokla() {
+  let v;
+  try { v = await al("/dal-akis" + (daSon == null ? "?" : "?sonra=" + daSon + "&") + "dil=" + DIL); }
+  catch (e) { return; }
+  if (!v || typeof v.bas !== "number") return;
+  if (daSon == null) { daSon = v.bas; return; }   // ilk yoklama: panel boş başlar, bundan sonrasını izler
+  if (Array.isArray(v.yeni) && v.yeni.length) {
+    for (const d of v.yeni) daKuyruk.push(d);
+    if (daKuyruk.length > 80) daKuyruk = daKuyruk.slice(-80);
+    if (!daReveal) { daReveal = true; daBelir(); }
+  }
+  daSon = v.bas;
+}
+function daBelir() {
+  const d = daKuyruk.shift();
+  if (!d) { daReveal = false; return; }
+  const liste = document.getElementById("da-liste");
+  document.getElementById("da-bos").style.display = "none";
+  const o = document.createElement("div");
+  o.className = "da-oge yeni"; o.dataset.id = d.id;
+  o.innerHTML = `<svg class="da-yaprak"><use href="#yaprak"/></svg>` +
+    `<div class="da-govde"><div class="da-etiket"></div><div class="da-kat"></div></div>`;
+  o.querySelector(".da-etiket").textContent = d.etiket;
+  o.querySelector(".da-kat").textContent = t("da_kat", d.kategori || "");
+  o.onclick = () => daAc(d.id);
+  liste.prepend(o);
+  while (liste.children.length > 40) liste.lastChild.remove();
+  setTimeout(() => o.classList.remove("yeni"), 900);
+  const bekle = daKuyruk.length > 12 ? 70 : 240;   // yığın gelirse hızlan, azsa tek tek akıt
+  setTimeout(daBelir, bekle);
+}
+async function daAc(id) {
+  harita.classList.add("acik"); hSecili = null; hListe = null;
+  try { await hYukle(true); hSec(id); } catch (e) {}
+}
+document.getElementById("akis-dugme").onclick = () => document.body.classList.toggle("akis-gizli");
+
+// ---- Donanım keşfi paneli: içinde oluşturduğu dalları ve aklındaki şemaları gösterir ----
+const donanim = document.getElementById("donanim");
+const DON_ILISKI = { ikili: ["açık/kapalı", "on/off"], oranli: ["oranlı", "proportional"],
+                     ters: ["ters (kapalıyken yanar)", "inverted (on when off)"] };
+function donIliski(x) { const m = DON_ILISKI[x]; return m ? (DIL === "en" ? m[1] : m[0]) : x; }
+document.getElementById("donanim-dugme").onclick = () => donanim.classList.add("acik");
+document.getElementById("don-kapat").onclick = () => donanim.classList.remove("acik");
+document.addEventListener("keydown", e => { if (e.key === "Escape" && donanim.classList.contains("acik")) donanim.classList.remove("acik"); });
+document.getElementById("don-kesfet").onclick = async (e) => {
+  const d = e.currentTarget, eski = d.textContent;
+  d.disabled = true; d.textContent = t("don_kesfediyor");
+  try {
+    const r = await istek("/donanim-kesfet", { cihaz: document.getElementById("don-cihaz").value });
+    donCiz(r); await daYokla();
+  }
+  catch (err) { document.getElementById("don-icerik").innerHTML = `<div class="don-bos">?</div>`; }
+  d.disabled = false; d.textContent = eski;
+};
+document.getElementById("don-olc").onclick = async (e) => {
+  const d = e.currentTarget, eski = d.textContent;
+  d.disabled = true; d.textContent = t("don_olc_calisiyor");
+  try { donOlcCiz(await istek("/donanim-olc", {})); }
+  catch (err) { document.getElementById("don-icerik").innerHTML = `<div class="don-bos">?</div>`; }
+  d.disabled = false; d.textContent = eski;
+};
+// çeviri şablonu güvenli, araya giren değerler kaçışlı: özet cümlelerinde HTML (ör. <b>) korunur
+function tH(k, ...a) { return t(k, ...a.map(x => kacis(String(x)))); }
+function donOzet(cumHTML, altHTML, cipler, koptu) {
+  const c = (cipler || []).map(([s, m]) => `<span class="durum-cip ${s}">${kacis(m)}</span>`).join("");
+  return `<div class="don-ozet${koptu ? " koptu" : ""}"><svg class="fil"><use href="#agac"/></svg><div>` +
+    `<div class="cum">${cumHTML}</div>` + (altHTML ? `<div class="alt">${altHTML}</div>` : "") +
+    (c ? `<div class="don-cipler">${c}</div>` : "") + `</div></div>`;
+}
+function donGloss(e) {
+  const k = { ikili: "don_gl_ikili", oranli: "don_gl_oranli", ters: "don_gl_ters" }[e.iliski];
+  return k ? tH(k, e.kaynak, e.hedef) : "";
+}
+function donEtkiKart(e) {
+  return `<div class="don-etki${e.geri_alinamaz ? " ikaz" : ""}"><div class="ust"><span class="ok">${kacis(e.kaynak)} → ${kacis(e.hedef)}</span>` +
+    `<span class="rozet">${kacis(donIliski(e.iliski))}</span></div>` +
+    (donGloss(e) ? `<div class="gloss">${donGloss(e)}</div>` : "") +
+    `<div class="alt">${kacis(t("don_deneme", e.deneme))}</div>` +
+    (e.geri_alinamaz ? `<div class="uyari">${kacis(t("don_geri_alinamaz"))}</div>` : "") + `</div>`;
+}
+function donIzTablo(r) {
+  let h = `<p class="ipucu">${kacis(t("don_sema_acik"))}</p><table class="don-iz"><thead><tr><th>${kacis(t("don_sensor"))}</th>`;
+  for (const a of r.iz) h += `<th>${kacis(a.adim)}</th>`;
+  h += `</tr></thead><tbody>`;
+  for (const s of r.sensorler) {
+    h += `<tr><td class="ad">${kacis(s)}</td>`;
+    for (const a of r.iz) { const n = a.kalan[s]; h += `<td class="${n === 1 ? "coz" : (n > 1 ? "cok" : "")}">${n}</td>`; }
+    h += `</tr>`;
+  }
+  return h + `</tbody></table>`;
+}
+function donOlcCiz(r) {
+  const yaz = (o) => kacis(t("don_olc_satir", o.test, o.dogru, o.toplam)) +
+    (o.onbilgiden ? `<div class="alt">${kacis(t("don_olc_onb", o.onbilgiden))}</div>` : "") +
+    `<div class="alt">${kacis(t("don_olc_geri", o.geri_alinamaz))}</div>`;
+  let h = donOzet(kacis(t("don_olc_baslik")), kacis(t("don_olc_acik")), [], false);
+  h += `<table class="don-olc"><thead><tr><th>${kacis(t("don_olc_cihaz"))}</th><th>${kacis(t("don_olc_bilgisiz"))}</th>` +
+       `<th>${kacis(t("don_olc_biriktirerek"))}</th></tr></thead><tbody>`;
+  for (const s of r.satirlar) {
+    const az = s.biriktirerek.test < s.bilgisiz.test;
+    let not = "";
+    if (s.kaynak) not += `<div class="alt">${kacis(t("don_olc_kaynak", s.kaynak))}</div>`;
+    if (s.tutmadi.length) not += `<div class="alt">${kacis(t("don_tutmadi", s.tutmadi.join(", ")))}</div>`;
+    if (s.kacinilan.length) not += `<div class="alt">${kacis(t("don_kacinilan", s.kacinilan.join(", ")))}</div>`;
+    h += `<tr><td>${kacis(s.cihaz)}${not}</td><td class="sayi">${yaz(s.bilgisiz)}</td>` +
+         `<td class="sayi${az ? " iyi" : ""}">${yaz(s.biriktirerek)}</td></tr>`;
+  }
+  document.getElementById("don-icerik").innerHTML = h + `</tbody></table>`;
+}
+function donBirikim(r) {
+  const b = r.birikim;
+  if (!b) return "";  // ilk kez görüyor: özet cümlesi zaten söylüyor
+  let h = `<div class="don-birikim"><div>${kacis(t("don_birikim_var", b.kaynak, Math.round(b.benzerlik * 100)))}</div>`;
+  if (b.kacinilan.length) h += `<div class="uyari">${kacis(t("don_kacinilan", b.kacinilan.join(", ")))}</div>`;
+  if (b.tuttu.length) h += `<div>${kacis(t("don_tuttu", b.tuttu.join(", ")))}</div>`;
+  if (b.tutmadi.length) h += `<div>${kacis(t("don_tutmadi", b.tutmadi.join(", ")))}</div>`;
+  if (b.onbilgiden.length) {
+    const ls = b.onbilgiden.map(([k, s, tur]) => tur === "sabit" ? `${s}: ${t("don_sabit")}` : `${k} → ${s} (${donIliski(tur)})`);
+    h += `<div>${kacis(t("don_onbilgiden", ls.join(", ")))}</div>`;
+  }
+  return h + `</div>`;
+}
+function donCiz(r) {
+  const cip = [];
+  if (r.etkiler.length) cip.push(["coz", t("don_cip_etki", r.etkiler.length)]);
+  if (r.belirsiz.length) cip.push(["bel", t("don_cip_belirsiz", r.belirsiz.length)]);
+  if (r.aciklanamayan.length) cip.push(["ikaz", t("don_cip_ack", r.aciklanamayan.length)]);
+  const cum = r.birikim ? tH("don_oz_taklit_bilgili", r.cihaz) : tH("don_oz_taklit", r.cihaz);
+  const alt = r.testler.length ? t("don_oz_test", r.testler.length) : t("don_oz_test_sifir");
+  let h = donOzet(cum, kacis(alt), cip, false) + donBirikim(r);
+  // etkiler: insanın ilk göreceği şey — kartlar, tek tek canlanır
+  h += `<div class="don-canli">`;
+  if (!r.etkiler.length) h += `<div class="don-not">${kacis(t("don_etki_bos"))}</div>`;
+  for (const e of r.etkiler) h += donEtkiKart(e);
+  h += `</div>`;
+  // ayrıntı bir tık ötede: kanallar + aklındaki şemaların daralması
+  let kanalCip = "";
+  for (const k of r.kanallar) kanalCip += `<span class="kanal-cip"><b>${kacis(k.ad)}</b> <span class="y">${kacis(k.yon)}</span></span>`;
+  h += `<details class="don-ayrinti"><summary><span class="ik">▸</span>${kacis(t("don_nasil"))}</summary>` +
+    `<div class="ic"><div style="margin:6px 0 4px">${kanalCip}</div>${donIzTablo(r)}</div></details>`;
+  document.getElementById("don-icerik").innerHTML = h;
+}
+
+// ---- Gerçek cihaz: fiş üzerinden bağlan, güvenlik seviyeleri ve modlarıyla keşfet ----
+const DG = { kaynak: "adb", kimlik: null, seviye: "sinirli", mod: "salt_okur", kanallar: [], izinli: new Set() };
+const SEVIYE_LISTE = ["sinirli", "orta", "tam"];
+const MOD_LISTE = ["salt_okur", "dikkatli", "serbest"];
+
+function donSekme(ad) {
+  for (const s of ["taklit", "gercek"]) {
+    document.getElementById("don-sek-" + s).classList.toggle("etkin", s === ad);
+    document.getElementById("don-arac-" + s).hidden = s !== ad;
+  }
+  document.getElementById("don-icerik").hidden = ad !== "taklit";
+  document.getElementById("don-gercek").hidden = ad !== "gercek";
+}
+document.getElementById("don-sek-taklit").onclick = () => donSekme("taklit");
+document.getElementById("don-sek-gercek").onclick = () => donSekme("gercek");
+
+document.getElementById("don-tara").onclick = async (e) => {
+  const d = e.currentTarget, eski = d.textContent;
+  DG.kaynak = "adb";
+  d.disabled = true; d.textContent = t("don_tariyor");
+  try {
+    const r = await istek("/donanim-cihazlar", { kaynak: DG.kaynak });
+    dgCihazlar(r);
+  } catch (err) { document.getElementById("don-gercek").innerHTML = `<div class="dg-uyari">?</div>`; }
+  d.disabled = false; d.textContent = eski;
+};
+function dgTeshis(te) {
+  // "Telefonu neden göremiyorum?" — her durum için ne olduğu ve ne yapılacağı
+  const kod = (te && te.kod) || "hata";
+  let h = donOzet(kacis(t("don_ts_" + kod + "_b", te.ayrinti || "")), "", [], true);
+  const adimlar = { adb_yok: ["don_ts_a1", "don_ts_a2"], cihaz_yok: ["don_ts_c1", "don_ts_c2", "don_ts_c3", "don_ts_c4"],
+                    izin_yok: ["don_ts_i1", "don_ts_i2"], cevrimdisi: ["don_ts_o1"], hata: ["don_ts_o1"] }[kod] || [];
+  if (adimlar.length) h += `<ol class="dg-adim">${adimlar.map(a => `<li>${kacis(t(a))}</li>`).join("")}</ol>`;
+  if (te.gorulen && te.gorulen.length) {
+    h += `<div class="don-not">${kacis(t("don_ts_gorulen"))} ` +
+      te.gorulen.map(x => `<span class="kanal-cip"><b>${kacis(x.model)}</b> <span class="y">${kacis(x.durum)}</span></span>`).join("") + `</div>`;
+  }
+  if (te.adb) h += `<div class="don-not">${kacis(t("don_ts_adb", te.adb))}</div>`;
+  if (te.aranan) h += `<details class="don-ayrinti"><summary><span class="ik">▸</span>${kacis(t("don_ts_aranan"))}</summary>` +
+    `<div class="ic"><div class="don-not" style="font-family:var(--mono, monospace);font-size:.8em;line-height:1.6">` +
+    te.aranan.map(kacis).join("<br>") + `</div></div></details>`;
+  h += `<div class="dg-satir"><button class="h-dugme etkin" id="dg-yine">${kacis(t("don_ts_yine"))}</button></div>`;
+  return h;
+}
+function dgCihazlar(r) {
+  const g = document.getElementById("don-gercek");
+  if (!r.cihazlar.length) {
+    g.innerHTML = dgTeshis(r.teshis || { kod: "hata", ayrinti: r.hata || "" });
+    const y = document.getElementById("dg-yine");
+    if (y) y.onclick = () => document.getElementById("don-tara").click();
+    return;
+  }
+  let h = `<h3>${kacis(t("don_g_sec"))}</h3>`;
+  for (const c of r.cihazlar) h += `<button class="dg-cihaz" data-k="${kacis(c.kimlik)}"><b>${kacis(c.etiket)}</b> <span>${kacis(c.kimlik)}</span></button>`;
+  g.innerHTML = h;
+  g.querySelectorAll(".dg-cihaz").forEach(b => b.onclick = () => dgSeviyeSor(b.dataset.k));
+}
+function dgSeviyeSor(kimlik) {
+  DG.kimlik = kimlik; DG.seviye = "sinirli";
+  const g = document.getElementById("don-gercek");
+  let h = `<h3>${kacis(t("don_g_seviye"))}</h3><div class="dg-satir"><span class="dg-seviye" id="dg-sev"></span>` +
+          `<button class="h-dugme etkin" id="dg-bagla" data-t="don_g_bagla">${kacis(t("don_g_bagla"))}</button></div>` +
+          `<div id="dg-sev-ac"></div>`;
+  g.innerHTML = h;
+  dgDugmeler("dg-sev", SEVIYE_LISTE, DG.seviye, "don_sev_", v => { DG.seviye = v; dgSevAc(); });
+  dgSevAc();
+  document.getElementById("dg-bagla").onclick = dgBagla;
+}
+function dgDugmeler(kap, liste, secili, onek, sec) {
+  const e = document.getElementById(kap); e.innerHTML = "";
+  for (const v of liste) {
+    const b = document.createElement("button");
+    b.textContent = t(onek + v); b.classList.toggle("etkin", v === secili);
+    b.onclick = () => { e.querySelectorAll("button").forEach(x => x.classList.remove("etkin")); b.classList.add("etkin"); sec(v); };
+    e.appendChild(b);
+  }
+}
+function dgSevAc() { document.getElementById("dg-sev-ac").innerHTML = `<div class="${DG.seviye === "tam" ? "dg-uyari" : "don-not"}">${kacis(t("don_sev_" + DG.seviye + "_ac"))}</div>`; }
+
+async function dgBagla() {
+  const d = document.getElementById("dg-bagla"), eski = d.textContent;
+  d.disabled = true; d.textContent = t("don_g_bagliyor");
+  try {
+    const r = await istek("/donanim-bagla", { kaynak: DG.kaynak, kimlik: DG.kimlik, seviye: DG.seviye });
+    if (!r.tamam) { document.getElementById("don-gercek").innerHTML = `<div class="dg-uyari">${kacis(r.hata || "?")}</div>`; return; }
+    DG.kanallar = r.kanallar; DG.mod = "salt_okur"; DG.izinli = new Set();
+    dgBagliCiz(r);
+  } catch (err) { document.getElementById("don-gercek").innerHTML = `<div class="dg-uyari">?</div>`; }
+  d.disabled = false; d.textContent = eski;
+}
+function dgBagliCiz(r) {
+  const g = document.getElementById("don-gercek");
+  let h = "";
+  if (r.yarim_is) h += `<div class="dg-uyari">${kacis(t("don_g_yarim", r.yarim_is.kanal_sayisi))} ` +
+    `<button class="h-dugme" id="dg-yarim" data-t="don_g_yarim_geri">${kacis(t("don_g_yarim_geri"))}</button></div>`;
+  h += donOzet(tH("don_g_bagli", r.kimlik), kacis(t("don_mod_salt_okur_ac")), [], false);
+  let cip = "";
+  for (const k of r.kanallar) {
+    const yon = k.okunur && k.yazilir ? "oku/yaz" : k.yazilir ? "yaz" : "oku";
+    const et = k.yasam ? ` <span class="y">· ${kacis(t("don_g_yasam"))}</span>` : "";
+    cip += `<span class="kanal-cip${k.yasam ? " yasam" : ""}"><b>${kacis(k.ad)}</b> <span class="y">${yon}</span> ` +
+      `<span class="d">${k.deger == null ? "—" : k.deger}</span>${et}</span>`;
+  }
+  h += `<details class="don-ayrinti" open><summary><span class="ik">▸</span>${kacis(t("don_kanallar_ac"))}</summary>` +
+    `<div class="ic">${cip}</div></details>`;
+  h += `<div class="dg-satir"><span>${kacis(t("don_g_mod"))}:</span><span class="dg-mod" id="dg-mod"></span>` +
+       `<button class="h-dugme etkin" id="dg-kesfet" data-t="don_g_kesfet">${kacis(t("don_g_kesfet"))}</button>` +
+       `<button class="h-dugme" id="dg-geri" data-t="don_g_geri">${kacis(t("don_g_geri"))}</button></div>`;
+  h += `<div id="dg-mod-ac"></div><div id="dg-izin"></div><div id="dg-sonuc"></div>`;
+  g.innerHTML = h;
+  dgDugmeler("dg-mod", MOD_LISTE, DG.mod, "don_mod_", v => { DG.mod = v; dgModAc(); });
+  dgModAc();
+  document.getElementById("dg-kesfet").onclick = dgKesfet;
+  document.getElementById("dg-geri").onclick = dgGeri;
+  const yb = document.getElementById("dg-yarim");
+  if (yb) yb.onclick = dgYarimGeri;
+}
+function dgModAc() {
+  document.getElementById("dg-mod-ac").innerHTML = `<div class="${DG.mod === "serbest" ? "dg-uyari" : "don-not"}">${kacis(t("don_mod_" + DG.mod + "_ac"))}</div>`;
+  const iz = document.getElementById("dg-izin");
+  if (DG.mod !== "dikkatli") { iz.innerHTML = ""; return; }
+  let h = `<div class="don-not">${kacis(t("don_g_izinli"))}</div><div class="dg-izinler">`;
+  for (const k of DG.kanallar) {
+    if (!k.yazilir || k.yasam) continue;
+    const im = DG.izinli.has(k.ad) ? "checked" : "";
+    h += `<label><input type="checkbox" data-k="${kacis(k.ad)}" ${im}> ${kacis(k.ad)}</label>`;
+  }
+  iz.innerHTML = h + `</div>`;
+  iz.querySelectorAll("input").forEach(c => c.onchange = () => { c.checked ? DG.izinli.add(c.dataset.k) : DG.izinli.delete(c.dataset.k); });
+}
+async function dgKesfet() {
+  const d = document.getElementById("dg-kesfet"), eski = d.textContent;
+  d.disabled = true; d.textContent = t("don_g_kesfediyor");
+  try {
+    const r = await istek("/donanim-gercek-kesfet", { mod: DG.mod, izinli: [...DG.izinli] });
+    dgSonuc(r); await daYokla();
+  } catch (err) { document.getElementById("dg-sonuc").innerHTML = `<div class="dg-uyari">?</div>`; }
+  d.disabled = false; d.textContent = eski;
+}
+function dgSonuc(r) {
+  const deg = Object.keys(r.degisenler);
+  const korundu = (r.gunluk || []).some(x => x.korundu);
+  const cip = [];
+  if (r.etkiler.length) cip.push(["coz", t("don_cip_etki", r.etkiler.length)]);
+  if (r.belirsiz.length) cip.push(["bel", t("don_cip_belirsiz", r.belirsiz.length)]);
+  if (korundu) cip.push(["coz", t("don_cip_korundu")]);
+  const cum = tH("don_oz_gercek", DG.kimlik, t("don_mod_" + r.mod));
+  const alt = r.koptu ? "" : (deg.length ? t("don_oz_degisti") : t("don_oz_zarar_yok"));
+  let h = donOzet(cum, kacis(alt), cip, r.koptu);
+  if (r.koptu) h += `<div class="dg-uyari">${kacis(t("don_g_koptu"))}</div>`;
+  h += `<div class="don-canli">`;
+  if (!r.etkiler.length && !r.koptu) h += `<div class="don-not">${kacis(t("don_etki_bos"))}</div>`;
+  for (const e of r.etkiler) h += donEtkiKart(e);
+  h += `</div>`;
+  if (deg.length) h += `<div class="dg-satir"><span class="don-not">${kacis(t("don_g_degisen", deg.join(", ")))}</span></div>`;
+  if (r.gunluk && r.gunluk.length) {
+    let tb = `<table class="dg-gunluk"><thead><tr><th>${kacis(t("don_g_dk_kanal"))}</th>` +
+      `<th>${kacis(t("don_g_dk_eski"))}</th><th>${kacis(t("don_g_dk_yeni"))}</th>` +
+      `<th>${kacis(t("don_g_dk_korundu"))}</th></tr></thead><tbody>`;
+    for (const x of r.gunluk) tb += `<tr><td class="${x.korundu ? "korundu" : ""}">${kacis(x.kanal)}</td>` +
+      `<td>${x.eski == null ? "—" : x.eski}</td><td>${x.yeni}</td>` +
+      `<td class="${x.korundu ? "korundu" : ""}">${x.korundu ? "✓" : "—"}</td></tr>`;
+    tb += `</tbody></table>`;
+    h += `<details class="don-ayrinti"><summary><span class="ik">▸</span>${kacis(t("don_dokum_ac"))}</summary>` +
+      `<div class="ic">${tb}</div></details>`;
+  }
+  document.getElementById("dg-sonuc").innerHTML = h;
+}
+async function dgGeri() {
+  const d = document.getElementById("dg-geri"), eski = d.textContent;
+  d.disabled = true; d.textContent = t("don_g_geri_calisiyor");
+  try {
+    const r = await istek("/donanim-geri-yukle", {});
+    document.getElementById("dg-sonuc").innerHTML = `<div class="don-not">${kacis(t("don_g_geri_bitti", (r.geri || []).join(", ") || "—"))}</div>`;
+  } catch (err) {}
+  d.disabled = false; d.textContent = eski;
+}
+async function dgYarimGeri() {
+  try {
+    const r = await istek("/donanim-yarim-geri-yukle", { kaynak: DG.kaynak, kimlik: DG.kimlik });
+    const y = document.getElementById("dg-yarim");
+    if (y) y.closest(".dg-uyari").innerHTML = kacis(t("don_g_geri_bitti", (r.geri || []).join(", ") || "—"));
+  } catch (err) {}
+}
+
+setInterval(daYokla, 1200);
+daYokla();
 
 // ---- açılış: arayüz dili (ilk açılışta sorulur ve kaydedilir) ----
 document.getElementById("dil").onclick = () => dilAyarla(DIL === "en" ? "tr" : "en", true);

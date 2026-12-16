@@ -1,0 +1,69 @@
+GERÇEK CİHAZ BAĞLAMA — adım adım (Samsung S7 ya da herhangi bir Android)
+========================================================================
+
+Arboris karşısında yalnızca "bir cihaz" görür; ne olduğunu bilmez, deneyerek bulur.
+Telefonun fişinin dilini (USB hata ayıklama = ADB) bilgisayara öğretmemiz gerekiyor.
+Telefona HİÇBİR ŞEY kurulmaz, format gerekmez, root gerekmez.
+
+ÖNEMLİ: İlk denemeyi SALT-OKUR modda yap. O modda Arboris hiçbir şeye yazmaz, yalnızca
+bakar. Başkasının cihazıyla denemeden önce kendi (gözden çıkarabileceğin) cihazında dene.
+
+
+A) Bilgisayara ADB (platform araçları) kur
+------------------------------------------
+1. Şu adresten "SDK Platform-Tools for Windows" zip'ini indir:
+   https://developer.android.com/tools/releases/platform-tools
+2. Zip'i aç ve içindeki "platform-tools" klasörünü tam olarak şuraya koy:  C:\platform-tools
+   (İçinde C:\platform-tools\adb.exe olmalı.) Arboris orayı KENDİSİ bulur; PATH'e eklemen gerekmez.
+   Başka yere koyduysan da büyük ihtimalle bulur (İndirilenler, Masaüstü, D:\platform-tools…).
+3. Samsung telefon için Windows'a Samsung'un USB sürücüsünü kur:
+   "Samsung USB Driver for Mobile Phones" (Samsung'un geliştirici sitesinden). Bu olmadan
+   ADB telefonu çoğu zaman HİÇ görmez.
+
+
+B) Telefonda USB hata ayıklamayı aç
+-----------------------------------
+1. Ayarlar > Telefon hakkında > Yazılım bilgisi içinde "Yapı numarası"na
+   7 kez arka arkaya dokun. "Artık geliştiricisiniz" yazısı çıkar.
+2. Ayarlar > Geliştirici seçenekleri > "USB hata ayıklama"yı aç.
+3. Telefonu USB kablosuyla bilgisayara tak. Kablo VERİ taşımalı (yalnızca şarj kablosu olmaz).
+   Telefonun kilidini aç; bildirimden USB modunu "Dosya aktarımı" yap.
+4. Telefonda "USB hata ayıklamaya izin verilsin mi?" penceresi çıkar;
+   "Bu bilgisayara her zaman izin ver"i işaretle, İzin ver'e bas.
+5. Kontrol: kisayollar\17-ADB-Kontrol.cmd'ye çift tıkla. Telefonu görüyorsa "Cihaz hazır" yazar;
+   görmüyorsa NEDENİNİ ve ne yapacağını yazar. Sorun çözülmezse o pencerenin çıktısını sohbete yapıştır.
+
+
+C) Arboris'te keşfet
+--------------------
+1. Arboris açıkken (1-Arboris-Ac.cmd) soldaki "Donanım" düğmesine bas.
+2. Üstte "Gerçek cihaz" sekmesine geç.
+3. Bağlantı: "USB hata ayıklama (ADB)" seç, "Cihazları tara"ya bas. Telefonun listede çıkar.
+4. Telefonu seç. Erişim seviyesi sor:
+       Sınırlı  — yalnızca ayar değerleri (en güvenli).
+       Orta     — ayarlara ek olarak sistem durumları (sensör, pil) OKUNUR. Keşif için en anlamlısı.
+       Tam      — olay/komut kanalları. Burada geri alınamaz şeyler olabilir; yalnızca kendi cihazında.
+   İlk denemede "Orta" iyi bir seçim. "Bağlan"a bas.
+5. Cihazın kanalları ve o anki değerleri görünür. Can damarı kanalları kırmızı işaretlidir;
+   Arboris onlara hiç dokunmaz (bağlantıyı kesecek ayarlar).
+6. Yazma modu:
+       Salt-okur (varsayılan) — hiç yazmaz, yalnızca okur. İLK DENEME bununla olsun.
+       Dikkatli — yalnızca aşağıda işaretlediğin kanalları sürer.
+       Serbest  — işaretli tüm kanalları sorma dan sürer (yalnızca gözden çıkarabileceğin cihazda).
+7. "Keşfet"e bas. Arboris değerleri değiştirip neyin neyi etkilediğini bulur, sonra her şeyi
+   eski hâline koyar. Bulduğu etkiler dal olur (haritada ve canlı panelde de görünür).
+8. "Yazma dökümü"nde yaptığı her yazma durur: hangi kanal, eski→yeni, geri alındı mı, can damarı korundu mu.
+9. Bir şey yerinde kalmadıysa "Geri yükle" ile cihazı ilk hâline döndürebilirsin.
+
+
+Güvenlik — sözümüz
+------------------
+- İlk yazmadan önce cihazın tüm değerlerinin yedeği bilgisayarda bir dosyaya alınır.
+- Her denemeden sonra değer eski hâline konur; keşif bitince fark varsa gösterilir ve geri yüklenebilir.
+- Program yarıda çökerse, bir sonraki bağlanışta "Yarıda kalmış deneme var, geri yükleyeyim mi?" diye sorar.
+- Fişin can damarı kanallarına (bağlantıyı kesecek ayarlar) hiç yazılmaz.
+- Telefona hiçbir şey kurulmaz, kişisel veri (rehber, mesaj, foto) okunmaz; her şey bilgisayarda kalır.
+
+Beklenti: telefonun sunduğu değerlerle ilk bulgular "şu değişince bu da değişiyor" türünden olabilir;
+"fener yandı" kadar gösterişli olmayabilir. Asıl amaç aklın gerçek bir cihazda güvenle çalıştığını görmek.
+Gösterişli deney için bir ESP32 + atlama kablosu en iyisi (sonraki adım).

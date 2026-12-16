@@ -100,6 +100,75 @@ know" instead of guessing, and learns from the person using it.
   buffer model; what it can't do, it says "no" to.
 
 **Interface and reliability**
+* **First step of hardware discovery (foundation):** the core for Arboris to work out an unknown device by
+  experiment. The device is reached through one abstraction (a channel: a bridge-board pin, a Bluetooth value or a
+  USB command, all the same to the mind). A simulated device with hidden wiring lets the mind be built and tested
+  before real hardware; the simplest discovery loop reads channels, writes a small value, watches what changes and
+  derives an evidence-backed cause-effect (not counted unless it holds every trial; the device is restored
+  afterwards).
+* **Hardware discovery — multiple schemas:** for each sensor Arboris keeps several candidate explanations: which
+  channel drives it and how (on/off, proportional, inverted), or nothing. Where the schemas agree is probably true;
+  where they diverge is the real unknown, so Arboris tests exactly there. It picks the most splitting test, reads
+  the real device and eliminates schemas whose prediction didn't hold, resolving each effect with its type in few
+  trials; when it can't, it says "uncertain" or "couldn't explain" rather than guessing. Run `16-Donanim-Kesfi.cmd`
+  (or `python -m dal.donanim`). No real hardware yet.
+* **Hardware panel:** the “Hardware” button on the left opens a dedicated section for discovery. Pressing
+  “Discover device” has Arboris solve an unknown simulated device and shows two things: the **schemas in its head**
+  (how the candidate explanations it keeps per sensor narrow step by step — from 10 candidates to 1), and the
+  **effects it discovered** (with type and evidence, as branches). Those branches also land on the branch map and
+  the live panel. So both its thinking and the knowledge it produces are visible in one place.
+* **Hardware discovery — safety:** discovery is now governed. Reading is always free; before driving a channel it
+  follows a per-device trust setting. In “cautious” mode it asks permission before driving a channel the first
+  time; without permission it won't, and that channel's sensor stays “uncertain” (honestly: “couldn't try it”). In
+  “read-only” mode it never writes, only observes. If writing a channel and restoring it doesn't return the device
+  to its prior state, it marks the channel “irreversible”, won't drive it again, and adds a warning to that
+  effect's branch. So Arboris tries not to break an unknown device while solving it — care, not prohibition.
+* **Hardware discovery — evidence-backed branches and a live demo:** every effect it finds now becomes a branch
+  like Arboris's other knowledge: its region is the device, its kind a general rule, its origin “discovered”, its
+  evidence how many trials it held. They show on the branch map under “Discovered in hardware”, device by device;
+  clicking one explains it was “found by experiment, not told”. In the live panel, a “try discovery” button
+  discovers a simulated device and the effects it finds appear one by one as branches; so the autonomy is no longer
+  a black box but visible and evidence-backed.
+* **Hardware discovery — accumulation (it gets faster as it learns):** after solving a device, Arboris also stores
+  its **identity card** as a branch: the channels it announced, which ones it could drive and reverse, which turned
+  out irreversible, and the schema it solved. When it meets a similar device it finds that card. On an unknown
+  device it drives channels one at a time, carefully; on a familiar one it gives each safely driven channel an
+  on/off code and separates them all with a few **joint tests**, never touches a channel that was irreversible
+  there, and still tries new channels one by one. The prior only chooses which tests to run; it never counts
+  anything as true by itself, elimination always uses readings from this device. If the earlier schema fails here,
+  it says so and relearns. Measured (each device solved once with no prior and once accumulating; accuracy against
+  the hidden wiring): a second unit of the same model went from **8 tests to 3**, a similar but different model
+  from **9 tests to 4**; irreversible changes **1 → 0** in both, wrong effects 0. The cost is stated too: an effect
+  of a channel it left untouched is reported as "not tried here, known from the earlier device" and not stored as a
+  branch. In the Hardware panel you can pick a device to discover; “Measure accumulation” shows this table (without
+  writing to your branches), and `python -m dal.donanim` prints it at the end. The measurement also exposed a bug
+  where tests after a stuck channel were evaluated wrongly; it is fixed.
+* **Hardware discovery — real device (transport + safety envelope):** discovery now runs on a real device just as
+  on a simulated one; only the **plug** between them changes. Arboris doesn't know what the device is (no "phone" or
+  "Samsung" in the code); it sees only an appliance with unnamed channels. The plug's language is a separate layer (the
+  transport): today USB debugging (ADB) and a simulated transport for tests; not one device-specific line. Two
+  separate settings, both in the user's hands: **access level** (limited < medium < full — what can be reached) and
+  **write mode** (read-only < careful < free — how it's touched). It keeps the "don't break anyone's device" promise
+  with safe defaults and clear warnings, not a ban: default read-only (writes nothing); before the first write all of
+  the device's values are snapshotted to a backup file; after each trial the value is put back, and when discovery
+  ends any difference is shown and can be restored; if the program crashes mid-way, restore is offered on the next
+  connection; the plug's **lifeline** channels (settings that would cut the connection) are never written; every write
+  is in the log (channel, old→new, reverted, protected). The “Hardware > Real device” tab runs this flow; a
+  step-by-step guide for a real phone is in `kisayollar/DONANIM-GERCEK-CIHAZ.txt`. Nothing is installed on the phone,
+  no personal data is read, everything stays local. Next: an ESP32 bridge board and binding language to a discovered
+  effect (“turn the light on”).
+* **Finding the phone and a “why can’t I see it?” diagnosis:** Arboris now looks for ADB not only on PATH but in
+  well-known folders too (such as `C:\platform-tools`; no need to edit PATH). If the phone doesn’t show up, the
+  panel says why and what to do: no ADB, no device visible (driver / cable / USB debugging), this computer not
+  yet allowed, or offline. `kisayollar/17-ADB-Kontrol.cmd` runs the same check with one click.
+* **Live "branches forming" panel:** a panel on the right shows each new branch as Arboris learns it (a result it
+  computed, a program it learned, an effect it discovered), with a small animation. Answers given from memory don't
+  count as new; only what truly forms right then streams in. Toggle it from the branch icon in the header; click a
+  branch to open it on the map. So you watch branches form one by one rather than appearing all at once.
+* **Editing what was learned from a document:** fix a formula or constant misread from a PDF with **Edit** in the
+  branch details (`t1 = t0 + 2*qc`). Arboris re-checks it against worked examples at the same place in the book; the
+  branch shows the correction is yours and how it had been read; **Back to how it was read** undoes it. Corrections
+  and deletions survive re-learning the document.
 * **Crowded groups on the branch map:** calculation results (addition, subtraction…) no longer stretch the map;
   clicking the group opens a searchable list in the right column. Groups like the Python documentation keep
   their first 30 branches on the map and the rest in the list.
@@ -108,6 +177,17 @@ know" instead of guessing, and learns from the person using it.
 * **Says what it can't read:** it doesn't guess a value it can't read (it used to read "2.5" silently as "2").
 * **Fixes:** old conversations open again; on an "access denied" error the page reloads itself; the setup
   warning about "files Arboris didn't create" is gone.
+
+**Ready-made packages and releases**
+* **The packages work:** `Arboris-Windows.exe` and `Arboris-Linux` on the release page now open the page. Before,
+  Arboris's page wasn't included and the browser said "this page isn't working".
+* **Every package is tested before release:** the GitHub build starts the package and requests the page; if the
+  page doesn't come back, the package isn't published.
+* **Turkish letters on Windows:** with output redirected to a file, Arboris no longer quits on the `ı` in "Hafıza".
+* **Weekly release script:** the `paket` folder now reaches GitHub; the week's tag is created after a clean start
+  (T) too, and the script says so clearly if it can't be.
+* **macOS package:** its build sometimes doesn't start because of capacity limits on GitHub's macOS machines, not
+  because of our code; **Re-run failed jobs** on the Actions page retries it.
 
 ## Decimals, true division and correcting a program
 
@@ -305,6 +385,11 @@ menus and help text: in chat, Arboris replies to each message in the language it
   formulas (`E = h·f`) and constants are extracted, and every formula is checked against the book's own
   worked examples (Arboris recomputes the result and checks the units). They appear under "Learned from
   documents" as verified, not verified, or failed the check; only verified ones are trusted.
+* **Editing:** if a formula or constant was misread from a document (PDFs often lose subscripts, exponents and
+  derivative dots), **Edit** in the branch details lets you write the correct form (`t1 = t0 + 2*qc`; use `*` or `·`
+  for multiplication). Arboris re-checks it against worked examples at the same place in the book; the branch shows
+  that the correction is yours and how it had been read. **Back to how it was read** undoes it. Corrections survive
+  re-learning and are never shared as contributions; deleted formulas don't come back either.
 * **Documents and copyright:** when adding a document, Arboris asks where it came from (openly
   licensed / a legal copy / not sure). The document itself is never sent anywhere. What can be shared is
   verified facts with their source, never the book's text; facts from "not sure" documents stay local.

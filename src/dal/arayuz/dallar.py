@@ -89,6 +89,7 @@ DURUM_METNI = {
 
 # ---- İngilizce arayüz için aynı anlatımlar
 KATEGORI_EN = {
+    "Donanımda keşfettikleri": "Discovered in hardware",
     "Gelen katkılar": "Incoming contributions",
     "Senin öğrettiklerin": "What you taught",
     "Keşfettikleri": "Its discoveries",
@@ -173,6 +174,8 @@ def anlam(store: BranchStore, b: Branch, dil: str = "tr") -> dict[str, str]:
     if dil == "en":
         return _anlam_en(store, b)
     k = b.knowledge
+    if k.get("tur") in DONANIM_TURLERI:
+        return _donanim_anlam(b, "tr")
     op = str(k.get("op", ""))
     baslik, cumle = etiket(b), ""
     if b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k) and len(k["args"]) == 2:
@@ -250,8 +253,17 @@ def anlam(store: BranchStore, b: Branch, dil: str = "tr") -> dict[str, str]:
     }
 
 
+DONANIM_TURLERI = ("donanim_etki", "donanim_cihaz")
+_DONANIM_ILISKI = {"ikili": "açık/kapalı", "oranli": "oranlı", "ters": "ters"}
+_DONANIM_ILISKI_EN = {"ikili": "on/off", "oranli": "proportional", "ters": "inverted"}
+
+
 def etiket(b: Branch) -> str:
     k = b.knowledge
+    if k.get("tur") == "donanim_cihaz":
+        return f"{k.get('cihaz', 'cihaz')}: kimlik kartı ({len(k.get('kanallar', []))} kanal)"
+    if k.get("tur") == "donanim_etki":
+        return f"{k['kaynak']} → {k['hedef']} ({_DONANIM_ILISKI.get(str(k.get('iliski')), k.get('iliski'))})"
     if b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k):
         args = [str(a) for a in k["args"]]
         op = str(k["op"])
@@ -264,11 +276,75 @@ def etiket(b: Branch) -> str:
     return s[:80] + ("…" if len(s) > 80 else "")
 
 
+def _cihaz_karti_anlam(b: Branch, dil: str) -> dict[str, str]:
+    """Cihazın kimlik kartı: neyi tanıttı, neyi çözdü, neyi güvenle sürebildi, neye dokunmamalı."""
+    k = b.knowledge
+    ad, n = k.get("cihaz", ""), len(k.get("kanallar", []))
+    sema = k.get("sema", {})
+    cozulen = sum(1 for v in sema.values() if v != "sabit")
+    guvenli = ", ".join(k.get("guvenli", [])) or "—"
+    tehlike = ", ".join(sorted(set(k.get("geri_alinamaz", [])) | set(k.get("kacinilan", []))))
+    if dil == "en":
+        uyari = f" ⚠ Do not drive: {tehlike} (irreversible)." if tehlike else ""
+        return {"baslik": f"{ad}: identity card ({n} channels)",
+                "cumle": (f"What it learned about this device: {cozulen} effects solved; channels it can drive "
+                          f"and reverse safely: {guvenli}.{uyari} When it meets a similar device, it starts from this."),
+                "koken": f"Hardware discovery on “{ad}”: summary of what it found by trying.",
+                "durum": DURUM_EN.get(b.state, str(b.state)),
+                "guven": f"built from {b.evidence.exact} experiments on this device",
+                "bag": "used as prior knowledge for similar devices"}
+    uyari = f" ⚠ Sürme: {tehlike} (geri alınamaz)." if tehlike else ""
+    return {"baslik": etiket(b),
+            "cumle": (f"Bu cihaz hakkında öğrendikleri: {cozulen} etki çözüldü; güvenle sürüp geri alabildiği "
+                      f"kanallar: {guvenli}.{uyari} Benzer bir cihazla karşılaşınca buradan başlar."),
+            "koken": f"Donanım keşfi (“{ad}”): deneyerek bulduklarının özeti.",
+            "durum": DURUM_METNI.get(b.state, str(b.state)),
+            "guven": f"bu cihazda {b.evidence.exact} deneyle kuruldu",
+            "bag": "benzer cihazlarda önbilgi olarak kullanılır"}
+
+
+def _donanim_anlam(b: Branch, dil: str) -> dict[str, str]:
+    k = b.knowledge
+    if k.get("tur") == "donanim_cihaz":
+        return _cihaz_karti_anlam(b, dil)
+    kaynak, hedef = k["kaynak"], k["hedef"]
+    iliski = str(k.get("iliski"))
+    deneme = b.evidence.exact
+    if dil == "en":
+        tur = _DONANIM_ILISKI_EN.get(iliski, iliski)
+        nasil = {"on/off": f"writing to {kaynak} turns {hedef} on",
+                 "proportional": f"{hedef} follows the value written to {kaynak}",
+                 "inverted": f"{hedef} is on while {kaynak} is off"}.get(tur, f"{kaynak} drives {hedef}")
+        uyari = " ⚠ Driving it does not reverse (irreversible)." if k.get("geri_alinamaz") else ""
+        return {"baslik": etiket(b),
+                "cumle": f"Found by experiment: {nasil} ({tur}). Confirmed in {deneme} trials.{uyari}",
+                "koken": f"Hardware discovery on “{k.get('cihaz', '')}”: found by trying, not told.",
+                "durum": DURUM_EN.get(b.state, str(b.state)),
+                "guven": f"discovered by experiment, confirmed in {deneme} trials",
+                "bag": "not connected to other branches"}
+    tur = _DONANIM_ILISKI.get(iliski, iliski)
+    nasil = {"açık/kapalı": f"{kaynak}'e değer yazınca {hedef} açılıyor",
+             "oranlı": f"{hedef}, {kaynak}'e yazılan değeri izliyor",
+             "ters": f"{kaynak} kapalıyken {hedef} yanıyor, açılınca sönüyor"}.get(tur, f"{kaynak} {hedef}'i sürüyor")
+    uyari = " ⚠ Sürünce eski hâline dönmüyor (geri alınamaz)." if k.get("geri_alinamaz") else ""
+    return {"baslik": etiket(b),
+            "cumle": f"Deneyerek buldu: {nasil} ({tur}). {deneme} denemede doğrulandı.{uyari}",
+            "koken": f"Donanım keşfi (“{k.get('cihaz', '')}”): söylenerek değil, deneyerek buldu.",
+            "durum": DURUM_METNI.get(b.state, str(b.state)),
+            "guven": f"deneyerek bulundu, {deneme} denemede doğrulandı",
+            "bag": "başka dallarla bağı yok"}
+
+
 def _anlam_en(store: BranchStore, b: Branch) -> dict[str, str]:
     from dal.dil.ingilizce import ISARET as ISARET_EN
     from dal.dil.ingilizce import sayi_yaz
 
+    if b.knowledge.get("tur") in DONANIM_TURLERI:
+        return _donanim_anlam(b, "en")
+
     k = b.knowledge
+    if k.get("tur") in DONANIM_TURLERI:
+        return _donanim_anlam(b, "tr")
     op = str(k.get("op", ""))
     baslik, cumle = etiket(b), ""
     if b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k) and len(k["args"]) == 2:
@@ -344,6 +420,8 @@ def _anlam_en(store: BranchStore, b: Branch) -> dict[str, str]:
 
 def kategori(b: Branch) -> tuple[str, str]:
     """(kategori, alt grup): haritada dalların ağaç gibi dizildiği iki düzey."""
+    if b.knowledge.get("tur") in DONANIM_TURLERI:
+        return "Donanımda keşfettikleri", str(b.knowledge.get("cihaz", "cihaz"))
     if b.region.startswith("katki/") or b.provenance is Provenance.PAKET:
         kat = "Gelen katkılar"
     elif b.provenance is Provenance.KULLANICI:
@@ -373,11 +451,12 @@ def _dugum(store: BranchStore, b: Branch, dil: str = "tr") -> dict[str, Any]:
     if dil == "en":
         kat = KATEGORI_EN.get(kat, kat)
         o = str(b.knowledge.get("op", ""))
-        alt = (
-            (ISLEM_ADI_EN.get(o) or f"your operation “{o}”")
-            if b.kind is BranchKind.OLGU and o
-            else TUR_ADI_EN.get(b.kind, str(b.kind))
-        )
+        if b.knowledge.get("tur") not in DONANIM_TURLERI:  # donanımda grup cihaz adıdır, dil ne olursa olsun
+            alt = (
+                (ISLEM_ADI_EN.get(o) or f"your operation “{o}”")
+                if b.kind is BranchKind.OLGU and o
+                else TUR_ADI_EN.get(b.kind, str(b.kind))
+            )
         tur = TUR_ADI_EN.get(b.kind, str(b.kind))
     return {
         "id": b.id,
@@ -503,6 +582,12 @@ def _ogrenilen_dugum(o: dict[str, Any], dil: str) -> dict[str, Any]:
                 f"sayılır.{ek_tr}"
             )
             durum = "aday"
+    if o.get("duzeltildi"):
+        cumle = (
+            f"You corrected this; Arboris had read it from the document as “{o['kitaptan']}”. "
+            if en
+            else f"Bunu sen düzelttin; Arboris belgeden “{o['kitaptan']}” diye okumuştu. "
+        ) + cumle.replace("A constant written in", "A constant in").replace("içinde yazan sabit", "içindeki sabit")
     if o["paylasilir"]:
         cumle += (
             " This fact (not the book's text) can be shared as a contribution, with its source."
@@ -520,7 +605,12 @@ def _ogrenilen_dugum(o: dict[str, Any], dil: str) -> dict[str, Any]:
     anlam = {
         "baslik": o["metin"],
         "cumle": cumle,
-        "koken": (f"Extracted from {yer}" if en else f"{yer} içinden çıkarıldı"),
+        "koken": (
+            (f"Your correction (read from {yer} as “{o['kitaptan']}”)" if en
+             else f"Senin düzeltmen ({yer} içinden “{o['kitaptan']}” diye okunmuştu)")
+            if o.get("duzeltildi")
+            else (f"Extracted from {yer}" if en else f"{yer} içinden çıkarıldı")
+        ),
         "durum": {
             "kararli": ("verified", "doğrulandı"),
             "aday": ("not verified", "sınanmadı"),
@@ -546,6 +636,9 @@ def _ogrenilen_dugum(o: dict[str, Any], dil: str) -> dict[str, Any]:
         "koken": "belge",
         "etiket": o["metin"],
         "belge_kaynakli": True,
+        "duzeltildi": bool(o.get("duzeltildi")),
+        "kitaptan": o.get("kitaptan", ""),
+        "ogr_tur": o["tur"],
         "bilgi": {k: x for k, x in v.items() if k != "ornek"}
         | ({"örnek": v["ornek"]} if v.get("ornek") else {}),
         "kanit": {},

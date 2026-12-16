@@ -9,9 +9,9 @@ kimlikli kayıt) için kullanılır.
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.boundary, core.evidence, core.ids, core.lifecycle
     Kullananlar: dal (kök), arayuz.dallar, core.birikim, core.gorunum, core.store, dil.sohbet,
-        dunya, interfaces, internet.kavram, invent.engine, katki, kod.kesif, kod.kollu,
-        learn.transfer, math.seeds, pipeline.discovery, pipeline.learner, pipeline.merger,
-        pipeline.pipeline
+        donanim.dal, dunya, interfaces, internet.kavram, invent.engine, katki, kod.kesif,
+        kod.kollu, learn.transfer, math.seeds, pipeline.discovery, pipeline.learner,
+        pipeline.merger, pipeline.pipeline
 """
 
 from __future__ import annotations

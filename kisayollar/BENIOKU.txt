@@ -34,6 +34,15 @@ Arboris kısayolları: çift tıkla, çalışsın.
                             Rust'la (aramalar 2 kat ve üstü hızlı). Hazır tekerlekleri GitHub yayın
                             sayfasından indirir; Rust kurmak gerekmez. Kurulmazsa her şey Python'la
                             aynı sonucu, daha yavaş verir.
+16-Donanim-Kesfi.cmd        Donanım keşfi gösterimi: Dal bilmediği bir taklit cihazı çoklu şemayla,
+                            deneyerek ve kanıtla çözer; bulduğu etkileri türüyle ve doğruluğu yazar.
+                            Sonunda birikimi ölçer: benzer cihazlar önceki keşfin
+                            bilgisiyle kaç denemede çözülüyor. Henüz gerçek donanım gerekmez.
+DONANIM-GERCEK-CIHAZ.txt    Gerçek bir Android cihazı (ör. Samsung S7) USB hata ayıklama (ADB)
+                            ile bağlayıp güvenle keşfetmenin adım adım anlatımı. Telefona hiçbir
+                            şey kurulmaz. Arayüzde: Donanım > Gerçek cihaz sekmesi.
+17-ADB-Kontrol.cmd          Telefon USB ile görünüyor mu? Görünmüyorsa nedenini (ADB yok, sürücü,
+                            izin onaylanmamış, çevrimdışı) ve ne yapılacağını yazar.
 13-Arka-Plani-Durdur.cmd    Bilgisayarı kapatmadan önce: eğitimler durumlarını kaydeder ve durur.
                             Çalıştırmadan kapatırsan da çoğu kurtulur: eğitim 20-30 dakikada bir
                             kendiliğinden kaydedilir.

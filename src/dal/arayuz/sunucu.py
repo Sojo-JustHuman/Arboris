@@ -12,7 +12,8 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), arayuz.dallar, ayarlar, bilesenler, bilgi.belgeler, bilgi.dizin,
         dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi, dil.anlayicilar, dil.ingilizce,
-        dil.sohbet, dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir,
+        dil.sohbet, donanim.dal, donanim.gercek, donanim.olcum, donanim.sema, donanim.taklit,
+        donanim.tasiyici, dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir,
         internet.yardimci, katki, kullanici, tampon, tampon.istemci, tampon.katman,
         tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
@@ -34,7 +35,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 ADRES = "127.0.0.1"
 PORT = 8642
@@ -165,6 +166,8 @@ class _Dal:
             self.topluluk = ToplulukModelleri(Path(self._gecici_topluluk.name))
         self.dal = self.kur()
         self.dongu_klasoru = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "dongu"
+        self.donanim_yedek = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "donanim"
+        self._gercek: Any = None  # bağlı gerçek cihaz (GercekCihaz); yoksa None
         from dal.tampon.kurallar import Kurallar
 
         self.kurallar = Kurallar(Path(hafiza).parent / "tampon_kurallari.json" if hafiza else None)
@@ -640,6 +643,29 @@ class _Dal:
             return grafik(self.dal.store, filtre=filtre, ara=ara, belgeler=self.belgeler.liste(), dil=dil,
                           ogrenilenler=self.belgeler.ogrenilenler(), kurallar=self.kurallar.liste(), web=self.web.liste())
 
+    def dal_akis(self, sonra: int | None, dil: str = "tr") -> dict[str, Any]:
+        """Canlı dal akışı: ``sonra`` verilmezse yalnızca şu anki sıra başı döner (panel boş başlar,
+        bundan sonrasını yoklar). Verilirse o sıradan sonra oluşan yeni dallar, panelde gösterilecek
+        kısa biçimleriyle (etiket, kategori) döner. Silinmiş dallar atlanır."""
+        from dal.arayuz.dallar import KATEGORI_EN, etiket, kategori
+
+        with self.kilit:
+            bas = self.dal.store.akis_basi()
+            if sonra is None:
+                return {"bas": bas, "yeni": []}
+            yeni = []
+            for s, bid in self.dal.store.akis_sonra(int(sonra)):
+                try:
+                    b = self.dal.store.get(bid)
+                except KeyError:
+                    continue  # bu arada silinmiş
+                kat, _ = kategori(b)
+                if dil == "en":
+                    kat = KATEGORI_EN.get(kat, kat)
+                yeni.append({"sira": s, "id": bid, "etiket": etiket(b), "kategori": kat,
+                             "durum": str(b.state)})
+            return {"bas": bas, "yeni": yeni}
+
     # ---- arayüz ayarları (dil): ~/.dal/ayarlar.json
     def ayar_oku(self) -> dict[str, Any]:
         if self.ayar_yolu is None or not self.ayar_yolu.exists():
@@ -735,6 +761,179 @@ class _Dal:
                 return {"silindi": self.belgeler.sil(bid), "supheli": 0}
             return sil(self.dal.store, bid, onay=onay)
 
+    def dal_duzenle(self, oid: str, tur: str, metin: str, geri_al: bool = False) -> dict[str, Any]:
+        """Belgeden öğrenilmiş bir formülü ya da sabiti kullanıcının düzeltmesiyle değiştirir (ya da geri alır)."""
+        if not oid.startswith("ogr-"):
+            return {"tamam": False, "hata": "yalnızca belgeden öğrenilen formül ve sabitler düzenlenebilir"}
+        with self.kilit:
+            if geri_al:
+                return {"tamam": self.belgeler.duzeltme_geri_al(oid)}
+            return self.belgeler.duzenle(oid, tur, metin[:300])
+
+    DONANIM_CIHAZLARI: ClassVar[dict[str, str]] = {  # panelde seçilebilen taklit cihazlar: (görünen ad, üretici)
+        "ornek": "örnek cihaz", "A": "Kutu A", "A2": "Kutu A, ikinci birim", "B": "Kutu B, benzer model",
+    }
+
+    def donanim_kesfet(self, secim: str = "ornek") -> dict[str, Any]:
+        """Donanım panelinin ayrıntılı keşfi: cihazı çözer, etkileri kanıtlı dal olarak kaydeder (haritada ve
+        canlı panelde de görünür), ve aklındaki şemaların nasıl daraldığını (iz) geri verir. Depoda benzer bir
+        cihazın kartı varsa onu önbilgi olarak kullanır (birikim) ve bunu da söyler."""
+        from dal.donanim.dal import kaydet, onbilgi_bul
+        from dal.donanim.sema import semayla_kesfet
+        from dal.donanim.taklit import kutu_cihaz, ornek_cihaz
+
+        if secim not in self.DONANIM_CIHAZLARI:
+            secim = "ornek"
+        ad = self.DONANIM_CIHAZLARI[secim]
+        cihaz = ornek_cihaz() if secim == "ornek" else kutu_cihaz(secim)
+        with self.kilit:
+            ob = onbilgi_bul(self.dal.store, cihaz)
+            sonuc = semayla_kesfet(cihaz, onbilgi=ob)
+            dallar = kaydet(cihaz, self.dal.store, ad, sonuc)
+        etkiler = [{"kaynak": b.knowledge["kaynak"], "hedef": b.knowledge["hedef"],
+                    "iliski": b.knowledge["iliski"], "deneme": b.evidence.exact,
+                    "geri_alinamaz": bool(b.knowledge.get("geri_alinamaz"))} for b in dallar]
+        kanallar = [{"ad": k.ad, "yon": ("oku/yaz" if k.okunur and k.yazilir else "yaz" if k.yazilir else "oku"),
+                     "alt": k.alt, "ust": k.ust} for k in cihaz.kanallar()]
+        return {
+            "cihaz": ad,
+            "kanallar": kanallar,
+            "sensorler": [k["ad"] for k in kanallar if k["yon"] == "oku"],
+            "iz": sonuc.iz,
+            "etkiler": etkiler,
+            "belirsiz": sonuc.belirsiz(),
+            "aciklanamayan": sonuc.aciklanamayan(),
+            "izin_yok": sonuc.izin_yok,
+            "geri_alinamaz": sonuc.geri_alinamaz,
+            "testler": [f"{k}={v}" for k, v in sonuc.testler],
+            "birikim": None if ob is None else {
+                "kaynak": ob.cihaz, "benzerlik": ob.benzerlik, "kacinilan": sonuc.kacinilan,
+                "tuttu": sonuc.tuttu, "tutmadi": sonuc.tutmadi,
+                "onbilgiden": [list(e) for e in sonuc.onbilgiden()],
+            },
+        }
+
+    def donanim_olc(self) -> dict[str, Any]:
+        """Birikim ölçümü: yalıtılmış bir depoda (kullanıcının dallarına dokunmadan) cihaz dizisini bilgisiz ve
+        biriktirerek çözer, sayıları yan yana verir."""
+        from dal.donanim.olcum import olc
+
+        return {"satirlar": [r.sozluk() for r in olc()]}
+
+    # --- Gerçek cihaz: taşıyıcı (fiş) üzerinden bağlan, güvenle keşfet ---
+
+    def _tasiyici_yap(self, kaynak: str = "adb") -> Any:
+        """Gerçek cihazın taşıyıcısı (fişi). Şimdilik tek fiş: USB hata ayıklama (ADB)."""
+        from dal.donanim.tasiyici import AdbTasiyici
+
+        return AdbTasiyici()
+
+    def donanim_cihazlar(self, kaynak: str = "adb") -> dict[str, Any]:
+        """Fişe takılı fiziksel cihazları listeler. Hiç kullanılabilir cihaz yoksa nedenini de söyler
+        (``teshis``: adb yok / cihaz görünmüyor / izin onaylanmamış / çevrimdışı)."""
+        from dal.donanim.tasiyici import adb_teshis
+
+        te = adb_teshis(self._tasiyici_yap(kaynak))
+        cihazlar = [{"kimlik": g["seri"], "etiket": g["model"]}
+                    for g in te.get("gorulen", []) if g["durum"] == "device"]  # type: ignore[union-attr]
+        return {"cihazlar": cihazlar, "kaynak": kaynak, "teshis": te}
+
+    def donanim_bagla(self, kaynak: str, kimlik: str, seviye: str) -> dict[str, Any]:
+        """Bir cihaza bağlanır (varsayılan salt-okur). Kanallarını ve o anki değerlerini verir; yarıda kalmış
+        bir deneme varsa onu da bildirir (çökme kurtarma)."""
+        from dal.donanim.gercek import GercekCihaz, yarim_is_var_mi
+        from dal.donanim.tasiyici import SEVIYELER, TasiyiciHatasi
+
+        if seviye not in SEVIYELER:
+            seviye = "sinirli"
+        try:
+            t = self._tasiyici_yap(kaynak)
+            t.baglan(kimlik)
+            yol = self.donanim_yedek / f"{kaynak}-{_dosya_adi(kimlik)}.json"
+            with self.kilit:
+                self._gercek = GercekCihaz(t, ad=kimlik, seviye=seviye, mod="salt_okur", yedek_yolu=yol)
+                kanallar = [{"ad": k.ad, "yazilir": k.yazilir, "okunur": k.okunur, "alt": k.alt,
+                             "ust": k.ust, "deger": self._gercek._guvenli_oku(k.ad),
+                             "yasam": k.ad in self._gercek._yasam} for k in self._gercek.kanallar()]
+            yarim = yarim_is_var_mi(yol)
+            return {"tamam": True, "kimlik": kimlik, "seviye": seviye, "kanallar": kanallar,
+                    "yasam_hatti": list(self._gercek._yasam),
+                    "yarim_is": {"zaman": yarim.get("zaman"), "kanal_sayisi": len(yarim.get("degerler", {}))}
+                    if yarim else None}
+        except TasiyiciHatasi as e:
+            return {"tamam": False, "hata": str(e)}
+
+    def donanim_yarim_geri_yukle(self, kaynak: str, kimlik: str) -> dict[str, Any]:
+        """Çökmeden kalan yarım denemeyi geri yükler (henüz bağlı değilken)."""
+        from dal.donanim.gercek import yarim_is_var_mi, yedekten_geri_yukle
+        from dal.donanim.tasiyici import TasiyiciHatasi
+
+        yol = self.donanim_yedek / f"{kaynak}-{_dosya_adi(kimlik)}.json"
+        yarim = yarim_is_var_mi(yol)
+        if not yarim:
+            return {"tamam": True, "geri": []}
+        try:
+            t = self._tasiyici_yap(kaynak)
+            t.baglan(kimlik)
+            geri = yedekten_geri_yukle(t, yarim)
+            yol.unlink(missing_ok=True)  # geri yüklendi: yarım iş kapandı
+            return {"tamam": True, "geri": sorted(geri)}
+        except TasiyiciHatasi as e:
+            return {"tamam": False, "hata": str(e)}
+
+    def donanim_gercek_kesfet(self, mod: str, izinli: list[str]) -> dict[str, Any]:
+        """Bağlı gerçek cihazı güvenlik zarfıyla keşfeder. salt-okur: yalnızca kanalları/değerleri okur.
+        dikkatli: yalnızca ``izinli`` kanalları sürer. serbest: hepsini. Can damarına hiç dokunmaz; keşif
+        bitince her şeyi yerine koyar ve bulduğu etkileri kanıtlı dal yapar."""
+        from dal.donanim.dal import kaydet
+        from dal.donanim.gercek import MODLAR
+        from dal.donanim.sema import semayla_kesfet
+        from dal.donanim.tasiyici import TasiyiciHatasi
+
+        if self._gercek is None:
+            return {"tamam": False, "hata": "önce bir cihaza bağlan"}
+        if mod not in MODLAR:
+            mod = "salt_okur"
+        with self.kilit:
+            g = self._gercek
+            g.mod = mod
+            onay = set(izinli)
+            koptu = False
+            try:
+                sonuc = semayla_kesfet(g, guven=mod, izin=lambda k: g.izin_ver(k, onay))
+            except TasiyiciHatasi:
+                koptu = True
+                sonuc = None
+            dallar = kaydet(g, self.dal.store, g.ad, sonuc) if sonuc is not None else []
+            if not koptu:
+                g.temiz_kapat()
+        etkiler = [{"kaynak": b.knowledge["kaynak"], "hedef": b.knowledge["hedef"],
+                    "iliski": b.knowledge["iliski"], "deneme": b.evidence.exact,
+                    "geri_alinamaz": bool(b.knowledge.get("geri_alinamaz"))} for b in dallar]
+        return {
+            "tamam": not koptu,
+            "koptu": koptu or g.baglanti_koptu_mu(),
+            "mod": mod,
+            "etkiler": etkiler,
+            "belirsiz": sonuc.belirsiz() if sonuc else [],
+            "aciklanamayan": sonuc.aciklanamayan() if sonuc else [],
+            "surulebilen": g.surulebilenler(onay),
+            "geri_alinamaz": sonuc.geri_alinamaz if sonuc else [],
+            "testler": [f"{k}={v}" for k, v in sonuc.testler] if sonuc else [],
+            "degisenler": {k: list(v) for k, v in g.degisenler().items()},
+            "gunluk": g.gunluk(),
+        }
+
+    def donanim_geri_yukle(self) -> dict[str, Any]:
+        """Bağlı cihazda yedeğe göre değişmiş ne varsa eski hâline döndürür."""
+        if self._gercek is None:
+            return {"tamam": False, "hata": "bağlı cihaz yok"}
+        with self.kilit:
+            geri = self._gercek.geri_yukle()
+            self._gercek.temiz_kapat()
+        return {"tamam": True, "geri": sorted(geri), "degisenler": {k: list(v) for k, v in
+                                                                    self._gercek.degisenler().items()}}
+
     def belge_ekle(self, ad: str, veri: bytes, kaynak_turu: str = "bilinmiyor") -> dict[str, Any]:
         """Belgeyi kütüphaneye ekler ve ondan öğrenir (formül, sabit; kitabın örnekleriyle sınanmış)."""
         from dal.bilgi.belgeler import BelgeHatasi
@@ -756,6 +955,11 @@ class _Dal:
                 self.belgeler.ogren(bid)
             except Exception:
                 continue
+
+
+def _dosya_adi(s: str) -> str:
+    """Bir cihaz kimliğini güvenli bir dosya adına çevirir (yedek dosyası için)."""
+    return re.sub(r"[^\w-]+", "_", s)[:64] or "cihaz"
 
 
 def depo_adresi() -> str:
@@ -860,6 +1064,13 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                                                          "en" if (q.get("dil") or [""])[0] == "en" else "tr"))
                 except Exception as e:  # harita hatası sunucuyu düşürmemeli; neden sayfada görünsün
                     self._json(HTTPStatus.OK, {"hata": f"{type(e).__name__}: {e}"})
+            elif yol == "/dal-akis":
+                from urllib.parse import parse_qs
+
+                q = parse_qs(sorgu)
+                s = q.get("sonra")
+                self._json(HTTPStatus.OK, dal.dal_akis(int(s[0]) if s else None,
+                                                       "en" if (q.get("dil") or [""])[0] == "en" else "tr"))
             elif yol == "/ayar":
                 self._json(HTTPStatus.OK, dal.ayar_oku())
             elif yol == "/tampon":
@@ -994,8 +1205,29 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
             elif self.path == "/anlama-etiket":
                 self._json(HTTPStatus.OK, dal.anlama_etiket(str(veri.get("id", "")), bool(veri.get("dogru")),
                                                             str(veri.get("kastettigim", ""))))
+            elif self.path == "/dal-duzenle":
+                self._json(HTTPStatus.OK, dal.dal_duzenle(str(veri.get("id", "")), str(veri.get("tur", "")),
+                                                          str(veri.get("metin", "")), bool(veri.get("geri_al"))))
             elif self.path == "/dal-sil":
                 self._json(HTTPStatus.OK, dal.dal_sil(str(veri.get("id", "")), bool(veri.get("onay"))))
+            elif self.path == "/donanim-kesfet":
+                self._json(HTTPStatus.OK, dal.donanim_kesfet(str(veri.get("cihaz", "ornek"))))
+            elif self.path == "/donanim-olc":
+                self._json(HTTPStatus.OK, dal.donanim_olc())
+            elif self.path == "/donanim-cihazlar":
+                self._json(HTTPStatus.OK, dal.donanim_cihazlar(str(veri.get("kaynak", "adb"))))
+            elif self.path == "/donanim-bagla":
+                self._json(HTTPStatus.OK, dal.donanim_bagla(str(veri.get("kaynak", "adb")),
+                           str(veri.get("kimlik", "")), str(veri.get("seviye", "sinirli"))))
+            elif self.path == "/donanim-yarim-geri-yukle":
+                self._json(HTTPStatus.OK, dal.donanim_yarim_geri_yukle(str(veri.get("kaynak", "adb")),
+                           str(veri.get("kimlik", ""))))
+            elif self.path == "/donanim-gercek-kesfet":
+                izinli = veri.get("izinli") or []
+                self._json(HTTPStatus.OK, dal.donanim_gercek_kesfet(str(veri.get("mod", "salt_okur")),
+                           [str(x) for x in izinli]))
+            elif self.path == "/donanim-geri-yukle":
+                self._json(HTTPStatus.OK, dal.donanim_geri_yukle())
             elif self.path == "/belge":
                 import base64
                 import binascii

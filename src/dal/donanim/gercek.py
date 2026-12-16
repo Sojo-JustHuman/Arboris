@@ -1,0 +1,219 @@
+"""Güvenlik zarfı: bir taşıyıcıyı (fişi), keşif aklının güvenle konuşabileceği bir ``Kanal``a çevirir.
+
+Keşif aklı taklit cihazda neyse gerçek cihazda da odur; değişen, aradaki bu zarftır. Zarf, "başkasının
+cihazı gitmesin" sözünü tutar: kuralla değil, güvenli varsayılan ve açık uyarıyla.
+
+İki ayrı ayar vardır, ikisi de kullanıcının elinde:
+    Erişim seviyesi (taşıyıcıda) — cihazda **nelere** uzanılabildiği: sınırlı < orta < tam.
+    Yazma modu (burada)         — uzanılana **nasıl** dokunulduğu: salt-okur < dikkatli < serbest.
+Örneğin "tam erişim + salt-okur": her şeyi görür, hiçbir şeye dokunmaz.
+
+Her yazmadan önce, ilk kez, cihazın tüm değerleri bir yedek dosyasına alınır. Yazılan her değerin eskisi
+notlanır; keşif bitince fark varsa gösterilir ve geri yüklenebilir. Program yarıda çökerse yedek dosyası
+"açık" kalır; sonraki bağlantıda geri yükleme önerilir. Fişin can damarı kanallarına hiç yazılmaz. Yapılan
+her yazma dökümde durur: ne zaman, hangi kanal, eski değer, yeni değer, geri alındı mı, hangi seviye/mod.
+
+Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
+    Kullandıkları: donanim.kanal, donanim.tasiyici
+    Kullananlar: arayuz.sunucu
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+from dal.donanim.kanal import KanalBilgi
+from dal.donanim.tasiyici import SEVIYELER, Tasiyici, TasiyiciHatasi
+
+MODLAR = ("salt_okur", "dikkatli", "serbest")
+
+
+@dataclass
+class GunlukSatiri:
+    """Dökümde bir yazma: ne zaman, hangi kanal, eski→yeni, geri alındı mı, hangi seviye/mod."""
+
+    zaman: float
+    kanal: str
+    eski: int | None
+    yeni: int
+    geri_alindi: bool
+    seviye: str
+    mod: str
+    korundu: bool = False  # can damarı: yazılmadı, korundu
+
+    def sozluk(self) -> dict[str, object]:
+        return asdict(self)
+
+
+class ErisimHatasi(RuntimeError):
+    """Bir yazma, seçili moda ya da korumaya takıldı."""
+
+
+@dataclass
+class GercekCihaz:
+    """Bir taşıyıcıyı güvenli bir ``Kanal`` olarak sunar: erişim seviyesi + yedek + koruma + döküm.
+
+    ``kanallar/oku/yaz`` keşif aklının gördüğü arayüzdür. ``yaz`` sert güvenlikleri (yedek, can damarı, döküm)
+    her çağrıda uygular; yazma modunu (``mod``) ise keşif aklı ``izin_ver`` üzerinden sorar. Böylece hangi
+    çağrı gelirse gelsin, cihaz korunur.
+    """
+
+    tasiyici: Tasiyici
+    ad: str = "cihaz"
+    seviye: str = "sinirli"
+    mod: str = "salt_okur"
+    yedek_yolu: Path | None = None  # None: bellekte tut (test/geçici)
+    _bilgiler: list[KanalBilgi] = field(default_factory=list)
+    _yasam: frozenset[str] = frozenset()
+    _yedek: dict[str, int] | None = None
+    _gunluk: list[GunlukSatiri] = field(default_factory=list)
+    _kayip: bool = False  # bağlantı keşif sırasında koptu mu
+
+    def __post_init__(self) -> None:
+        if self.seviye not in SEVIYELER:
+            raise ValueError(f"bilinmeyen seviye: {self.seviye}")
+        if self.mod not in MODLAR:
+            raise ValueError(f"bilinmeyen mod: {self.mod}")
+        self._bilgiler = list(self.tasiyici.kanal_bilgileri(self.seviye))
+        self._yasam = frozenset(self.tasiyici.yasam_hatti())
+
+    # --- Kanal arayüzü ---
+
+    def kanallar(self) -> list[KanalBilgi]:
+        return list(self._bilgiler)
+
+    def oku(self, ad: str) -> int:
+        return self.tasiyici.oku(ad)
+
+    def yaz(self, ad: str, deger: int) -> None:
+        if self._yedek is None:
+            self._yedekle()  # ilk yazmadan önce her şeyin yedeği
+        if ad in self._yasam:  # can damarı: fişin kendi bağlantısını kesecek kanal — hiç yazma
+            self._gunluk.append(GunlukSatiri(time.time(), ad, None, deger, False,
+                                             self.seviye, self.mod, korundu=True))
+            return
+        eski = self._guvenli_oku(ad)
+        try:
+            self.tasiyici.yaz(ad, deger)
+        except TasiyiciHatasi:
+            self._kayip = not self.tasiyici.canli()
+            self._gunluk.append(GunlukSatiri(time.time(), ad, eski, deger, False, self.seviye, self.mod))
+            raise
+        self._gunluk.append(GunlukSatiri(time.time(), ad, eski, deger, False, self.seviye, self.mod))
+
+    # --- izin: yazma modu. Keşif aklı bir kanalı AKTİF sürmeden önce bunu sorar ---
+
+    def izin_ver(self, ad: str, onayli: set[str] | None = None) -> bool:
+        """Bu kanal aktif sürülebilir mi? salt-okur: hayır. dikkatli: yalnızca önceden onaylananlar.
+        serbest: evet. Can damarı her modda hayır."""
+        if ad in self._yasam:
+            return False
+        if self.mod == "salt_okur":
+            return False
+        if self.mod == "dikkatli":
+            return onayli is not None and ad in onayli
+        return True
+
+    def surulebilenler(self, onayli: set[str] | None = None) -> list[str]:
+        """Bu seviye+modda keşfin aktif sürebileceği kanallar (can damarı hariç)."""
+        return [k.ad for k in self._bilgiler if k.yazilir and self.izin_ver(k.ad, onayli)]
+
+    # --- yedek, geri yükleme, döküm ---
+
+    def _guvenli_oku(self, ad: str) -> int | None:
+        try:
+            return self.tasiyici.oku(ad)
+        except TasiyiciHatasi:
+            return None
+
+    def _yedekle(self) -> None:
+        self._yedek = {}
+        for k in self._bilgiler:
+            if not k.okunur:
+                continue
+            v = self._guvenli_oku(k.ad)
+            if v is not None:
+                self._yedek[k.ad] = v
+        self._yedek_yaz(acik=True)
+
+    def _yazilabilir(self) -> list[str]:
+        return [k.ad for k in self._bilgiler if k.yazilir]
+
+    def _yedek_veri(self, acik: bool) -> dict[str, object]:
+        return {"ad": self.ad, "seviye": self.seviye, "zaman": time.time(), "acik": acik,
+                "degerler": self._yedek or {}, "yazilabilir": self._yazilabilir()}
+
+    def _yedek_yaz(self, *, acik: bool) -> None:
+        if self.yedek_yolu is None:
+            return
+        self.yedek_yolu.parent.mkdir(parents=True, exist_ok=True)
+        self.yedek_yolu.write_text(json.dumps(self._yedek_veri(acik), ensure_ascii=False), encoding="utf-8")
+
+    def degisenler(self) -> dict[str, tuple[int, int]]:
+        """Yedeğe göre şu an farklı olan kanallar: {kanal: (yedekteki, şimdiki)}. Boşsa her şey yerinde."""
+        if not self._yedek:
+            return {}
+        out = {}
+        for ad, eski in self._yedek.items():
+            yeni = self._guvenli_oku(ad)
+            if yeni is not None and yeni != eski:
+                out[ad] = (eski, yeni)
+        return out
+
+    def geri_yukle(self) -> list[str]:
+        """Yedekten farklı olan her kanalı eski değerine döndürür; döndürülenlerin listesini verir."""
+        if not self._yedek:
+            return []
+        geri = []
+        yazilabilir = set(self._yazilabilir())
+        for ad, (eski, _) in self.degisenler().items():
+            if ad not in yazilabilir:  # sensör gibi okunur-yazılamaz kanal geri yazılamaz
+                continue
+            try:
+                self.tasiyici.yaz(ad, eski)
+                geri.append(ad)
+            except (TasiyiciHatasi, ValueError):
+                continue
+        self._yedek_yaz(acik=bool(self.degisenler()))  # her şey yerine döndüyse yedeği kapat
+        return geri
+
+    def temiz_kapat(self) -> None:
+        """Keşif düzgün bittiğinde: yedeği 'kapalı' işaretler (çökme kurtarma bunu açık görmeyecek)."""
+        if self._yedek is not None:
+            self._yedek_yaz(acik=False)
+
+    def gunluk(self) -> list[dict[str, object]]:
+        return [g.sozluk() for g in self._gunluk]
+
+    def baglanti_koptu_mu(self) -> bool:
+        return self._kayip or not self.tasiyici.canli()
+
+
+def yarim_is_var_mi(yedek_yolu: Path) -> dict[str, object] | None:
+    """Çökme kurtarma: yedek dosyası 'açık' kalmışsa yarım bir deneme var demektir. İçeriğini döndürür."""
+    if not yedek_yolu.exists():
+        return None
+    try:
+        veri = json.loads(yedek_yolu.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return veri if veri.get("acik") else None
+
+
+def yedekten_geri_yukle(tasiyici: Tasiyici, veri: dict[str, object]) -> list[str]:
+    """Kaydedilmiş bir yedeği (çökmeden kalan) cihaza geri yazar; yalnızca yazılabilir kanallar denenir."""
+    degerler: dict[str, int] = {k: int(v) for k, v in dict(veri.get("degerler", {})).items()}  # type: ignore[arg-type]
+    yazilabilir = set(veri.get("yazilabilir", list(degerler)))  # type: ignore[arg-type]
+    geri = []
+    for ad, deger in degerler.items():
+        if ad not in yazilabilir:
+            continue
+        try:
+            tasiyici.yaz(ad, deger)
+            geri.append(ad)
+        except (TasiyiciHatasi, ValueError):
+            continue
+    return geri

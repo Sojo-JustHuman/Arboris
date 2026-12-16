@@ -238,7 +238,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `arayuz` | Dal'ın yerel arayüzü: tarayıcıda açılan, ama hiçbir şeyi bilgisayardan dışarı çıkarmayan sohbet ekranı. | 0 | 0 |
 | `arayuz.__main__` | ``python -m dal.arayuz``: yerel sohbet ekranını başlatır (asıl iş ``arayuz.sunucu``). | 1 | 0 |
 | `arayuz.dallar` | Dal haritası: hafızadaki dalları ve aralarındaki bağları arayüze vermek, istenen dalı silmek. | 6 | 3 |
-| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 24 | 1 |
+| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 30 | 1 |
 | `ayarlar` | Kullanıcı ayarları (``~/.dal/ayarlar.json``): arayüz dili ve depolama yerleri. | 0 | 3 |
 | `bilesenler` | Ek bileşenler: Arboris'in çekirdeğine gerekmeyen, isteyenin uygulamanın içinden kurduğu parçalar. | 3 | 1 |
 | `bilgi` | Bilgi: Dal bilgi sorularını ezberinden değil, Vikipedi derleminde arayarak ve kaynağını göstererek cevaplar. | 0 | 0 |
@@ -258,14 +258,14 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `core` | Dal çekirdeği: veri modeli, sınır dili, kanıt, yaşam döngüsü ve depo. | 0 | 0 |
 | `core.birikim` | Birikim: her alanda ortak parça kütüphanesi. Çözülen iş, sonraki işin yapı taşı olur. | 3 | 8 |
 | `core.boundary` | Sınırlar ve istisnalar (tasarım belgesi, bölüm 6). | 2 | 2 |
-| `core.branch` | Dal: sistemin tek bilgi birimi (tasarım belgesi, bölüm 5). | 4 | 19 |
-| `core.evidence` | Kanıt sayaçları ve onlardan türetilen güven (tasarım belgesi, bölüm 5, 10, 13). | 0 | 15 |
+| `core.branch` | Dal: sistemin tek bilgi birimi (tasarım belgesi, bölüm 5). | 4 | 20 |
+| `core.evidence` | Kanıt sayaçları ve onlardan türetilen güven (tasarım belgesi, bölüm 5, 10, 13). | 0 | 16 |
 | `core.expr` | Sınır ifade dili (tasarım belgesi, bölüm 6). | 0 | 5 |
 | `core.gorunum` | Salt okunur görünüm: düşünen katmanın dallara bakışı (mimari ilke, 3 Aralık). | 2 | 1 |
 | `core.ids` | İçerikten türetilen dal kimlikleri (tasarım belgesi, bölüm 5). | 0 | 1 |
 | `core.kollar` | Kollar: tek akıl, aynı anda birçok iş. Bekleyen kol kapanır, yer kaplamaz. | 0 | 1 |
 | `core.lifecycle` | Dal yaşam döngüsü (tasarım belgesi, bölüm 9, 10, 13). | 1 | 17 |
-| `core.store` | Dal deposu (tasarım belgesi, bölüm 13, 15, 17). | 3 | 14 |
+| `core.store` | Dal deposu (tasarım belgesi, bölüm 13, 15, 17). | 3 | 16 |
 | `denetim` | python -m dal.denetim  —  Arboris'in sağlık kontrolü. Hangi araçla ne yapılırsa yapılsın, | 2 | 0 |
 | `deney` | Gerçek deneyler: Arboris yalnızca dünyayla (simülasyon, yorumlayıcı, derlem) etkileşir; cevap verilmez. | 0 | 0 |
 | `deney.__main__` | python -m dal.deney fizik [--cikti KLASÖR] [--olcum 50] [--sinama 200] [--tohum 1] | 1 | 0 |
@@ -307,6 +307,16 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `dil.sohbet` | Sohbet: anlaşılan niyeti Dal'ın dallarına, doğrulayıcısına ve kanıtına bağlar. | 34 | 7 |
 | `dil.uretec` | Anlama modeli için Türkçe eğitim verisi üreteci. | 2 | 2 |
 | `dil.zincir` | Çok adımlı hesap: cümleyi sıralı adımlara böler (“47'yi 36 ile çarp, sonra 12 ekle”). | 1 | 1 |
+| `donanim` | Donanım keşfi: Dal, bilmediği bir cihazı deneyerek, kanıtla ve içine girmeden çözer. | 3 | 0 |
+| `donanim.__main__` | python -m dal.donanim  —  Dal bilmediği bir taklit cihazı çoklu şemayla keşfeder. | 4 | 0 |
+| `donanim.dal` | Keşfedilen donanım etkilerini kanıtlı dal olarak saklar; böylece harita, canlı panel ve kanıt | 5 | 2 |
+| `donanim.gercek` | Güvenlik zarfı: bir taşıyıcıyı (fişi), keşif aklının güvenle konuşabileceği bir ``Kanal``a çevirir. | 2 | 1 |
+| `donanim.kanal` | Kanal: Dal'ın aklının donanıma eriştiği tek soyutlama. | 0 | 7 |
+| `donanim.kesif` | En basit donanım keşfi: oku, küçük bir değer yaz, neyin değiştiğini gözle, kanıtla. | 1 | 1 |
+| `donanim.olcum` | Birikimi ölçer: Arboris bir cihazı çözdükten sonra benzer cihazları daha az denemeyle mi çözüyor? | 4 | 2 |
+| `donanim.sema` | Çoklu şema keşfi: Dal cihaz için birden fazla aday açıklama tutar, ayrıştıkları yeri sınar, yanlışı eler. | 1 | 4 |
+| `donanim.taklit` | Taklit cihaz: gizli kablolaması olan bir yazılım cihazı. | 1 | 4 |
+| `donanim.tasiyici` | Taşıyıcı: donanıma giden fişin dili. Keşif aklı buna değil, hep ``Kanal``a konuşur. | 1 | 3 |
 | `dongu` | Arboris döngüsü: iş kuyruğunu sırayla, kaldığı yerden ve sen uğraşmadan yürütür. | 0 | 0 |
 | `dongu.__main__` | python -m dal.dongu <komut>  —  Arboris döngüsü (ayrıntı: ``dal.dongu.kuyruk``). | 2 | 1 |
 | `dongu.ilerleme` | Uzun işlerin döngüyle konuşması: ilerleme bildirimi, durma isteği, uyku engeli. | 0 | 5 |

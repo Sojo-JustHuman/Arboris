@@ -84,6 +84,71 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   Arboris cevaplar; yapamadığını "hayır" diye söyler.
 
 **Arayüz ve güvenilirlik**
+* **Donanım keşfinin ilk adımı (temel):** Dal'ın bilmediği bir cihazı deneyerek çözmesi için ilk çekirdek.
+  Cihaza tek bir soyutlamadan erişilir (kanal: köprü kart bacağı, Bluetooth değeri ya da USB komutu, akıl için
+  hepsi aynı). Gerçek donanım gelmeden aklı kurup sınamak için gizli kablolamalı bir taklit cihaz var; en basit
+  keşif döngüsü kanalları okur, küçük bir değer yazar, neyin değiştiğini gözler ve kanıtlı neden-sonuç etkisini
+  çıkarır (her denemede tutmazsa saymaz; denemeden sonra cihazı eski hâline döndürür).
+* **Donanım keşfi — çoklu şema:** Dal her sensör için birçok aday açıklama (hipotez) tutar: onu hangi kanal, hangi
+  tür ilişkiyle (açık/kapalı, oranlı, ters) sürüyor, ya da hiçbir şey. Hepsinin aynı dediği yer muhtemelen
+  doğrudur; ayrıştıkları yer gerçek bilinmezdir, Dal tam orayı sınar. En bölücü testi seçer, gerçek cihazdan okur,
+  tahmini tutmayan şemaları eler. Böylece etkiyi türüyle birlikte, az denemeyle çözer; çözemediğinde "belirsiz" ya
+  da "açıklayamadım" der, uydurmaz. `16-Donanim-Kesfi.cmd` ile (ya da `python -m dal.donanim`) çalışır. Henüz
+  gerçek donanım yok.
+* **Donanım paneli:** Soldaki “Donanım” düğmesi keşfe ayrı bir bölüm açar. “Cihazı keşfet”e basınca Arboris
+  bilmediği bir taklit cihazı çözer ve iki şeyi gösterir: **aklındaki şemalar** (her sensör için tuttuğu aday
+  açıklamaların adım adım nasıl daraldığı — 10 adaydan 1’e), ve **keşfettiği etkiler** (tür ve kanıtıyla, dal
+  olarak). Bu dallar aynı anda dal haritasına ve canlı panele de düşer. Böylece hem aklının içi hem ürettiği
+  bilgi tek yerde görünür.
+* **Donanım keşfi — güvenlik:** Keşif artık kurallı. Okumak her zaman serbest; bir kanalı sürmeden önce, cihaz
+  başına güven ayarına göre davranır. “Dikkatli” modda bir kanalı ilk kez sürmeden önce izin ister; izin yoksa
+  sürmez, o kanalın sürdüğü sensör “belirsiz” kalır (dürüstçe: “deneyemedim”). “Salt-okur” modda hiç yazmaz,
+  yalnızca gözler. Bir kanalı yazıp geri aldıktan sonra cihaz eski hâline dönmezse o kanalı “geri alınamaz” diye
+  işaretler, bir daha sürmez, ve o etkinin dalına bir uyarı koyar. Böylece Dal bilmediği bir cihazı çözerken onu
+  bozmamaya çalışır; yasak değil, dikkat.
+* **Donanım keşfi — kanıtlı dal ve canlı gösterim:** Keşfettiği her etki artık Dal'ın öbür bilgileri gibi bir dal
+  oluyor: bölgesi cihaz, türü genel kural, kökeni “keşfedildi”, kanıtı kaç denemede tuttuğu. Dal haritasında
+  “Donanımda keşfettikleri” altında, cihaz cihaz görünüyor; dala tıklayınca “deneyerek buldu, söylenerek değil”
+  diye kökeniyle açıklanıyor. Canlı panelde sağ üstteki “keşif dene” düğmesi bir taklit cihazı keşfeder ve bulduğu
+  etkiler panelde tek tek dal olarak belirir; yani otonomi artık kara kutu değil, görünür ve kanıtlı.
+* **Donanım keşfi — birikim (öğrendikçe hızlanır):** Arboris bir cihazı çözünce onun **kimlik kartını** da dal
+  olarak saklar: tanıttığı kanallar, hangilerini sürüp eski hâline döndürebildiği, hangisinin geri alınamaz çıktığı
+  ve çözdüğü şema. Benzer bir cihazla karşılaşınca bu kartı bulur. Bilmediği cihazda kanalları tek tek, dikkatle
+  sürer; tanıdığında güvenle sürdüğü kanallara birer açık/kapalı kodu verip hepsini birkaç **ortak testle** birlikte
+  ayırır, orada geri alınamaz çıkan kanala hiç dokunmaz, yeni kanalları yine tek tek dener. Önbilgi yalnızca
+  hangi testin yapılacağını seçer; hiçbir şeyi kendisi doğru saymaz, eleme hep bu cihazdan okunanla yapılır. Önceki
+  şema burada tutmazsa bunu söyler ve yeniden öğrenir. Ölçüm (her cihaz bir kez bilgisiz, bir kez biriktirerek;
+  doğruluk gizli kablolamayla): aynı modelin ikinci biriminde **8 test → 3 test**, benzer ama farklı bir modelde
+  **9 test → 4 test**; geri alınamaz değişiklik ikisinde de **1 → 0**, yanlış etki 0. Bedeli de açık: dokunmadığı
+  kanalın etkisini "burada denemedim, önceki cihazdan biliyorum" diye ayrıca söyler, dal olarak kaydetmez. Donanım
+  panelinde cihaz seçilip keşfedilebilir, “Birikimi ölç” düğmesi bu tabloyu gösterir (senin dallarına yazmaz);
+  `python -m dal.donanim` da sonunda aynı tabloyu basar. Bu ölçüm, takılan bir kanaldan sonraki testlerin yanlış
+  değerlendirildiği bir hatayı da ortaya çıkardı; düzeltildi.
+* **Donanım keşfi — gerçek cihaz (taşıyıcı + güvenlik zarfı):** Keşif artık taklit cihazda olduğu gibi gerçek
+  bir cihazda da çalışır; değişen yalnızca aradaki **fiş**tir. Arboris cihazın ne olduğunu bilmez (kodda "telefon"
+  ya da "Samsung" geçmez); yalnızca adsız kanalları olan bir alet görür. Fişin dili ayrı bir katmandır (taşıyıcı):
+  bugün USB hata ayıklama (ADB) ve testler için bir taklit taşıyıcı var; cihaza özel tek satır yoktur. İki ayrı
+  ayar, ikisi de kullanıcının elinde: **erişim seviyesi** (sınırlı < orta < tam — neye uzanılacağı) ve **yazma
+  modu** (salt-okur < dikkatli < serbest — nasıl dokunulacağı). "Başkasının cihazı gitmesin" sözünü kuralla değil
+  güvenli varsayılan ve açık uyarıyla tutar: varsayılan salt-okur (hiç yazmaz); ilk yazmadan önce cihazın tüm
+  değerleri bir yedek dosyasına alınır; her denemeden sonra değer eski hâline konur, keşif bitince fark varsa
+  gösterilir ve geri yüklenir; program yarıda çökerse sonraki bağlanışta geri yükleme önerilir; fişin **can damarı**
+  kanallarına (bağlantıyı kesecek ayarlar) hiç yazılmaz; yapılan her yazma dökümde durur (kanal, eski→yeni, geri
+  alındı mı, korundu mu). Panelde “Donanım > Gerçek cihaz” sekmesi bu akışı yürütür; gerçek telefon için adım adım
+  anlatım `kisayollar/DONANIM-GERCEK-CIHAZ.txt` dosyasında. Telefona hiçbir şey kurulmaz, kişisel veri okunmaz, her
+  şey yerelde kalır. Sıradaki adım: ESP32 köprü kartı ve keşfedilen etkiye dil bağlama (“ışığı aç”).
+* **Telefonu bulma ve “neden göremiyorum?” teşhisi:** Arboris ADB’yi artık yalnızca PATH’te değil, bilinen
+  klasörlerde de arar (`C:\platform-tools` gibi; PATH’e eklemek gerekmez). Telefon görünmezse panel nedenini ve
+  ne yapılacağını söyler: ADB yok, cihaz görünmüyor (sürücü / kablo / USB hata ayıklama), bu bilgisayara izin
+  verilmemiş ya da çevrimdışı. `kisayollar/17-ADB-Kontrol.cmd` aynı kontrolü tek tıkla yapar.
+* **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
+  öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
+  dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca
+  haritada o dal açılır. Böylece "her şey pat diye oluştu" değil, tek tek dallar hâlinde oluştuğu görülür.
+* **Belgeden öğrenileni düzenlemek:** PDF'ten yanlış okunmuş bir formülü ya da sabiti dalın ayrıntısındaki
+  **Düzenle** ile düzeltirsin (`t1 = t0 + 2*qc`). Arboris düzeltilmiş hâli kitabın aynı yerindeki örneklerle yeniden
+  sınar; dalda senin düzeltmen olduğu ve kitaptan nasıl okunduğu görünür; **Kitaptan okunan hâline dön** geri alır.
+  Düzeltmeler ve silinenler belge yeniden öğrenilince de kalır ([ayrıntı](#dal-haritası-ve-belgeler-arayüz)).
 * **Dal haritasında kalabalık gruplar:** toplama, çıkarma gibi hesap sonuçları haritayı uzatmaz; gruba tıklayınca
   sağ sütunda aranabilir bir liste açılır. Python belgesi gibi gruplarda ilk 30 dal haritada, fazlası listede
   ([ayrıntı](#dal-haritası-ve-belgeler-arayüz)).
@@ -93,6 +158,18 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   okuyordu).
 * **Düzeltmeler:** eski sohbetler yeniden açılıyor; "izin yok" hatasında sayfa kendini yeniler; kurulumdaki
   "Arboris'in oluşturmadığı dosya" uyarısı kalktı.
+
+**Hazır paket ve yayın**
+* **Hazır paketler çalışıyor:** sürüm sayfasındaki `Arboris-Windows.exe` ve `Arboris-Linux` artık sayfayı açıyor.
+  Önceden pakete Arboris'in sayfası girmiyordu ve tarayıcı "bu sayfa çalışmıyor" diyordu
+  (yukarıdaki “İndir ve dene”).
+* **Her paket yayından önce sınanıyor:** GitHub'daki derleme paketi açıp sayfayı istiyor; sayfa gelmezse paket
+  yayınlanmıyor.
+* **Windows'ta Türkçe harf:** çıktı bir dosyaya yönlendirilince "Hafıza" yazarken `ı` yüzünden kapanmıyor.
+* **Haftalık yayın betiği:** `paket` klasörü artık GitHub'a gidiyor; haftanın etiketi temiz başlangıçta (T) da
+  oluşuyor, oluşmazsa betik açıkça söylüyor.
+* **macOS paketi:** derleme bizim kodumuzdan değil, GitHub'ın macOS makinelerindeki kapasite sıkıntısından ötürü
+  zaman zaman başlamıyor; Actions sayfasında **Re-run failed jobs** ile yeniden denenebilir.
 
 ## Kurulum (kaynak koddan)
 
@@ -902,6 +979,12 @@ kutudur ("1081 dal ▸ sağda listele"); tıklayınca dalları sağ sütunda aş
 sağ tıkla silme listede de çalışır. Python belgesi gibi öbür gruplarda ilk 30 dal haritada kalır, fazlası için
 "+15 dal daha ▸ sağda listele" kutusu çıkar. Liste 300'er 300'er açılır.
 
+* **Düzenle:** belgeden öğrenilen bir formül ya da sabit yanlış okunduysa (PDF'te alt indisler, üsler, türev
+  noktaları sık kaybolur) dalın ayrıntısındaki **Düzenle** ile doğrusunu yazarsın (`t1 = t0 + 2*qc`); çarpım için `*`
+  ya da `·`. Arboris düzeltilmiş hâli kitabın aynı yerindeki örneklerle yeniden sınar; dalda senin düzeltmen olduğu
+  ve kitaptan nasıl okunduğu görünür. Formül sabite, sabit formüle çevrilebilir; **Kitaptan okunan hâline dön** geri
+  alır. Düzeltmeler belge yeniden öğrenilince de kalır ve katkı olarak paylaşılmaz (kitaptan değil, senden gelir).
+  Silinen bir formül ya da sabit de yeniden öğrenmede geri gelmez.
 * **Sağ tık → Sil:** dal arşive kalkar, Arboris onu artık kullanmaz; ona dayanan dallar şüpheli
   işaretlenir (önce kaç tanesinin etkileneceği söylenir). Aynı bilgi yeniden öğretilirse geri gelir.
   Tohum dalları (temel kurallar) silinmez; nedeni söylenir.

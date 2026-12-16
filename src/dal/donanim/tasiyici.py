@@ -1,0 +1,371 @@
+"""Taşıyıcı: donanıma giden fişin dili. Keşif aklı buna değil, hep ``Kanal``a konuşur.
+
+Bir cihaza bir şey söyleyebilmek için önce takıldığı fişin dilini konuşmak gerekir: USB seri hattın,
+Bluetooth'un, telefonların USB hata ayıklama hattının (ADB) kendi genel yolu. Bu **cihaz bilgisi değil,
+kablonun bilgisidir**; o fişe takılan her alet için aynıdır. Taşıyıcı tam da bunu yapar: takılı cihazları
+listeler, birine bağlanır, o cihazın tanıttığı kanalları (adsız; anlamları bilinmez) sayar, okur, yazar.
+
+Erişim seviyesi (``seviye``) taşıyıcının bilgisidir, çünkü neyin kanal olacağına fişin imkânları karar verir:
+    "sinirli" — yalnızca fişin sunduğu ayar değerleri (anahtar = değer). Hepsi geri alınabilir.
+    "orta"    — ek olarak sistem durum dökümleri okunur kanal olur (sensör, pil, servis). Yazılan yine
+                yalnızca ayarlardır (geri alınabilir).
+    "tam"     — fişin, kullanıcının yetkisiyle açtığı her şey: olay/komut kanalları. Burada geri alınamaz
+                şeyler olabilir; güvenlik zarfı (``GercekCihaz``) bunu dikkatle karşılar.
+
+Can damarı (``yasam_hatti``): fişin, yazılınca kendi bağlantısını kesecek kanal(lar)ı. Bu da cihazın değil
+fişin bilgisidir; güvenlik zarfı bu kanallara hiç dokunmaz.
+
+Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
+    Kullandıkları: donanim.kanal
+    Kullananlar: arayuz.sunucu, donanim.__main__, donanim.gercek
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Protocol, runtime_checkable
+
+from dal.donanim.kanal import KanalBilgi
+
+SEVIYELER = ("sinirli", "orta", "tam")
+_SEVIYE_SIRA = {s: i for i, s in enumerate(SEVIYELER)}
+
+
+@dataclass(frozen=True)
+class CihazKimlik:
+    """Takılı bir fiziksel cihazın tanıtımı: fişin verdiği kimlik ve okunur bir etiket."""
+
+    kimlik: str
+    etiket: str
+
+
+class TasiyiciHatasi(RuntimeError):
+    """Fiş düzeyinde bir sorun: bağlantı yok, cihaz yanıt vermiyor, komut başarısız."""
+
+
+@runtime_checkable
+class Tasiyici(Protocol):
+    """Fişin dili. Keşif aklı bunu doğrudan görmez; ``GercekCihaz`` bunu güvenli bir ``Kanal``a çevirir."""
+
+    def cihazlar(self) -> list[CihazKimlik]:
+        """Fişe takılı fiziksel cihazlar."""
+        ...
+
+    def baglan(self, kimlik: str) -> None:
+        """Verilen kimlikteki cihaza bağlanır (sonraki okuma/yazmalar ona gider)."""
+        ...
+
+    def kanal_bilgileri(self, seviye: str) -> list[KanalBilgi]:
+        """Bu erişim seviyesinde cihazın tanıttığı kanallar (anlamları bilinmez)."""
+        ...
+
+    def yasam_hatti(self) -> list[str]:
+        """Yazılınca bağlantıyı kesecek kanallar: fiş bilir, keşif bunlara hiç dokunmamalı."""
+        ...
+
+    def oku(self, ad: str) -> int:
+        """``ad`` kanalının o anki değeri."""
+        ...
+
+    def yaz(self, ad: str, deger: int) -> None:
+        """``ad`` kanalına ``deger`` yazar."""
+        ...
+
+    def canli(self) -> bool:
+        """Bağlantı hâlâ ayakta mı?"""
+        ...
+
+    def kapat(self) -> None:
+        """Bağlantıyı bırakır."""
+        ...
+
+
+class TaklitTasiyici:
+    """Gerçek fiş gelmeden güvenlik zarfını ve paneli sınamak için: bir ``Kanal``ı fiş gibi sunan taşıyıcı.
+
+    İçteki cihazın kanallarını erişim seviyesine göre süzer, bir can damarı kanalı taşır (yazılınca bağlantı
+    kopar), ve istenirse bağlantının kopmasını taklit eder. Böylece kopan bağlantı ve yarıda çökme durumları
+    gerçek telefon olmadan sınanır."""
+
+    def __init__(self, cihaz: object, *, seviye_kanallari: dict[str, list[str]] | None = None,
+                 yasam_hatti: str | None = None, cihaz_kimlik: str = "taklit-1",
+                 etiket: str = "taklit cihaz") -> None:
+        # cihaz: Kanal arayüzü (kanallar/oku/yaz) olan herhangi bir nesne (ör. TaklitCihaz)
+        self._cihaz = cihaz
+        self._kimlik = CihazKimlik(cihaz_kimlik, etiket)
+        self._bagli = False
+        self._canli = True
+        self._yasam = yasam_hatti
+        tum = [k.ad for k in cihaz.kanallar()]  # type: ignore[attr-defined]
+        # hangi kanal hangi seviyede görünür? verilmezse hepsi en düşük seviyede görünür
+        self._seviye_kanallari = seviye_kanallari or {"sinirli": tum}
+
+    def cihazlar(self) -> list[CihazKimlik]:
+        return [self._kimlik]
+
+    def baglan(self, kimlik: str) -> None:
+        if kimlik != self._kimlik.kimlik:
+            raise TasiyiciHatasi(f"bilinmeyen cihaz: {kimlik}")
+        self._bagli = True
+        self._canli = True
+
+    def _gorunur(self, seviye: str) -> set[str]:
+        s = _SEVIYE_SIRA.get(seviye, 0)
+        return {ad for sv, adlar in self._seviye_kanallari.items()
+                for ad in adlar if _SEVIYE_SIRA.get(sv, 99) <= s}
+
+    def kanal_bilgileri(self, seviye: str) -> list[KanalBilgi]:
+        gor = self._gorunur(seviye)
+        return [k for k in self._cihaz.kanallar() if k.ad in gor]  # type: ignore[attr-defined]
+
+    def yasam_hatti(self) -> list[str]:
+        return [self._yasam] if self._yasam else []
+
+    def _bagli_mi(self) -> None:
+        if not self._bagli or not self._canli:
+            raise TasiyiciHatasi("bağlantı yok")
+
+    def oku(self, ad: str) -> int:
+        self._bagli_mi()
+        return int(self._cihaz.oku(ad))  # type: ignore[attr-defined]
+
+    def yaz(self, ad: str, deger: int) -> None:
+        self._bagli_mi()
+        if ad == self._yasam and int(deger) > 0:
+            self._canli = False  # can damarına yazıldı: bağlantı koptu (taklit)
+            raise TasiyiciHatasi("can damarına yazıldı: bağlantı koptu")
+        self._cihaz.yaz(ad, int(deger))  # type: ignore[attr-defined]
+
+    def canli(self) -> bool:
+        return self._bagli and self._canli
+
+    def kapat(self) -> None:
+        self._bagli = False
+
+    def kopar(self) -> None:
+        """Testlerde: bağlantıyı dışarıdan kopar (telefon çekildi, uyku, kablo düştü)."""
+        self._canli = False
+
+
+@dataclass
+class AdbTasiyici:
+    """Gerçek cihaz: USB hata ayıklama hattı (ADB) üzerinden. Cihaza özel hiçbir şey bilmez; yalnızca fişin
+    genel yolunu kullanır. Burada telefon olmadan sınanamaz; en iyi çaba olarak yazılmıştır.
+
+    Kanallar:
+        "sinirli" — ``settings list`` çıktısındaki sayısal, yazılabilir ayarlar (geri alınabilir).
+        "orta"    — ek olarak ``dumpsys`` dökümlerinden ayrıştırılan sayısal, okunur değerler (sensör gibi).
+        "tam"     — ek olarak ``input``/kabuk olay kanalları (yaz-only; geri alınamaz olabilir).
+    Hiçbir alan adı elle yazılmaz; hepsi cihazın kendi döküm ve ayar listesinden gelir.
+    """
+
+    adb: str = ""  # boşsa _adb_bul() arar
+    zaman_asimi: float = 20.0  # ilk çağrıda adb kendi arka plan sürecini başlatır; birkaç saniye sürebilir
+    _seri: str = ""
+    # son "adb devices" taramasında görülen her şey: (seri, durum, model);
+    # durum: device / unauthorized / offline …
+    son_tarama: list[tuple[str, str, str]] = field(default_factory=list)
+    _bilgi: dict[str, KanalBilgi] = field(default_factory=dict)
+    # ayar adı -> settings tablosu (system/secure/global)
+    _tablolar: dict[str, str] = field(default_factory=dict)
+
+    def _yol(self) -> str:
+        if not self.adb:
+            bulunan = adb_bul()
+            if bulunan is None:
+                raise TasiyiciHatasi("adb bulunamadı: Android platform araçları kurulu değil")
+            self.adb = bulunan
+        return self.adb
+
+    def _calistir(self, *args: str) -> str:
+        adb = self._yol()
+        try:
+            cp = subprocess.run([adb, *args], capture_output=True, text=True,
+                                timeout=self.zaman_asimi, encoding="utf-8", errors="replace")
+        except (subprocess.TimeoutExpired, OSError) as e:
+            raise TasiyiciHatasi(f"adb çalışmadı: {e}") from e
+        if cp.returncode != 0:
+            raise TasiyiciHatasi(f"adb hata: {cp.stderr.strip() or cp.stdout.strip()}")
+        return cp.stdout
+
+    def cihazlar(self) -> list[CihazKimlik]:
+        """Kullanılabilir ("device" durumundaki) cihazlar. Görülen her şey (yetkisiz, çevrimdışı dahil)
+        ``son_tarama``ya yazılır; böylece "neden bulamadım" sorusu cevapsız kalmaz."""
+        self.son_tarama = adb_devices_coz(self._calistir("devices", "-l"))
+        return [CihazKimlik(seri, model) for seri, durum, model in self.son_tarama if durum == "device"]
+
+    def _ab(self, *args: str) -> str:
+        return self._calistir("-s", self._seri, *args) if self._seri else self._calistir(*args)
+
+    def baglan(self, kimlik: str) -> None:
+        self._seri = kimlik
+        self._ab("shell", "echo", "1")  # erişilebilir mi?
+
+    def kanal_bilgileri(self, seviye: str) -> list[KanalBilgi]:
+        self._bilgi.clear()
+        self._tablolar.clear()
+        for tablo in ("system", "secure", "global"):
+            for satir in self._ab("shell", "settings", "list", tablo).splitlines():
+                if "=" not in satir:
+                    continue
+                ad, _, ham = satir.partition("=")
+                ad, ham = ad.strip(), ham.strip()
+                if not ad or not _tamsayi_mi(ham):
+                    continue  # yalnızca sayısal ayarlar; metin ayarlarına dokunulmaz
+                deger = int(ham)
+                ust = 1 if deger in (0, 1) else max(255, deger)
+                self._bilgi[ad] = KanalBilgi(ad, okunur=True, yazilir=True, alt=0, ust=ust)
+                self._tablolar[ad] = tablo
+        if _SEVIYE_SIRA.get(seviye, 0) >= _SEVIYE_SIRA["orta"]:
+            self._dumpsys_kanallari()
+        return list(self._bilgi.values())
+
+    def _dumpsys_kanallari(self) -> None:
+        """dumpsys battery gibi dökümlerden sayısal, okunur kanallar (yazılmaz: sensör gibi)."""
+        for konu in ("battery",):
+            try:
+                out = self._ab("shell", "dumpsys", konu)
+            except TasiyiciHatasi:
+                continue
+            for satir in out.splitlines():
+                if ":" not in satir:
+                    continue
+                ad, _, ham = satir.partition(":")
+                ad, ham = ad.strip(), ham.strip()
+                if ad and _tamsayi_mi(ham):
+                    anahtar = f"{konu}.{ad}"
+                    self._bilgi[anahtar] = KanalBilgi(anahtar, okunur=True, yazilir=False,
+                                                      alt=0, ust=max(255, int(ham)))
+
+    def yasam_hatti(self) -> list[str]:
+        # ADB'yi kapatan ayarlar: yazılırsa bağlantı gider. Fişin bilgisi; keşif bunlara dokunmaz.
+        return [a for a in ("adb_enabled", "development_settings_enabled") if a in self._bilgi]
+
+    def oku(self, ad: str) -> int:
+        b = self._bilgi.get(ad)
+        if b is None:
+            raise TasiyiciHatasi(f"bilinmeyen kanal: {ad}")
+        if "." in ad:  # dumpsys kanalı
+            konu, _, alan = ad.partition(".")
+            for satir in self._ab("shell", "dumpsys", konu).splitlines():
+                a, _, ham = satir.partition(":")
+                if a.strip() == alan and _tamsayi_mi(ham.strip()):
+                    return int(ham.strip())
+            raise TasiyiciHatasi(f"okunamadı: {ad}")
+        tablo = self._tablolar.get(ad, "system")
+        return int(self._ab("shell", "settings", "get", tablo, ad).strip())
+
+    def yaz(self, ad: str, deger: int) -> None:
+        b = self._bilgi.get(ad)
+        if b is None or not b.yazilir:
+            raise TasiyiciHatasi(f"yazılamaz kanal: {ad}")
+        tablo = self._tablolar.get(ad, "system")
+        self._ab("shell", "settings", "put", tablo, ad, str(int(deger)))
+
+    def canli(self) -> bool:
+        try:
+            return "1" in self._ab("shell", "echo", "1")
+        except TasiyiciHatasi:
+            return False
+
+    def kapat(self) -> None:
+        self._seri = ""
+
+
+def adb_devices_coz(cikti: str) -> list[tuple[str, str, str]]:
+    """``adb devices -l`` çıktısını (seri, durum, model) listesine çevirir. Başlık satırını ve adb'nin kendi
+    arka plan süreci iletilerini ("* daemon …") yok sayar; Windows satır sonlarına dayanıklıdır."""
+    out = []
+    for satir in cikti.splitlines():
+        satir = satir.strip()
+        if not satir or satir.startswith("*") or satir.lower().startswith("list of devices"):
+            continue
+        parca = satir.split()
+        if len(parca) < 2:
+            continue
+        seri, durum = parca[0], parca[1]
+        model = next((p.split(":", 1)[1] for p in parca[2:] if p.startswith("model:")), "")
+        out.append((seri, durum, (model or seri).replace("_", " ")))
+    return out
+
+
+def adb_adaylari() -> list[Path]:
+    """adb'nin aranacağı yerler, sırayla. DAL_ADB ortam değişkeni her şeyden önce gelir."""
+    aday: list[Path] = []
+    if os.environ.get("DAL_ADB"):
+        aday.append(Path(os.environ["DAL_ADB"]))
+    ad = "adb.exe" if os.name == "nt" else "adb"
+    ev = Path.home()
+    kokler = [Path("C:/platform-tools"), Path("D:/platform-tools"), Path("D:/dal/platform-tools"),
+              ev / "platform-tools", ev / "Downloads" / "platform-tools",
+              ev / "İndirilenler" / "platform-tools",
+              ev / "Desktop" / "platform-tools", ev / "Masaüstü" / "platform-tools"]
+    if os.environ.get("LOCALAPPDATA"):
+        kokler.append(Path(os.environ["LOCALAPPDATA"]) / "Android" / "Sdk" / "platform-tools")
+    if os.environ.get("ANDROID_HOME"):
+        kokler.append(Path(os.environ["ANDROID_HOME"]) / "platform-tools")
+    kokler += [ev / "Android" / "Sdk" / "platform-tools",
+               ev / "Library" / "Android" / "sdk" / "platform-tools"]
+    # platform-tools zip'i bazen iç içe açılır: …\platform-tools\platform-tools\adb.exe
+    for k in kokler:
+        aday += [k / ad, k / "platform-tools" / ad]
+    return aday
+
+
+def adb_bul() -> str | None:
+    """adb'yi önce PATH'te, sonra bilinen klasörlerde arar. Bulamazsa None."""
+    for a in adb_adaylari()[:1]:  # DAL_ADB verilmişse önce o
+        if a.is_file():
+            return str(a)
+    yol = shutil.which("adb")
+    if yol:
+        return yol
+    for a in adb_adaylari():
+        if a.is_file():
+            return str(a)
+    return None
+
+
+def adb_teshis(tasiyici: AdbTasiyici | None = None) -> dict[str, object]:
+    """"Telefonu neden göremiyorum?" sorusunun cevabı. ``kod``:
+        adb_yok    — adb bulunamadı (aranan yerler ``aranan``da)
+        hata       — adb çalıştı ama hata verdi (``ayrinti``)
+        cihaz_yok  — adb çalışıyor, hiçbir cihaz görünmüyor (sürücü / kablo / USB hata ayıklama)
+        izin_yok   — cihaz var ama bu bilgisayara izin verilmemiş (telefondaki pencere)
+        cevrimdisi — cihaz var ama çevrimdışı
+        tamam      — en az bir cihaz kullanılabilir
+    """
+    t = tasiyici or AdbTasiyici()
+    yol = t.adb or adb_bul()
+    if yol is None:
+        return {"kod": "adb_yok", "aranan": [str(a) for a in adb_adaylari()]}
+    t.adb = yol
+    try:
+        t.cihazlar()
+    except TasiyiciHatasi as e:
+        return {"kod": "hata", "adb": yol, "ayrinti": str(e)}
+    goruler = [{"seri": s, "durum": d, "model": m} for s, d, m in t.son_tarama]
+    durumlar = {d for _, d, _ in t.son_tarama}
+    if "device" in durumlar:
+        kod = "tamam"
+    elif "unauthorized" in durumlar:
+        kod = "izin_yok"
+    elif durumlar & {"offline", "connecting", "authorizing"}:
+        kod = "cevrimdisi"
+    elif durumlar:
+        kod = "hata"
+    else:
+        kod = "cihaz_yok"
+    return {"kod": kod, "adb": yol, "gorulen": goruler}
+
+
+def _tamsayi_mi(s: str) -> bool:
+    try:
+        int(s)
+    except (TypeError, ValueError):
+        return False
+    return True

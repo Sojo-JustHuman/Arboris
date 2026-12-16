@@ -7,8 +7,8 @@ kendi doğrulamasıyla yeniden üretir.
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
     Kullananlar: dal (kök), core.birikim, core.boundary, core.branch, core.lifecycle,
-        core.store, dil.sohbet, dunya, interfaces, internet.kavram, kod.kesif, kod.kollu,
-        math.verifier, pipeline.learner, pipeline.pipeline
+        core.store, dil.sohbet, donanim.dal, dunya, interfaces, internet.kavram, kod.kesif,
+        kod.kollu, math.verifier, pipeline.learner, pipeline.pipeline
 """
 
 from __future__ import annotations
