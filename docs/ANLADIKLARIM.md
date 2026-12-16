@@ -1,0 +1,546 @@
+# Arboris: anladıklarım (TR)
+
+*İngilizcesi, düzeltmeler bitince eklenecek · English version will be added after review.*
+
+Bu belge, Claude Code'un Arboris'i **koddan okuyarak** ne anladığını yazar. Amaç: projenin sahibi
+her şeyi tek tek sormak zorunda kalmasın; yalnızca işaretli yerleri düzeltsin. Düzeltmeler bu belgeye
+işlenir. Böylece sonraki oturumlar ve başka araçlar da sıfırdan başlamaz.
+
+- **Kaynak:** `dal-proje-v82.51.zip` (2026-12-16). GitHub'daki depo bu tarihte `v82.38`'de.
+- **Sınama ortamı:** Linux, Python 3.13, ekran kartı yok, torch/pyarrow/Rust modülleri kurulu değil.
+
+**İşaretler**
+
+| İşaret | Anlamı |
+|---|---|
+| ✓ | Kodda gördüm ya da burada çalıştırıp sınadım |
+| ? | Çıkarım yaptım; onay gerekiyor |
+| ⚠ | Kod ile belge çelişiyor, bir şey yarım görünüyor ya da dikkat çeken bir bulgu var |
+
+Belgenin sonunda bütün ⚠ ve ? maddeleri tek listede toplu (bölüm 18 ve 19). Yalnızca oraya bakmak da
+yeter.
+
+---
+
+## 1. Kimlik ve değişmez kurallar (TR)
+
+✓ **Kimlik** (`YOL_HARITASI.md`, `SURUM_1.md`): *Arboris, gizli mühendislik ve araştırma işlerinin
+kanıtlı, yerel asistanı.* Kodu test ederek yazar, hesabı kanıtlar, deney verisinden ilişki keşfeder,
+hiçbir şeyi dışarı göndermez, kullanıcısıyla çalıştıkça onun alanını öğrenir. En kritik parça
+**"derdimi anlasın"**.
+
+✓ **Adlar:** ürünün adı **Arboris**. Paketin adı ve bilgi biriminin adı **dal**. Kodda `Dal` sınıfı
+Arboris'in kendisi (`dil/sohbet.py`).
+
+✓ **Değişmez kurallar** (`AGENTS.md`):
+
+1. Arboris'in **bilgisine** başka bir yapay zekânın ürettiği içerik girmez. Kod (mekanizma) yazmak
+   serbest, ama betiğe elle yazılmış bir fonksiyon, formül ya da cümle **keşif sayılmaz**.
+2. **Sayaç şişirmek yasak.** Her deney iki soruya dürüst cevap verir: dalların içeriğini kim üretti?
+   Hiçbir şey öğrenilmese de sayı artar mı?
+3. Kullanıcı verisi yereldir. Tek istisna, kullanıcının bilerek açtığı "İnternetli sohbet" penceresi.
+4. Kısıtlama değil şeffaflık: yasak yerine uyarı; kullanıcıya karşı değil, kullanıcı için.
+
+✓ **Ölçüm dürüstlüğü:** bir yöntem kendi ürettiği veriyle sınanmaz. Sınav verisi eğitimde ve aramada
+görülmez. Başarısızlıklar da raporlanır. "%100" görülürse önce ölçüden şüphelenilir. "Bilmiyorum" geçerli
+bir sonuçtur.
+
+✓ **Diğer süreç kuralları:**
+- K0 puanı projenin asıl ölçüsü: kod tarafında puanı düşüren değişiklik kabul edilmez.
+- Yeni `.md` belgeleri iki dilli yazılır (TR üstte, `---`, ENG altta; başlıkta `(TR)`/`(ENG)`).
+- Ürün sürümü (`0.1.0`) yalnızca `SURUM_1.md`'deki bir ara hedefin bütün koşulları **ölçülünce** artar.
+- `vNN.x` paket numarası sürüm değildir: hafta.paket sırasıdır.
+- Hiçbir şey silinmez; gerekirse taşınır ve söylenir.
+
+---
+
+## 2. Büyük resim (TR)
+
+✓ Yaklaşık 36.000 satır Python (`src/dal`, 30'a yakın alt paket), 87 test dosyası, Rust çalışma alanı
+(`rust/`), Windows kısayolları (`kisayollar/`), hazır paket betiği (`paket/arboris.py`), GitHub Actions
+derlemesi (`.github/workflows/paketler.yml`).
+
+✓ Çekirdek **yalnızca Python'un standart kütüphanesiyle** çalışır (`dependencies = []`). PyTorch yalnızca
+eğitim için (`[egitim]`), `huggingface_hub`/`pyarrow` kod derlemi için, `pypdf` PDF belgeleri için.
+
+```
+ sen ─► arayuz/ (tarayıcı, 127.0.0.1)   dil/__main__ (terminal)
+            │
+            ▼
+        dil/sohbet.py — Dal sınıfı: anla → işle → cevap yaz
+            │
+   ┌────────┼──────────┬───────────┬──────────┬───────────┐
+pipeline/  bilgi/     kod/       donanim/   onegitim/   tampon/ (geçici, arayüzden)
+(hesap)   (kaynaklı) (Python)   (keşif)    (modeller)
+   │
+math/  invent/  learn/  dunya.py
+   │
+core/ — dal, sınır, kanıt, yaşam döngüsü, depo, birikim, kollar
+```
+
+---
+
+## 3. Çekirdek: `core/` (TR)
+
+### 3.1 Dal (`core/branch.py`) ✓
+
+Tek bilgi birimi: **bilgi + sınırlar + istisnalar + kanıt + durum + kaynak + sürüm**.
+
+- **Bölge** (`region`): konu yolu, ör. `aritmetik`, `sozluk/tr-en`, bir cihaz adı.
+- **Tür:** `olgu` (5+8=13), `kalip` (x+0=x), `soyutlama` (olgulardan çıkarılmış kalıp), `kural`,
+  `sinir`, `birlestirme_kurali`.
+- **Köken:** `tohum`, `hesaplandi`, `kesfedildi`, `soyutlandi`, `birlesim`, `aktarildi`, `paket`,
+  `kullanici`. "Nasıl buldun?" ve haritadaki "deneyerek buldu, söylenerek değil" açıklaması buradan gelir.
+- **Kimlik içerikten türetilir** (`core/ids.py`): aynı bilgi iki kez gelirse aynı dal olur. Sayaç
+  şişmesine karşı yapısal koruma budur.
+- Sınırlar ve istisnalar bağlamda denenir (`is_open`); tutmayan sınır dalı o bağlamda kapatır.
+- Bilinmeyen alanlar `extra` içinde korunur (ileri uyumluluk).
+
+### 3.2 Kanıt ve yaşam döngüsü (`core/evidence.py`, `core/lifecycle.py`) ✓
+
+- Kanıt: kaç deneme, kaç doğru, kaç yanlış. Güven, **Wilson alt sınırı** ile hesaplanır.
+- Durumlar:
+  - `aday` → `etkin`: en az 3 kullanım, alt sınır ≥ 0,40.
+  - `etkin` → `kararli`: en az 16 kullanım, ≥ 0,80, okunabilir bilgi gövdesi olmalı.
+  - `kararli` → `etkin`: < 0,70. Histerezis sayesinde dal iki durum arasında gidip gelmez.
+  - **yasak:** en az 2 yanlış ve yanlış > doğru. Silinmez, kullanılmaz.
+  - `soyutlandi` / `arsiv`: kanıtla değil, açık işlemle girilen durumlar.
+- Çözümde yalnızca `etkin` ve `kararli` dallar kullanılır.
+
+### 3.3 Depo (`core/store.py`) ✓
+
+- `~/.dal/hafiza.jsonl`: **yalnızca sona eklenen** günlük. Satır türleri: `put`, `ev` (kanıt), `tier`
+  (sıcak/soğuk), `del`.
+- Yarım yazılmış son satır açılışta atılır. Sıkıştırma atomik dosya değişimiyle yapılır. Biçim sürümü
+  için geçiş adımları var.
+- Açılışta yedek (`.yedek1..3`). Başka programın yazdığı satırlar silinmez, **karantinaya** ayrılır.
+- "Unutmama": dallar silinmez, soğuk katmana iner. Gerçek silme yalnızca açık istekle yapılır ve silinen
+  kimlik kara listede kalır.
+- Tek yazıcı varsayılır. Dizinler: bölge öneki, olgu anahtarı (O(1)), komşu dizini (birleştirme için).
+- **Kural:** bu dosyaya yalnızca `BranchStore` yazar.
+
+### 3.4 Salt okunur görünüm (`core/gorunum.py`) ✓
+
+Düşünen katman dallara bakar ama değiştiremez; yalnızca öğrenen katman, kanıtla yazar.
+
+### 3.5 Birikim (`core/birikim.py`) ✓
+
+Bütün alanlar için **ortak parça kütüphanesi**. Alan bir işi kendi doğrulayıcısıyla çözünce çözümü
+`soyutlama` dalı (köken `kesfedildi`) olarak yazılır.
+
+- Yeni işte arama önce parçalardan başlar: `P(x)`, `P(Q(x))`, `P(x) ∘ y`, `P(x) ∘ Q(x)`.
+- Parçalar imzaya (girdi türleri → çıktı türü) ve geçmiş başarıya göre sıralanır.
+- Parça yalnızca **nereden aranacağını** değiştirir; parçayla kurulan çözüm yine alanın doğrulayıcısından
+  geçer.
+- Kural: yeni alan kendi parça kütüphanesini kurmaz, birikimi kullanır. Parça düğümü her alanda
+  `("parca", ad, …)`. Denetim komutu: `python -m dal.kod birikim`.
+
+### 3.6 Kollar (`core/kollar.py`) ✓
+
+**Tek akıl, aynı anda birçok iş.** Kolların kendi hafızası yoktur; hepsi aynı dalları, birikimi ve kanıtı
+kullanır.
+
+- **Hâller:**
+  - **düşünüyor** (`dusun`): işlemci. Aynı anda düşünen kol sayısı çekirdeklerin yarısı (en az 1,
+    en çok 6).
+  - **bekliyor** (`bekle`): kum havuzu, internet, tampon. Kaynak harcamaz.
+  - **uyuyor** (`olay_bekle`): yalnızca işine yarayan olay gelince uyanır.
+- **Kilitlenme yok:** canlı kolların hepsi uyuyorsa hepsi "uyandıracak yok" ile vazgeçer.
+- **Beyin:** işler dilimlere bölünür (dilim başına en çok 1.000 aday).
+  - Akıllı beyin puanı: değer × başarı ihtimali / maliyet. Bekleme süresi puana eklenir (yaşlanma).
+  - Her kararın nedeni kaydedilir.
+  - İmza başına başarı tahmini dal olarak saklanır.
+- **Tek kapı:** hafızaya `yaz` ile sırayla yazılır.
+
+⚠ Bugün kolları **yalnızca kod alanı** (`kod/kollu.py`, `python -m dal.kod kollar`) kullanıyor. Sohbet
+akışı, donanım keşfi ve diğer alanlar kolları henüz kullanmıyor. (Projenin sahibi biliyor; bu not
+yalnızca durum tespiti.)
+
+---
+
+## 4. Bir mesajın yolculuğu: `Dal.soyle()` (TR)
+
+✓ Koddaki gerçek sıra (`dil/sohbet.py`). `SISTEM_HARITASI.md` daha kısa bir sıra anlatıyor; bu sıra onu
+tamamlıyor.
+
+1. **Program düzeltmesi:** bir önceki cevapta program yazıldıysa "yanlış, [1,2,3,4] -> 2.5" ona gider
+   (bir tur geçerli).
+2. **Kullanıcı hakkında** (`kullanici.py`): "benim adım …", "adım ne".
+3. **Konuşma hafızası** (`dil/konusma.py`): "az önce ne sordum".
+4. **Örnekle öğretme** (`kod/ogretim.py`): "hesap makinesi şu demek: …", "bana hesap makinesi yap".
+5. **Önceki sonuca gönderme:** "ilk sonucu 2 ile çarp"; tekli işlem: "karesini al".
+6. **Çok adımlı hesap** (`dil/zincir.py`): "47'yi 36 ile çarp, sonra 12 ekle". Adım varsa `_zincir`,
+   yoksa `_soyle_ic`.
+7. `_soyle_ic` içinde sırayla:
+   1. "tamamını göster";
+   2. dil tahmini (TR/EN);
+   3. **yetenek sorusu** ("… çözebilir misin"): tampon değil, Arboris'in kendi kaydı cevaplar;
+   4. konulu ayrıntı ("python kısmını aç");
+   5. **uzun istek** → "anladıklarım" listesi (`dil/istek_analizi.py`), onay ya da düzeltme beklenir;
+   6. belgeden öğrenilmiş formül;
+   7. İngilizce ise `_soyle_en`;
+   8. kod içeren mesaj → kod açıklama;
+   9. uzunluk tercihi / "daha detaylı açıkla";
+   10. **anlayıcılar** sırayla: önce `KuralAnlayici` (`dil/anlama.py`), kuruluysa öğrenilmiş modeller.
+       Sonuç bir **niyet**: `Hesap`, `Iddia`, `Duzeltme`, `Acikla`, `BilgiSor`, `KodIste`, `KodAcikla`,
+       `Icat`, `Unut`, `Anlamadim`…;
+   11. anlaşılmadıysa: kod isteği mi (`kod/istek.py`) → **eklerden roller** (`dil/roller.py`) →
+       bilgi sorusu mu (`bilgi/soru.py`);
+   12. `_isle(niyet)`: niyete göre dallanır;
+   13. **açıklama planı** (`dil/aciklama.py`) → **çıktı bütçesi** (`dil/ozet.py`, tam metin "tamamını
+       göster" için saklanır);
+   14. söz modeli kuruluysa cevabı yeniden yazar, **bekçi** denetler. Bilgi cevapları söz modeline
+       **verilmez** (kaynaklı alıntı değişmesin);
+   15. model ile anlaşılan hesaplar "(Şöyle anladım: …)" ile başlar: yanlış anlama görünür olsun.
+8. Tur konuşma kaydına yazılır.
+
+✓ **Tampon bu akışın içinde değil, dışında:** `arayuz/sunucu.py` çekirdeğin cevabına bakar. Çekirdek
+anlamadıysa:
+
+1. Önce tampondan öğrenilmiş **anlama kurallarıyla** Arboris'in kendisi anlayabiliyor mu diye bakılır.
+2. Anlayamıyorsa tampon çeviri ya da sohbet yapar.
+
+Terminal (`python -m dal.dil`) tamponu kullanmaz (bkz. ⚠ 18.2).
+
+---
+
+## 5. Hesap ve akıl yürütme (TR)
+
+### 5.1 Yedi adımlı çözüm hattı (`pipeline/pipeline.py`) ✓
+
+Adımlar: yönlendirme → sınır → hafıza → kalıp/kural → birleştirme → okuyarak doğrulama → korumalı
+çalıştırma.
+
+- Soru, cevabı bulan **ilk ucuz adımda** çıkar. Her adım ize yazılır ("nasıl buldun"un dayanağı).
+- `allow_compute=False` ("hesap yapmadan cevapla") iken 6 ve 7 kapalı: tahmin yok, "bilmiyorum".
+- `pipeline/learner.py` sonucu ve kanıtı yazar.
+- İlk açılışta tohum dallar ve tek basamaklı tablolar doğrulayıcıyla hesaplanıp yazılır
+  (`_ilk_kurulum`).
+
+### 5.2 Matematik (`math/`) ✓
+
+- Doğrulayıcı (`verifier.py`), tohumlar (`seeds.py`), ifade ayrıştırıcı.
+- **Basamak yöntemi** (`digits.py`): büyük sayıları rakam tablolarına indirerek toplama ve çarpma.
+- Ayrıştırma planları (`plans.py`): yöntem keşfinin arama uzayı.
+
+### 5.3 İcat ve öğrenme (`invent/`, `learn/`, `pipeline/discovery.py`) ✓
+
+- **İcat:** hazır plan yok. Genel liste işlemlerinden program arar, çözülenlerden parça çıkarır, kalanları
+  yeniden dener.
+- **Öğrenme:**
+  - koşul keşfi (kural ne zaman tutar);
+  - soyutlama (olgulardan formül);
+  - aktarım (bir bölgedeki yöntemi benzer bölgeye taşımak);
+  - Popper tarzı yöntem keşfi (üret → dene → ele).
+- Rust'ta (`dal-invent`) Python ile birebir aynı sonucu veren hızlı sürüm var.
+
+### 5.4 Dünya (`dunya.py`) ✓
+
+Alandan bağımsız doğrulayıcı arayüzü. Aritmetik yalnızca bir dünya. Hat, icat ve bekçi hiçbir alana bağlı
+olmamalı. Simülasyon deneyleri (`simulasyon/`) farklı sayı tabanlı mini dünyalarda "öğrenmeyi öğrenme"yi
+ölçer.
+
+---
+
+## 6. Dil katmanı: `dil/` (TR)
+
+✓ Anlama bugün **büyük ölçüde kurallara** dayanıyor (`KuralAnlayici`). Yardımcılar:
+
+- **roller:** eklerden rol çıkarmak: "şunu bir de ikiyle çarp";
+- **zincir:** çok adımlı hesap;
+- **konuşma hafızası:** pencere yok, konuşmanın tamamında arar;
+- **istek analizi:** uzun istek → amaç / istenenler / koşullar / emin olunmayanlar. Onay ya da
+  düzeltme alınır, teslim raporu madde madde verilir. Düzeltmeler `~/.dal/anlama/istekler.jsonl`
+  dosyasına yazılır;
+- **ayrıntı:** "daha detaylı açıkla" aynı metni tekrarlamaz;
+- **İngilizce:** kurallarla. Bilmediğini Türkçe söyler ve bunu belirtir.
+
+✓ **Anlama sınavı** (`dil/anlama_sinavi.py`): kullanıcının gerçek mesajları, kendi işaretleri. A1'in
+ölçüsü. Kural sistemi ile model `dil/anlama_karsilastir.py` ile kıyaslanır.
+
+✓ **Öğrenilmiş anlayıcılar:**
+- Harf düzeyinde küçük model: `dil/model/`, `.dalm` biçimi, PyTorch gerektirmeden okunur.
+- Ön eğitimli modelin üstünde anlama: `onegitim/anlama.py`.
+- `dil/anlayicilar.py` kurulu modelleri bulur.
+
+✓ **Söz modeli** (`onegitim/soz.py`, 1.181 satır): cevabı kalıp yerine kendi cümleleriyle yazar.
+- **Bekçi** dayanakla tutmayan ya da bozuk cümleyi reddeder; cevap kalıba düşer.
+- Alıntı yuvaları var.
+- Bilgi ve kod cevaplarına dokunmaz.
+
+✓ **Öğretme modu** (`dil/ogret.py`): konuşarak sohbet verisi toplanır. `D:\dal\veri\sohbet` buraya ait;
+dokunulmaz.
+
+---
+
+## 7. Tampon (geçici istisna): `tampon/` (TR)
+
+✓ Kurulum ve çalışma:
+- Ollama + `qwen3:4b-instruct-2507-q4_K_M` (Apache 2.0).
+- Yalnızca 127.0.0.1, varsayılan **işlemcide** (`num_gpu: 0`).
+- Kapalı gelir; `14-Tampon-Kur.cmd` ile kurulur.
+
+✓ İki işi var:
+1. **Çeviri:** anlaşılmayan mesajı çekirdeğin kalıbına çevirir. Cevabı çekirdek verir.
+2. **Sohbet:** `kisilik.txt` ile gündelik konuşma.
+
+Bir de yan görevi var: İnternetli pencerede İngilizce arama sözcükleri önerir. Onaylanan eşleşme
+`sozluk/tr-en`'e dal olarak girer.
+
+✓ Sınırlar:
+- Bilgi vermez; uydurma sayı, yetenek iddiası, sahte kaynak reddedilir.
+- Yazamaz.
+- `yazan: "tampon"` etiketi taşır; `egitime_uygun` onu eğitim verisinden dışarıda bırakır.
+- Tek tıkla kapanır.
+
+✓ **Anlama kuralları** (`tampon/kurallar.py`):
+- Cümle ezberlenmez; farkın kuralları öğrenilir: **dolgu**, **ek**, **eş**.
+- Çekirdeğin tamponla aynı cevabı vermesini sağlayan **en küçük** kural kümesi tutulur.
+- 3 farklı cümlede tutan kural doğrulanmış sayılır; "yanlış" denince hata yazılır.
+- Kurallar ayrı dosyada (`tampon_kurallari.json`), haritada ayrı görünür, silinebilir, A1'de kullanılmaz.
+
+✓ **Çıkış şartı:** kendi model A1 (%85) ve B2 (%80) eşiklerini geçince paket silinir. 1.0'da tampon yok.
+
+---
+
+## 8. Kod: `kod/` (TR)
+
+- ✓ **Kod dünyası (ilk biçim):** eylemler Dal'a isimsiz kutular (E1, E2…) olarak görünür. Dal anlamlarını
+  **deneyerek** bulur (`kesif.py`); hiçbir yerde "E4 toplamadır" yazmaz.
+- ✓ **Python atlası** (`atlas.py`): Python'un yapıları `dir` ile bulunur, örnek değerlerle yoklanır.
+  - Kabul ettiği türler, dönüş, hatalar ve yerinde değiştirme gözlenir.
+  - Özellikler çıkarılır (tür korur mu, kendisinin tersi mi…).
+  - Hiçbir davranış elle yazılmaz.
+- ✓ **Yapı taşları** (`taslar.py`): atlastaki **güvenli** yapılar (`sorted`, `sum`, `str.upper`…)
+  birikime taş olarak girer. Büyüyen ya da yan etkili yapılar (`pow`, `range`, `zfill`…) kafada
+  çalıştırmaya girmez.
+- ✓ **Çözücü** (`cozucu.py`):
+  1. kafada arar (en basitten koşula, döngüye);
+  2. kum havuzunda gerçek Python'la doğrular;
+  3. görevin söylemediği uç durumları (boş liste, 0, eksi) dener ve **yalnızca davranışı** bildirir;
+  4. açıklama yapılanların kaydıdır.
+- ✓ **Kum havuzu** (`kum_havuzu.py`): ayrı süreç, `-I`, geçici klasör, süre sınırı (Linux'ta bellek ve
+  işlemci sınırı da var).
+  - ? Ağ ve dosya erişimi işletim sistemi düzeyinde kapalı değil. Güvenlik, katalogda ağ/dosya eylemi
+    olmamasına dayanıyor. Bilinçli bir karar gibi görünüyor, onay istiyorum.
+- ✓ **Örnekle öğretme** (`ogretim.py`): program adıyla öğretilir, istenir, genişletilir. Eski davranış
+  bozulmazsa yeni program eskisinin yerine geçer, eskisi arşivlenir.
+- ✓ **Düzeltme:** "yanlış, … -> …" ile programın o girdide ne verdiğine bakılır, yeniden kurulur.
+- ✓ **Kod açıklama** (`acikla.py`): atlastaki gözlemlerle satır satır açıklar. Bilinmeyene "bilmiyorum"
+  der. P1 sınavı `acikla_sinavi.py`.
+- ✓ **K0** (`k0.py`): örneksiz 30 Türkçe cümle, gizli testler (her soruda 3), üç grup.
+  - **Burada ölçtüm** (`python -m dal.kod k0 --ders`): **tek 15/15, birleşik 10/10, beklenmeyen 0/5,
+    toplam 25/30.** README ile tutuyor.
+  - Başarısız 5 soru: "5'ten büyükleri süz", "ilk üç eleman", "her sayıyı iki ile çarp", "çift sayıları
+    say", "kelimelerin ilk harflerini birleştir". Sayı argümanı, süzme ve eşleme gerekiyor.
+- ✓ **Rust** (`rust/dal-kod`): kafada çalıştırma Rust'ta, Python ile birebir uyumlu, isteğe bağlı
+  (`15-Rust-Kur.cmd`).
+  - ⚠ `dal-expr` (sınır ifade dili) yarım: 14/445 uyum vektörü.
+
+---
+
+## 9. Bilgi: `bilgi/` (TR)
+
+- ✓ Bilgi soruları ezberden değil, **Vikipedi dizininden** (SQLite FTS5) kaynak gösterilerek cevaplanır.
+- ✓ **Belgeler:** kullanıcının bıraktığı PDF, Word ve metin dosyaları yerel kütüphaneye girer.
+- ✓ **Belgeden öğrenme** (`ogren.py`): metinden formül ve sabit çıkarılır, **kitabın kendi örnekleriyle**
+  sınanır. Kullanıcı yanlış okunan formülü "Düzenle" ile düzeltir; düzeltme kitaptaki örneklerle yeniden
+  sınanır. "Kitaptan okunan hâline dön" geri alır.
+- ✓ Bilgi sınavı (`sinav.py`): derlemin kendi cümlelerinden otomatik sorular.
+
+---
+
+## 10. İnternetli sohbet: `internet/` (TR)
+
+- ✓ Ana pencere çevrimdışı; internet yalnızca ayrıca açılan pencerede.
+- ✓ İzinli siteler: `tr.wikipedia.org`, `en.wikipedia.org`, `docs.python.org`, artı kullanıcının o mesajda
+  yazdığı adres. Her bağlantı kaydedilir ve gösterilir.
+- ✓ **Kopyalamak yok:**
+  - Python belgesindeki `>>>` örnekleri kum havuzunda `doctest` ile çalıştırılır, yalnızca tutan öğrenilir
+    (`internet_ogrenilenler.json`).
+  - Vikipedi özeti sınanamaz: öğrenilmez, yalnızca kaynağıyla aktarılır.
+- ✓ **Sade cümleyle kavram** (`kavram.py`): "en büyüğü bulmayı öğren" → Türkçe Python belgesinde açıklama
+  aranır. Bulunamazsa tampon İngilizce arama sözcüğü önerir; kullanıcı onaylarsa `sozluk/tr-en`'e yazılır.
+- ✓ `tests/test_internet.py` ana pencereden internete çıkan kod yolu olmadığını denetler.
+
+---
+
+## 11. Donanım keşfi: `donanim/` (TR)
+
+✓ Amaç: Dal'ın **bilmediği bir cihazı** deneyerek, kanıtla, içine girmeden çözmesi.
+
+- **Kanal** (`kanal.py`): tek soyutlama. Okunabilir/yazılabilir adlandırılmış yer; anlamı akla söylenmez.
+- **Taklit cihaz** (`taklit.py`): gizli kablolama (ikili / oranlı / ters / sabit tuzak). Doğru cevap
+  bilindiği için doğruluk ölçülebilir.
+- **Basit keşif** (`kesif.py`): yaz → gözle → her denemede tutarsa etki. Denemeden sonra cihaz eski
+  hâline döndürülür.
+- **Çoklu şema** (`sema.py`): her sensör için birçok hipotez. En çok ayrıştıran test seçilir, tutmayanlar
+  elenir. Sonuç "belirsiz" ya da "açıklayamadım" olabilir; uydurmaz.
+- **Dal olarak saklama** (`dal.py`): her etki bir dal (köken `kesfedildi`). Cihazın **kimlik kartı** da dal
+  olur.
+- **Birikim** (`olcum.py`): benzer cihazda önbilgi yalnızca **hangi testin** yapılacağını seçer. README'deki
+  ölçüm: aynı model 8→3 test, benzer model 9→4; geri alınamaz değişiklik 1→0.
+- **Gerçek cihaz** (`gercek.py`, `tasiyici.py`):
+  - Taşıyıcı fişin dilidir; bugün ADB ve bir taklit taşıyıcı var. Kodda "telefon"/"Samsung" geçmez.
+  - İki ayar: erişim seviyesi (sınırlı/orta/tam) ve yazma modu (salt-okur/dikkatli/serbest).
+    Varsayılan salt-okur.
+  - Güvenlik: ilk yazmadan önce bütün değerler yedeklenir. Her denemeden sonra geri alınır. Çökme
+    sonrası geri yükleme önerilir. "Can damarı" kanallarına hiç yazılmaz. Her yazma dökümde durur.
+- **Arayüz:** "Donanım" paneli, "Gerçek cihaz" sekmesi, "Birikimi ölç".
+- **Kısayollar:** `16-Donanim-Kesfi.cmd`, `17-ADB-Kontrol.cmd`; anlatım `DONANIM-GERCEK-CIHAZ.txt`.
+- **Sıradaki adım (README):** ESP32 köprü kartı ve keşfedilen etkiye dil bağlama ("ışığı aç").
+- ? Gerçek bir telefonla henüz denendi mi bilmiyorum.
+
+---
+
+## 12. Modeller, derlemler, döngü (TR)
+
+✓ Bütün modeller sıfırdan, evde eğitilir; başkasının modeli kullanılmaz (tampon hariç).
+
+| Parça | Kod | Not |
+|---|---|---|
+| Türkçe derlem | `derlem/` | Vikipedi dökümü, tartışma sayfaları (konuşma), Vikikaynak romanları |
+| İngilizce derlem | `derlem/ingilizce.py` | Vikipedi 20220301.en + Gutenberg; ChatGPT öncesi, insan yazımı, ~45 GB ham |
+| Bölücü | `bolucu/` | Kendi bayt yedekli BPE'miz; hazır kütüphane yok. A5'te iki dilli 32k |
+| Ön eğitim | `onegitim/model.py`, `egit.py` | Elle yazılmış GPT tarzı model; PyTorch yalnızca motor. `ayar` karta sığan en hızlı ayarı bulur |
+| Anlama | `onegitim/anlama.py` | Ön eğitimli modelin üstünde cümle → niyet |
+| Söz | `onegitim/soz.py` | Bölüm 6 |
+| Bilgi yoklaması | `onegitim/yokla.py` | Model okuduğunu biliyor mu |
+| Kod derlemi | `kodderlem/` | The Stack (dedup) Python; yalnızca açık lisanslı; 2,69 milyar jeton |
+| Kod modeli (P3) | `kodmodel/` | Kendi kod bölücüsü; sınav **109 görev**, gizli testli, kum havuzunda (C3) |
+
+✓ **Döngü** (`dongu/`):
+- `kuyruk.json` iş kuyruğu: aynı anda en çok 1 ekran kartı işi ve 1 işlemci işi; bağımlılıklar var.
+- Hata verirse en çok 3 kez yeniden denenir; `--devam` ile kaldığı yerden sürer.
+- Durma işareti, ilerleme dosyası, uyku engeli var.
+- Planlar: `plan a5` (~125M, 2,5 milyar kimlik, evde 1–3 gün), `plan b1` (350M, 7 milyar kimlik,
+  haftalar; 30 dakikada bir kayıt), `plan p3`, `plan ingilizce`.
+- Windows'a girişte kendiliğinden başlar. İlerleme arayüzde "Arka plan" panelinde.
+
+? A5 ve B1 eğitimleri şu an çalışıyor mu, nerede kaldı: bilmiyorum (bkz. 19).
+
+---
+
+## 13. Arayüz: `arayuz/` (TR)
+
+- ✓ `python -m dal.arayuz`: yerel sunucu (`sunucu.py`) + tek sayfa (`sayfa.html`). Oturum anahtarıyla;
+  dışarıdan gelen istek reddedilir.
+- ✓ Uç noktalar: sohbet, konuşmalar, dallar, dal-akış (canlı panel), dal düzenle/sil, ayar, tampon,
+  depolama, arka plan, katkı, kullanıcı, bileşenler, topluluk, anlama sınavı, belge, donanım.
+- ✓ Arayüz dili TR/EN, ilk açılışta sorulur (G3 ✓).
+- ✓ **Dal haritası:** bildiği her şey bağlarıyla görünür, silinebilir (E2 ✓). Kalabalık gruplar sağ sütunda
+  aranabilir listede açılır.
+- ✓ **Canlı panel:** yalnızca o an gerçekten oluşan dallar akar; hafızadan verilen cevap yeni dal sayılmaz.
+
+---
+
+## 14. Paylaşım, kullanıcı, ek parçalar (TR)
+
+- ✓ **Katkı** (`katki.py`):
+  - Kullanıcı neyi paylaşacağını tek tek seçer; konuşmalar ve belgeler pakete girmez.
+  - Paket düz JSON metnidir (`.txt`), CC0 lisanslıdır, "insan yazımı" beyanı taşır.
+  - Gelen katkı "katkı" bölgesinde durur ve yeniden sınanmadan güvenilmez. İçeriği hiç çalıştırılmaz.
+- ✓ **Topluluk modelleri** (`topluluk.py`): içe alırken uyarı gösterilir; cevaplarda "topluluk modeli"
+  etiketi olur. Yalnızca `.dalm` kabul edilir; `.pt`/`.pkl` kod çalıştırabildiği için alınmaz. Resmî
+  eğitime girmez.
+- ✓ **Ek bileşenler** (`bilesenler.py`): tampon (~3,5 GB) ve eğitim (PyTorch, ~3 GB). Yalnızca "Kur"a
+  basınca, nereye bağlanılacağı ve boyutu gösterildikten sonra kurulur.
+- ✓ **Kullanıcı bilgisi** (`kullanici.py`): `~/.dal/kullanici.json`. Yalnızca açıkça söylenenden öğrenir,
+  tahmin yürütmez. Hiçbir yere gitmez. Ayarlar'dan silinir ve kapatılır.
+- ✓ **Ayarlar** (`ayarlar.py`): depolama yerleri:
+  - `veri`: ham veri, ~100 GB, HDD yeter;
+  - `hizli`: kodlanmış eğitim verisi, ~20 GB, SSD önerilir;
+  - `modeller`: eğitilen modeller.
+  - Varsayılan: Windows'ta `D:\dal\…` varsa o.
+
+---
+
+## 15. Paket ve yayın (TR)
+
+- ✓ `paket/arboris.py` → PyInstaller ile tek dosya. Derlemeyi GitHub Actions yapar
+  (`.github/workflows/paketler.yml`). Paket yayından önce açılıp sayfa istenerek sınanır.
+  - Kum havuzu paketin kendisini `--dal-kum-havuzu` ile çağırır.
+  - Çekirdek ~15 MB, Python gerektirmez.
+- ✓ **Haftalık akış:**
+  - `6-Guncelle.cmd` İndirilenler'deki en yeni `dal-proje-vNN.zip`'i açar, kurar, yerelde git'e kaydeder,
+    denetler.
+  - `10-Haftalik-Yayin.cmd` haftanın paketlerini GitHub'a gönderir ve `v82` gibi etiketler (önce geçmişi
+    ve gizli bilgileri denetler).
+- ✓ macOS derlemesi GitHub'ın kapasite sorunu yüzünden zaman zaman başlamıyor ("Re-run failed jobs").
+
+---
+
+## 16. Durum ve ölçümler (TR)
+
+✓ **Burada çalıştırdıklarım (2026-12-16, v82.51):**
+
+| Komut | Sonuç |
+|---|---|
+| `python -m pytest` | **549 geçti, 1 kaldı, 12 atlandı.** Kalan test benim ortamımdan (bkz. ⚠ 18.4); düzeltince 7/7 geçti |
+| `python -m dal.denetim` | **Geçti** (550 test geçti, 12 atlandı; hafıza, yabancı dosya, deney betikleri, bağlantı açıklamaları ✓) |
+| `python -m dal.kod k0 --ders` | **25/30** (tek 15/15, birleşik 10/10, beklenmeyen 0/5) |
+
+Atlanan 12 test torch, pyarrow ve Rust modülü gerektiriyor; burada kurulu değiller.
+
+✓ **SURUM_1 özeti:** sürüm 0.1. ✓ olanlar: D1 (hesap), E2 (dal haritası), E4 (katkı), G3 (arayüz dili),
+G6 (denetim). Gerisi ◐ ya da ○. Sıradaki ara hedef **0.2**: derlemler, iki dilli bölücü, 100+ işaretli
+anlama mesajı, A3 ve A4 ölçülmüş.
+
+---
+
+## 17. Çalışma düzeni (TR)
+
+✓ **Belgelerde yazan** (`CLAUDE.md`): tasarım ve kod claude.ai'deki "Dal" sohbetinde yapılıyor. Claude Code
+Akif'in Windows makinesinde yalnızca görev metnini uyguluyor:
+- kodu kendiliğinden değiştirmiyor;
+- `D:\dal\gorev-raporu.md` raporunu yazıp panoya kopyalıyor.
+
+? **Bu oturumda değişen:** sohbet doldu, çalışma bu Claude Code oturumuna taşınıyor. Bu oturum bulutta,
+Linux'ta çalışıyor; `D:\`, ekran kartı ve telefon buradan erişilemiyor. Kodu artık kimin yazacağı, asıl
+kopyanın nerede duracağı ve teslim biçimi henüz kararlaştırılmadı (bkz. 19.1).
+
+---
+
+## 18. ⚠ Çelişkiler ve bulgular (TR)
+
+Hiçbirini düzeltmedim; karar senin.
+
+1. **Ölçüm dosyası yok, ama ✓ var.** `SURUM_1.md` kural 1: "Ölçülmeyen koşul tamamlanmış sayılmaz. Sonuç
+   `docs/olcumler/`'e tarihiyle yazılır." `docs/olcumler/` içinde yalnızca `BENIOKU.md` var; D1, E2, E4,
+   G3, G6 ✓ işaretli ama hiçbirinin ölçüm dosyası yok.
+2. **Tampon dışında ikinci bir model yolu.** `AGENTS.md`: "Tampon dışında hiçbir yerde başka bir model
+   kullanılmaz." Ama `dil/llm.py` + `python -m dal.dil --model qwen2.5:7b` terminalde Ollama modelini
+   anlayıcı olarak ekleyebiliyor. Bu yol yalnızca niyet çıkarıyor, sayıyı denetliyor ve "şöyle anladım"
+   gösteriyor; tampondan eski bir kalıntı gibi görünüyor. Kalmalı mı, tampona mı bağlanmalı, kaldırılmalı
+   mı?
+3. **numpy bağımlılığı yazılı değil.** `deney/fizik.py` (G1/D4) ve `tests/test_deney_fizik.py` numpy
+   istiyor, ama `pyproject.toml`'da numpy hiçbir grupta yok. Temiz kurulumda test toplanırken hata veriyor.
+   Hazır paket fizik deneyini çalıştıramıyor olabilir (?).
+4. **Ortama bağlı test.** `test_dongu.py::test_durma_isareti_isin_kaydedip_cikmasini_bekler`, `dal` paketi
+   kurulu değilse (yalnızca pytest'in `pythonpath` ayarıyla çalışılıyorsa) kalıyor: alt süreç `dal`'ı
+   bulamıyor. `pip install -e .` yapılmış makinede sorun yok. Küçük bir kırılganlık.
+5. **Sayı tutarsızlığı.** `kodmodel/gorevler.py` açıklaması "100 görev" diyor, gerçek sayı 109
+   (`SURUM_1` ve `YOL_HARITASI` 109 diyor).
+6. **Kısayol adı.** `kisayollar/BENIOKU.txt` "Eski 10-GitHuba-Gonder.cmd de aynı işi yapar" diyor; dosya
+   v82.51'de yok (GitHub'daki v82.38'de var).
+7. **Kollar tek alanda** (bölüm 3.6).
+8. **Rust `dal-expr` yarım** (14/445).
+9. **GitHub geride.** Depo v82.38, en güncel paket v82.51.
+10. **CLAUDE.md bu oturuma uymuyor** (bölüm 17). Windows yolları, pano, "kodu değiştirme" kuralı.
+
+---
+
+## 19. ? Sorular (TR)
+
+1. **Çalışma düzeni:**
+   - Kodu artık ben mi yazacağım, yoksa yine yalnızca görev mi uygulayacağım?
+   - Asıl kopya nerede duracak: bu depodaki dal mı, senin zip'lerin mi?
+   - Teslim biçimi ne olsun: zip (`dal-proje-v82.52.zip`) mı, git dalı mı?
+2. **Uzun işler:** A5 ve B1 eğitimleri, İngilizce derlem şu an ne durumda?
+3. **Donanım:** ekran kartın ne, kaç GB? Gerçek telefonla keşif denendi mi?
+4. **Son görev:** sohbet dolmadan önceki son görev ve sıradaki adım neydi (ESP32 mi, K0 mı, başka bir şey
+   mi)?
+5. **Kum havuzu:** ağ/dosya erişiminin işletim sistemi düzeyinde kapatılmaması bilinçli bir karar mı
+   (bölüm 8)?
+6. **Bu belge:** depoda `docs/ANLADIKLARIM.md` olarak kalsın mı? İngilizcesini düzeltmelerden sonra
+   ekleyeyim mi?
