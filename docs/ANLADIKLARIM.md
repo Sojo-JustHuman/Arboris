@@ -527,6 +527,16 @@ Hiçbirini düzeltmedim; karar senin.
 8. **Rust `dal-expr` yarım** (14/445).
 9. **GitHub geride.** Depo v82.38, en güncel paket v82.51.
 10. **CLAUDE.md bu oturuma uymuyor** (bölüm 17). Windows yolları, pano, "kodu değiştirme" kuralı.
+11. **Ekran kartı planlardan küçük.** Kart RTX 3050 Ti (dizüstü, 4 GB). Kodda `b350` boyu için "8 GB kartta
+    bellek tasarrufuyla" yazıyor (`onegitim/model.py`); `SURUM_1` G2 de 8 GB varsayıyor. Kaba hesap (AdamW,
+    fp32 ağırlık + gradyan + iki moment ≈ parametre başına 16 bayt):
+    - **A5, ~125M:** yalnızca durum ~2 GB. Bellek tasarrufu (`--bellek`) ve küçük yığınla 4 GB'a büyük
+      ihtimalle sığar; `python -m dal.onegitim ayar` bunu ölçer.
+    - **B1, ~340M:** yalnızca durum ~5,4 GB; yığın ne kadar küçülse de 4 GB'a **sığmaz**. `ayar` her denemede
+      "bellek yetmedi" der. Seçenekler: kiralık kart (YOL_HARITASI zaten 1 milyar için öneriyor), optimizer
+      durumunu işlemci belleğine almak ya da 8 bitlik optimizer (kod değişikliği gerekir), ya da daha küçük
+      bir B1 (SURUM_1 eşiği 350M; eşik düşürülemez).
+    - Dizüstünde haftalarca süren eğitim ısınma ve güç ayarlarına da takılabilir (?).
 
 ---
 
@@ -537,7 +547,9 @@ Hiçbirini düzeltmedim; karar senin.
    - Asıl kopya nerede duracak: bu depodaki dal mı, senin zip'lerin mi?
    - Teslim biçimi ne olsun: zip (`dal-proje-v82.52.zip`) mı, git dalı mı?
 2. **Uzun işler:** A5 ve B1 eğitimleri, İngilizce derlem şu an ne durumda?
-3. **Donanım:** ekran kartın ne, kaç GB? Gerçek telefonla keşif denendi mi?
+3. **Donanım:** ~~ekran kartın ne?~~ **Cevap (2026-12-16): NVIDIA GeForce RTX 3050 Ti.** Bu kart yalnızca
+   dizüstü sürümüyle ve **4 GB** bellekle var; 4 GB olduğunu onaylar mısın? Sonucu ⚠ 18.11'de. Gerçek
+   telefonla keşif denendi mi?
 4. **Son görev:** sohbet dolmadan önceki son görev ve sıradaki adım neydi (ESP32 mi, K0 mı, başka bir şey
    mi)?
 5. **Kum havuzu:** ağ/dosya erişiminin işletim sistemi düzeyinde kapatılmaması bilinçli bir karar mı
