@@ -65,3 +65,25 @@ def test_baska_mesaj_bekleyen_istegi_birakir():
     assert d.bekleyen_istek is not None
     assert d.soyle("12 artı 7 kaç").metin.startswith("12 + 7 = 19")
     assert d.bekleyen_istek is None
+
+
+def test_fizik_motoru_istegi_dogru_maddelenir() -> None:
+    """Kullanıcının gerçek mesajı: parantez içi bölünmez, ortak eylem ayrılmaz, kısıt koşul olur."""
+    from dal.dil.istek_analizi import cozumle
+
+    m = ("Python'da sıfırdan basit bir fizik motoru (yerçekimi ve çarpışma algılama olan) yazmak istiyorum. "
+         "Bana önce sadece mimariyi ve kullanmam gereken matematiksel formülleri özetle, henüz kod yazma.")
+    a = cozumle(m)
+    assert [x.metin for x in a.istekler] == [
+        "Python'da sıfırdan basit bir fizik motoru (yerçekimi ve çarpışma algılama olan) yazmak istiyorum",
+        "Bana önce sadece mimariyi ve kullanmam gereken matematiksel formülleri özetle"]
+    assert [x.metin for x in a.kosullar] == ["Henüz kod yazma"]
+
+
+def test_iki_kez_yapistirilan_istek_tekrar_etmez() -> None:
+    from dal.dil.istek_analizi import cozumle
+
+    m = ("Bir not defteri programı istiyorum, internetsiz çalışsın, notları kaydetsin, "
+         "bir de arama yapabilsin.")
+    tek, cift = cozumle(m), cozumle(m + m)
+    assert [x.metin for x in cift.maddeler] == [x.metin for x in tek.maddeler]
