@@ -684,3 +684,84 @@ kapalıyken eğitim hızı (kimlik/sn) eskisine göre yazılır.
    (bölüm 8)?
 6. **Bu belge:** depoda `docs/ANLADIKLARIM.md` olarak kalsın mı? İngilizcesini düzeltmelerden sonra
    ekleyeyim mi?
+
+---
+
+## 20. Açık tartışma: donanımda kilit kırma (2026-12-17) (TR)
+
+Rafta duran, kapanmamış bir anlaşmazlık. Akif tekrar açacak; o yüzden iki taraf da adil yazılı.
+Bu oturumdaki Claude bunu hatırlamayacak, bir sonraki oturum sıfırdan başlayacak.
+
+**Konu:** Donanım keşfi kendi/izinli cihazlarda çalışır. Peki bir cihazın güvenliği (şifre, eşleşme,
+kilit) erişimi engelliyorsa Arboris onu **anahtarsız kırmalı mı**?
+
+- **Akif'in görüşü:** "Yasak değil uyarı" kuralı gereği bunun bir istisnası olmamalı; senaryo listesi
+  kötüdür, meşru bir iş er geç ona takılır. Kullanıcı kendi cihazında (ör. anahtarını unuttuğu, ya da
+  güvenliğini sınamak istediği cihazda) bunu yapabilmeli; en azından varsayılan olmasa da ayarlardan
+  açılabilmeli. Örnekleri: iki ucu keskin bıçak, güvenlik araçlarını üretenlerin suçlu olmaması.
+- **Karşı duruş (bu oturumdaki Claude):** Anahtarsız kilit kırmanın "yemek kesen" bir ucu yok; tek işi
+  bir korumayı anahtarsız yenmek. Kilit, sahip ile yabancıyı ayırt edemez; aynı kod sahibin cihazında da
+  yabancının cihazında da aynı çalışır. Bu yüzden bir eklentiye/çekmeceye konması onu güvenlik aracına
+  çevirmez (bağlamı taşır, işlevi aklamaz). Güvenlik araçlarını üretenler suçsuz, çünkü meşruiyet
+  **yetki çerçevesinden** gelir (sızma testi, araştırma, CTF, eğitim); çerçeve kaybolunca aynı kod saldırı
+  aracına döner.
+- **İki tarafın da kabul ettiği:** keşif, kontrol, kendi cihazını **zarar vermeden denetleme** (anahtarsız
+  neye erişiliyor, varsayılan/zayıf ayar, raporlama), kurtarma/sıfırlama yollarını kullanma, kullanıcının
+  kendi anahtarını verip onunla girme — hepsi meşru, köreltilmez. Anlaşmazlık yalnızca **anahtarsız
+  zorlama** ucunda.
+- **Durum:** rafta. Kod yazılmadı. Akif tekrar açacak.
+
+---
+
+## 21. Oturum günlüğü: 2026-12-16/17 (bulut oturumu) (TR)
+
+Sohbet dolduğu için claude.ai'den bu buluttaki Claude Code oturumuna geçildi. Kod artık doğrudan burada
+yazılıyor ve `claude/cool-pasteur-yz6h6q` dalına gönderiliyor (ana dala değil). Her değişiklik ayrıca zip
+olarak Akif'e veriliyor; o `6-Guncelle.cmd` ile kuruyor.
+
+**Bu oturumda yapılanlar (eskiden yeniye):**
+
+1. **v82.51 incelendi** (bd46e8c): pytest, denetim, K0, ruff, mypy çalıştırıldı. Sonuçlar bölüm 16–18.
+2. **Doğrudan düzeltmeler** (3cc077d): sessiz yarım cevap; mastarla öğretilen adın tanınması; yanlış
+   "yuvarlandı"/"2/-1" notu; eski yetenek cümleleri; 15 mypy hatası. Davranış korundu, testler eklendi.
+3. **Arka plan düğmesi** (ca8dde1): yalnızca kuyrukta iş varken görünür (genel kullanıcı için).
+4. **A4 belirsizlik sınavı** (47f35d4, 5d76c23): 100 belirsiz + 100 net istek (yazan: claude, eğitimde/
+   geliştirmede kullanılmaz); ölçüm modülü `dal.dil.a4_sinavi` (sınıflar: sordu/anlamadı/yapamadı/
+   cevapladı). **İlk ölçüm:** belirsizde **0/100 sordu**, 89 anlamadı, 9 yapamadı, 2 tahmin; eşik 90,
+   **tutmadı**. Net: 0 sordu, 44 anlamadı. Rapor: `docs/olcumler/2026-12-16-A4.md`.
+   **UYARI:** `istek_analizi`/anlama geliştirilirken bu set kullanılmamalı; yoksa ölçüm geçersiz olur.
+5. **Uzun istek listesi** (d9e4522): tekrar eden madde, parantez içinden bölme ("(yerçekimi ve
+   çarpışma)"), ortak eylemli parçaların ayrılması ("mimariyi ve formülleri özetle"), "özetle/anlat"
+   istek, "henüz/sakın" koşul. Akif'in fizik-motoru mesajıyla test eklendi.
+6. **Gerçek cihaz hızı** (dc2ea03): "Bağlan" kanal başına ayrı adb çağrısı yapıyordu; S7'de dakikalar
+   sürüp donuyordu. Değerler artık tablo başına tek çağrıyla (anlık görüntü) okunuyor. Sahte telefonda
+   bağlanma 158→7, keşif 919→468 çağrı. **S7 denemesi:** düzeltmeden sonra bağlanma çalıştı (Akif
+   "oldu" dedi); gerçek keşif henüz yapılmadı.
+7. **Donanım belgesi** (d0f67ee): bölüm 11a — Akif'in donanım vizyonu (amaç + yöntem) ve koddaki eksik
+   adımlar tablosu.
+
+**Konuşuldu ama kod yazılmadı (yön kararları):**
+
+- **Yön:** dil motoru zayıf, mantık motoru güçlü ("bisiklete uçak motoru"). Kural değişmez kabul edildi:
+  başkasının modeli Arboris'in içine girmez (tampon geçici istisna). O yüzden dil kendi modeliyle (A5/B1)
+  kurulacak; kısa yol yok. Alan dar tutulacak (ör. matematik), eğitim kiralık kartta yapılabilir.
+- **Büyüme:** kullanıcı/katkıcı için GitHub'ın güncellenmesi ve katkı kapısı gerekiyor (depo v82.38'de).
+  Hedef kitle: "sıfırdan yapay zekâ yapmak istemeyen ama kendi çapında ekleyip eğlenmek isteyen" kişiler.
+- **Donanım vizyonu (Akif):** amaç cihazı kontrol etmek. Kablolu+kablosuz eşit (BLE fişi henüz yok).
+  ESP32 "hedef" değil, bir **alet/prob** olabilir; kapısı olmayan cihazlar için. Bilgisayarın kendisi de
+  bir cihaz (sensör/fan/parlaklık). Hepsinde **akıl genel**, yalnızca **fiş** bağlantı türüne özel.
+
+**Sıradaki işler (öncelik sırası önerisi):**
+
+1. **Donanım aklını gerçek cihaza uygunlaştırma** (bölüm 11a tablosu): toleranslı ilişkiler (artıyor/
+   azalıyor, eşik, ölçekli), yazılır kanalların da sensör olarak gözlenmesi, zaman/bekleme (ısınma gibi
+   yavaş etkiler). Taklit cihazda sınanır; S7'de denenir. **Hepsi cihazdan bağımsız, genel.**
+2. **Kontrol katmanı:** keşfedilen etkiye ad verme (kullanıcı bir kez "bu ışık" der) → "ışığı aç" →
+   güvenlik zarfından yazma → sensörü okuyup doğrulama. Taklit cihazda kurulur.
+3. **İkinci fiş:** BLE (bilgisayarda Bluetooth varsa ESP32 beklemeden) ya da seri köprü (ESP32 gelince).
+4. **0.2'yi kapatma:** anlama sınavında 100+ işaretli mesaj (şu an 98; Akif 2 işaret daha); A3 ölçümü
+   (50 uzun istek + komut: Claude; onaylar: Akif). A4 ölçüldü (eşik tutmadı ama taban kaydedildi).
+5. **Güvenlik denetimi eklentisi** (bölüm 20 çözülürse): yalnızca zarar vermeyen gözlem+rapor; yetki
+   beyanıyla. Anahtarsız kırma rafta.
+
+**Ölçümlerin özeti (bu oturum):** K0 25/30 (değişmedi), A4 0/100 (yeni taban), denetim 560 test geçti.
