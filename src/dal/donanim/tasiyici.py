@@ -172,6 +172,13 @@ class AdbTasiyici:
     _bilgi: dict[str, KanalBilgi] = field(default_factory=dict)
     # ayar adı -> settings tablosu (system/secure/global)
     _tablolar: dict[str, str] = field(default_factory=dict)
+    # Anlık görüntü: bütün kanalların değeri tek seferde (settings list + dumpsys; 3-4 adb çağrısı).
+    # Her kanalı ayrı ayrı sormak yüzlerce alt süreç demektir (Windows'ta her biri ~0,2 sn): bağlanmak
+    # ve keşif dakikalar sürer. Görüntü bir yazmadan sonra ya da aynı kanal ikinci kez sorulunca (yeni
+    # bir okuma turu, ör. gürültü ölçümü) yenilenir; hiçbir okuma cihazın değişmiş hâlini kaçırmaz.
+    _anlik: dict[str, int] | None = None
+    _verilen: set[str] = field(default_factory=set)
+    cagri_sayisi: int = 0  # kaç adb alt süreci çalıştı (ölçüm ve testler için)
 
     def _yol(self) -> str:
         if not self.adb:
@@ -183,6 +190,7 @@ class AdbTasiyici:
 
     def _calistir(self, *args: str) -> str:
         adb = self._yol()
+        self.cagri_sayisi += 1
         try:
             cp = subprocess.run([adb, *args], capture_output=True, text=True,
                                 timeout=self.zaman_asimi, encoding="utf-8", errors="replace")
@@ -203,11 +211,13 @@ class AdbTasiyici:
 
     def baglan(self, kimlik: str) -> None:
         self._seri = kimlik
+        self._anlik = None
         self._ab("shell", "echo", "1")  # erişilebilir mi?
 
     def kanal_bilgileri(self, seviye: str) -> list[KanalBilgi]:
         self._bilgi.clear()
         self._tablolar.clear()
+        self._anlik = None
         for tablo in ("system", "secure", "global"):
             for satir in self._ab("shell", "settings", "list", tablo).splitlines():
                 if "=" not in satir:
@@ -245,10 +255,39 @@ class AdbTasiyici:
         # ADB'yi kapatan ayarlar: yazılırsa bağlantı gider. Fişin bilgisi; keşif bunlara dokunmaz.
         return [a for a in ("adb_enabled", "development_settings_enabled") if a in self._bilgi]
 
+    def _anlik_al(self) -> dict[str, int]:
+        """Bütün bilinen kanalların şu anki değeri, tablo ve döküm başına tek çağrıyla."""
+        d: dict[str, int] = {}
+        tablolar = set(self._tablolar.values())
+        for tablo in ("system", "secure", "global"):
+            if tablo not in tablolar:
+                continue
+            for satir in self._ab("shell", "settings", "list", tablo).splitlines():
+                ad, _, ham = satir.partition("=")
+                ad, ham = ad.strip(), ham.strip()
+                if ad and self._tablolar.get(ad) == tablo and _tamsayi_mi(ham):
+                    d[ad] = int(ham)
+        for konu in sorted({a.partition(".")[0] for a in self._bilgi if "." in a}):
+            try:
+                out = self._ab("shell", "dumpsys", konu)
+            except TasiyiciHatasi:
+                continue
+            for satir in out.splitlines():
+                a, _, ham = satir.partition(":")
+                anahtar = f"{konu}.{a.strip()}"
+                if anahtar in self._bilgi and _tamsayi_mi(ham.strip()):
+                    d.setdefault(anahtar, int(ham.strip()))  # tek tek okumadaki gibi: ilk eşleşen
+        return d
+
     def oku(self, ad: str) -> int:
         b = self._bilgi.get(ad)
         if b is None:
             raise TasiyiciHatasi(f"bilinmeyen kanal: {ad}")
+        if self._anlik is None or ad in self._verilen:  # ilk okuma ya da yeni bir okuma turu
+            self._anlik, self._verilen = self._anlik_al(), set()
+        if ad in self._anlik:
+            self._verilen.add(ad)
+            return self._anlik[ad]
         if "." in ad:  # dumpsys kanalı
             konu, _, alan = ad.partition(".")
             for satir in self._ab("shell", "dumpsys", konu).splitlines():
@@ -264,6 +303,7 @@ class AdbTasiyici:
         if b is None or not b.yazilir:
             raise TasiyiciHatasi(f"yazılamaz kanal: {ad}")
         tablo = self._tablolar.get(ad, "system")
+        self._anlik = None  # cihaz değişti: sonraki okuma taze görüntü alır
         self._ab("shell", "settings", "put", tablo, ad, str(int(deger)))
 
     def canli(self) -> bool:

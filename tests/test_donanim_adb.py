@@ -137,3 +137,39 @@ def test_telefon_bulunur_ve_salt_okur_kesif_hic_yazmaz(sahte_adb: Path) -> None:
     assert g.oku("screen_brightness") == 100 and g.oku("battery.level") == 80
     r = semayla_kesfet(g, guven="salt_okur", izin=lambda k: g.izin_ver(k))
     assert r.testler == [] and g.gunluk() == []  # salt-okur: tek bir yazma yok
+
+
+def test_baglanmak_kanal_basina_adb_cagrisi_yapmaz(sahte_adb: Path, tmp_path: Path,
+                                                   monkeypatch: pytest.MonkeyPatch) -> None:
+    """Gerçek telefonda yüzlerce ayar var; her birini ayrı adb çağrısıyla okumak bağlanmayı dakikalarca
+    sürdürüyordu. Bütün değerler tablo başına tek çağrıyla alınır."""
+    st = {f"ayar_{i}": i % 2 for i in range(300)}
+    (tmp_path / "durum.json").write_text(__import__("json").dumps(st), encoding="utf-8")
+    t = AdbTasiyici()
+    t.baglan("R58M1")
+    g = GercekCihaz(t, ad="R58M1", seviye="orta", mod="salt_okur")
+    once = t.cagri_sayisi
+    degerler = {k.ad: g._guvenli_oku(k.ad) for k in g.kanallar()}
+    assert len(degerler) == 301 and degerler["ayar_7"] == 1 and degerler["battery.level"] == 80
+    assert t.cagri_sayisi - once <= 4
+
+
+def test_yazdiktan_sonra_okuma_tazedir(sahte_adb: Path) -> None:
+    t = AdbTasiyici()
+    t.baglan("R58M1")
+    g = GercekCihaz(t, ad="R58M1", seviye="orta", mod="serbest")
+    assert g.oku("battery.level") == 80
+    g.yaz("screen_brightness", 250)
+    assert g.oku("screen_brightness") == 250 and g.oku("battery.level") == 70
+    g.geri_yukle()
+    assert g.oku("screen_brightness") == 100 and g.oku("battery.level") == 80
+
+
+def test_ayni_kanali_yeniden_okumak_yeni_tur_baslatir(sahte_adb: Path, tmp_path: Path) -> None:
+    """Gürültü ölçümü aynı kanalı arka arkaya okur: ikinci okuma eski görüntüden değil, cihazdan gelmeli."""
+    t = AdbTasiyici()
+    t.baglan("R58M1")
+    g = GercekCihaz(t, ad="R58M1", seviye="sinirli", mod="salt_okur")
+    assert g.oku("screen_brightness") == 100
+    (tmp_path / "durum.json").write_text('{"screen_brightness": 42, "auto_rotate": 1}', encoding="utf-8")
+    assert g.oku("screen_brightness") == 42
