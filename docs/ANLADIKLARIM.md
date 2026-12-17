@@ -384,12 +384,46 @@ Bir de yan görevi var: İnternetli pencerede İngilizce arama sözcükleri öne
   - Taşıyıcı fişin dilidir; bugün ADB ve bir taklit taşıyıcı var. Kodda "telefon"/"Samsung" geçmez.
   - İki ayar: erişim seviyesi (sınırlı/orta/tam) ve yazma modu (salt-okur/dikkatli/serbest).
     Varsayılan salt-okur.
-  - Güvenlik: ilk yazmadan önce bütün değerler yedeklenir. Her denemeden sonra geri alınır. Çökme
+  - Güvenlik: ilk yazmadan önce bütün değerler yedeklenir. Her denemeden sonra kanal kapalıya alınır
+    (asıl değer "geri yükle" ile döner; bkz. 11a). Çökme
     sonrası geri yükleme önerilir. "Can damarı" kanallarına hiç yazılmaz. Her yazma dökümde durur.
 - **Arayüz:** "Donanım" paneli, "Gerçek cihaz" sekmesi, "Birikimi ölç".
 - **Kısayollar:** `16-Donanim-Kesfi.cmd`, `17-ADB-Kontrol.cmd`; anlatım `DONANIM-GERCEK-CIHAZ.txt`.
 - **Sıradaki adım (README):** ESP32 köprü kartı ve keşfedilen etkiye dil bağlama ("ışığı aç").
-- ? Gerçek bir telefonla henüz denendi mi bilmiyorum.
+- ~~? Gerçek bir telefonla henüz denendi mi bilmiyorum.~~ **Cevap (2026-12-17):** S7 ile denendi; telefon
+  panelde görünüyor, "Bağlan" takılıyordu. Sebep kanal başına ayrı adb çağrısıydı (yüzlerce ayar);
+  v82.56'da düzeltildi (değerler tablo başına tek çağrıyla). Gerçek telefonda düzeltmeden sonra henüz
+  denenmedi. Not: root gerekmiyor; ilk denemede kablo, sürücü ve "Geliştirici seçenekleri" adımları gerekti.
+
+### 11a. Akif'in anlatımı: amaç ve yöntem (2026-12-17) (TR)
+
+Akif'in anlattığı (bir önceki sohbetteki yapay zekâya özetletti; amacı ve bugünkü durumu birlikte
+anlatır). Kodda olmayan kısımlar **hata değil, henüz eklenmemiş adımlardır**.
+
+- **Temel düşünce:** her cihaz sinyalle çalışır. Arboris'in cihazı tanıması gerekmez; ona ulaşan bir kanal
+  yeter. Kanal varsa sinyal gönderilir, etkisi gözlenir, neyin neyi yaptığı bulunur. Bilinmeyen cihaz
+  çözülmemiş bir bulmacadır. Etki dolaylı da olabilir (ısınma, akım, başka bir değerin kıpırdaması).
+- **Yöntem:** kanalları tanı → cihaza dokunmadan önce akılda olası şemaları kur → en çok şey öğreten testi
+  seç → küçük, geri alınabilir deneme → ele, kanıtla, yalnızca kanıtlananı kaydet → kimlik kartıyla birikim
+  → kullanıcı için güvenlik (erişim seviyesi + yazma modu, salt-okur varsayılan) → **dile bağlama**.
+- **Neden önemli:** bugün bir cihazı yönetmek için birinin sürücüsünü yazmış olması gerekir. Arboris cihazı
+  kendisi, kanıtla, az denemeyle, güvenle ve yerel olarak tanır. Kullanıcı kod yazmadan cihazı konuşarak
+  yönetir. Aynı yöntemin farklı, kablolu ve kablosuz cihazlarda çalışması, bunun tek bir cihaza özel bir
+  numara olmadığını gösterir.
+
+**Bugünkü kodla aradaki fark (eklenmemiş adımlar), kodu okuyarak:**
+
+| Amaç | Bugün kodda | Eksik adım |
+|---|---|---|
+| Dolaylı izler (ısı, akım) gözlem sayılır | Yalnızca 3 kesin ilişki + sabit; küçük değişim "açıklayamadım" ya da gürültü | Dolaylı / küçük etkiyi tanıyan ilişkiler |
+| Gerçek sensörün ölçeği farklı olabilir | "açık" = sensör tam üst değere çıkar; "oranlı" = yazılan değerin aynısını okur (taklit cihaza göre) | Toleranslı ilişkiler: artıyor/azalıyor, eşikte açılıyor, ölçekli izliyor |
+| Bir ayar başka bir ayarı etkileyebilir | Sensör yalnızca okunur-yazılamaz kanal; yazılır ayarlar hep kaynak, kendi değişimleri açıklanmaz | Yazılır kanalları da sensör olarak gözlemek (telefondaki etkilerin çoğu bu tür) |
+| Denemeden sonra eski değer geri konur | Test sonrası kanal **kapalıya** (alt) çekilir; dinlenme hâlinde sürülebilenler kapalıya alınır; asıl değerler "geri yükle" ile döner (panel önerir) | Test sonrası asıl değere dönmek (isteğe bağlı) |
+| Her yeni cihaz daha az denemeyle çözülür | Yalnızca benzer kart varsa (kanal benzerliği ≥ 0,5) | Benzemeyen cihazda da genel birikim |
+| "Işığı aç" → ilgili etkiye sinyal | Yok; keşif etkileri dal olarak kaydediyor, kullanan adım yok | Dile bağlama (README'de sıradaki adım) |
+
+Sonuç: yöntem kodda dürüstçe kurulu, ama ilişki modeli taklit cihaza göre. İlk iki ve üçüncü satır
+eklenmeden gerçek cihazda (S7, ESP32) keşif büyük olasılıkla "bağlanıyor, okuyor, çözemiyor" olur.
 
 ---
 
