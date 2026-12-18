@@ -210,7 +210,10 @@
   .dg-mod { display: inline-flex; gap: 2px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 8px; padding: 2px; }
   .dg-mod button { font: inherit; font-size: .85em; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--soluk); cursor: pointer; }
   .dg-mod button.etkin { background: var(--ben); color: var(--vurgu); font-weight: 600; }
-  .dg-izinler { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+  .dg-izinler { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; max-height: 240px; overflow-y: auto; }
+  .dg-izinler label[hidden] { display: none; }
+  #dg-izin-ara { flex: 1 1 160px; min-width: 120px; padding: 6px 10px; font: inherit; color: inherit;
+    background: transparent; border: 1px solid currentColor; border-radius: 8px; opacity: .8; }
   .dg-izinler label { font-size: .85em; display: inline-flex; align-items: center; gap: 4px; }
   .dg-satir { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
   /* Donanım: katmanlı, sıcak, canlı — insana önce hikâye, teknik ayrıntı bir tık ötede */
@@ -1110,10 +1113,21 @@ const S = {
   don_mod_serbest: ["Serbest", "Free"],
   don_mod_salt_okur_ac: ["Hiçbir şeye yazmaz; yalnızca kanalları ve değerleri okur. Varsayılan.",
                     "Writes nothing; only reads channels and values. Default."],
-  don_mod_dikkatli_ac: ["Yalnızca aşağıda işaretlediğin kanalları sürer; ötekilere dokunmaz.",
-                        "Drives only the channels you tick below; leaves the rest untouched."],
+  don_mod_dikkatli_ac: ["Yalnızca aşağıda işaretlediğin kanalları sürer. Ötekilere ancak bir deneme onları değiştirirse, eski değerine koymak için yazar.",
+                        "Drives only the channels you tick below. Writes to the others only to put back a value a trial changed."],
+  don_tutmayan: ["Yazdığım değeri almayan kanallar (etkileri sınanamadı): {0}", "Channels that did not accept the written value (effects not tested): {0}"],
   don_mod_serbest_ac: ["⚠ İşaretli tüm kanalları sor-madan sürer. Yalnızca kaybetmeyi göze aldığın cihazda kullan.",
                        "⚠ Drives all ticked channels without asking. Only on a device you can afford to lose."],
+  don_iz_oneri: ["Zararsızları seç ({0})", "Pick the harmless ones ({0})"],
+  don_iz_oneri_ac: ["Parlaklık, titreşim gibi geri alınabilir ayarlar. Listeyi bağlantı türü verir; seçimi istediğin gibi değiştirebilirsin.",
+                    "Reversible settings such as brightness or vibration. The connection type supplies the list; change the selection as you like."],
+  don_iz_oneri_yok: ["Bu cihaz için bilinen zararsız kanal yok; arayıp toplu seçebilirsin.", "No known harmless channels for this device; you can search and select in bulk."],
+  don_iz_gorunen: ["Listedekilerin hepsini seç", "Select all listed"],
+  don_iz_temizle: ["Seçimi temizle", "Clear selection"],
+  don_iz_ara: ["Kanal ara…", "Search channels…"],
+  don_iz_sayi: ["{0} / {1} kanal seçili", "{0} / {1} channels selected"],
+  don_iz_cok: ["{0} / {1} kanal seçili. Bu kadar çok kanalda deneme sınırı hepsine yetmeyebilir; yetmeyenler “belirsiz” kalır.",
+               "{0} / {1} channels selected. With this many, the trial limit may not cover them all; the rest stay “uncertain”."],
   don_g_izinli: ["Sürülmesine izin verdiklerin", "Channels you allow driving"],
   don_g_kesfet: ["Keşfet", "Discover"],
   don_g_kesfediyor: ["keşfediyor…", "discovering…"],
@@ -2748,7 +2762,8 @@ async function dgBagla() {
   try {
     const r = await istek("/donanim-bagla", { kaynak: DG.kaynak, kimlik: DG.kimlik, seviye: DG.seviye });
     if (!r.tamam) { document.getElementById("don-gercek").innerHTML = `<div class="dg-uyari">${kacis(r.hata || "?")}</div>`; return; }
-    DG.kanallar = r.kanallar; DG.mod = "salt_okur"; DG.izinli = new Set();
+    DG.kanallar = r.kanallar; DG.mod = "salt_okur"; DG.onerilen = r.onerilen || [];
+    DG.izinli = dgSecimOku();
     dgBagliCiz(r);
   } catch (err) { document.getElementById("don-gercek").innerHTML = `<div class="dg-uyari">?</div>`; }
   d.disabled = false; d.textContent = eski;
@@ -2780,18 +2795,46 @@ function dgBagliCiz(r) {
   const yb = document.getElementById("dg-yarim");
   if (yb) yb.onclick = dgYarimGeri;
 }
+// seçim cihaz başına bu bilgisayarda hatırlanır; artık olmayan ya da dokunulmaz kanal geri gelmez
+function dgSecilebilir() { return DG.kanallar.filter(k => k.yazilir && !k.yasam).map(k => k.ad); }
+function dgSecimAdi() { return "dal-don-secim-" + DG.kaynak + "-" + DG.kimlik; }
+function dgSecimOku() {
+  let ls = [];
+  try { ls = JSON.parse(ayar(dgSecimAdi()) || "[]"); } catch (e) {}
+  const var_ = new Set(dgSecilebilir());
+  return new Set(Array.isArray(ls) ? ls.filter(k => var_.has(k)) : []);
+}
+function dgSecimYaz() {
+  ayar(dgSecimAdi(), JSON.stringify([...DG.izinli]));
+  const n = DG.izinli.size;
+  document.getElementById("dg-izin-sayi").textContent = t(n > 12 ? "don_iz_cok" : "don_iz_sayi", n, dgSecilebilir().length);
+  document.querySelectorAll("#dg-izin .dg-izinler input").forEach(c => { c.checked = DG.izinli.has(c.dataset.k); });
+}
 function dgModAc() {
   document.getElementById("dg-mod-ac").innerHTML = `<div class="${DG.mod === "serbest" ? "dg-uyari" : "don-not"}">${kacis(t("don_mod_" + DG.mod + "_ac"))}</div>`;
   const iz = document.getElementById("dg-izin");
   if (DG.mod !== "dikkatli") { iz.innerHTML = ""; return; }
-  let h = `<div class="don-not">${kacis(t("don_g_izinli"))}</div><div class="dg-izinler">`;
-  for (const k of DG.kanallar) {
-    if (!k.yazilir || k.yasam) continue;
-    const im = DG.izinli.has(k.ad) ? "checked" : "";
-    h += `<label><input type="checkbox" data-k="${kacis(k.ad)}" ${im}> ${kacis(k.ad)}</label>`;
-  }
-  iz.innerHTML = h + `</div>`;
-  iz.querySelectorAll("input").forEach(c => c.onchange = () => { c.checked ? DG.izinli.add(c.dataset.k) : DG.izinli.delete(c.dataset.k); });
+  const on = DG.onerilen || [];
+  let h = `<div class="don-not">${kacis(t("don_g_izinli"))}</div><div class="dg-satir">` +
+    (on.length ? `<button class="h-dugme etkin" id="dg-izin-oneri">${kacis(t("don_iz_oneri", on.length))}</button>` : "") +
+    `<input type="search" id="dg-izin-ara" placeholder="${kacis(t("don_iz_ara"))}" aria-label="${kacis(t("don_iz_ara"))}">` +
+    `<button class="h-dugme" id="dg-izin-hepsi">${kacis(t("don_iz_gorunen"))}</button>` +
+    `<button class="h-dugme" id="dg-izin-temiz">${kacis(t("don_iz_temizle"))}</button></div>` +
+    `<div class="don-not">${kacis(t(on.length ? "don_iz_oneri_ac" : "don_iz_oneri_yok"))}</div><div class="dg-izinler">`;
+  for (const ad of dgSecilebilir()) h += `<label><input type="checkbox" data-k="${kacis(ad)}"> ${kacis(ad)}</label>`;
+  iz.innerHTML = h + `</div><div class="don-not" id="dg-izin-sayi" aria-live="polite"></div>`;
+  const kutular = [...iz.querySelectorAll(".dg-izinler input")];
+  kutular.forEach(c => c.onchange = () => { c.checked ? DG.izinli.add(c.dataset.k) : DG.izinli.delete(c.dataset.k); dgSecimYaz(); });
+  document.getElementById("dg-izin-ara").oninput = e => {
+    const ara = e.target.value.trim().toLowerCase();
+    kutular.forEach(c => { c.parentElement.hidden = !c.dataset.k.toLowerCase().includes(ara); });
+  };
+  document.getElementById("dg-izin-hepsi").onclick = () => {
+    kutular.forEach(c => { if (!c.parentElement.hidden) DG.izinli.add(c.dataset.k); }); dgSecimYaz();
+  };
+  document.getElementById("dg-izin-temiz").onclick = () => { DG.izinli.clear(); dgSecimYaz(); };
+  if (on.length) document.getElementById("dg-izin-oneri").onclick = () => { DG.izinli = new Set(on); dgSecimYaz(); };
+  dgSecimYaz();
 }
 async function dgKesfet() {
   const d = document.getElementById("dg-kesfet"), eski = d.textContent;
@@ -2817,6 +2860,7 @@ function dgSonuc(r) {
   if (!r.etkiler.length && !r.koptu) h += `<div class="don-not">${kacis(t("don_etki_bos"))}</div>`;
   for (const e of r.etkiler) h += donEtkiKart(e);
   h += `</div>` + donOynayan(r);
+  if ((r.tutmayan || []).length) h += `<div class="don-not">${kacis(t("don_tutmayan", r.tutmayan.join(", ")))}</div>`;
   if (r.kanit_surmesi) h += `<div class="don-not">${kacis(donKanitNotu(r))}</div>`;
   if (deg.length) h += `<div class="dg-satir"><span class="don-not">${kacis(t("don_g_degisen", deg.join(", ")))}</span></div>`;
   if (r.gunluk && r.gunluk.length) {

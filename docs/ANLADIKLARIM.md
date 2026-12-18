@@ -384,8 +384,8 @@ Bir de yan görevi var: İnternetli pencerede İngilizce arama sözcükleri öne
   - Taşıyıcı fişin dilidir; bugün ADB ve bir taklit taşıyıcı var. Kodda "telefon"/"Samsung" geçmez.
   - İki ayar: erişim seviyesi (sınırlı/orta/tam) ve yazma modu (salt-okur/dikkatli/serbest).
     Varsayılan salt-okur.
-  - Güvenlik: ilk yazmadan önce bütün değerler yedeklenir. Her denemeden sonra kanal kapalıya alınır
-    (asıl değer "geri yükle" ile döner; bkz. 11a). Çökme
+  - Güvenlik: ilk yazmadan önce bütün değerler yedeklenir. Her denemeden sonra sürülen kanal ve
+    onun değiştirdiği öbür kanallar asıl değerlerine konur, okunarak doğrulanır (v82.59). Çökme
     sonrası geri yükleme önerilir. "Can damarı" kanallarına hiç yazılmaz. Her yazma dökümde durur.
 - **Arayüz:** "Donanım" paneli, "Gerçek cihaz" sekmesi, "Birikimi ölç".
 - **Kısayollar:** `16-Donanim-Kesfi.cmd`, `17-ADB-Kontrol.cmd`; anlatım `DONANIM-GERCEK-CIHAZ.txt`.
@@ -418,14 +418,14 @@ anlatır). Kodda olmayan kısımlar **hata değil, henüz eklenmemiş adımlard�
 | Sabit duran sensör (ör. %57'de pil) tanınır | ✓ v82.58: "sabit" = hep aynı değeri okur. Öncesinde "en alt değeri okur" sayılıyordu; ortada duran sensör "açıklayamadım" çıkardı | — |
 | Dolaylı izler (ısı, akım) gözlem sayılır | ✓ v82.58: gürültüden ayrılan etki boş denemeli kanıtla bulunur; gürültüye gömülü olan "belirsiz" kalır | Yavaş etki: zaman/bekleme |
 | Gerçek sensörün ölçeği farklı olabilir | ✓ v82.58: ölçekli, eşikli, artıyor/azalıyor, biçimi belirsiz (`tolerans.py`) | — |
-| Bir ayar başka bir ayarı etkileyebilir | Sensör yalnızca okunur-yazılamaz kanal; yazılır ayarlar hep kaynak, kendi değişimleri açıklanmaz | Yazılır kanalları da sensör olarak gözlemek (telefondaki etkilerin çoğu bu tür) |
-| Denemeden sonra eski değer geri konur | Test sonrası kanal **kapalıya** (alt) çekilir; dinlenme hâlinde sürülebilenler kapalıya alınır; asıl değerler "geri yükle" ile döner (panel önerir) | Test sonrası asıl değere dönmek (isteğe bağlı) |
+| Bir ayar başka bir ayarı etkileyebilir | ✓ v82.59: yazılır ve okunur kanallar da gözlenir; kanaldan kanala etki aynı boş denemeli kanıttan geçer | — |
+| Denemeden sonra eski değer geri konur | ✓ v82.59: baştan hiçbir şey kapatılmaz; her denemeden sonra asıl değere dönülür ve okunarak doğrulanır | Değeri okunamayan (yalnız yazılır) kanalın asıl değeri bilinemez; en alt değer dinlenme sayılır |
 | Her yeni cihaz daha az denemeyle çözülür | Yalnızca benzer kart varsa (kanal benzerliği ≥ 0,5) | Benzemeyen cihazda da genel birikim |
 | "Işığı aç" → ilgili etkiye sinyal | Yok; keşif etkileri dal olarak kaydediyor, kullanan adım yok | Dile bağlama (README'de sıradaki adım) |
 
-Sonuç (v82.58): ilişki modeli artık gerçek sensöre uygun, ama **gerçek cihazda henüz denenmedi**. Yazılır ayarların
-da sensör olarak gözlenmesi ve zaman/bekleme eklenmeden S7'de çoğu etki görünmez: telefonda okunan tek sensör
-kümesi pil dökümüdür ve oradaki etkiler yavaştır. Dikkat: etkisi geç görünen bir sensöre bugün "sabit" denebilir.
+Sonuç (v82.59): ilişki modeli gerçek cihaza uygun, kanallar birbirini etkileyebiliyor ve cihaz bulunduğu hâlde
+bırakılıyor; ama **gerçek cihazda henüz denenmedi**. Zaman/bekleme eklenmeden yavaş etkiler (ısınma, pil) görünmez.
+Dikkat: etkisi geç görünen bir sensöre bugün "sabit" denebilir.
 
 ---
 
@@ -787,4 +787,27 @@ Claude Code artık Akif'in bilgisayarında çalışıyor. Geliştirme kopyası `
 5. **Denetim Windows'ta kalıyordu** (v82.57'de 5 test): sahte adb bir Linux betiğiydi, denetim alt sürece UTF-8
    vermiyordu. İkisi de düzeldi; yalnızca Linux'ta çalışan 4 adb testi artık Windows'ta da çalışıyor.
 
-**Sıradaki:** (a) yazılır ayarların sensör olarak gözlenmesi, (b) zaman/bekleme, (c) kontrol katmanı (bölüm 21).
+**Sıradaki:** (a) yazılır ayarların sensör olarak gözlenmesi (v82.59'da yapıldı, bölüm 23), (b) zaman/bekleme,
+(c) kontrol katmanı (bölüm 21).
+
+---
+
+## 23. Oturum günlüğü: 2026-12-18 (yerel oturum, v82.59) (TR)
+
+Akif'in hatırlattığı ilke: keşif tek bir cihaza göre değil, **her cihaz için** yapılır. Sınav bu yüzden kanal sayısı,
+değer aralığı ve davranışı rastgele değişen cihazlarla (`rastgele_capraz_cihaz`).
+
+1. **Yazılır kanallar da gözleniyor.** Bir kanalı sürmek başka bir kanalı değiştiriyorsa bu, sensörlerdekiyle aynı
+   boş denemeli kanıttan geçer. Kanalın kendi yazdığını geri okuması etki sayılmaz.
+2. **Cihaz bulunduğu hâlde bırakılıyor.** Baştan kapatma yok. Her denemeden sonra sürülen kanal ve onun değiştirdiği
+   öbür kanallar asıl değerine konur, okunarak doğrulanır. Önce 2.000 cihazın 1.769'u başka değerde kalıyordu; artık 0.
+3. **Sürdüm sanmama:** yazılan değeri almayan kanal "tutmayan" diye ayrı söylenir; sürdüğü varsayılmaz.
+4. **Kendiliğinden oynayan yazılır kanal** hiç sürülmez (dönecek belli bir değeri yok) ve başka kanal suçlanmaz.
+5. **Az bütçede öncelik:** göze çarpan kanallar önce taranır; bütçe, bulunmuş adayı kanıtlamaya yetecek kadar saklanır.
+6. **Kanal seçmek kolaylaştı** (Akif: "hepsini tek tek seçmek yorucu"). Dikkatli modda tek tıkla "Zararsızları seç",
+   arama, toplu seçim, cihaz başına hatırlanan seçim. Zararsız listesi **fişin** bilgisidir (`hafif_kanallar`, can
+   damarı gibi); keşif aklı bilmez, kendiliğinden izin de vermez. Fiş bilmiyorsa öneri düğmesi çıkmaz.
+
+Ayrıntı ve sayılar: `docs/olcumler/2026-12-18-donanim-kanallar-arasi.md`.
+
+**Sıradaki:** (a) zaman/bekleme (yavaş etkiler), (b) kontrol katmanı (bölüm 21), (c) ikinci fiş.

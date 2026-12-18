@@ -151,6 +151,12 @@ know" instead of guessing, and learns from the person using it.
   branch. In the Hardware panel you can pick a device to discover; “Measure accumulation” shows this table (without
   writing to your branches), and `python -m dal.donanim` prints it at the end. The measurement also exposed a bug
   where tests after a stuck channel were evaluated wrongly; it is fixed.
+* **Hardware discovery — channel-to-channel effects, left as found (v82.59):** writable channels are now observed too;
+  effects such as "when p1 changes, p3 changes" go through the same proof with empty trials. Discovery no longer
+  switches everything off first: after each trial it puts the driven channel, and any other channel it changed, back to
+  their original values and reads them to confirm. On 1,000 simulated devices, each of a different kind, 1,596 of 1,604
+  channel-to-channel effects were found with 0 wrong; devices not returned to their starting values went from 1,769 of
+  2,000 to **0**. Not yet tried on a real device. Record: `docs/olcumler/2026-12-18-donanim-kanallar-arasi.md`.
 * **Hardware discovery — real device (transport + safety envelope):** discovery now runs on a real device just as
   on a simulated one; only the **plug** between them changes. Arboris doesn't know what the device is (no "phone" or
   "Samsung" in the code); it sees only an appliance with unnamed channels. The plug's language is a separate layer (the

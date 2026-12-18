@@ -64,7 +64,8 @@ def test_dikkatli_yalnizca_onaylananlari_surer() -> None:
 
 def test_serbest_can_damarina_dokunmaz() -> None:
     g = _cihaz(mod="serbest")
-    r = semayla_kesfet(g, guven=g.mod, izin=lambda k: g.izin_ver(k))
+    r = semayla_kesfet(g, guven=g.mod, izin=lambda k: g.izin_ver(k), ayarlar_arasi=True)
+    assert "baglanti" in r.tutmayan and "baglanti" in r.surulmeyen  # sürdüm sanmadı
     assert set(r.etkiler()) == {("ayar1", "olcum1", "ikili"), ("ayar2", "olcum2", "oranli")}
     assert not g.baglanti_koptu_mu()  # bağlantı kopmadı
     korunan = [y for y in g.gunluk() if y["korundu"]]
@@ -147,3 +148,16 @@ def test_adb_cihaz_listesi_cozumlenir(monkeypatch: pytest.MonkeyPatch) -> None:
     cihazlar = t.cihazlar()
     assert len(cihazlar) == 1  # yalnızca "device" olan; "offline" sayılmaz
     assert cihazlar[0].kimlik == "R58M1234" and "SM G930F" in cihazlar[0].etiket
+
+
+def test_onerilen_kanallar_fisten_gelir_ama_izin_vermez() -> None:
+    from dal.donanim.kanal import KanalBilgi
+    from dal.donanim.taklit_zor import ZorCihaz, ZorSensor
+
+    c = ZorCihaz([KanalBilgi(f"p{i}", okunur=True, yazilir=True, alt=0, ust=9) for i in (1, 2, 3)],
+                 [ZorSensor("s", 5)])
+    t = TaklitTasiyici(c, yasam_hatti="p3", hafif=("p1", "p3", "s", "yok"))
+    t.baglan("taklit-1")
+    g = GercekCihaz(t, mod="dikkatli")
+    assert g.onerilenler() == ["p1"]  # can damarı, sensör ve olmayan kanal önerilmez
+    assert not g.izin_ver("p1")  # öneri izin değildir: kullanıcı seçmeden sürülmez

@@ -13,6 +13,10 @@ Etki biçimleri (sensörün durgun değeri ``taban``, oynama genliği ``genlik``
 Kendiliğinden davranışlar: "duragan", "gurultu", "kayma" (hep aynı yöne), "gezinme" (rastgele yürüyüş),
 "yanip_sonme" (düzenli, her n okumada bir), "sicrama" (rastgele anlarda iki değer arasında).
 
+Kanallar birbirini de etkileyebilir (``KanalEtkisi``): "canli" etkide kaynak açık kaldıkça hedef kanal başka
+bir değer gösterir; "kalici" etkide kaynak eşiği geçince hedefe yeni bir değer yazılır ve kaynak geri
+alınsa da **öyle kalır**. Kanallar rastgele bir değerden başlar; keşif cihazı o değerlerle geri bırakmalıdır.
+
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: donanim.kanal
     Kullananlar: arayuz.sunucu, donanim.__main__, donanim.olcum_zor
@@ -54,13 +58,27 @@ class ZorSensor:
     _sayac: int = field(default=0, repr=False)
 
 
+@dataclass(frozen=True)
+class KanalEtkisi:
+    """Bir yazılır kanalın bir başkasını değiştirmesi. ``deger``: canlı etkide eklenen, kalıcıda yazılan."""
+
+    kaynak: str
+    hedef: str
+    tur: str  # "canli" | "kalici"
+    deger: int
+    esik: int
+
+
 class ZorCihaz:
     """Kanal arayüzünü uygulayan zor cihaz. Kendiliğinden değişim okuma sayısıyla ilerler (zamanın yerine)."""
 
-    def __init__(self, cikislar: list[KanalBilgi], sensorler: list[ZorSensor], tohum: int = 0) -> None:
+    def __init__(self, cikislar: list[KanalBilgi], sensorler: list[ZorSensor], tohum: int = 0,
+                 capraz: tuple[KanalEtkisi, ...] = (), baslangic: dict[str, int] | None = None) -> None:
         self._cikis = {k.ad: k for k in cikislar}
         self._sensor = {s.ad: s for s in sensorler}
-        self._durum = {k.ad: k.alt for k in cikislar}
+        self._durum = {k.ad: k.alt for k in cikislar} | (baslangic or {})
+        self.baslangic = dict(self._durum)
+        self._capraz = capraz
         self._rast = random.Random(tohum)
         self.yazma = 0
 
@@ -71,17 +89,28 @@ class ZorCihaz:
     def yaz(self, ad: str, deger: int) -> None:
         k = self._cikis[ad]
         self.yazma += 1
-        self._durum[ad] = max(k.alt, min(k.ust, int(deger)))
+        eski, yeni = self._durum[ad], max(k.alt, min(k.ust, int(deger)))
+        self._durum[ad] = yeni
+        for e in self._capraz:
+            if e.tur == "kalici" and e.kaynak == ad and eski < e.esik <= yeni:
+                self._durum[e.hedef] = e.deger
+
+    def _etkin(self, ad: str) -> int:
+        """Kanalın gerçekten uyguladığı değer: yazılan + açık duran kaynakların canlı etkisi."""
+        k = self._cikis[ad]
+        ek = sum(e.deger for e in self._capraz
+                 if e.tur == "canli" and e.hedef == ad and self._durum[e.kaynak] >= e.esik)
+        return max(k.alt, min(k.ust, self._durum[ad] + ek))
 
     def oku(self, ad: str) -> int:
         if ad in self._durum:
-            return self._durum[ad]
+            return self._etkin(ad)
         s = self._sensor[ad]
         d = s.taban + sum(self._etki(e) for e in s.etkiler) + self._kendiliginden(s)
         return max(0, min(1000, round(d)))
 
     def _etki(self, e: ZorEtki) -> float:
-        k, v = self._cikis[e.kaynak], self._durum[e.kaynak]
+        k, v = self._cikis[e.kaynak], self._etkin(e.kaynak)
         x = (v - k.alt) / max(1, k.ust - k.alt)
         if e.bicim == "olcekli":
             return e.genlik * x
@@ -114,7 +143,10 @@ class ZorCihaz:
 
     def gercek_etkiler(self) -> set[tuple[str, str]]:
         """Gizli gerçek: (kaynak, sensör). Yalnızca ölçüm içindir."""
-        return {(e.kaynak, s.ad) for s in self._sensor.values() for e in s.etkiler}
+        dogrudan = {(e.kaynak, s.ad) for s in self._sensor.values() for e in s.etkiler}
+        kanal = {(e.kaynak, e.hedef) for e in self._capraz}
+        # kaynak → kanal → sensör: kaynağı sürünce sensör de gerçekten oynar
+        return dogrudan | kanal | {(a, s) for a, b in kanal for k, s in dogrudan if k == b}
 
     def gercek_bicim(self, kaynak: str, sensor: str) -> str | None:
         """Gizli etkinin biçimi (ölçüm için)."""
@@ -150,6 +182,44 @@ def rastgele_cihaz(tohum: int, *, etkili: bool = True, cikis: int = 5, sensor: i
         sensorler.append(ZorSensor(f"s{j}", r.randint(250, 600), tuple(etkiler), davranis, buyukluk,
                                    r.randint(1, 12)))
     return ZorCihaz(cikislar, sensorler, tohum=tohum)
+
+
+def rastgele_capraz_cihaz(tohum: int, *, etkili: bool = True) -> ZorCihaz:
+    """Her tohumda başka türden bir cihaz: 2–8 kanal, 0–6 sensör; aralıklar 0/1'den eksi değerlere ve
+    kaymış ölçeklere kadar değişir, her kanal rastgele bir değerden başlar. ``etkili``: kanallar
+    birbirini de etkiler; değilse hiçbir şey hiçbir şeyi etkilemez (uydurma sınavı)."""
+    r = random.Random(f"capraz-{tohum}-{etkili}")
+    cikislar, baslangic = [], {}
+    for i in range(1, r.randint(2, 8) + 1):
+        alt, ust = r.choice(((0, 1), (0, 1), (0, 3), (0, 100), (0, 255), (-40, 85), (1000, 2000),
+                             (-500, 500)))
+        cikislar.append(KanalBilgi(f"p{i}", okunur=True, yazilir=True, alt=alt, ust=ust))
+        baslangic[f"p{i}"] = r.choice((alt, r.randint(alt, ust)))
+    capraz: list[KanalEtkisi] = []
+    if etkili:
+        # zincir kurulmasın diye (ölçüm kesin olsun) kanallar ikiye ayrılır: etkileyenler ve etkilenenler
+        n = len(cikislar) // 2
+        for hedef in cikislar[n:]:
+            if r.random() < 0.6:
+                k, g = r.choice(cikislar[:n]), hedef.ust - hedef.alt
+                tur, h0 = r.choice(("canli", "kalici")), baslangic[hedef.ad]
+                if baslangic[k.ad] >= k.ust:
+                    baslangic[k.ad] = k.alt
+                esik = r.randint(baslangic[k.ad] + 1, k.ust)
+                pay = max(1, r.randint(g // 4, g // 2))
+                yeni = h0 + pay if h0 + pay <= hedef.ust else h0 - pay
+                capraz.append(KanalEtkisi(k.ad, hedef.ad, tur, yeni if tur == "kalici" else yeni - h0, esik))
+    sensorler = []
+    for j in range(1, r.randint(0, 6) + 1):
+        davranis = r.choice(DAVRANISLAR)
+        b = 0 if davranis == "duragan" else r.choice((1, 20, 200)) if davranis in ("yanip_sonme", "sicrama") \
+            else r.randint(1, 5)
+        etkiler: tuple[ZorEtki, ...] = ()
+        if etkili and r.random() < 0.5 and davranis in ("duragan", "gurultu", "kayma"):
+            k = r.choice(cikislar)
+            etkiler = (ZorEtki(k.ad, "olcekli", r.choice((-1, 1)) * r.randint(100, 240)),)
+        sensorler.append(ZorSensor(f"s{j}", r.randint(250, 600), etkiler, davranis, b, r.randint(1, 12)))
+    return ZorCihaz(cikislar, sensorler, tohum, tuple(capraz), baslangic)
 
 
 def oda_cihazi() -> ZorCihaz:

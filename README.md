@@ -132,6 +132,12 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   panelinde cihaz seçilip keşfedilebilir, “Birikimi ölç” düğmesi bu tabloyu gösterir (senin dallarına yazmaz);
   `python -m dal.donanim` da sonunda aynı tabloyu basar. Bu ölçüm, takılan bir kanaldan sonraki testlerin yanlış
   değerlendirildiği bir hatayı da ortaya çıkardı; düzeltildi.
+* **Donanım keşfi — kanallar arası etki, bulduğu gibi bırakma (v82.59):** değiştirilebilen kanallar artık aynı zamanda
+  gözlenir; "p1 değişince p3 de değişiyor" türünden etkiler de boş denemeli kanıttan geçer. Keşif cihazı baştan
+  kapatmaz: her denemeden sonra sürdüğü kanalı ve onun değiştirdiği öbür kanalları asıl değerlerine koyup okuyarak
+  doğrular. Her biri başka türden 1.000 taklit cihazda 1.604 kanallar arası etkinin 1.596'sı bulundu, yanlış etki 0;
+  başladığı değere dönmeyen cihaz 2.000'de 1.769'dan **0**'a indi. Gerçek cihazda henüz denenmedi. Ölçüm:
+  `docs/olcumler/2026-12-18-donanim-kanallar-arasi.md`.
 * **Donanım keşfi — gerçek cihaz (taşıyıcı + güvenlik zarfı):** Keşif artık taklit cihazda olduğu gibi gerçek
   bir cihazda da çalışır; değişen yalnızca aradaki **fiş**tir. Arboris cihazın ne olduğunu bilmez (kodda "telefon"
   ya da "Samsung" geçmez); yalnızca adsız kanalları olan bir alet görür. Fişin dili ayrı bir katmandır (taşıyıcı):

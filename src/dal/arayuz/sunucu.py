@@ -862,6 +862,7 @@ class _Dal:
             yarim = yarim_is_var_mi(yol)
             return {"tamam": True, "kimlik": kimlik, "seviye": seviye, "kanallar": kanallar,
                     "yasam_hatti": list(self._gercek._yasam),
+                    "onerilen": self._gercek.onerilenler(),
                     "yarim_is": {"zaman": yarim.get("zaman"), "kanal_sayisi": len(cast("dict[str, Any]", yarim.get("degerler") or {}))}
                     if yarim else None}
         except TasiyiciHatasi as e:
@@ -909,7 +910,7 @@ class _Dal:
             koptu = False
             try:
                 sonuc = semayla_kesfet(g, guven=mod, izin=lambda k: g.izin_ver(k, onay),
-                                       tolerans_butce=self.GERCEK_KANIT_BUTCESI)
+                                       tolerans_butce=self.GERCEK_KANIT_BUTCESI, ayarlar_arasi=True)
             except TasiyiciHatasi:
                 koptu = True
                 sonuc = None
@@ -928,6 +929,7 @@ class _Dal:
             "aciklanamayan": sonuc.aciklanamayan() if sonuc else [],
             "oynayan": sonuc.oynayan if sonuc else [],
             "kanit_surmesi": sonuc.kanit_surmesi if sonuc else 0,
+            "tutmayan": sonuc.tutmayan if sonuc else [],
             "surulebilen": g.surulebilenler(onay),
             "geri_alinamaz": sonuc.geri_alinamaz if sonuc else [],
             "testler": [f"{k}={v}" for k, v in sonuc.testler] if sonuc else [],

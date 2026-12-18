@@ -15,6 +15,9 @@ Erişim seviyesi (``seviye``) taşıyıcının bilgisidir, çünkü neyin kanal 
 Can damarı (``yasam_hatti``): fişin, yazılınca kendi bağlantısını kesecek kanal(lar)ı. Bu da cihazın değil
 fişin bilgisidir; güvenlik zarfı bu kanallara hiç dokunmaz.
 
+Hafif kanallar (``hafif_kanallar``): fişin, denenmesi zararsız ve geri alınabilir bildiği kanallar. Yalnızca
+kullanıcıya tek tıkla seçim önerir; keşif aklına bir şey söylemez ve kendiliğinden hiçbir şeyi açmaz.
+
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: donanim.kanal
     Kullananlar: arayuz.sunucu, donanim.__main__, donanim.gercek
@@ -67,6 +70,10 @@ class Tasiyici(Protocol):
         """Yazılınca bağlantıyı kesecek kanallar: fiş bilir, keşif bunlara hiç dokunmamalı."""
         ...
 
+    def hafif_kanallar(self) -> list[str]:
+        """Denenmesi zararsız ve geri alınabilir bilinen kanallar; fiş bilmiyorsa boş (seçim önerisi)."""
+        ...
+
     def oku(self, ad: str) -> int:
         """``ad`` kanalının o anki değeri."""
         ...
@@ -93,13 +100,14 @@ class TaklitTasiyici:
 
     def __init__(self, cihaz: object, *, seviye_kanallari: dict[str, list[str]] | None = None,
                  yasam_hatti: str | None = None, cihaz_kimlik: str = "taklit-1",
-                 etiket: str = "taklit cihaz") -> None:
+                 etiket: str = "taklit cihaz", hafif: tuple[str, ...] = ()) -> None:
         # cihaz: Kanal arayüzü (kanallar/oku/yaz) olan herhangi bir nesne (ör. TaklitCihaz)
         self._cihaz = cihaz
         self._kimlik = CihazKimlik(cihaz_kimlik, etiket)
         self._bagli = False
         self._canli = True
         self._yasam = yasam_hatti
+        self._hafif = hafif
         tum = [k.ad for k in cihaz.kanallar()]  # type: ignore[attr-defined]
         # hangi kanal hangi seviyede görünür? verilmezse hepsi en düşük seviyede görünür
         self._seviye_kanallari = seviye_kanallari or {"sinirli": tum}
@@ -124,6 +132,9 @@ class TaklitTasiyici:
 
     def yasam_hatti(self) -> list[str]:
         return [self._yasam] if self._yasam else []
+
+    def hafif_kanallar(self) -> list[str]:
+        return list(self._hafif)
 
     def _bagli_mi(self) -> None:
         if not self._bagli or not self._canli:
@@ -160,8 +171,15 @@ class AdbTasiyici:
         "sinirli" — ``settings list`` çıktısındaki sayısal, yazılabilir ayarlar (geri alınabilir).
         "orta"    — ek olarak ``dumpsys`` dökümlerinden ayrıştırılan sayısal, okunur değerler (sensör gibi).
         "tam"     — ek olarak ``input``/kabuk olay kanalları (yaz-only; geri alınamaz olabilir).
-    Hiçbir alan adı elle yazılmaz; hepsi cihazın kendi döküm ve ayar listesinden gelir.
+    Kanallar elle yazılmaz; hepsi cihazın kendi döküm ve ayar listesinden gelir. Elle bilinen yalnızca iki
+    kısa liste var: can damarı (dokunulmaz) ve hafif ayarlar (seçim önerisi).
     """
+
+    #: Bu fişe takılan her cihazda aynı anlama gelen görünüm/titreşim/tuş sesi ayarları. Ses düzeyi, ekran
+    #: kapanma süresi, bağlantı ve güvenlik ayarları bilerek yok.
+    HAFIF = ("screen_brightness", "screen_brightness_mode", "accelerometer_rotation",
+             "haptic_feedback_enabled", "sound_effects_enabled", "dtmf_tone",
+             "lockscreen_sounds_enabled", "vibrate_when_ringing")
 
     adb: str = ""  # boşsa _adb_bul() arar
     zaman_asimi: float = 20.0  # ilk çağrıda adb kendi arka plan sürecini başlatır; birkaç saniye sürebilir
@@ -254,6 +272,9 @@ class AdbTasiyici:
     def yasam_hatti(self) -> list[str]:
         # ADB'yi kapatan ayarlar: yazılırsa bağlantı gider. Fişin bilgisi; keşif bunlara dokunmaz.
         return [a for a in ("adb_enabled", "development_settings_enabled") if a in self._bilgi]
+
+    def hafif_kanallar(self) -> list[str]:
+        return [a for a in self.HAFIF if self._tablolar.get(a) == "system"]
 
     def _anlik_al(self) -> dict[str, int]:
         """Bütün bilinen kanalların şu anki değeri, tablo ve döküm başına tek çağrıyla."""

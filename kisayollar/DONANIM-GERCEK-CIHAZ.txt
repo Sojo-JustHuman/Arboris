@@ -48,7 +48,11 @@ C) Arboris'te keşfet
    Arboris onlara hiç dokunmaz (bağlantıyı kesecek ayarlar).
 6. Yazma modu:
        Salt-okur (varsayılan) — hiç yazmaz, yalnızca okur. İLK DENEME bununla olsun.
-       Dikkatli — yalnızca aşağıda işaretlediğin kanalları sürer.
+       Dikkatli — yalnızca aşağıda işaretlediğin kanalları sürer. Bir deneme başka bir kanalı
+                  değiştirirse, onu yalnızca eski değerine koymak için yazar.
+                  Tek tek seçmek gerekmez: "Zararsızları seç" parlaklık, titreşim gibi ayarları tek
+                  tıkla işaretler; arama kutusu ve "Listedekilerin hepsini seç" de var. Seçimin
+                  bu bilgisayarda hatırlanır.
        Serbest  — işaretli tüm kanalları sorma dan sürer (yalnızca gözden çıkarabileceğin cihazda).
 7. "Keşfet"e bas. Arboris değerleri değiştirip neyin neyi etkilediğini bulur, sonra her şeyi
    eski hâline koyar. Bulduğu etkiler dal olur (haritada ve canlı panelde de görünür).

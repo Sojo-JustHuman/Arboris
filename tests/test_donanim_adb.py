@@ -131,6 +131,7 @@ def test_telefon_bulunur_ve_salt_okur_kesif_hic_yazmaz(sahte_adb: Path) -> None:
     adlar = {k.ad for k in g.kanallar()}
     assert {"screen_brightness", "auto_rotate", "battery.level"} <= adlar
     assert "ringtone" not in adlar  # metin ayarına hiç dokunulmaz
+    assert g.onerilenler() == ["screen_brightness"]  # yalnız bu cihazda var olan ve fişin bildiği
     assert g.oku("screen_brightness") == 100 and g.oku("battery.level") == 80
     r = semayla_kesfet(g, guven="salt_okur", izin=lambda k: g.izin_ver(k))
     assert r.testler == [] and g.gunluk() == []  # salt-okur: tek bir yazma yok

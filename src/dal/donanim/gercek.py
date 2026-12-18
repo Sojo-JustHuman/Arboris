@@ -8,8 +8,10 @@ cihazı gitmesin" sözünü tutar: kuralla değil, güvenli varsayılan ve açı
     Yazma modu (burada)         — uzanılana **nasıl** dokunulduğu: salt-okur < dikkatli < serbest.
 Örneğin "tam erişim + salt-okur": her şeyi görür, hiçbir şeye dokunmaz.
 
-Her yazmadan önce, ilk kez, cihazın tüm değerleri bir yedek dosyasına alınır. Yazılan her değerin eskisi
-notlanır; keşif bitince fark varsa gösterilir ve geri yüklenebilir. Program yarıda çökerse yedek dosyası
+Her yazmadan önce, ilk kez, cihazın tüm değerleri bir yedek dosyasına alınır. Her
+denemeden sonra keşif aklı, sürdüğü kanalı ve onun değiştirdiği öbür kanalları asıl değerlerine koyup okuyarak
+doğrular. Yazılan her değerin eskisi notlanır; keşif bitince fark varsa gösterilir ve geri yüklenebilir.
+Program yarıda çökerse yedek dosyası
 "açık" kalır; sonraki bağlantıda geri yükleme önerilir. Fişin can damarı kanallarına hiç yazılmaz. Yapılan
 her yazma dökümde durur: ne zaman, hangi kanal, eski değer, yeni değer, geri alındı mı, hangi seviye/mod.
 
@@ -120,6 +122,11 @@ class GercekCihaz:
     def surulebilenler(self, onayli: set[str] | None = None) -> list[str]:
         """Bu seviye+modda keşfin aktif sürebileceği kanallar (can damarı hariç)."""
         return [k.ad for k in self._bilgiler if k.yazilir and self.izin_ver(k.ad, onayli)]
+
+    def onerilenler(self) -> list[str]:
+        """Fişin zararsız ve geri alınabilir bildiği, yazılabilir kanallar. Yalnızca öneridir: izin vermez."""
+        return [k.ad for k in self._bilgiler
+                if k.yazilir and k.ad not in self._yasam and k.ad in set(self.tasiyici.hafif_kanallar())]
 
     # --- yedek, geri yükleme, döküm ---
 

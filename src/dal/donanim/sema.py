@@ -19,6 +19,14 @@ farklı, eşikli ve gürültülü etkiler rastgele karıştırılmış boş dene
 hiçbir şey etki diye söylenmez, sensör "belirsiz" kalır. Cihazda kendiliğinden oynayan bir şey varsa birebir
 tutan etkiler de aynı kanıttan geçer; rastlantıyla tutmuş olabilirler.
 
+**Yazılır kanallar da gözlenir:** bir kanalı sürmek başka bir kanalın değerini değiştirebilir. Böyle bir
+kıpırdama görülürse (ya da ``ayarlar_arasi`` istenirse hepsi taranarak) aynı boş denemeli kanıttan geçirilir.
+Kanalın kendi değerini geri okuması etki değildir, yazdığımızın yankısıdır.
+
+**Dinlenme hâli cihazın bulunduğu hâldir.** Kanallar baştan kapatılmaz; her denemeden sonra sürülen kanal ve
+onun değiştirdiği öbür kanallar asıl değerlerine konur ve okunarak doğrulanır. Asıl değeri okunamayan
+(yalnızca yazılır) kanal için en alt değer dinlenme sayılır; o kanal denemeden önce ellenmez.
+
 Birikim (``Onbilgi``): bilmediği cihazda Dal kanalları tek tek sürer; böylece bir şey geri alınamaz biçimde
 değişirse hangi kanalın yaptığını bilir. Daha önce benzer bir cihazı çözmüşse, orada güvenle sürüp geri
 aldığı kanalları **birlikte** sürer: her kanala ayrı bir açık/kapalı kodu verir, kodlu birkaç ortak testle
@@ -38,7 +46,14 @@ from dataclasses import dataclass, field
 
 from dal.donanim.kanal import Kanal, KanalBilgi
 from dal.donanim.tolerans import TURLER as TOLERANSLI
-from dal.donanim.tolerans import Kanit, donmedi, takildi, tolerans_kesfi
+from dal.donanim.tolerans import (
+    Kanit,
+    donmedi,
+    kendiliginden_oynayan,
+    takildi,
+    tolerans_kesfi,
+    yerine_koy,
+)
 
 TURLER = ("ikili", "oranli", "ters")  # birebir tahmin veren şemalar
 BAKIS = 5  # başta, hiçbir şeye dokunmadan kaç kez okunur (kendiliğinden oynayan sensörleri görmek için)
@@ -61,18 +76,20 @@ class Hipotez:
         return f"{self.kaynak} ({self.tur})"
 
 
-def tahmin(h: Hipotez, durum: dict[str, int], sb: KanalBilgi, ilk: int | None = None) -> int:
+def tahmin(h: Hipotez, durum: dict[str, int], sb: KanalBilgi, ilk: int | None = None,
+           kapali: int = 0) -> int:
     """``h`` doğruysa, yazılır kanalların ``durum``u altında sensör ``sb`` ne okumalı? ``ilk``: sensörün ilk
-    okunan değeri; sabit sensör hep onu okur (verilmezse alt değer varsayılır)."""
+    okunan değeri; sabit sensör hep onu okur (verilmezse alt değer varsayılır).
+    ``kapali``: kaynağın kapalı (en alt) değeri."""
     if h.kaynak is None:
         return sb.alt if ilk is None else ilk
     v = durum.get(h.kaynak, 0)
     if h.tur == "ikili":
-        return sb.ust if v > 0 else sb.alt
+        return sb.ust if v > kapali else sb.alt
     if h.tur == "oranli":
         return max(sb.alt, min(sb.ust, v))
     if h.tur == "ters":
-        return sb.alt if v > 0 else sb.ust
+        return sb.alt if v > kapali else sb.ust
     raise ValueError(f"bilinmeyen tür: {h.tur}")
 
 
@@ -80,11 +97,18 @@ def _hipotezler(sensor: str, yazilir: list[str]) -> list[Hipotez]:
     return [Hipotez(None, None)] + [Hipotez(k, t) for k in yazilir for t in TURLER]
 
 
-def _degerler(k: KanalBilgi) -> list[int]:
-    """Bir kanalı sınamak için denenecek değerler: düşük, orta, yüksek. Orta, ikili ile oranlıyı ayırır."""
+def _kapali(h: Hipotez, kb: dict[str, KanalBilgi]) -> int:
+    return kb[h.kaynak].alt if h.kaynak in kb else 0
+
+
+def _degerler(k: KanalBilgi, dinlenme: int | None = None) -> list[int]:
+    """Bir kanalı sınamak için denenecek değerler: düşük, orta, yüksek. Orta, ikili ile oranlıyı ayırır.
+    Kanal zaten açık duruyorsa kapatmak da bir sınamadır; durduğu değeri yazmak değildir."""
     dusuk = k.alt + max(1, (k.ust - k.alt) // 4)
     orta = (k.alt + k.ust) // 2
-    return sorted({dusuk, orta, k.ust})
+    if dinlenme is None or dinlenme == k.alt:
+        return sorted({dusuk, orta, k.ust})
+    return sorted({k.alt, dusuk, orta, k.ust} - {dinlenme})
 
 
 @dataclass(frozen=True)
@@ -121,6 +145,10 @@ class SemaSonucu:
     oynayan: list[str] = field(default_factory=list)
     surulmeyen: list[str] = field(default_factory=list)
     kanit_surmesi: int = 0
+    # denemelerde göze çarpan değişimler: (yazılan, önce, sonra)
+    ornekler: dict[tuple[str, str], tuple[int, int, int]] = field(default_factory=dict)
+    ayarlar_tarandi: bool = False  # kanalların birbirine etkisi bütün kanallar için arandı mı
+    tutmayan: list[str] = field(default_factory=list)  # yazılan değeri almayan kanallar
 
     def kanit(self, kaynak: str, sensor: str) -> Kanit | None:
         """Bu etkinin boş denemeli kanıtı; birebir şemayla çözülmüşse None."""
@@ -175,7 +203,7 @@ def _denk(h1: Hipotez, h2: Hipotez, kb: dict[str, KanalBilgi], sb: KanalBilgi) -
     k = kb[h1.kaynak]
     for v in {k.alt, *_degerler(k)}:
         durum = {h1.kaynak: v}
-        if tahmin(h1, durum, sb) != tahmin(h2, durum, sb):
+        if tahmin(h1, durum, sb, kapali=k.alt) != tahmin(h2, durum, sb, kapali=k.alt):
             return False
     return True
 
@@ -201,13 +229,14 @@ def _birlestir(adaylar: list[Hipotez], sb: KanalBilgi,
     return kalan
 
 
-def _bilgi_degeri(adaylar: list[Hipotez], durum: dict[str, int], sb: KanalBilgi, ilk: int) -> int:
+def _bilgi_degeri(adaylar: list[Hipotez], durum: dict[str, int], sb: KanalBilgi, ilk: int,
+                  kb: dict[str, KanalBilgi]) -> int:
     """Bu durumda adaylar kaç farklı değer öngörüyor? Çoğunlukta olmayan aday sayısı: ne kadar bölücü."""
     if len(adaylar) < 2:
         return 0
     sayac: dict[int, int] = {}
     for h in adaylar:
-        d = tahmin(h, durum, sb, ilk)
+        d = tahmin(h, durum, sb, ilk, _kapali(h, kb))
         sayac[d] = sayac.get(d, 0) + 1
     return len(adaylar) - max(sayac.values())
 
@@ -222,7 +251,7 @@ def _kodlu_gruplar(kanallar: list[str]) -> list[list[str]]:
 def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str = "serbest",
                    izin: Callable[[str], bool] | None = None,
                    onbilgi: Onbilgi | None = None, tolerans_butce: int = 400,
-                   tohum: int = 0) -> SemaSonucu:
+                   ayarlar_arasi: bool = False, tohum: int = 0) -> SemaSonucu:
     """Cihazı çoklu şemayla keşfeder: durgun hâli okur, sonra en bölücü testi seçip eler.
 
     Güvenlik (``guven``):
@@ -231,24 +260,29 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
                       kimse yoksa) o kanalı sürmez, onun sürdüğü sensörler belirsiz kalır.
         "salt_okur" — hiçbir kanala yazmaz; yalnızca gözlemler.
     Okumak her zaman serbesttir. Bir kanalı yazıp geri aldıktan sonra sensörler eski hâline dönmezse o kanal
-    "geri alınamaz" sayılır ve bir daha sürülmez (``butce`` test sayısının üst sınırıdır).
+    "geri alınamaz" sayılır ve bir daha sürülmez (``butce`` test sayısının üst sınırıdır). İzin verilmeyen bir
+    kanala tek durumda yazılır: bizim denememiz onu değiştirdiyse asıl değeri geri konur. Kendiliğinden
+    oynayan kanal hiç sürülmez; dönecek belli bir değeri yoktur.
 
     ``onbilgi`` verilirse (benzer bir cihazdan): orada geri alınamaz görülen kanallar hiç sürülmez, güvenli
     görülenler kodlu ortak testlerle birlikte sürülür, kalan belirsizlik tek kanallı testlerle çözülür.
 
     ``tolerans_butce``: birebir açıklanamayan sensörler için yapılacak sürmelerin (boş denemeler dahil) üst
-    sınırı; 0 ise tolerans adımı yapılmaz. ``tohum``: boş denemelerin karıştırılma sırası."""
+    sınırı; 0 ise tolerans adımı yapılmaz. ``ayarlar_arasi``: kanalların birbirine etkisini de baştan sona
+    tara (kapalıyken yalnızca denemeler sırasında göze çarpan kıpırdama araştırılır).
+    ``tohum``: boş denemelerin karıştırılma sırası."""
     bilgiler = cihaz.kanallar()
     sb = {k.ad: k for k in bilgiler}
     # açıklanacak şey "sensör": okunur ama yazılamaz. Yazılır kanallar eylem kanalıdır (kaynak); onların
     # kendi değerini geri okuması açıklanacak bir etki değil, yazdığının yankısıdır.
     yazilir = [k.ad for k in bilgiler if k.yazilir]
     okunur = [k.ad for k in bilgiler if k.okunur and not k.yazilir]
-    taban = {k: sb[k].alt for k in yazilir}
+    ayarlar = [k for k in yazilir if sb[k].okunur]  # hem sürülebilir hem gözlenebilir
+    izlenen = okunur + ayarlar
     # hipotez uzayı tüm yazılır kanalları içerir: süremediğimiz bir kanal da gizli kaynak olabilir
     aday = {s: _hipotezler(s, yazilir) for s in okunur}
 
-    # güven: hangi kanalları AKTİF sürebiliriz? (okuma ve dinlenmeye/kapalıya almak serbest)
+    # güven: hangi kanalları AKTİF sürebiliriz? (okuma ve yerine koymak serbest)
     if guven == "salt_okur":
         surulebilir: list[str] = []
         izin_yok = list(yazilir)
@@ -269,70 +303,108 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
 
     def bak(kez: int) -> dict[str, int]:
         """Hiçbir şeye dokunmadan ``kez`` tur okur; turlar arasında değişeni kendiliğinden oynayan sayar."""
-        olcum = {s: cihaz.oku(s) for s in okunur}
+        olcum = {s: cihaz.oku(s) for s in izlenen}
         for _ in range(kez - 1):
-            oynayan.update([s for s in okunur if cihaz.oku(s) != olcum[s]])
+            oynayan.update([s for s in izlenen if cihaz.oku(s) != olcum[s]])
         return olcum
 
-    def ele(durum: dict[str, int], kez: int = tekrar) -> None:
+    def ele(durum: dict[str, int], kez: int = tekrar, olcum: dict[str, int] | None = None) -> dict[str, int]:
+        ilk_tur = olcum or {}
         olcum = bak(kez)
+        # kanalların yazdığımız değil okuduğumuz değeri geçerlidir: cihaz değeri kısmış, başka bir kanalı
+        # değiştirmiş ya da yazmayı kabul etmemiş olabilir
+        durum = durum | {k: olcum[k] for k in ayarlar if k not in oynayan}
         for s in okunur:
             ilk.setdefault(s, olcum[s])
             if s not in oynayan:  # oynayan sensörde tek okuma hiçbir şemayı çürütmez
-                aday[s] = [h for h in aday[s] if tahmin(h, durum, sb[s], ilk[s]) == olcum[s]]
+                aday[s] = [h for h in aday[s] if tahmin(h, durum, sb[s], ilk[s], _kapali(h, sb)) == olcum[s]]
+        return ilk_tur | olcum
 
-    # 1) durgun hâl: yalnızca SÜREBİLDİĞİMİZ kanalları kapalıya (alt) al — kapatmak güvenli. İzin verilmeyen
-    # kanala (dikkatli mod, can damarı) durgun hâl için bile yazmayız; onları olduğu gibi okuruz. Salt-okurda
-    # hiç yazma.
-    if guven != "salt_okur":
-        for k in surulebilir:
-            cihaz.yaz(k, taban[k])
     def kalan() -> dict[str, int]:
         return {s: len(aday[s]) for s in okunur}
 
     iz: list[dict[str, object]] = [{"adim": "başlangıç", "kalan": kalan()}]
-    durum0 = {k: (cihaz.oku(k) if sb[k].okunur else taban[k]) for k in yazilir}
-    ele(durum0, max(tekrar, BAKIS))
+    # 1) durgun hâl: cihazı bulduğumuz gibi okuruz, hiçbir şeye yazmayız
+    durum0 = {k: sb[k].alt for k in yazilir}
+    dinlenme = ele(durum0, max(tekrar, BAKIS))  # son dinlenme okuması
+    durum0 |= {k: dinlenme[k] for k in ayarlar}
+    taban = dict(durum0)  # her denemeden sonra dönülecek değerler
+    surulebilir = [k for k in surulebilir if k not in oynayan]
     iz.append({"adim": "durgun hâl", "kalan": kalan()})
 
     testler: list[tuple[str, int]] = []
 
-    dinlenme = dict(ilk)  # son dinlenme okuması
-
     def dinlen() -> dict[str, int]:
         """Dinlenmede okur. Son dinlenmeden beri biz bir şey değiştirmedik: değişen kendiliğinden oynuyor."""
-        simdi = {s: cihaz.oku(s) for s in okunur}
-        oynayan.update(s for s in okunur if simdi[s] != dinlenme[s])
+        simdi = {s: cihaz.oku(s) for s in izlenen}
+        oynayan.update(s for s in izlenen if simdi[s] != dinlenme[s])
         dinlenme.update(simdi)
         return simdi
 
-    geri_okunur = {k for k in yazilir if sb[k].okunur}
+    geri_okunur = set(ayarlar)
     tek_olay: set[str] = set()
-    en_ust: dict[str, int] = {}  # her kanalın sürüldüğü en yüksek değer
+    denenen: dict[str, set[int]] = {}  # her kanalın sürüldüğü değerler
+    ornekler: dict[tuple[str, str], tuple[int, int, int]] = {}
+    kipirdayan: set[str] = set()  # başka bir kanal sürülürken değeri değişen kanallar
+    tutmayan: set[str] = set()  # yazılan değeri almayan kanallar
 
-    def dene(grup: list[str], v: int) -> bool:
-        """``grup``taki kanalları ``v``ye (aralığına kısarak) sür, ele, geri al. Eski hâline döndüyse True."""
-        degerler = {k: min(v, sb[k].ust) for k in grup}
+    def dene(grup: list[str], v: int, degerler: dict[str, int] | None = None) -> bool:
+        """``grup``taki kanalları ``v``ye (aralığına kısarak) ya da ``degerler``e sür, ele, yerine koy.
+        Cihaz eski hâline döndüyse True."""
+        degerler = degerler or {k: max(sb[k].alt, min(v, sb[k].ust)) for k in grup}
         onceki = dinlen()  # testten hemen önceki hâl (geri alınabilirlik için)
-        for k in grup:
-            cihaz.yaz(k, degerler[k])
-            en_ust[k] = max(degerler[k], en_ust.get(k, taban[k]))
-        ele({**durum0, **degerler})
-        for k in grup:
-            cihaz.yaz(k, taban[k])  # geri al
+        surulebilir[:] = [k for k in surulebilir if k not in oynayan]
+        if any(k in oynayan for k in grup):
+            return False  # sürmeden önce kendiliğinden değişti: dönecek belli bir değeri yok
+        try:
+            for k in grup:
+                cihaz.yaz(k, degerler[k])
+                if k in geri_okunur and degerler[k] != taban[k] == cihaz.oku(k):
+                    # yazma tutmadı; değer kaba adımlara yuvarlanıyor olabilir: bir kez de uzak uca yaz
+                    degerler[k] = sb[k].ust if taban[k] != sb[k].ust else sb[k].alt
+                    cihaz.yaz(k, degerler[k])
+                    if cihaz.oku(k) == taban[k]:
+                        tutmayan.add(k)
+            suren = [k for k in grup if k not in tutmayan]
+            for k in suren:
+                denenen.setdefault(k, set()).add(degerler[k])
+            olcum = ele({**durum0, **degerler})
+        finally:
+            for k in grup:
+                cihaz.yaz(k, taban[k])
+        for s in izlenen:
+            if s not in grup and s not in oynayan and olcum[s] != onceki[s]:
+                if len(grup) == 1:
+                    ornekler.setdefault((grup[0], s), (degerler[grup[0]], onceki[s], olcum[s]))
+                if s in geri_okunur:
+                    kipirdayan.add(s)
         ad = "+".join(grup)
         testler.append((ad, v))
+        surulebilir[:] = [k for k in surulebilir if k not in tutmayan]
+        # sürülen kanallar ve onların değiştirdiği öbür kanallar asıl değerlerine döndü mü?
+        bozuk = yerine_koy(cihaz, [k for k in ayarlar if k in grup or k not in oynayan], taban)
+        kendi = kendiliginden_oynayan(cihaz, bozuk, grup)
+        oynayan.update(kendi)
+        bozuk = [k for k in bozuk if k not in kendi]
+        surulebilir[:] = [k for k in surulebilir if k not in oynayan]
         # takıldı mı, yoksa bir sensör kendiliğinden mi oynuyor?
-        geri = not takildi(cihaz, grup, taban, onceki, geri_okunur, oynayan)
+        sensorler = {s: onceki[s] for s in okunur}
+        geri = not (takildi(cihaz, grup, taban, sensorler, geri_okunur, oynayan) or bozuk)
         if not geri:  # eski hâline dönmedi: geri alınamaz; bir daha sürme
             geri_alinamaz.append(ad)
             for k in grup:
-                surulebilir.remove(k)
+                if k in surulebilir:
+                    surulebilir.remove(k)
                 if k not in geri_okunur or not donmedi(cihaz, k, taban[k]):
                     tek_olay.add(k)  # kanal dönmüş görünüyor ama sensör dönmedi: bağ yalnızca bir kez görüldü
-                # takılı kaldı: sonraki testler artık bu hâlden başlar (yoksa doğru şemalar elenir)
-                durum0[k] = cihaz.oku(k) if sb[k].okunur else degerler[k]
-            dinlenme.update({s: cihaz.oku(s) for s in okunur if s not in oynayan})  # yeni dinlenme hâli
+                if not sb[k].okunur:
+                    durum0[k] = taban[k] = degerler[k]
+            # takılı kaldı: sonraki testler artık bu hâlden başlar (yoksa doğru şemalar elenir)
+            for k in bozuk:
+                durum0[k] = taban[k] = cihaz.oku(k)
+                if k in surulebilir:
+                    surulebilir.remove(k)  # asıl değerine döndüremiyoruz
+            dinlenme.update({s: cihaz.oku(s) for s in izlenen if s not in oynayan})  # yeni dinlenme hâli
         iz.append({"adim": f"{ad}={v}", "kalan": kalan()})
         return geri
 
@@ -343,32 +415,43 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
             for grup in _kodlu_gruplar(birlikte):
                 if len(testler) >= butce:
                     break
-                # ikili ile oranlıyı ayırmak için ortadaki bir değer (hepsi için alttan büyük)
+                grup = [k for k in grup if k in surulebilir]
+                if not grup:
+                    continue
+                # ikili ile oranlıyı ayırmak için ortadaki bir değer (hepsi için alttan büyük); zaten açık
+                # duran kanal kapatılır
                 v = min((sb[k].alt + sb[k].ust) // 2 for k in grup)
-                if not dene(grup, v):
+                acik = {k: sb[k].alt for k in grup if taban[k] > sb[k].alt}
+                if not dene(grup, v, {k: max(sb[k].alt + 1, v) for k in grup} | acik if acik else None):
                     break  # önbilgi yanılttı: birlikte sürmeyi bırak, gerisini tek tek yap
 
     # 3) en bölücü testi seç (yalnız sürebildiklerimizden), uygula, ele, geri al, geri alınabilirliğe bak
     while len(testler) < butce:
         en_iyi, en_deger = None, 0
         for k in surulebilir:
-            for v in _degerler(sb[k]):
+            for v in _degerler(sb[k], taban[k]):
                 durum = {**durum0, k: v}
-                deger = sum(_bilgi_degeri(aday[s], durum, sb[s], ilk[s]) for s in okunur if s not in oynayan)
+                deger = sum(_bilgi_degeri(aday[s], durum, sb[s], ilk[s], sb)
+                            for s in okunur if s not in oynayan)
                 if deger > en_deger:
                     en_iyi, en_deger = (k, v), deger
         if en_iyi is None:
             break  # hiçbir test adayları ayırmıyor
+        if en_iyi in testler:
+            break  # aynı test yeni bir şey öğretmez (yazma tutmamış ya da değer kısılmış)
         dene([en_iyi[0]], en_iyi[1])
 
     # 4) "sabit" demeden önce: küçük değerde görünmeyen eşikli bir etki olabilir. Tek tek sürülüp geri
-    # alınabildiği görülen kanalları bir kez hep birlikte en üst değerlerine sür; kıpırdayan sabit değildir.
+    # alınabildiği görülen kanalları bir kez hep birlikte en üst (açık duranları en alt) değerlerine sür;
+    # kıpırdayan sabit değildir.
     def sabitler() -> list[str]:
         return [s for s in okunur if s not in oynayan and len(aday[s]) == 1 and aday[s][0].sabit()]
 
-    yukari = [k for k in surulebilir if taban[k] < en_ust.get(k, sb[k].ust) < sb[k].ust]
-    if sabitler() and yukari and len(testler) < butce:
-        dene(yukari, max(sb[k].ust for k in yukari))
+    for uc in ("ust", "alt"):
+        uclar = {k: getattr(sb[k], uc) for k in surulebilir}
+        eksik = [k for k in surulebilir if denenen.get(k) and uclar[k] not in denenen[k] | {taban[k]}]
+        if sabitler() and eksik and len(testler) < butce:
+            dene(eksik, max(uclar[k] for k in eksik), {k: uclar[k] for k in eksik})
 
     if testler:
         dinlen()  # son denemeden sonra da yerinde mi?
@@ -383,22 +466,33 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
     # 5) birebir açıklanamayan, kendiliğinden oynayan ya da hiç sınanmamış sensörler: toleranslı etki ara
     kanitlar: list[Kanit] = []
     kanit_surmesi = 0
-    surulen = set(en_ust)
+    ayarlar_tarandi = False
+    surulen = set(denenen)
+    surulebilir[:] = [k for k in surulebilir if k not in oynayan]
     cozulen = {s: aday[s][0] for s in okunur
                if s not in oynayan and len(aday[s]) == 1 and aday[s][0].kaynak is not None}
     gerek = [s for s in okunur if s in oynayan or not aday[s]]
     # sakin olmayan cihazda birebir tutan etkiler de rastlantı olabilir: onlar da kanıt ister
     supheli = bool(oynayan or tek_olay)
     denenmemis = bool(sabitler() and set(surulebilir) - surulen)
-    if tolerans_butce > 0 and surulebilir and (gerek or (supheli and cozulen) or denenmemis):
+    if tolerans_butce > 0 and surulebilir and (gerek or (supheli and cozulen) or denenmemis
+                                                or ayarlar_arasi or kipirdayan - oynayan):
         sorulan = [(str(h.kaynak), s) for s, h in cozulen.items()] if supheli else []
-        t = tolerans_kesfi(cihaz, okunur, [sb[k] for k in surulebilir], taban, sorulan=sorulan,
-                           duragan=set(okunur) - oynayan, butce=tolerans_butce, tohum=tohum)
+        # denemelerde etkisi göze çarpan kanallar önce: bütçe azsa onlar kanıtlansın
+        goze_carpan = {k for k, _ in ornekler}
+        sirada = sorted(surulebilir, key=lambda k: k not in goze_carpan)
+        t = tolerans_kesfi(cihaz, izlenen, [sb[k] for k in sirada], taban, sorulan=sorulan,
+                           duragan=set(okunur) - oynayan, ayarlar=[k for k in ayarlar if k not in oynayan],
+                           butce=tolerans_butce, tohum=tohum)
+        ayarlar_tarandi = set(sirada) <= t.tarandi | t.tutmadi | set(t.geri_alinamaz)
+        tutmayan |= t.tutmadi
         surulen |= t.tarandi | set(t.geri_alinamaz)
         geri_alinamaz += t.geri_alinamaz
         kanitlar, kanit_surmesi = t.kanitlar, t.surme
         sabitti = sabitler()
-        oynayan |= {s for s in t.oynayan if s in sabitti or not aday[s]}
+        oynayan |= {s for s in t.oynayan if s in sabitti or (s in aday and not aday[s])}
+        oynayan |= t.birakilan
+        kipirdayan |= t.oynayan & set(ayarlar)
     for s, h in list(cozulen.items()):
         if h.kaynak in tek_olay:  # tekrar sürüp sınayamayız; tek bir rastlantı olabilir
             aday[s] = [h, Hipotez(None, "kendiliginden")]
@@ -420,6 +514,14 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
         elif len(aday[s]) == 1 and surulmeyen:  # sabit görünüyor, ama sürmediğimiz bir kanal onu sürebilir
             aday[s] += [Hipotez(k, t) for k in surulmeyen for t in TOLERANSLI]
 
+    for k in ayarlar:  # kanalların birbirine etkisi: yalnızca kanıtlanan; kıpırdayıp kanıtlanamayan belirsiz
+        kanitli = [x for x in kanitlar if x.sensor == k]
+        if kanitli:
+            aday[k] = [Hipotez(x.kaynak, x.tur) for x in kanitli]
+        elif k in kipirdayan or k in oynayan:
+            aday[k] = [Hipotez(None, "kendiliginden"),
+                       *(Hipotez(x, t) for x in yazilir if x != k for t in TOLERANSLI)]
+
     if kanit_surmesi:
         kanitlanan = {k.sensor for k in kanitlar}
         iz.append({"adim": "kanıt", "kalan": {s: 1 if s in kanitlanan else len(aday[s]) for s in okunur}})
@@ -440,4 +542,4 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
             # ayakta ama tek değil: burada sınanamadı (onbilgiden() söyler)
     return SemaSonucu(aday, testler, sorted(izin_yok), sorted(geri_alinamaz), guven, iz,
                       onbilgi, sorted(kacinilan), tuttu, tutmadi, kanitlar, sorted(oynayan), surulmeyen,
-                      kanit_surmesi)
+                      kanit_surmesi, ornekler, ayarlar_tarandi, sorted(tutmayan))

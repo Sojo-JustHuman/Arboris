@@ -149,7 +149,8 @@ def kaydet(cihaz: Kanal, store: BranchStore, cihaz_adi: str, sonuc: SemaSonucu) 
             continue
         # bu etkinin kaynağını süren her test onu bir kez daha doğruladı; durgun hâl gözlemi de bir kanıt
         deneme = 1 + sum(1 for g, _ in sonuc.testler if kaynak in g.split("+"))
-        b = etki_dali(cihaz_adi, kaynak, hedef, iliski, deneme, _ornek(cihaz, kaynak, hedef), kaynak in geri)
+        ornek = sonuc.ornekler.get((kaynak, hedef)) or _ornek(cihaz, kaynak, hedef)
+        b = etki_dali(cihaz_adi, kaynak, hedef, iliski, deneme, ornek, kaynak in geri)
         dallar.append(store.put(b))
     store.put(cihaz_dali(cihaz_adi, cihaz.kanallar(), sonuc))
     return dallar
