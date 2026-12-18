@@ -195,6 +195,9 @@ class _Dal:
             self.durum.insert(0, self.dal.karantina_notu)
             print(self.dal.karantina_notu)
         self.kilit = threading.Lock()
+        # gerçek cihazla aynı anda tek iş; keşif dakikalar sürebilir, o sırada sohbet (``kilit``) beklemez
+        self.donanim_kilit = threading.Lock()
+        self._donanim_is: dict[str, Any] = {"calisiyor": False}
         self._topluluk_yukle()
         if self._topluluk_etkin:
             self.dal = self.kur()
@@ -850,11 +853,13 @@ class _Dal:
 
         if seviye not in SEVIYELER:
             seviye = "sinirli"
+        if self._donanim_is["calisiyor"]:
+            return self._donanim_mesgul()
         try:
             t = self._tasiyici_yap(kaynak)
             t.baglan(kimlik)
             yol = self.donanim_yedek / f"{kaynak}-{_dosya_adi(kimlik)}.json"
-            with self.kilit:
+            with self.donanim_kilit:
                 self._gercek = GercekCihaz(t, ad=kimlik, seviye=seviye, mod="salt_okur", yedek_yolu=yol)
                 kanallar = [{"ad": k.ad, "yazilir": k.yazilir, "okunur": k.okunur, "alt": k.alt,
                              "ust": k.ust, "deger": self._gercek._guvenli_oku(k.ad),
@@ -904,25 +909,42 @@ class _Dal:
             return {"tamam": False, "hata": "önce bir cihaza bağlan"}
         if mod not in MODLAR:
             mod = "salt_okur"
-        with self.kilit:
+        if not self.donanim_kilit.acquire(blocking=False):
+            return self._donanim_mesgul()
+        is_: dict[str, Any] = {"calisiyor": True, "deneme": 0, "basla": time.time(), "dur": False}
+        self._donanim_is = is_
+
+        def devam() -> bool:
+            if is_["dur"]:
+                return False
+            is_["deneme"] += 1
+            return True
+
+        try:
             g = self._gercek
             g.mod = mod
             onay = set(izinli)
             koptu = False
             try:
                 sonuc = semayla_kesfet(g, guven=mod, izin=lambda k: g.izin_ver(k, onay),
-                                       tolerans_butce=self.GERCEK_KANIT_BUTCESI, ayarlar_arasi=True)
+                                       tolerans_butce=self.GERCEK_KANIT_BUTCESI, ayarlar_arasi=True,
+                                       devam=devam)
             except TasiyiciHatasi:
                 koptu = True
                 sonuc = None
-            dallar = kaydet(g, self.dal.store, g.ad, sonuc) if sonuc is not None else []
+            with self.kilit:
+                dallar = kaydet(g, self.dal.store, g.ad, sonuc) if sonuc is not None else []
             if not koptu:
                 g.temiz_kapat()
+        finally:
+            is_["calisiyor"] = False
+            self.donanim_kilit.release()
         etkiler = [{"kaynak": b.knowledge["kaynak"], "hedef": b.knowledge["hedef"],
                     "iliski": b.knowledge["iliski"], "deneme": b.evidence.exact,
                     "geri_alinamaz": bool(b.knowledge.get("geri_alinamaz"))} for b in dallar]
         return {
             "tamam": not koptu,
+            "durduruldu": is_["dur"],
             "koptu": koptu or g.baglanti_koptu_mu(),
             "mod": mod,
             "etkiler": etkiler,
@@ -939,42 +961,73 @@ class _Dal:
             "gunluk": g.gunluk(),
         }
 
-    def _kumanda_listesi(self) -> list[dict[str, Any]]:
-        """Bağlı cihazın düğmeleri: keşifte çalıştığı görülen kanallar, okunur adları ve o anki değerleriyle."""
+    def _donanim_mesgul(self) -> dict[str, Any]:
+        return {"tamam": False, "mesgul": True, "hata": "keşif hâlâ sürüyor; bitmesini bekle ya da durdur"}
+
+    def donanim_durum(self) -> dict[str, Any]:
+        """Süren keşfin ilerlemesi. Hiçbir kilidi beklemez."""
+        i = self._donanim_is
+        if not i["calisiyor"]:
+            return {"calisiyor": False}
+        return {"calisiyor": True, "deneme": i["deneme"], "saniye": round(time.time() - i["basla"]),
+                "duruyor": i["dur"]}
+
+    def donanim_durdur(self) -> dict[str, Any]:
+        """Keşfi bir sonraki denemeden önce durdurur; cihaz yerine konmuş, o ana dek bulunan kayıtlı olur."""
+        self._donanim_is["dur"] = True
+        return self.donanim_durum()
+
+    def _kumanda_listesi(self, degerler: dict[str, int] | None = None) -> list[dict[str, Any]]:
+        """Bağlı cihazın düğmeleri: keşifte çalıştığı görülen kanallar, okunur adları ve o anki değerleriyle.
+        ``degerler``: az önce okunmuşsa yeniden okumaya gerek kalmaz."""
         from dal.donanim.dal import kumanda_kanallari
 
         g = self._gercek
         adlar = g.tasiyici.etiketler()
         out = []
-        for k in kumanda_kanallari(self.dal.store, g.ad, g.kanallar()):
-            deger = None if k["ad"] in g._yasam else g._guvenli_oku(str(k["ad"]))
+        with self.kilit:
+            kanallar = kumanda_kanallari(self.dal.store, g.ad, g.kanallar())
+        for k in kanallar:
+            ad = str(k["ad"])
+            deger = (None if ad in g._yasam else degerler.get(ad) if degerler is not None
+                     else g._guvenli_oku(ad))
             if deger is not None:
                 out.append({**k, "deger": deger, "etiket": list(adlar.get(str(k["ad"]), ()))})
         return out
 
     def donanim_kumanda(self, kanal: str, deger: int, mod: str) -> dict[str, Any]:
         """Kumanda düğmesi: yalnızca keşifte çalıştığı görülen kanala yazar, okuyup doğrular, öyle bırakır."""
+        from dal.donanim.dal import kumanda_kanallari
         from dal.donanim.gercek import MODLAR, ErisimHatasi
         from dal.donanim.tasiyici import TasiyiciHatasi
 
         if self._gercek is None:
             return {"tamam": False, "hata": "önce bir cihaza bağlan"}
-        with self.kilit:
+        if not self.donanim_kilit.acquire(blocking=False):
+            return self._donanim_mesgul()
+        try:
             g = self._gercek
             g.mod = mod if mod in MODLAR else "salt_okur"
             try:
-                if kanal not in {k["ad"] for k in self._kumanda_listesi()}:
+                with self.kilit:
+                    denenmis = {k["ad"] for k in kumanda_kanallari(self.dal.store, g.ad, g.kanallar())}
+                if kanal not in denenmis:
                     return {"tamam": False, "hata": "bu kanal henüz denenmedi"}
                 r = g.kumanda(kanal, deger)
-                return {"tamam": True, **r, "kumanda": self._kumanda_listesi()}
+                degerler = cast("dict[str, int]", r.pop("degerler"))
+                return {"tamam": True, **r, "kumanda": self._kumanda_listesi(degerler)}
             except (ErisimHatasi, TasiyiciHatasi) as e:
                 return {"tamam": False, "hata": str(e), "koptu": g.baglanti_koptu_mu()}
+        finally:
+            self.donanim_kilit.release()
 
     def donanim_geri_yukle(self) -> dict[str, Any]:
         """Bağlı cihazda yedeğe göre değişmiş ne varsa eski hâline döndürür."""
         if self._gercek is None:
             return {"tamam": False, "hata": "bağlı cihaz yok"}
-        with self.kilit:
+        if self._donanim_is["calisiyor"]:
+            return self._donanim_mesgul()
+        with self.donanim_kilit:
             geri = self._gercek.geri_yukle()
             self._gercek.temiz_kapat()
         return {"tamam": True, "geri": sorted(geri), "kumanda": self._kumanda_listesi(), "degisenler": {k: list(v) for k, v in
@@ -1272,6 +1325,10 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                 izinli = veri.get("izinli") or []
                 self._json(HTTPStatus.OK, dal.donanim_gercek_kesfet(str(veri.get("mod", "salt_okur")),
                            [str(x) for x in izinli]))
+            elif self.path == "/donanim-durum":
+                self._json(HTTPStatus.OK, dal.donanim_durum())
+            elif self.path == "/donanim-durdur":
+                self._json(HTTPStatus.OK, dal.donanim_durdur())
             elif self.path == "/donanim-kumanda":
                 try:
                     deger = int(veri.get("deger"))

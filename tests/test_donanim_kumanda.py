@@ -107,3 +107,31 @@ def test_kendiliginden_degisen_sensor_yerinde_degil_sayilmaz() -> None:
     for v in (50, 60, 70):
         assert g.kumanda("isik", v)["yan"] == {}  # sensörün oynaması düğmeye bağlanmaz
     assert g.yerinde_olmayanlar() == {}
+
+
+def test_kesif_istenince_durur_ve_cihaz_yerinde_kalir() -> None:
+    for n in range(0, 40, 3):
+        c, g = _kur(capraz=(KanalEtkisi("isik", "es", "kalici", 20, 60),))
+        kalan = iter(range(n))
+        r = semayla_kesfet(g, guven="serbest", izin=g.izin_ver, ayarlar_arasi=True,
+                           devam=lambda k=kalan: next(k, None) is not None)  # type: ignore[misc]
+        assert len(r.testler) + r.kanit_surmesi <= n and c._durum == BAS
+        assert {(k, s) for k, s, _ in r.etkiler()} <= {("isik", "es")}
+
+
+def test_yarida_durunca_sabit_denmez() -> None:
+    sonuclar = set()
+    for n in range(0, 12):
+        c = ZorCihaz([KanalBilgi("p1", okunur=True, yazilir=True, alt=0, ust=100)],
+                     [ZorSensor("pil", 57)], 1, (), {"p1": 0})
+        durdu = []
+
+        def devam(c: ZorCihaz = c, n: int = n, durdu: list[int] = durdu) -> bool:
+            if c.yazma >= n:
+                durdu.append(1)
+            return not durdu
+
+        r = semayla_kesfet(c, devam=devam)
+        assert ("pil" in r.belirsiz()) is bool(durdu)
+        sonuclar.add(bool(durdu))
+    assert sonuclar == {True, False}  # iki durum da gerçekten sınandı

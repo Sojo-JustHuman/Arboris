@@ -24,6 +24,7 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from itertools import pairwise
 from math import comb
@@ -142,6 +143,7 @@ class ToleransSonucu:
     tarandi: set[str] = field(default_factory=set)  # taraması tamamlanan kanallar
     geri_alinamaz: list[str] = field(default_factory=list)
     tutmadi: set[str] = field(default_factory=set)  # yazılan değeri almayan kanallar (yazma geçersiz kaldı)
+    durdu: bool = False  # kullanıcı durdurdu mu
     surme: int = 0  # yapılan sürme (boş denemeler dahil)
 
 
@@ -165,9 +167,12 @@ class _Deney:
     """Cihazla konuşan el: sürer, dinlenmeye alır, sensörleri okur, sürmeleri sayar."""
 
     def __init__(self, cihaz: Kanal, sensorler: list[str], taban: dict[str, int], butce: int,
-                 okunur: set[str], ayarlar: list[str]) -> None:
+                 okunur: set[str], ayarlar: list[str],
+                 devam: Callable[[], bool] | None = None) -> None:
         self.cihaz, self.sensorler, self.taban, self.butce = cihaz, sensorler, taban, butce
         self.okunur = okunur  # değeri geri okunabilen kanallar
+        self.durdu = False
+        self.devam = devam  # her sürmeden önce sorulur; False: kullanıcı durdurdu
         self.ayarlar = ayarlar  # her sürmeden sonra yerinde olduğu doğrulanan sakin kanallar
         self.birakilan: set[str] = set()  # kendiliğinden oynadığı anlaşılan kanallar: bir daha sürülmez
         self.tuttu: set[str] = set()  # en az bir kez yeni değeri aldığı okunan kanallar
@@ -187,6 +192,9 @@ class _Deney:
         değeriyse bu bir boş denemedir: aynı yazmalar yapılır, yalnızca değer değişmez."""
         if self.surme >= self.butce:
             raise ButceBitti
+        if self.devam is not None and not self.devam():
+            self.durdu = True
+            raise ButceBitti
         self.surme += 1
         try:
             self.cihaz.yaz(kanal, deger)
@@ -195,15 +203,22 @@ class _Deney:
             self.cihaz.yaz(kanal, self.taban[kanal])
         if acik.get(kanal, deger) != self.taban[kanal]:
             self.tuttu.add(kanal)
-        kalan = yerine_koy(self.cihaz, self.ayarlar, self.taban)
+        # tek okuma hem "yerine döndü mü?" sorusuna hem ölçüme yeter; yalnızca dönmeyen varsa uğraşılır
+        sonra = self.oku(kanal)
+        kalan: list[str] = []
+        if any(sonra.get(k, self.taban[k]) != self.taban[k] for k in self.ayarlar):
+            kalan = yerine_koy(self.cihaz, self.ayarlar, self.taban)
+            sonra = self.oku(kanal)
         if kalan:
             kendi = kendiliginden_oynayan(self.cihaz, kalan, [kanal])
             self.oynayan |= kendi
             self.birakilan |= kendi
             self.ayarlar = [k for k in self.ayarlar if k not in kendi]
             kalan = [k for k in kalan if k not in kendi]
-        sonra = self.oku(kanal)
-        if kalan or (kanal in self.okunur and donmedi(self.cihaz, kanal, self.taban[kanal])):
+            sonra = self.oku(kanal)
+        donmus = sonra.get(kanal) == self.taban[kanal]
+        if kalan or (kanal in self.okunur and not donmus
+                     and donmedi(self.cihaz, kanal, self.taban[kanal])):
             for k in kalan:  # yerine konamadı: bundan sonraki dinlenme hâli bu
                 self.taban[k] = sonra[k]
             raise Takildi(kanal)
@@ -292,7 +307,8 @@ def _bicim(seviye: list[int], fark: list[float], yon: int,
 
 def tolerans_kesfi(cihaz: Kanal, sensorler: list[str], kanallar: list[KanalBilgi], taban: dict[str, int], *,
                    sorulan: list[tuple[str, str]] | None = None, duragan: set[str] | None = None,
-                   ayarlar: list[str] | None = None, butce: int = 400, tohum: int = 0) -> ToleransSonucu:
+                   ayarlar: list[str] | None = None, butce: int = 400, tohum: int = 0,
+                   devam: Callable[[], bool] | None = None) -> ToleransSonucu:
     """``kanallar``ı tarar, adayları kanıtlar, biçimlerini ölçer.
 
     ``sorulan``: taramada görülmese de kanıt istenen (kanal, sensör) çiftleri. ``duragan``: kendiliğinden
@@ -303,7 +319,7 @@ def tolerans_kesfi(cihaz: Kanal, sensorler: list[str], kanallar: list[KanalBilgi
     r = ToleransSonucu()
     rast = random.Random(tohum)
     okunur = {k.ad for k in kanallar if k.okunur}
-    d = _Deney(cihaz, sensorler, taban, butce, okunur, list(ayarlar or []))
+    d = _Deney(cihaz, sensorler, taban, butce, okunur, list(ayarlar or []), devam)
     bilgi = {k.ad: k for k in kanallar}
     sakin = set(duragan or ())
     adaylar: list[_Aday] = []
@@ -368,7 +384,7 @@ def tolerans_kesfi(cihaz: Kanal, sensorler: list[str], kanallar: list[KanalBilgi
                     r.geri_alinamaz.append(kaynak)
     except ButceBitti:
         pass
-    r.oynayan, r.birakilan, r.surme = d.oynayan, d.birakilan, d.surme
+    r.oynayan, r.birakilan, r.surme, r.durdu = d.oynayan, d.birakilan, d.surme, d.durdu
     return r
 
 

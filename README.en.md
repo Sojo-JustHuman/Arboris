@@ -161,6 +161,9 @@ know" instead of guessing, and learns from the person using it.
   parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
   press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
   buttons are off in read-only mode.
+* **Discovery speed, progress and Stop (v82.61):** on a real device discovery sat at "discovering" for many minutes. One
+  full read went from 2.4 to 1.2 seconds and device calls per trial from 16 to 9. The panel shows the number of trials and
+  the time elapsed; "Stop" puts values back and keeps what was proven so far. Chat no longer waits for discovery.
 * **Hardware discovery — real device (transport + safety envelope):** discovery now runs on a real device just as
   on a simulated one; only the **plug** between them changes. Arboris doesn't know what the device is (no "phone" or
   "Samsung" in the code); it sees only an appliance with unnamed channels. The plug's language is a separate layer (the

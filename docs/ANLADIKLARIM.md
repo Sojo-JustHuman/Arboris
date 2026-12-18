@@ -830,3 +830,22 @@ fiş.
 6. **Düzeltme:** kendiliğinden değişen sensör için "geri yükle ile döner" denmiyor.
 
 **Sıradaki:** (a) zaman/bekleme, (b) kumandayı konuşarak kullanma, (c) ikinci fiş.
+
+---
+
+## 25. Oturum günlüğü: 2026-12-18 (yerel oturum, v82.61) (TR)
+
+1. **"Keşfediyor"da kalma** (Akif bildirdi): kilitlenme değil, yavaşlık. Gerçek cihazda 420 değer var; hepsini bir kez
+   okumak 2,4 sn sürüyor ve her deneme bunu 3–4 kez yapıyordu. Ayar tabloları artık aynı anda isteniyor (1,2 sn) ve her
+   denemede tam okuma ikiye indi. Telefon boyunda sahte fişte deneme başına adb çağrısı **16 → 9**. Süre tahmini (ölçülen
+   okuma süresiyle hesap, uçtan uca ölçülmedi): 8 kanal ~9 dk → ~3 dk, 30 kanal ~25 dk → ~9 dk.
+2. **İlerleme ve "Durdur":** panel kaç deneme yapıldığını ve geçen süreyi gösterir. Durdurunca değerler yerine konur,
+   kanıtlananlar kalır; "sabit" sınaması bitmediyse sabit denmez.
+3. **Keşif sohbeti kilitlemiyor:** donanımın ayrı kilidi var. Keşif sürerken ikinci keşif, kumanda ve yeniden bağlanma
+   "hâlâ sürüyor" der.
+4. **Kumanda daha hızlı:** bir basış iki tam okuma yapar.
+5. **Fener denemesi (kod değişmedi):** Akif'in telefonunun ayar listesinde `torch_light` var. Komut altı ayrı parçada
+   gönderilip telefonda birleştirildi; ayar 1 oldu ve geri kondu. Işığın yanıp yanmadığı **bilinmiyor** (fenerin durumu
+   okunamıyor). Parçalı gönderme, bir seferde az veri alan fişlerde (BLE, seri) gerekli olacak.
+
+**Sıradaki:** (a) zaman/bekleme, (b) kumandayı konuşarak kullanma, (c) ikinci fiş.

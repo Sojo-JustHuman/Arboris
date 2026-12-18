@@ -1129,6 +1129,14 @@ const S = {
   don_tutmayan: ["Yazdığım değeri almayan kanallar (etkileri sınanamadı): {0}", "Channels that did not accept the written value (effects not tested): {0}"],
   don_mod_serbest_ac: ["⚠ İşaretli tüm kanalları sor-madan sürer. Yalnızca kaybetmeyi göze aldığın cihazda kullan.",
                        "⚠ Drives all ticked channels without asking. Only on a device you can afford to lose."],
+  don_ks_ilerleme: ["Keşfediyor: {0} deneme yaptı, {1} geçti. Seçtiğin kanal azsa çabuk biter; çoksa dakikalar sürebilir.",
+                    "Discovering: {0} trials, {1} elapsed. Few channels finish quickly; many can take minutes."],
+  don_ks_duruyor: ["Durduruluyor: son denemeyi bitirip değerleri yerine koyuyor…", "Stopping: finishing the last trial and putting values back…"],
+  don_ks_durdur: ["Durdur", "Stop"],
+  don_ks_durduruldu: ["Sen durdurdun: o ana kadar kanıtladıkları aşağıda, sınayamadıkları belirsiz kaldı.",
+                      "You stopped it: what it had proven is below; the rest is left uncertain."],
+  don_ks_mesgul: ["Önceki keşif hâlâ sürüyor. Bitmesini bekle ya da durdur, sonra yeniden bağlan.",
+                  "The previous discovery is still running. Wait or stop it, then connect again."],
   don_bel_baslik: ["Belirsiz kalanlar ({0})", "Left uncertain ({0})"],
   don_bel_ac: ["Hata değil: bunları neyin etkilediğini kanıtlayamadım, o yüzden tahmin de etmiyorum. Denemediğim bir kanal onları etkiliyor olabilir ya da kendiliğinden değişiyor olabilirler.",
                "Not an error: I could not prove what affects these, so I don't guess. A channel I did not try may affect them, or they may change by themselves."],
@@ -2795,6 +2803,10 @@ async function dgBagla() {
   d.disabled = true; d.textContent = t("don_g_bagliyor");
   try {
     const r = await istek("/donanim-bagla", { kaynak: DG.kaynak, kimlik: DG.kimlik, seviye: DG.seviye });
+    if (r.mesgul) {
+      document.getElementById("don-gercek").innerHTML = `<div class="dg-uyari">${kacis(t("don_ks_mesgul"))}</div><div id="dg-izle"></div>`;
+      await dgIzle(document.getElementById("dg-izle")); return;
+    }
     if (!r.tamam) { document.getElementById("don-gercek").innerHTML = `<div class="dg-uyari">${kacis(r.hata || "?")}</div>`; return; }
     DG.kanallar = r.kanallar; DG.mod = "salt_okur"; DG.onerilen = r.onerilen || [];
     DG.kumanda = r.kumanda || []; DG.kAcik = null; DG.kIlk = {}; DG.kMesaj = "";
@@ -2933,14 +2945,38 @@ function dgModAc() {
   if (on.length) document.getElementById("dg-izin-oneri").onclick = () => { DG.izinli = new Set(on); dgSecimYaz(); };
   dgSecimYaz();
 }
+// süren keşfin ilerlemesi: "takıldı mı?" sorusu cevapsız kalmasın, istenince dursun
+async function dgIzle(kap) {
+  const yaz = r => {
+    const sn = r.saniye || 0, sure = Math.floor(sn / 60) + ":" + String(sn % 60).padStart(2, "0");
+    kap.querySelector(".ks-yazi").textContent = r.duruyor ? t("don_ks_duruyor") : t("don_ks_ilerleme", r.deneme || 0, sure);
+  };
+  kap.innerHTML = `<div class="dg-satir"><span class="don-not ks-yazi" role="status"></span>` +
+    `<button class="h-dugme" data-ks-dur>${kacis(t("don_ks_durdur"))}</button></div>`;
+  yaz({});
+  kap.querySelector("[data-ks-dur]").onclick = async e => { e.currentTarget.disabled = true; try { yaz(await istek("/donanim-durdur", {})); } catch (err) {} };
+  while (kap.isConnected && kap.querySelector(".ks-yazi")) {
+    await new Promise(r => setTimeout(r, 1000));
+    if (!kap.querySelector(".ks-yazi")) return;
+    let r; try { r = await istek("/donanim-durum", {}); } catch (err) { continue; }
+    if (!kap.querySelector(".ks-yazi")) return;
+    if (!r.calisiyor) return;
+    yaz(r);
+  }
+}
 async function dgKesfet() {
   const d = document.getElementById("dg-kesfet"), eski = d.textContent;
   d.disabled = true; d.textContent = t("don_g_kesfediyor");
+  dgIzle(document.getElementById("dg-sonuc"));
+  DG.kMesgul = true; dkCiz();
   try {
     const r = await istek("/donanim-gercek-kesfet", { mod: DG.mod, izinli: [...DG.izinli] });
-    if (r.kumanda) { DG.kumanda = r.kumanda; DG.kMesaj = ""; dkCiz(); }
-    dgSonuc(r); await daYokla();
+    DG.kMesgul = false;
+    if (r.kumanda) { DG.kumanda = r.kumanda; DG.kMesaj = ""; }
+    if (r.mesgul) document.getElementById("dg-sonuc").innerHTML = `<div class="dg-uyari">${kacis(t("don_ks_mesgul"))}</div>`;
+    else { dgSonuc(r); await daYokla(); }
   } catch (err) { document.getElementById("dg-sonuc").innerHTML = `<div class="dg-uyari">?</div>`; }
+  DG.kMesgul = false; dkCiz();
   d.disabled = false; d.textContent = eski;
 }
 function dgSonuc(r) {
@@ -2953,6 +2989,7 @@ function dgSonuc(r) {
   const cum = tH("don_oz_gercek", DG.kimlik, t("don_mod_" + r.mod));
   const alt = r.koptu ? "" : (deg.length ? t("don_oz_degisti") : t("don_oz_zarar_yok"));
   let h = donOzet(cum, kacis(alt), cip, r.koptu);
+  if (r.durduruldu) h += `<div class="don-not">${kacis(t("don_ks_durduruldu"))}</div>`;
   if (r.koptu) h += `<div class="dg-uyari">${kacis(t("don_g_koptu"))}</div>`;
   h += `<div class="don-canli">`;
   if (!r.etkiler.length && !r.koptu) h += `<div class="don-not">${kacis(t("don_etki_bos"))}</div>`;

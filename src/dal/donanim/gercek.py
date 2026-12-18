@@ -101,7 +101,9 @@ class GercekCihaz:
             self._gunluk.append(GunlukSatiri(time.time(), ad, None, deger, False,
                                              self.seviye, self.mod, korundu=True))
             return
-        eski = self._guvenli_oku(ad)
+        # döküm için eski değer; az önce okunduysa bütün cihazı yeniden okumaya değmez
+        bilinen = self.tasiyici.son_okunan(ad)
+        eski = self._guvenli_oku(ad) if bilinen is None else bilinen
         try:
             self.tasiyici.yaz(ad, deger)
         except TasiyiciHatasi:
@@ -157,6 +159,9 @@ class GercekCihaz:
 
     def _yazilabilir(self) -> list[str]:
         return [k.ad for k in self._bilgiler if k.yazilir]
+
+    def _okunur_yazilir(self) -> list[str]:
+        return [k.ad for k in self._bilgiler if k.yazilir and k.okunur]
 
     def _yedek_veri(self, acik: bool) -> dict[str, object]:
         return {"ad": self.ad, "seviye": self.seviye, "zaman": time.time(), "acik": acik,
@@ -221,21 +226,26 @@ class GercekCihaz:
                                and yarim_is_var_mi(self.yedek_yolu) is not None)
         if self._yedek is None:
             self._yedekle()
-        farkli = set(self.yerinde_olmayanlar())
-        self._kumanda_ilk.setdefault(ad, self.oku(ad))
+        once = {k: self._guvenli_oku(k) for k in self._okunur_yazilir()}  # hepsi tek turda: hızlı
+        ilk = once.get(ad)
+        self._kumanda_ilk.setdefault(ad, self.oku(ad) if ilk is None else ilk)
         istenen = max(b.alt, min(b.ust, int(deger)))
         self.yaz(ad, istenen)
-        simdi = self.oku(ad)
-        for _ in range(2):  # cihaz değeri biraz geç gösterebilir
-            if simdi == istenen:
+        for _ in range(3):  # cihaz değeri biraz geç gösterebilir
+            sonra = {k: self._guvenli_oku(k) for k in self._okunur_yazilir()}
+            if sonra.get(ad) == istenen:
                 break
-            simdi = self.oku(ad)
-        yan = {k: y for k, (_, y) in self.yerinde_olmayanlar().items() if k not in farkli and k != ad}
+        okunan = sonra.get(ad)
+        simdi = self.oku(ad) if okunan is None else okunan
+        yan = {k: y for k, y in sonra.items()
+               if k != ad and y is not None and once.get(k) is not None and y != once[k]}
         if self._yedek is not None:
-            self._yedek.update({ad: simdi, **yan})
+            # önceden zaten yerinde olmayan kanalın asıl değeri yedekte kalır
+            self._yedek.update({ad: simdi, **{k: y for k, y in yan.items() if once[k] == self._yedek.get(k)}})
         self._yedek_yaz(acik=yarim)
         return {"kanal": ad, "istenen": istenen, "deger": simdi, "tuttu": simdi == istenen,
-                "ilk": self._kumanda_ilk[ad], "yan": yan}
+                "ilk": self._kumanda_ilk[ad], "yan": yan,
+                "degerler": {k: v for k, v in sonra.items() if v is not None}}
 
     def gunluk(self) -> list[dict[str, object]]:
         return [g.sozluk() for g in self._gunluk]

@@ -29,12 +29,14 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import ClassVar, Protocol, runtime_checkable
 
 from dal.donanim.kanal import KanalBilgi
 
+TABLOLAR = ("system", "secure", "global")
 SEVIYELER = ("sinirli", "orta", "tam")
 _SEVIYE_SIRA = {s: i for i, s in enumerate(SEVIYELER)}
 
@@ -85,6 +87,10 @@ class Tasiyici(Protocol):
 
     def yaz(self, ad: str, deger: int) -> None:
         """``ad`` kanalına ``deger`` yazar."""
+        ...
+
+    def son_okunan(self, ad: str) -> int | None:
+        """Son yazmadan sonra zaten okunmuşsa o değer (cihaza sormadan); yoksa None."""
         ...
 
     def canli(self) -> bool:
@@ -160,6 +166,9 @@ class TaklitTasiyici:
             self._canli = False  # can damarına yazıldı: bağlantı koptu (taklit)
             raise TasiyiciHatasi("can damarına yazıldı: bağlantı koptu")
         self._cihaz.yaz(ad, int(deger))  # type: ignore[attr-defined]
+
+    def son_okunan(self, ad: str) -> int | None:
+        return None
 
     def canli(self) -> bool:
         return self._bagli and self._canli
@@ -253,8 +262,8 @@ class AdbTasiyici:
         self._bilgi.clear()
         self._tablolar.clear()
         self._anlik = None
-        for tablo in ("system", "secure", "global"):
-            for satir in self._ab("shell", "settings", "list", tablo).splitlines():
+        for tablo, cikti in self._listeler(list(TABLOLAR)).items():
+            for satir in cikti.splitlines():
                 if "=" not in satir:
                     continue
                 ad, _, ham = satir.partition("=")
@@ -290,6 +299,15 @@ class AdbTasiyici:
         # ADB'yi kapatan ayarlar: yazılırsa bağlantı gider. Fişin bilgisi; keşif bunlara dokunmaz.
         return [a for a in ("adb_enabled", "development_settings_enabled") if a in self._bilgi]
 
+    def _listeler(self, tablolar: list[str]) -> dict[str, str]:
+        """Ayar tabloları, hepsi **aynı anda** istenerek. Cihazda her liste yeni bir süreç açar (yaklaşık bir
+        saniye); sırayla istemek süreyi tablo sayısı kadar katlıyordu."""
+        if not tablolar:
+            return {}
+        with ThreadPoolExecutor(len(tablolar)) as ex:
+            return dict(zip(tablolar, ex.map(lambda t: self._ab("shell", "settings", "list", t), tablolar),
+                            strict=True))
+
     def hafif_kanallar(self) -> list[str]:
         return [a for a in self.HAFIF if self._tablolar.get(a) == "system"]
 
@@ -299,11 +317,9 @@ class AdbTasiyici:
     def _anlik_al(self) -> dict[str, int]:
         """Bütün bilinen kanalların şu anki değeri, tablo ve döküm başına tek çağrıyla."""
         d: dict[str, int] = {}
-        tablolar = set(self._tablolar.values())
-        for tablo in ("system", "secure", "global"):
-            if tablo not in tablolar:
-                continue
-            for satir in self._ab("shell", "settings", "list", tablo).splitlines():
+        listeler = self._listeler([t for t in TABLOLAR if t in set(self._tablolar.values())])
+        for tablo, cikti in listeler.items():
+            for satir in cikti.splitlines():
                 ad, _, ham = satir.partition("=")
                 ad, ham = ad.strip(), ham.strip()
                 if ad and self._tablolar.get(ad) == tablo and _tamsayi_mi(ham):
@@ -338,6 +354,9 @@ class AdbTasiyici:
             raise TasiyiciHatasi(f"okunamadı: {ad}")
         tablo = self._tablolar.get(ad, "system")
         return int(self._ab("shell", "settings", "get", tablo, ad).strip())
+
+    def son_okunan(self, ad: str) -> int | None:
+        return None if self._anlik is None else self._anlik.get(ad)
 
     def yaz(self, ad: str, deger: int) -> None:
         b = self._bilgi.get(ad)

@@ -171,3 +171,19 @@ def test_ayni_kanali_yeniden_okumak_yeni_tur_baslatir(sahte_adb: Path, tmp_path:
     assert g.oku("screen_brightness") == 100
     (tmp_path / "durum.json").write_text('{"screen_brightness": 42, "auto_rotate": 1}', encoding="utf-8")
     assert g.oku("screen_brightness") == 42
+
+
+def test_bir_deneme_cihazi_iki_kereden_cok_okumaz(sahte_adb: Path) -> None:
+    """Her tam okuma gerçek cihazda yaklaşık bir saniye; fazlası keşfi "takılmış" gösteriyordu."""
+    from dal.donanim.tolerans import tolerans_kesfi
+
+    t = AdbTasiyici()
+    t.baglan("R58M1")
+    g = GercekCihaz(t, ad="R58M1", seviye="orta", mod="serbest")
+    k = {x.ad: x for x in g.kanallar()}
+    taban = {a: g.oku(a) for a in ("screen_brightness", "auto_rotate")}
+    g.yaz("auto_rotate", 1)  # yedek alınsın
+    once = t.cagri_sayisi
+    r = tolerans_kesfi(g, list(k), [k["screen_brightness"]], taban, duragan=set(k),
+                       ayarlar=list(taban), butce=20)
+    assert r.surme == 20 and (t.cagri_sayisi - once) / r.surme < 11  # 2 yazma + 2 tam okuma (4'er çağrı)

@@ -141,6 +141,9 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
   aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
   söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
+* **Keşif hızı, ilerleme ve Durdur (v82.61):** gerçek cihazda keşif dakikalarca "keşfediyor"da kalıyordu. Bir tam okuma
+  2,4 saniyeden 1,2'ye, deneme başına cihaz çağrısı 16'dan 9'a indi. Panel kaç deneme yapıldığını ve geçen süreyi gösterir;
+  "Durdur" değerleri yerine koyup o ana dek kanıtlananı verir. Keşif sürerken sohbet beklemez.
 * **Donanım keşfi — gerçek cihaz (taşıyıcı + güvenlik zarfı):** Keşif artık taklit cihazda olduğu gibi gerçek
   bir cihazda da çalışır; değişen yalnızca aradaki **fiş**tir. Arboris cihazın ne olduğunu bilmez (kodda "telefon"
   ya da "Samsung" geçmez); yalnızca adsız kanalları olan bir alet görür. Fişin dili ayrı bir katmandır (taşıyıcı):

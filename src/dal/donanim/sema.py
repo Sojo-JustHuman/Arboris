@@ -251,7 +251,8 @@ def _kodlu_gruplar(kanallar: list[str]) -> list[list[str]]:
 def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str = "serbest",
                    izin: Callable[[str], bool] | None = None,
                    onbilgi: Onbilgi | None = None, tolerans_butce: int = 400,
-                   ayarlar_arasi: bool = False, tohum: int = 0) -> SemaSonucu:
+                   ayarlar_arasi: bool = False, tohum: int = 0,
+                   devam: Callable[[], bool] | None = None) -> SemaSonucu:
     """Cihazı çoklu şemayla keşfeder: durgun hâli okur, sonra en bölücü testi seçip eler.
 
     Güvenlik (``guven``):
@@ -270,7 +271,8 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
     ``tolerans_butce``: birebir açıklanamayan sensörler için yapılacak sürmelerin (boş denemeler dahil) üst
     sınırı; 0 ise tolerans adımı yapılmaz. ``ayarlar_arasi``: kanalların birbirine etkisini de baştan sona
     tara (kapalıyken yalnızca denemeler sırasında göze çarpan kıpırdama araştırılır).
-    ``tohum``: boş denemelerin karıştırılma sırası."""
+    ``tohum``: boş denemelerin karıştırılma sırası. ``devam``: her denemeden önce sorulur; False dönerse keşif
+    cihazı yerine koymuş hâlde durur, o ana kadar kanıtlananı verir, gerisi belirsiz kalır."""
     bilgiler = cihaz.kanallar()
     sb = {k.ad: k for k in bilgiler}
     # açıklanacak şey "sensör": okunur ama yazılamaz. Yazılır kanallar eylem kanalıdır (kaynak); onların
@@ -333,6 +335,13 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
     iz.append({"adim": "durgun hâl", "kalan": kalan()})
 
     testler: list[tuple[str, int]] = []
+    durdu = False
+
+    def sur() -> bool:
+        """Bir deneme daha yapılabilir mi?"""
+        nonlocal durdu
+        durdu = durdu or (devam is not None and not devam())
+        return not durdu and len(testler) < butce
 
     def dinlen() -> dict[str, int]:
         """Dinlenmede okur. Son dinlenmeden beri biz bir şey değiştirmedik: değişen kendiliğinden oynuyor."""
@@ -413,7 +422,7 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
         birlikte = [k for k in surulebilir if k in onbilgi.guvenli]
         if len(birlikte) >= 2:
             for grup in _kodlu_gruplar(birlikte):
-                if len(testler) >= butce:
+                if not sur():
                     break
                 grup = [k for k in grup if k in surulebilir]
                 if not grup:
@@ -426,7 +435,7 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
                     break  # önbilgi yanılttı: birlikte sürmeyi bırak, gerisini tek tek yap
 
     # 3) en bölücü testi seç (yalnız sürebildiklerimizden), uygula, ele, geri al, geri alınabilirliğe bak
-    while len(testler) < butce:
+    while sur():
         en_iyi, en_deger = None, 0
         for k in surulebilir:
             for v in _degerler(sb[k], taban[k]):
@@ -450,7 +459,7 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
     for uc in ("ust", "alt"):
         uclar = {k: getattr(sb[k], uc) for k in surulebilir}
         eksik = [k for k in surulebilir if denenen.get(k) and uclar[k] not in denenen[k] | {taban[k]}]
-        if sabitler() and eksik and len(testler) < butce:
+        if sabitler() and eksik and sur():
             dene(eksik, max(uclar[k] for k in eksik), {k: uclar[k] for k in eksik})
 
     if testler:
@@ -475,7 +484,7 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
     # sakin olmayan cihazda birebir tutan etkiler de rastlantı olabilir: onlar da kanıt ister
     supheli = bool(oynayan or tek_olay)
     denenmemis = bool(sabitler() and set(surulebilir) - surulen)
-    if tolerans_butce > 0 and surulebilir and (gerek or (supheli and cozulen) or denenmemis
+    if not durdu and tolerans_butce > 0 and surulebilir and (gerek or (supheli and cozulen) or denenmemis
                                                 or ayarlar_arasi or kipirdayan - oynayan):
         sorulan = [(str(h.kaynak), s) for s, h in cozulen.items()] if supheli else []
         # denemelerde etkisi göze çarpan kanallar önce: bütçe azsa onlar kanıtlansın
@@ -483,9 +492,10 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
         sirada = sorted(surulebilir, key=lambda k: k not in goze_carpan)
         t = tolerans_kesfi(cihaz, izlenen, [sb[k] for k in sirada], taban, sorulan=sorulan,
                            duragan=set(okunur) - oynayan, ayarlar=[k for k in ayarlar if k not in oynayan],
-                           butce=tolerans_butce, tohum=tohum)
+                           butce=tolerans_butce, tohum=tohum, devam=devam)
         ayarlar_tarandi = set(sirada) <= t.tarandi | t.tutmadi | set(t.geri_alinamaz)
         tutmayan |= t.tutmadi
+        durdu = durdu or t.durdu
         surulen |= t.tarandi | set(t.geri_alinamaz)
         geri_alinamaz += t.geri_alinamaz
         kanitlar, kanit_surmesi = t.kanitlar, t.surme
@@ -498,6 +508,8 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
             aday[s] = [h, Hipotez(None, "kendiliginden")]
             del cozulen[s]
     surulmeyen = [k for k in yazilir if k not in surulen]
+    # yarıda durulduysa "sabit" sınaması bitmedi: sürülmüş kanal da onu etkiliyor olabilir
+    sinanmayan = list(yazilir) if durdu else surulmeyen
     for s in okunur:
         kanitli = [k for k in kanitlar if k.sensor == s]
         if s in cozulen and not (supheli or oynayan):
@@ -511,8 +523,8 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
         elif s in oynayan:
             aday[s] = [Hipotez(None, "kendiliginden"),
                        *(Hipotez(k, t) for k in yazilir for t in TOLERANSLI)]
-        elif len(aday[s]) == 1 and surulmeyen:  # sabit görünüyor, ama sürmediğimiz bir kanal onu sürebilir
-            aday[s] += [Hipotez(k, t) for k in surulmeyen for t in TOLERANSLI]
+        elif len(aday[s]) == 1 and sinanmayan:  # sabit görünüyor, ama sürmediğimiz bir kanal onu sürebilir
+            aday[s] += [Hipotez(k, t) for k in sinanmayan for t in TOLERANSLI]
 
     for k in ayarlar:  # kanalların birbirine etkisi: yalnızca kanıtlanan; kıpırdayıp kanıtlanamayan belirsiz
         kanitli = [x for x in kanitlar if x.sensor == k]
