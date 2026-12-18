@@ -157,6 +157,10 @@ know" instead of guessing, and learns from the person using it.
   their original values and reads them to confirm. On 1,000 simulated devices, each of a different kind, 1,596 of 1,604
   channel-to-channel effects were found with 0 wrong; devices not returned to their starting values went from 1,769 of
   2,000 to **0**. Not yet tried on a real device. Record: `docs/olcumler/2026-12-18-donanim-kanallar-arasi.md`.
+* **Controls (v82.60):** every part seen working during discovery becomes a button by itself; no naming needed. Two-value
+  parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
+  press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
+  buttons are off in read-only mode.
 * **Hardware discovery — real device (transport + safety envelope):** discovery now runs on a real device just as
   on a simulated one; only the **plug** between them changes. Arboris doesn't know what the device is (no "phone" or
   "Samsung" in the code); it sees only an appliance with unnamed channels. The plug's language is a separate layer (the

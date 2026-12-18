@@ -138,6 +138,9 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   doğrular. Her biri başka türden 1.000 taklit cihazda 1.604 kanallar arası etkinin 1.596'sı bulundu, yanlış etki 0;
   başladığı değere dönmeyen cihaz 2.000'de 1.769'dan **0**'a indi. Gerçek cihazda henüz denenmedi. Ölçüm:
   `docs/olcumler/2026-12-18-donanim-kanallar-arasi.md`.
+* **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
+  aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
+  söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
 * **Donanım keşfi — gerçek cihaz (taşıyıcı + güvenlik zarfı):** Keşif artık taklit cihazda olduğu gibi gerçek
   bir cihazda da çalışır; değişen yalnızca aradaki **fiş**tir. Arboris cihazın ne olduğunu bilmez (kodda "telefon"
   ya da "Samsung" geçmez); yalnızca adsız kanalları olan bir alet görür. Fişin dili ayrı bir katmandır (taşıyıcı):

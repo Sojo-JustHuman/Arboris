@@ -72,6 +72,8 @@ class GercekCihaz:
     _yasam: frozenset[str] = frozenset()
     _yedek: dict[str, int] | None = None
     _gunluk: list[GunlukSatiri] = field(default_factory=list)
+    _acik: bool = False  # yedek dosyası "yarım iş var" diye işaretli mi
+    _kumanda_ilk: dict[str, int] = field(default_factory=dict)  # kumandayla değiştirilenlerin ilk değeri
     _kayip: bool = False  # bağlantı keşif sırasında koptu mu
 
     def __post_init__(self) -> None:
@@ -93,6 +95,8 @@ class GercekCihaz:
     def yaz(self, ad: str, deger: int) -> None:
         if self._yedek is None:
             self._yedekle()  # ilk yazmadan önce her şeyin yedeği
+        elif not self._acik:
+            self._yedek_yaz(acik=True)  # aynı bağlantıda yeni bir iş başladı: çökerse yine kurtarılabilsin
         if ad in self._yasam:  # can damarı: fişin kendi bağlantısını kesecek kanal — hiç yazma
             self._gunluk.append(GunlukSatiri(time.time(), ad, None, deger, False,
                                              self.seviye, self.mod, korundu=True))
@@ -144,6 +148,11 @@ class GercekCihaz:
             v = self._guvenli_oku(k.ad)
             if v is not None:
                 self._yedek[k.ad] = v
+        # önceki bir yarım işin yedeği duruyorsa asıl değerler ondadır: üstüne yazıp kaybetme
+        yarim = yarim_is_var_mi(self.yedek_yolu) if self.yedek_yolu is not None else None
+        eski = yarim.get("degerler") if yarim else None
+        if isinstance(eski, dict):
+            self._yedek.update({k: int(v) for k, v in eski.items() if k in self._yedek})
         self._yedek_yaz(acik=True)
 
     def _yazilabilir(self) -> list[str]:
@@ -154,6 +163,7 @@ class GercekCihaz:
                 "degerler": self._yedek or {}, "yazilabilir": self._yazilabilir()}
 
     def _yedek_yaz(self, *, acik: bool) -> None:
+        self._acik = acik
         if self.yedek_yolu is None:
             return
         self.yedek_yolu.parent.mkdir(parents=True, exist_ok=True)
@@ -170,6 +180,11 @@ class GercekCihaz:
                 out[ad] = (eski, yeni)
         return out
 
+    def yerinde_olmayanlar(self) -> dict[str, tuple[int, int]]:
+        """``degisenler``in geri yüklenebilir olanları: kendiliğinden değişen sensör sayılmaz."""
+        yazilabilir = set(self._yazilabilir())
+        return {k: v for k, v in self.degisenler().items() if k in yazilabilir}
+
     def geri_yukle(self) -> list[str]:
         """Yedekten farklı olan her kanalı eski değerine döndürür; döndürülenlerin listesini verir."""
         if not self._yedek:
@@ -184,13 +199,43 @@ class GercekCihaz:
                 geri.append(ad)
             except (TasiyiciHatasi, ValueError):
                 continue
-        self._yedek_yaz(acik=bool(self.degisenler()))  # her şey yerine döndüyse yedeği kapat
+        self._yedek_yaz(acik=bool(self.yerinde_olmayanlar()))  # her şey yerine döndüyse yedeği kapat
         return geri
 
     def temiz_kapat(self) -> None:
         """Keşif düzgün bittiğinde: yedeği 'kapalı' işaretler (çökme kurtarma bunu açık görmeyecek)."""
         if self._yedek is not None:
             self._yedek_yaz(acik=False)
+
+    def kumanda(self, ad: str, deger: int) -> dict[str, object]:
+        """Kullanıcının bastığı düğme: kanala yazar, okuyarak doğrular ve değeri **orada bırakır**.
+
+        Keşiften farkı budur: değer kullanıcının yeni tercihi sayılır, yedek de ona göre güncellenir ("Geri
+        yükle" onu bozmaz). Can damarına ve salt-okur modda hiçbir şeye yazılmaz."""
+        b = next((k for k in self._bilgiler if k.ad == ad), None)
+        if b is None or not b.yazilir or not b.okunur or ad in self._yasam:
+            raise ErisimHatasi(f"bu kanal kumandadan sürülemez: {ad}")
+        if self.mod == "salt_okur":
+            raise ErisimHatasi("salt-okur modda hiçbir şeye yazılmaz")
+        yarim = self._acik or (self._yedek is None and self.yedek_yolu is not None
+                               and yarim_is_var_mi(self.yedek_yolu) is not None)
+        if self._yedek is None:
+            self._yedekle()
+        farkli = set(self.yerinde_olmayanlar())
+        self._kumanda_ilk.setdefault(ad, self.oku(ad))
+        istenen = max(b.alt, min(b.ust, int(deger)))
+        self.yaz(ad, istenen)
+        simdi = self.oku(ad)
+        for _ in range(2):  # cihaz değeri biraz geç gösterebilir
+            if simdi == istenen:
+                break
+            simdi = self.oku(ad)
+        yan = {k: y for k, (_, y) in self.yerinde_olmayanlar().items() if k not in farkli and k != ad}
+        if self._yedek is not None:
+            self._yedek.update({ad: simdi, **yan})
+        self._yedek_yaz(acik=yarim)
+        return {"kanal": ad, "istenen": istenen, "deger": simdi, "tuttu": simdi == istenen,
+                "ilk": self._kumanda_ilk[ad], "yan": yan}
 
     def gunluk(self) -> list[dict[str, object]]:
         return [g.sozluk() for g in self._gunluk]

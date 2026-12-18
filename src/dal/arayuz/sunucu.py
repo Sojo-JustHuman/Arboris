@@ -863,6 +863,7 @@ class _Dal:
             return {"tamam": True, "kimlik": kimlik, "seviye": seviye, "kanallar": kanallar,
                     "yasam_hatti": list(self._gercek._yasam),
                     "onerilen": self._gercek.onerilenler(),
+                    "kumanda": self._kumanda_listesi(),
                     "yarim_is": {"zaman": yarim.get("zaman"), "kanal_sayisi": len(cast("dict[str, Any]", yarim.get("degerler") or {}))}
                     if yarim else None}
         except TasiyiciHatasi as e:
@@ -930,12 +931,44 @@ class _Dal:
             "oynayan": sonuc.oynayan if sonuc else [],
             "kanit_surmesi": sonuc.kanit_surmesi if sonuc else 0,
             "tutmayan": sonuc.tutmayan if sonuc else [],
+            "kumanda": self._kumanda_listesi(),
             "surulebilen": g.surulebilenler(onay),
             "geri_alinamaz": sonuc.geri_alinamaz if sonuc else [],
             "testler": [f"{k}={v}" for k, v in sonuc.testler] if sonuc else [],
-            "degisenler": {k: list(v) for k, v in g.degisenler().items()},
+            "degisenler": {k: list(v) for k, v in g.yerinde_olmayanlar().items()},
             "gunluk": g.gunluk(),
         }
+
+    def _kumanda_listesi(self) -> list[dict[str, Any]]:
+        """Bağlı cihazın düğmeleri: keşifte çalıştığı görülen kanallar, okunur adları ve o anki değerleriyle."""
+        from dal.donanim.dal import kumanda_kanallari
+
+        g = self._gercek
+        adlar = g.tasiyici.etiketler()
+        out = []
+        for k in kumanda_kanallari(self.dal.store, g.ad, g.kanallar()):
+            deger = None if k["ad"] in g._yasam else g._guvenli_oku(str(k["ad"]))
+            if deger is not None:
+                out.append({**k, "deger": deger, "etiket": list(adlar.get(str(k["ad"]), ()))})
+        return out
+
+    def donanim_kumanda(self, kanal: str, deger: int, mod: str) -> dict[str, Any]:
+        """Kumanda düğmesi: yalnızca keşifte çalıştığı görülen kanala yazar, okuyup doğrular, öyle bırakır."""
+        from dal.donanim.gercek import MODLAR, ErisimHatasi
+        from dal.donanim.tasiyici import TasiyiciHatasi
+
+        if self._gercek is None:
+            return {"tamam": False, "hata": "önce bir cihaza bağlan"}
+        with self.kilit:
+            g = self._gercek
+            g.mod = mod if mod in MODLAR else "salt_okur"
+            try:
+                if kanal not in {k["ad"] for k in self._kumanda_listesi()}:
+                    return {"tamam": False, "hata": "bu kanal henüz denenmedi"}
+                r = g.kumanda(kanal, deger)
+                return {"tamam": True, **r, "kumanda": self._kumanda_listesi()}
+            except (ErisimHatasi, TasiyiciHatasi) as e:
+                return {"tamam": False, "hata": str(e), "koptu": g.baglanti_koptu_mu()}
 
     def donanim_geri_yukle(self) -> dict[str, Any]:
         """Bağlı cihazda yedeğe göre değişmiş ne varsa eski hâline döndürür."""
@@ -944,8 +977,8 @@ class _Dal:
         with self.kilit:
             geri = self._gercek.geri_yukle()
             self._gercek.temiz_kapat()
-        return {"tamam": True, "geri": sorted(geri), "degisenler": {k: list(v) for k, v in
-                                                                    self._gercek.degisenler().items()}}
+        return {"tamam": True, "geri": sorted(geri), "kumanda": self._kumanda_listesi(), "degisenler": {k: list(v) for k, v in
+                                                                    self._gercek.yerinde_olmayanlar().items()}}
 
     def belge_ekle(self, ad: str, veri: bytes, kaynak_turu: str = "bilinmiyor") -> dict[str, Any]:
         """Belgeyi kütüphaneye ekler ve ondan öğrenir (formül, sabit; kitabın örnekleriyle sınanmış)."""
@@ -1239,6 +1272,14 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                 izinli = veri.get("izinli") or []
                 self._json(HTTPStatus.OK, dal.donanim_gercek_kesfet(str(veri.get("mod", "salt_okur")),
                            [str(x) for x in izinli]))
+            elif self.path == "/donanim-kumanda":
+                try:
+                    deger = int(veri.get("deger"))
+                except (TypeError, ValueError, OverflowError):
+                    self._json(HTTPStatus.BAD_REQUEST, {"tamam": False, "hata": "değer sayı olmalı"})
+                    return
+                self._json(HTTPStatus.OK, dal.donanim_kumanda(str(veri.get("kanal", "")), deger,
+                                                              str(veri.get("mod", "salt_okur"))))
             elif self.path == "/donanim-geri-yukle":
                 self._json(HTTPStatus.OK, dal.donanim_geri_yukle())
             elif self.path == "/belge":

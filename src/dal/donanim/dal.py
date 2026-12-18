@@ -66,7 +66,7 @@ def cihaz_dali(cihaz_adi: str, kanallar: list[KanalBilgi], sonuc: SemaSonucu) ->
     """Keşfedilen cihazın kimlik kartını dala çevirir (henüz saklamaz). Yalnızca bu cihazda kanıtlananı
     taşır: önbilgiden gelip burada doğrulanmayan açıklamalar karta girmez."""
     geri_alinamaz = sorted({k for g in sonuc.geri_alinamaz for k in g.split("+")})
-    surulen = set(sonuc.surulen())
+    surulen = set(sonuc.surulen()) - set(sonuc.tutmayan)  # yazılanı almayan kanal sürülmüş sayılmaz
     if sonuc.kanit_surmesi:  # tolerans taramasında tek tek sürülüp geri alınanlar da
         surulen |= {k.ad for k in kanallar if k.yazilir} - set(sonuc.surulmeyen)
     bilgi = {
@@ -87,6 +87,27 @@ def cihaz_dali(cihaz_adi: str, kanallar: list[KanalBilgi], sonuc: SemaSonucu) ->
         provenance=Provenance.KESFEDILDI,
         evidence=Evidence(exact=max(1, len(sonuc.testler))),
     )
+
+
+def kumanda_kanallari(store: BranchStore, cihaz_adi: str,
+                      kanallar: list[KanalBilgi]) -> list[dict[str, object]]:
+    """Bu cihazda **denenip çalıştığı ve geri alınabildiği görülen** kanallar: kumandada düğme olacaklar.
+    Her biri bildiğimiz etkileriyle gelir. Bir kez bile geri alınamaz görülen kanal düğme olmaz."""
+    guvenli: set[str] = set()
+    kotu: set[str] = set()
+    etki: dict[str, set[str]] = {}
+    for b in store.region(f"donanim/{_slug(cihaz_adi)}"):
+        k = b.knowledge
+        if k.get("cihaz") != cihaz_adi:
+            continue
+        if k.get("tur") == "donanim_cihaz":
+            guvenli |= set(k.get("guvenli", []))
+            kotu |= set(k.get("geri_alinamaz", []))
+        elif k.get("tur") == "donanim_etki":
+            etki.setdefault(str(k["kaynak"]), set()).add(str(k["hedef"]))
+    return [{"ad": k.ad, "alt": k.alt, "ust": k.ust, "bicim": "anahtar" if k.ust - k.alt == 1 else "ayar",
+             "etkiler": sorted(etki.get(k.ad, ()))}
+            for k in kanallar if k.yazilir and k.okunur and k.ad in guvenli - kotu]
 
 
 def onbilgi_bul(store: BranchStore, cihaz: Kanal) -> Onbilgi | None:

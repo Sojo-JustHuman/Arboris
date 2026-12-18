@@ -57,6 +57,8 @@ C) Arboris'te keşfet
 7. "Keşfet"e bas. Arboris değerleri değiştirip neyin neyi etkilediğini bulur, sonra her şeyi
    eski hâline koyar. Bulduğu etkiler dal olur (haritada ve canlı panelde de görünür).
 8. "Yazma dökümü"nde yaptığı her yazma durur: hangi kanal, eski→yeni, geri alındı mı, can damarı korundu mu.
+   Çalıştığı görülen parçalar "Kumanda" bölümünde düğme olur: açık/kapalı olanlar tek dokunuşla,
+   parlaklık gibi olanlar kaydırma çubuğuyla. Verdiğin değer cihazda öyle kalır.
 9. Bir şey yerinde kalmadıysa "Geri yükle" ile cihazı ilk hâline döndürebilirsin.
 
 

@@ -421,10 +421,10 @@ anlatır). Kodda olmayan kısımlar **hata değil, henüz eklenmemiş adımlard�
 | Bir ayar başka bir ayarı etkileyebilir | ✓ v82.59: yazılır ve okunur kanallar da gözlenir; kanaldan kanala etki aynı boş denemeli kanıttan geçer | — |
 | Denemeden sonra eski değer geri konur | ✓ v82.59: baştan hiçbir şey kapatılmaz; her denemeden sonra asıl değere dönülür ve okunarak doğrulanır | Değeri okunamayan (yalnız yazılır) kanalın asıl değeri bilinemez; en alt değer dinlenme sayılır |
 | Her yeni cihaz daha az denemeyle çözülür | Yalnızca benzer kart varsa (kanal benzerliği ≥ 0,5) | Benzemeyen cihazda da genel birikim |
-| "Işığı aç" → ilgili etkiye sinyal | Yok; keşif etkileri dal olarak kaydediyor, kullanan adım yok | Dile bağlama (README'de sıradaki adım) |
+| "Işığı aç" → ilgili etkiye sinyal | ✓ v82.60 düğmeyle: denenip çalıştığı görülen her kanal kumandada düğme ya da kaydırma çubuğu olur | Aynı işi konuşarak yapmak (dile bağlama) |
 
 Sonuç (v82.59): ilişki modeli gerçek cihaza uygun, kanallar birbirini etkileyebiliyor ve cihaz bulunduğu hâlde
-bırakılıyor; ama **gerçek cihazda henüz denenmedi**. Zaman/bekleme eklenmeden yavaş etkiler (ısınma, pil) görünmez.
+bırakılıyor. Gerçek cihazda ilk deneme yapıldı (v82.59, dikkatli mod), ayrıntısı henüz incelenmedi. Zaman/bekleme eklenmeden yavaş etkiler (ısınma, pil) görünmez.
 Dikkat: etkisi geç görünen bir sensöre bugün "sabit" denebilir.
 
 ---
@@ -810,4 +810,23 @@ değer aralığı ve davranışı rastgele değişen cihazlarla (`rastgele_capra
 
 Ayrıntı ve sayılar: `docs/olcumler/2026-12-18-donanim-kanallar-arasi.md`.
 
-**Sıradaki:** (a) zaman/bekleme (yavaş etkiler), (b) kontrol katmanı (bölüm 21), (c) ikinci fiş.
+**Sıradaki:** (a) zaman/bekleme (yavaş etkiler), (b) kontrol katmanı (v82.60'ta düğmeyle yapıldı, bölüm 24), (c) ikinci
+fiş.
+
+---
+
+## 24. Oturum günlüğü: 2026-12-18 (yerel oturum, v82.60) (TR)
+
+1. **Kumanda** (Akif: "ad vermeye gerek yok, işlevli parçaları otomatik butonlu versin, basınca ayrı bir kısım"). Keşifte
+   sürülüp değeri alan ve geri dönen her kanal "Gerçek cihaz" sekmesinde kendiliğinden düğme olur: iki değerliler
+   aç/kapat, ötekiler basınca kaydırma çubuğu, − ve +. Cihaz yeniden bağlanınca kimlik kartından geri gelir.
+2. **Kurallar:** denenmemiş, yazılanı almayan, geri alınamaz ya da can damarı olan kanal düğme olmaz; bunu sunucu da
+   denetler. Salt-okurda düğmeler kapalıdır. Her basış yazılır, okunarak doğrulanır; tutmadıysa "oldu" denmez.
+3. **Değer kalır:** kumandayla verilen değer kullanıcının tercihidir; "Geri yükle" onu bozmaz, "İlk değerine dön" düğmesi
+   ayrıdır. Önceki yarım işin yedeği kumandayla ezilmez (eskiden ilk yazma üstüne yazıyordu).
+4. **Okunur adlar fişin bilgisidir** (`etiketler`); bilinmeyen kanal kendi adıyla görünür.
+5. **İlk gerçek keşif:** Akif v82.59'u kendi cihazında dikkatli modda çalıştırdı; özet "her şeyi yerine koydu" ve "17
+   belirsiz" dedi. Panel hangileri olduğunu söylemiyordu; artık adlarıyla ve nedeniyle listeliyor.
+6. **Düzeltme:** kendiliğinden değişen sensör için "geri yükle ile döner" denmiyor.
+
+**Sıradaki:** (a) zaman/bekleme, (b) kumandayı konuşarak kullanma, (c) ikinci fiş.

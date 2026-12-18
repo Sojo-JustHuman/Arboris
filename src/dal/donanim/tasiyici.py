@@ -17,6 +17,7 @@ fişin bilgisidir; güvenlik zarfı bu kanallara hiç dokunmaz.
 
 Hafif kanallar (``hafif_kanallar``): fişin, denenmesi zararsız ve geri alınabilir bildiği kanallar. Yalnızca
 kullanıcıya tek tıkla seçim önerir; keşif aklına bir şey söylemez ve kendiliğinden hiçbir şeyi açmaz.
+Okunur adlar (``etiketler``) da fişin bilgisidir ve yalnızca kumanda düğmelerinin üstünde görünür.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: donanim.kanal
@@ -30,7 +31,7 @@ import shutil
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import ClassVar, Protocol, runtime_checkable
 
 from dal.donanim.kanal import KanalBilgi
 
@@ -74,6 +75,10 @@ class Tasiyici(Protocol):
         """Denenmesi zararsız ve geri alınabilir bilinen kanallar; fiş bilmiyorsa boş (seçim önerisi)."""
         ...
 
+    def etiketler(self) -> dict[str, tuple[str, str]]:
+        """Fişin bildiği okunur adlar: kanal -> (Türkçe, İngilizce). Bilinmeyen kanal yer almaz."""
+        ...
+
     def oku(self, ad: str) -> int:
         """``ad`` kanalının o anki değeri."""
         ...
@@ -100,7 +105,8 @@ class TaklitTasiyici:
 
     def __init__(self, cihaz: object, *, seviye_kanallari: dict[str, list[str]] | None = None,
                  yasam_hatti: str | None = None, cihaz_kimlik: str = "taklit-1",
-                 etiket: str = "taklit cihaz", hafif: tuple[str, ...] = ()) -> None:
+                 etiket: str = "taklit cihaz", hafif: tuple[str, ...] = (),
+                 etiketler: dict[str, tuple[str, str]] | None = None) -> None:
         # cihaz: Kanal arayüzü (kanallar/oku/yaz) olan herhangi bir nesne (ör. TaklitCihaz)
         self._cihaz = cihaz
         self._kimlik = CihazKimlik(cihaz_kimlik, etiket)
@@ -108,6 +114,7 @@ class TaklitTasiyici:
         self._canli = True
         self._yasam = yasam_hatti
         self._hafif = hafif
+        self._etiketler = etiketler or {}
         tum = [k.ad for k in cihaz.kanallar()]  # type: ignore[attr-defined]
         # hangi kanal hangi seviyede görünür? verilmezse hepsi en düşük seviyede görünür
         self._seviye_kanallari = seviye_kanallari or {"sinirli": tum}
@@ -135,6 +142,9 @@ class TaklitTasiyici:
 
     def hafif_kanallar(self) -> list[str]:
         return list(self._hafif)
+
+    def etiketler(self) -> dict[str, tuple[str, str]]:
+        return dict(self._etiketler)
 
     def _bagli_mi(self) -> None:
         if not self._bagli or not self._canli:
@@ -177,9 +187,16 @@ class AdbTasiyici:
 
     #: Bu fişe takılan her cihazda aynı anlama gelen görünüm/titreşim/tuş sesi ayarları. Ses düzeyi, ekran
     #: kapanma süresi, bağlantı ve güvenlik ayarları bilerek yok.
-    HAFIF = ("screen_brightness", "screen_brightness_mode", "accelerometer_rotation",
-             "haptic_feedback_enabled", "sound_effects_enabled", "dtmf_tone",
-             "lockscreen_sounds_enabled", "vibrate_when_ringing")
+    HAFIF: ClassVar[dict[str, tuple[str, str]]] = {
+        "screen_brightness": ("Ekran parlaklığı", "Screen brightness"),
+        "screen_brightness_mode": ("Otomatik parlaklık", "Automatic brightness"),
+        "accelerometer_rotation": ("Ekranı otomatik döndürme", "Auto-rotate screen"),
+        "haptic_feedback_enabled": ("Dokunma titreşimi", "Touch vibration"),
+        "sound_effects_enabled": ("Dokunma sesi", "Touch sounds"),
+        "dtmf_tone": ("Tuş takımı sesi", "Dial pad tones"),
+        "lockscreen_sounds_enabled": ("Kilit sesi", "Lock sound"),
+        "vibrate_when_ringing": ("Çalarken titreşim", "Vibrate when ringing"),
+    }
 
     adb: str = ""  # boşsa _adb_bul() arar
     zaman_asimi: float = 20.0  # ilk çağrıda adb kendi arka plan sürecini başlatır; birkaç saniye sürebilir
@@ -275,6 +292,9 @@ class AdbTasiyici:
 
     def hafif_kanallar(self) -> list[str]:
         return [a for a in self.HAFIF if self._tablolar.get(a) == "system"]
+
+    def etiketler(self) -> dict[str, tuple[str, str]]:
+        return {a: self.HAFIF[a] for a in self.hafif_kanallar()}
 
     def _anlik_al(self) -> dict[str, int]:
         """Bütün bilinen kanalların şu anki değeri, tablo ve döküm başına tek çağrıyla."""
