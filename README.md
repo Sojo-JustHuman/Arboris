@@ -93,8 +93,16 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   tür ilişkiyle (açık/kapalı, oranlı, ters) sürüyor, ya da hiçbir şey. Hepsinin aynı dediği yer muhtemelen
   doğrudur; ayrıştıkları yer gerçek bilinmezdir, Dal tam orayı sınar. En bölücü testi seçer, gerçek cihazdan okur,
   tahmini tutmayan şemaları eler. Böylece etkiyi türüyle birlikte, az denemeyle çözer; çözemediğinde "belirsiz" ya
-  da "açıklayamadım" der, uydurmaz. `16-Donanim-Kesfi.cmd` ile (ya da `python -m dal.donanim`) çalışır. Henüz
+  da "açıklayamadım" der, uydurmaz. "Sabit" hep aynı değeri okuyan demektir; değer ortada da olabilir. `16-Donanim-Kesfi.cmd` ile (ya da `python -m dal.donanim`) çalışır. Henüz
   gerçek donanım yok.
+* **Donanım keşfi — toleranslı ama kanıtlı (v82.58):** gerçek sensörün ölçeği farklıdır, etki bir eşikten sonra
+  başlar, değer gürültülüdür ya da kendiliğinden kayar. Arboris böyle etkileri de görür, ama "yaklaşık tutuyor" diye
+  kabul etmez: gerçek sürmeleri aynı sayıda **boş denemeyle** rastgele karıştırır; etki her gerçek denemede görülüp
+  boş denemelerin hiçbirinde görülmezse söylenir. Rastlantı payı bir cihazın bütün adayları için toplam binde birle
+  sınırlıdır. Biçim (orantılı, eşikli, artıyor, azalıyor) ara değerler ölçülerek bulunur; emin değilse "belirsiz".
+  Görülmemiş 1.000 zor taklit cihazda gerçek etkilerin %99,2'si bulundu, yanlış etki 0; hiç etkisi olmayan 10.000
+  cihazda uydurulan etki 0. Önceki sürüm aynı tür cihazlarda hiçbirini bulamıyordu. `python -m dal.donanim.olcum_zor`.
+  Yavaş (gecikmeli) etkiler henüz görülmez.
 * **Donanım paneli:** Soldaki “Donanım” düğmesi keşfe ayrı bir bölüm açar. “Cihazı keşfet”e basınca Arboris
   bilmediği bir taklit cihazı çözer ve iki şeyi gösterir: **aklındaki şemalar** (her sensör için tuttuğu aday
   açıklamaların adım adım nasıl daraldığı — 10 adaydan 1’e), ve **keşfettiği etkiler** (tür ve kanıtıyla, dal
@@ -118,8 +126,8 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   ayırır, orada geri alınamaz çıkan kanala hiç dokunmaz, yeni kanalları yine tek tek dener. Önbilgi yalnızca
   hangi testin yapılacağını seçer; hiçbir şeyi kendisi doğru saymaz, eleme hep bu cihazdan okunanla yapılır. Önceki
   şema burada tutmazsa bunu söyler ve yeniden öğrenir. Ölçüm (her cihaz bir kez bilgisiz, bir kez biriktirerek;
-  doğruluk gizli kablolamayla): aynı modelin ikinci biriminde **8 test → 3 test**, benzer ama farklı bir modelde
-  **9 test → 4 test**; geri alınamaz değişiklik ikisinde de **1 → 0**, yanlış etki 0. Bedeli de açık: dokunmadığı
+  doğruluk gizli kablolamayla): aynı modelin ikinci biriminde **9 test → 3 test**, benzer ama farklı bir modelde
+  **10 test → 4 test** (v82.58'den beri bilgisiz keşif, "sabit" demeden önce bir test daha yapıyor); geri alınamaz değişiklik ikisinde de **1 → 0**, yanlış etki 0. Bedeli de açık: dokunmadığı
   kanalın etkisini "burada denemedim, önceki cihazdan biliyorum" diye ayrıca söyler, dal olarak kaydetmez. Donanım
   panelinde cihaz seçilip keşfedilebilir, “Birikimi ölç” düğmesi bu tabloyu gösterir (senin dallarına yazmaz);
   `python -m dal.donanim` da sonunda aynı tabloyu basar. Bu ölçüm, takılan bir kanaldan sonraki testlerin yanlış

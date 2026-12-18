@@ -55,14 +55,15 @@ if a[:2] == ["shell", "dumpsys"]:
 print("bilinmeyen komut: " + " ".join(a), file=sys.stderr); sys.exit(1)
 '''
 
-posix = pytest.mark.skipif(os.name == "nt", reason="sahte adb bir kabuk betiği")
-
 
 @pytest.fixture
 def sahte_adb(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     yol = tmp_path / "adb"
     yol.write_text(SAHTE.format(py=sys.executable), encoding="utf-8")
     yol.chmod(yol.stat().st_mode | stat.S_IEXEC)
+    if os.name == "nt":  # Windows "#!" satırını bilmez: aynı betiği bir .cmd çalıştırır
+        betik, yol = yol, tmp_path / "adb.cmd"
+        yol.write_text(f'@"{sys.executable}" "{betik}" %*\n', encoding="utf-8")
     monkeypatch.setenv("DAL_ADB", str(yol))
     monkeypatch.setenv("SAHTE_DOSYA", str(tmp_path / "durum.json"))
     return yol
@@ -102,7 +103,6 @@ def test_teshis_adb_yok(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
     assert te["kod"] == "adb_yok" and te["aranan"]
 
 
-@posix
 def test_teshis_izin_onaylanmamis(sahte_adb: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SAHTE_DURUM", "unauthorized")
     te = adb_teshis()
@@ -110,19 +110,16 @@ def test_teshis_izin_onaylanmamis(sahte_adb: Path, monkeypatch: pytest.MonkeyPat
     assert te["gorulen"] == [{"seri": "R58M1", "durum": "unauthorized", "model": "SM G930F"}]
 
 
-@posix
 def test_teshis_cihaz_gorunmuyor(sahte_adb: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SAHTE_DURUM", "yok")
     assert adb_teshis()["kod"] == "cihaz_yok"
 
 
-@posix
 def test_teshis_cevrimdisi(sahte_adb: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SAHTE_DURUM", "offline")
     assert adb_teshis()["kod"] == "cevrimdisi"
 
 
-@posix
 def test_telefon_bulunur_ve_salt_okur_kesif_hic_yazmaz(sahte_adb: Path) -> None:
     te = adb_teshis()
     assert te["kod"] == "tamam" and te["adb"] == str(sahte_adb)

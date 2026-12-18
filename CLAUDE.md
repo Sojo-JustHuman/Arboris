@@ -18,20 +18,28 @@ Ana alanları yazılım, matematik ve bilim; Türkçe konuşur. Ayrıntılar `RE
   "İnternetli sohbet" penceresi (`src/dal/internet`; kuralları `AGENTS.md`'de).
 - Kısıtlama değil şeffaflık: yasak yerine uyarı, kullanıcıya karşı değil kullanıcı için.
 
-## Çalışma düzeni: görevler sohbetten gelir
+## Çalışma düzeni (2026-12-18'den beri)
 
-Tasarım ve kod değişiklikleri Akif'in claude.ai'deki "Dal" sohbetinde yapılıyor. Oradan sana
-**görev metni** gelir. Görev metninin dediğini yap, fazlasını yapma:
+Tasarım ve kod doğrudan Claude Code oturumunda, Akif'le konuşarak yapılır. (Eskiden kod claude.ai'deki
+sohbette yazılıyor, buraya yalnızca görev metni geliyordu; o düzen bitti.)
 
-- **Kodu kendiliğinden değiştirme.** Kodun asıl kopyası sohbet tarafında; senin yaptığın
-  değişiklik bir sonraki sürümde kaybolur. Bir hata görürsen düzeltme, rapora yaz.
-- Yeni sürümler zip olarak gelir; görev metni hangi zip'in nereye açılacağını söyler.
-- Verilere (`D:\dal\veri`) ve modellere (`D:\dal\modeller`) yalnızca görev metni isterse
-  yazılır. Hiçbir şeyi silme.
+- **Kodu sen yazarsın.** Asıl kopya GitHub'daki `claude/cool-pasteur-yz6h6q` dalıdır; iş bitince oraya
+  gönderilir, **ana dala değil**. Yerel çalışma kopyası `D:\dal\proje\dal-gelistirme`.
+- **Kurulu kopyaya dokunma:** `D:\dal\proje\dal` Akif'in kullandığı Arboris'tir. Yalnızca Akif, zip'i
+  `6-Guncelle.cmd` ile kurunca değişir.
+- **Her paket zip olarak da verilir:** `dal-proje-vNN.M.zip`, Akif'in `Downloads` klasörüne (`6-Guncelle.cmd`
+  oraya bakar). Zip dalın son kaydından üretilir: `git -c core.autocrlf=false archive --prefix=dal/`.
+- İstenen işi yap. İş dışı bir hata görürsen söyle; büyükse önce sor.
+- Sıradaki işler ve oturum günlüğü `docs/ANLADIKLARIM.md` 21. ve sonraki bölümlerde; her oturumun sonunda
+  güncellenir.
+- Verilere (`D:\dal\veri`) ve modellere (`D:\dal\modeller`) yalnızca Akif isterse yazılır. Sınav setleri
+  geliştirmede kullanılmaz. Hiçbir şeyi silme.
 
 ## Klasörler
 
-- Proje (bu klasör): komutlar buradan çalıştırılır; Python ortamı `.\.venv`.
+- `D:\dal\proje\dal-gelistirme`: geliştirme kopyası; komutlar buradan çalıştırılır. `dal` paketi kurulu
+  kopyaya bağlı olduğu için önce `$env:PYTHONPATH = "src"` gerekir, yoksa eski kod sınanır.
+- `D:\dal\proje\dal`: kurulu kopya (Python ortamı `.\.venv`).
 - `D:\dal\veri\ham`: Vikipedi dökümleri. `D:\dal\veri\konusma`: konuşma derlemi.
   `D:\dal\veri\sohbet`: Akif'in öğretme kayıtları (çok değerli, dokunma).
 - `D:\dal\modeller`: eğitilmiş modeller (`onegitim`, `bolucu`, `soz`).
@@ -54,16 +62,5 @@ Derlem kurma ve eğitim saatler sürer. Bu yüzden:
 
 ## Rapor
 
-Her görevin sonunda `D:\dal\gorev-raporu.md` dosyasını yaz (öncekinin üzerine). İçinde:
-
-- hangi adımlar yapıldı, her birinin süresi ve sonucu;
-- görevin istediği dosyaların içeriği (ör. `soz-rapor.md`), **olduğu gibi**;
-- görülen hatalar ve tuhaflıklar.
-
-Sonra raporu panoya kopyala:
-
-```powershell
-Get-Content D:\dal\gorev-raporu.md -Encoding UTF8 | Set-Clipboard
-```
-
-Akif bu raporu sohbete yapıştırır; değerlendirmeyi ve sonraki adımı sohbet tarafı verir.
+Rapor doğrudan sohbette verilir: ne yapıldı, önce/sonra ölçümü, denetim ve K0 sonucu, başarısız olan ya da
+sınanamayan ne varsa. (Eski düzendeki `D:\dal\gorev-raporu.md` ve pano adımı artık gerekmez.)

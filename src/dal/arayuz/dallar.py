@@ -254,8 +254,27 @@ def anlam(store: BranchStore, b: Branch, dil: str = "tr") -> dict[str, str]:
 
 
 DONANIM_TURLERI = ("donanim_etki", "donanim_cihaz")
-_DONANIM_ILISKI = {"ikili": "açık/kapalı", "oranli": "oranlı", "ters": "ters"}
-_DONANIM_ILISKI_EN = {"ikili": "on/off", "oranli": "proportional", "ters": "inverted"}
+_DONANIM_ILISKI = {"ikili": "açık/kapalı", "oranli": "oranlı", "ters": "ters", "olcekli": "kendi ölçeğinde orantılı",
+                   "esik": "eşikte değişiyor", "artan": "artırıyor", "azalan": "azaltıyor",
+                   "degisiyor": "değiştiriyor, biçimi belli değil"}
+_DONANIM_ILISKI_EN = {"ikili": "on/off", "oranli": "proportional", "ters": "inverted",
+                      "olcekli": "proportional on its own scale", "esik": "changes at a threshold",
+                      "artan": "increases", "azalan": "decreases", "degisiyor": "changes it, shape unknown"}
+
+
+def _kanit_cumlesi(k: dict[str, Any], en: bool) -> str:
+    """Toleranslı etkinin dayanağı: kaç gerçek, kaç boş deneme; eşik varsa hangi aralıkta."""
+    d = k.get("kanit")
+    if not isinstance(d, dict):
+        return ""
+    esik = d.get("esik")
+    if en:
+        return (f" With {d['deger']} written it went from {d['once']:g} to {d['sonra']:g}; seen in all {d['deneme']} real "
+                f"trials and in none of the {d['bos']} empty ones."
+                + (f" The change starts between {esik[0]} and {esik[1]}." if esik else ""))
+    return (f" {d['deger']} yazılınca {d['once']:g} iken {d['sonra']:g} oldu; {d['deneme']} gerçek denemenin hepsinde görüldü, "
+            f"{d['bos']} boş denemenin hiçbirinde görülmedi."
+            + (f" Değişim {esik[0]} ile {esik[1]} arasında başlıyor." if esik else ""))
 
 
 def etiket(b: Branch) -> str:
@@ -317,7 +336,7 @@ def _donanim_anlam(b: Branch, dil: str) -> dict[str, str]:
                  "inverted": f"{hedef} is on while {kaynak} is off"}.get(tur, f"{kaynak} drives {hedef}")
         uyari = " ⚠ Driving it does not reverse (irreversible)." if k.get("geri_alinamaz") else ""
         return {"baslik": etiket(b),
-                "cumle": f"Found by experiment: {nasil} ({tur}). Confirmed in {deneme} trials.{uyari}",
+                "cumle": f"Found by experiment: {nasil} ({tur}). Confirmed in {deneme} trials.{_kanit_cumlesi(k, True)}{uyari}",
                 "koken": f"Hardware discovery on “{k.get('cihaz', '')}”: found by trying, not told.",
                 "durum": DURUM_EN.get(b.state, str(b.state)),
                 "guven": f"discovered by experiment, confirmed in {deneme} trials",
@@ -328,7 +347,7 @@ def _donanim_anlam(b: Branch, dil: str) -> dict[str, str]:
              "ters": f"{kaynak} kapalıyken {hedef} yanıyor, açılınca sönüyor"}.get(tur, f"{kaynak} {hedef}'i sürüyor")
     uyari = " ⚠ Sürünce eski hâline dönmüyor (geri alınamaz)." if k.get("geri_alinamaz") else ""
     return {"baslik": etiket(b),
-            "cumle": f"Deneyerek buldu: {nasil} ({tur}). {deneme} denemede doğrulandı.{uyari}",
+            "cumle": f"Deneyerek buldu: {nasil} ({tur}). {deneme} denemede doğrulandı.{_kanit_cumlesi(k, False)}{uyari}",
             "koken": f"Donanım keşfi (“{k.get('cihaz', '')}”): söylenerek değil, deneyerek buldu.",
             "durum": DURUM_METNI.get(b.state, str(b.state)),
             "guven": f"deneyerek bulundu, {deneme} denemede doğrulandı",

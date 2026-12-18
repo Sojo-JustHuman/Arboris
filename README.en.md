@@ -110,8 +110,16 @@ know" instead of guessing, and learns from the person using it.
   channel drives it and how (on/off, proportional, inverted), or nothing. Where the schemas agree is probably true;
   where they diverge is the real unknown, so Arboris tests exactly there. It picks the most splitting test, reads
   the real device and eliminates schemas whose prediction didn't hold, resolving each effect with its type in few
-  trials; when it can't, it says "uncertain" or "couldn't explain" rather than guessing. Run `16-Donanim-Kesfi.cmd`
+  trials; when it can't, it says "uncertain" or "couldn't explain" rather than guessing. "Constant" means always reading the same value, which may be mid-range. Run `16-Donanim-Kesfi.cmd`
   (or `python -m dal.donanim`). No real hardware yet.
+* **Hardware discovery — tolerant but proven (v82.58):** a real sensor has its own scale, may react only past a
+  threshold, is noisy or drifts by itself. Arboris now sees such effects too, but never accepts "roughly fits": it
+  shuffles real drives with as many **empty trials** in random order, and states an effect only if it shows in every
+  real trial and in none of the empty ones. The chance of a coincidence is capped at one in a thousand for all
+  candidates of a device together. The shape (proportional, threshold, rising, falling) comes from measuring values
+  in between; when unsure it says "uncertain". On 1,000 unseen hard simulated devices it found 99.2% of real effects
+  with 0 wrong ones; on 10,000 devices with no effect at all it invented 0. The previous version found none of these.
+  `python -m dal.donanim.olcum_zor`. Slow (delayed) effects are not seen yet.
 * **Hardware panel:** the “Hardware” button on the left opens a dedicated section for discovery. Pressing
   “Discover device” has Arboris solve an unknown simulated device and shows two things: the **schemas in its head**
   (how the candidate explanations it keeps per sensor narrow step by step — from 10 candidates to 1), and the
@@ -137,8 +145,8 @@ know" instead of guessing, and learns from the person using it.
   there, and still tries new channels one by one. The prior only chooses which tests to run; it never counts
   anything as true by itself, elimination always uses readings from this device. If the earlier schema fails here,
   it says so and relearns. Measured (each device solved once with no prior and once accumulating; accuracy against
-  the hidden wiring): a second unit of the same model went from **8 tests to 3**, a similar but different model
-  from **9 tests to 4**; irreversible changes **1 → 0** in both, wrong effects 0. The cost is stated too: an effect
+  the hidden wiring): a second unit of the same model went from **9 tests to 3**, a similar but different model
+  from **10 tests to 4** (since v82.58 a first-time discovery runs one more test before saying "constant"); irreversible changes **1 → 0** in both, wrong effects 0. The cost is stated too: an effect
   of a channel it left untouched is reported as "not tried here, known from the earlier device" and not stored as a
   branch. In the Hardware panel you can pick a device to discover; “Measure accumulation” shows this table (without
   writing to your branches), and `python -m dal.donanim` prints it at the end. The measurement also exposed a bug

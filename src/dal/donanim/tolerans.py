@@ -1,0 +1,320 @@
+"""Toleranslı etkiyi kanıtlamak: ölçeği farklı, eşikli ya da gürültülü etkiyi gör, olmayanı uydurma.
+
+Birebir tahmin gerçek sensörde tutmaz. "Yaklaşık tutuyorsa kabul et" demek ise uydurmaya açık kapıdır:
+kendiliğinden kayan ya da yanıp sönen bir sensör, sürdüğümüz kanala bağlıymış gibi görünebilir. Bu yüzden
+burada tolerans hiçbir yerde kanıt yerine geçmez. Üç ayrı adım vardır:
+
+1. **Tarama** (aday bulur, hiçbir şey iddia etmez): her kanal birkaç kez sürülür; her sürmede iki yanındaki
+   dinlenme değerlerinden aynı yöne ayrılan sensör *aday* olur. Kolay geçilir, yanlış aday çıkabilir.
+2. **Kanıt** (yeni ölçümle): gerçek sürmeler, aynı sayıda **boş** denemeyle (kanala dinlenme değerini yazmak)
+   rastgele sırada karıştırılır. Etki ancak **her** gerçek sürme **her** boş denemeden ayrılıyorsa kabul
+   edilir. Sensör bize bağlı değilse, kendi başına ne yaparsa yapsın (gürültü, kayma, yanıp sönme), bunun
+   rastlantıyla olma olasılığı en çok 1 / C(2n, n)'dir; çünkü sırayı biz rastgele seçtik. ``n``, bütün
+   adaylar birlikte sayıldığında yanlış etki olasılığı ``ALFA``yı aşmayacak biçimde seçilir.
+3. **Biçim**: kanıtlanmış etki için birkaç ara değer ölçülür. "Ölçekli" ancak doğru **hesaba katılmamış**
+   ara değerleri de tutturursa söylenir; tutmuyorsa yalnızca "artıyor/azalıyor", o da değilse "değiştiriyor".
+
+Kanıtlanamayan aday atılmaz ama söylenmez de: sensör "belirsiz" kalır.
+
+Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
+    Kullandıkları: donanim.kanal
+    Kullananlar: donanim.sema
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass, field
+from itertools import pairwise
+from math import comb
+from statistics import median
+
+from dal.donanim.kanal import Kanal, KanalBilgi
+
+#: bir cihazın keşfinde tek bir rastlantının bile "etki" sayılması olasılığının üst sınırı
+ALFA = 0.001
+TARAMA_TEKRAR = 3
+EN_AZ_DENEME = 5
+SEVIYE_TEKRAR = 3
+
+#: bu adımın söyleyebildiği ilişkiler
+TURLER = ("olcekli", "esik", "artan", "azalan", "degisiyor")
+
+
+#: bir kanaldan sonra sensör eski değerine dönmezse, dokunmadan en çok bu kadar kez daha bakılır
+UZUN_BAKIS = 40
+
+
+def donmedi(cihaz: Kanal, kanal: str, dinlenme: int) -> bool:
+    """Dinlenme değeri yazılan kanal, kendisi okununca başka bir değerde mi duruyor? (üç kez bakılır:
+    kanalın okunması gürültülü olabilir)"""
+    return all(cihaz.oku(kanal) != dinlenme for _ in range(3))
+
+
+def takildi(cihaz: Kanal, surulen: list[str], taban: dict[str, int], onceki: dict[str, int],
+            okunur: set[str], oynayan: set[str]) -> bool:
+    """Dinlenmeye alınan kanallar cihazı gerçekten eski hâline döndürdü mü? Döndürmediyse True.
+
+    Kanıt sırası: (1) kanal kendisi okununca dinlenmeye dönmediyse takılmıştır. (2) Sakin bir sensör
+    eski değerinde değilse ya takıldık ya da sensör kendiliğinden oynuyor; yalnızca kanalların dinlenmeye
+    döndüğünü **okuyabiliyorsak** uzun bakıp ikisini ayırırız (kendiliğinden oynayan ``oynayan``a eklenir).
+    Okuyamıyorsak ya da sensör yeni yerinde duruyorsa temkinli davranılır: geri alınamaz."""
+    if any(k in okunur and donmedi(cihaz, k, taban[k]) for k in surulen):
+        return True
+    simdi = {s: cihaz.oku(s) for s in onceki}
+    donmeyen = {s for s in onceki if s not in oynayan and simdi[s] != onceki[s]}
+    if donmeyen and okunur.issuperset(surulen):
+        for _ in range(UZUN_BAKIS):
+            oynayan |= {s for s in donmeyen if cihaz.oku(s) != simdi[s]}
+            if donmeyen <= oynayan:
+                break
+    return bool(donmeyen - oynayan)
+
+
+class Takildi(Exception):
+    """Kanal dinlenmeye dönmedi: bir daha sürülmez."""
+
+
+class ButceBitti(Exception):
+    """Sürme bütçesi doldu: kalanlar kanıtlanmadan bırakılır (belirsiz)."""
+
+
+@dataclass(frozen=True)
+class Kanit:
+    """Kanıtlanmış bir etkinin dayanağı."""
+
+    kaynak: str
+    sensor: str
+    tur: str
+    deger: int  # kanıtta kaynağa yazılan değer
+    once: float  # sensörün dinlenmedeki ortanca değeri
+    sonra: float  # kaynak sürülürken ortanca değeri
+    deneme: int  # gerçek sürme sayısı (hepsinde görüldü)
+    bos: int  # boş deneme sayısı (hiçbirinde görülmedi)
+    sans: float  # bunun rastlantı olma olasılığının üst sınırı
+    esik: tuple[int, int] | None = None  # (şu değerde henüz yok, şu değerde var)
+
+    def sozluk(self) -> dict[str, object]:
+        d: dict[str, object] = {"deger": self.deger, "once": self.once, "sonra": self.sonra,
+                                "deneme": self.deneme, "bos": self.bos, "sans": self.sans}
+        if self.esik is not None:
+            d["esik"] = list(self.esik)
+        return d
+
+
+@dataclass
+class ToleransSonucu:
+    kanitlar: list[Kanit] = field(default_factory=list)
+    oynayan: set[str] = field(default_factory=set)  # bu adımda herhangi bir anda değişen sensörler
+    tarandi: set[str] = field(default_factory=set)  # taraması tamamlanan kanallar
+    geri_alinamaz: list[str] = field(default_factory=list)
+    surme: int = 0  # yapılan sürme (boş denemeler dahil)
+
+
+@dataclass(frozen=True)
+class _Aday:
+    kaynak: str
+    sensor: str
+    deger: int
+    yon: int
+
+
+def gereken_deneme(aday_sayisi: int) -> int:
+    """Bu kadar aday birlikte sınanırken yanlış kabul olasılığını ``ALFA`` altında tutan en az deneme."""
+    n = EN_AZ_DENEME
+    while aday_sayisi / comb(2 * n, n) > ALFA:
+        n += 1
+    return n
+
+
+class _Deney:
+    """Cihazla konuşan el: sürer, dinlenmeye alır, sensörleri okur, sürmeleri sayar."""
+
+    def __init__(self, cihaz: Kanal, sensorler: list[str], taban: dict[str, int], butce: int,
+                 okunur: set[str]) -> None:
+        self.cihaz, self.sensorler, self.taban, self.butce = cihaz, sensorler, taban, butce
+        self.okunur = okunur  # değeri geri okunabilen kanallar
+        self.surme = 0
+        self.oynayan: set[str] = set()
+        self.son = self.oku()
+
+    def oku(self) -> dict[str, int]:
+        d = {s: self.cihaz.oku(s) for s in self.sensorler}
+        onceki = getattr(self, "son", d)
+        self.oynayan |= {s for s in d if d[s] != onceki[s]}
+        self.son = d
+        return d
+
+    def yokla(self, kanal: str, deger: int) -> tuple[dict[str, int], dict[str, int]]:
+        """Kanalı sürer, okur, dinlenmeye alır, yine okur: (sürerken, sonrasında). ``deger`` dinlenme
+        değeriyse bu bir boş denemedir: aynı yazmalar yapılır, yalnızca değer değişmez."""
+        if self.surme >= self.butce:
+            raise ButceBitti
+        self.surme += 1
+        try:
+            self.cihaz.yaz(kanal, deger)
+            acik = self.oku()
+        finally:
+            self.cihaz.yaz(kanal, self.taban[kanal])
+        sonra = self.oku()
+        if kanal in self.okunur and donmedi(self.cihaz, kanal, self.taban[kanal]):
+            raise Takildi(kanal)
+        return acik, sonra
+
+
+def _tara(d: _Deney, k: KanalBilgi) -> list[_Aday]:
+    """Adaylar. Tek yönlü etki en çok üst değerde görünür; ortada tepe yapan etki için orta da denenir."""
+    en_iyi: dict[str, tuple[float, _Aday]] = {}
+    for v in sorted({(k.alt + k.ust + 1) // 2, k.ust} - {k.alt}):
+        onceki = d.oku()
+        farklar: dict[str, list[tuple[int, int]]] = {s: [] for s in d.sensorler}
+        for _ in range(TARAMA_TEKRAR):
+            acik, sonra = d.yokla(k.ad, v)
+            for s in d.sensorler:
+                farklar[s].append((acik[s] - onceki[s], acik[s] - sonra[s]))
+            onceki = sonra
+        for s, f in farklar.items():
+            for yon in (1, -1):
+                if all(a * yon > 0 and b * yon > 0 for a, b in f):
+                    buyukluk = min(min(a * yon, b * yon) for a, b in f)
+                    if s not in en_iyi or buyukluk > en_iyi[s][0]:
+                        en_iyi[s] = (buyukluk, _Aday(k.ad, s, v, yon))
+    return [a for _, a in en_iyi.values()]
+
+
+def _sinayip_olc(d: _Deney, kanal: str, sira: list[int]) -> list[tuple[dict[str, float], dict[str, int]]]:
+    """``sira``daki değerleri yazar; her yoklama için sensörlerin iki yandaki dinlenmeye göre farkı ve
+    sürerkenki değeri. İki yanın ortalaması, düzgün kaymayı farktan çıkarır."""
+    out = []
+    onceki = d.oku()
+    for v in sira:
+        acik, sonra = d.yokla(kanal, v)
+        out.append(({s: acik[s] - (onceki[s] + sonra[s]) / 2 for s in d.sensorler}, acik))
+        onceki = sonra
+    return out
+
+
+def _kanitla(d: _Deney, adaylar: list[_Aday], n: int, sans: float,
+             rast: random.Random) -> list[tuple[_Aday, Kanit, float]]:
+    """Aynı kanal ve değerdeki adayları yeni ölçümle sınar. Geçenler: (aday, kanıt, kendi oynaması)."""
+    kanal, deger, dinlenme = adaylar[0].kaynak, adaylar[0].deger, d.taban[adaylar[0].kaynak]
+    gercek = [True] * n + [False] * n
+    rast.shuffle(gercek)
+    olcum = _sinayip_olc(d, kanal, [deger if g else dinlenme for g in gercek])
+    gecen = []
+    for a in adaylar:
+        acik = [o[0][a.sensor] * a.yon for o, g in zip(olcum, gercek, strict=True) if g]
+        bos = [o[0][a.sensor] * a.yon for o, g in zip(olcum, gercek, strict=True) if not g]
+        if min(acik) <= max(bos) or min(acik) <= 0:
+            continue
+        sonra = median(o[1][a.sensor] for o, g in zip(olcum, gercek, strict=True) if g)
+        once = median(o[1][a.sensor] for o, g in zip(olcum, gercek, strict=True) if not g)
+        gecen.append((a, Kanit(kanal, a.sensor, "degisiyor", deger, float(once), float(sonra), n, n, sans),
+                      max(abs(x) for x in bos)))
+    return gecen
+
+
+def _bicim(seviye: list[int], fark: list[float], yon: int,
+           oynama: float) -> tuple[str, tuple[int, int] | None]:
+    """Ara değerlerdeki farklardan ilişkinin biçimi. ``oynama``: boş denemelerde görülen en büyük fark."""
+    toplam = fark[-1] * yon
+    if toplam <= 2 * oynama:
+        return "degisiyor", None  # üst değerde etki yok ya da gürültüden ayrılmıyor: tek yönlü denemez
+    # iki düzlük ve arada tek sıçrama
+    for i in range(1, len(seviye)):
+        if i == len(seviye) - 1 and len(seviye) > 2:
+            break  # yalnız en üstte sıçrıyorsa eşik mi dik artış mı bilinmez
+        if all(abs(f) <= oynama for f in fark[:i]) and all(abs(f - fark[-1]) <= oynama for f in fark[i:]) \
+                and toplam > 4 * oynama:
+            return "esik", (seviye[i - 1], seviye[i])
+    tolerans = oynama + 1  # tam sayıya yuvarlama payı
+    if len(seviye) == 5 and toplam >= 16 * tolerans:  # gürültü eğriliği gizleyebilecek kadar büyükse denmez
+        # doğru yalnızca uçlardan ve ortadan kurulur, hesaba katılmamış iki ara değerle sınanır
+        x, y = [seviye[0], seviye[2], seviye[4]], [fark[0], fark[2], fark[4]]
+        xo, yo = sum(x) / 3, sum(y) / 3
+        egim = sum((a - xo) * (b - yo) for a, b in zip(x, y, strict=True)) / sum((a - xo) ** 2 for a in x)
+        if all(abs(yo + egim * (a - xo) - b) <= tolerans for a, b in zip(seviye, fark, strict=True)):
+            return "olcekli", None
+    if all((b - a) * yon >= -2 * oynama for a, b in pairwise(fark)):
+        return ("artan" if yon > 0 else "azalan"), None
+    return "degisiyor", None
+
+
+def tolerans_kesfi(cihaz: Kanal, sensorler: list[str], kanallar: list[KanalBilgi], taban: dict[str, int], *,
+                   sorulan: list[tuple[str, str]] | None = None, duragan: set[str] | None = None,
+                   butce: int = 400, tohum: int = 0) -> ToleransSonucu:
+    """``kanallar``ı tarar, adayları kanıtlar, biçimlerini ölçer.
+
+    ``sorulan``: taramada görülmese de kanıt istenen (kanal, sensör) çiftleri. ``duragan``: kendiliğinden
+    hiç oynamadığı görülen sensörler; bir kanaldan sonra bunlar eski değerine dönmezse kanal geri alınamaz
+    sayılır ve bir daha sürülmez."""
+    r = ToleransSonucu()
+    rast = random.Random(tohum)
+    okunur = {k.ad for k in kanallar if k.okunur}
+    d = _Deney(cihaz, sensorler, taban, butce, okunur)
+    bilgi = {k.ad: k for k in kanallar}
+    sakin = set(duragan or ())
+    adaylar: list[_Aday] = []
+    try:
+        for k in kanallar:
+            ilk = {s: v for s, v in d.son.items() if s in sakin}
+            kendiliginden: set[str] = set()
+            try:
+                yeni = _tara(d, k)
+                takili = takildi(cihaz, [k.ad], taban, ilk, okunur, kendiliginden)
+            except Takildi:
+                takili = True
+            sakin -= kendiliginden
+            d.oynayan |= kendiliginden
+            if takili:
+                r.geri_alinamaz.append(k.ad)
+                continue
+            r.tarandi.add(k.ad)
+            adaylar += yeni
+        if r.geri_alinamaz:  # takılan kanal sensörleri yerinden oynatmış olabilir: yeni dinlenme hâli
+            d.oku()
+        var = {(a.kaynak, a.sensor) for a in adaylar}
+        for kaynak, s in sorulan or []:
+            if (kaynak, s) not in var and kaynak in r.tarandi:
+                once = d.oku()[s]
+                acik, _ = d.yokla(kaynak, bilgi[kaynak].ust)
+                if acik[s] != once:
+                    adaylar.append(_Aday(kaynak, s, bilgi[kaynak].ust, 1 if acik[s] > once else -1))
+        if adaylar:
+            n = gereken_deneme(len(adaylar))
+            gruplar: dict[tuple[str, int], list[_Aday]] = {}
+            for a in adaylar:
+                gruplar.setdefault((a.kaynak, a.deger), []).append(a)
+            gecen: dict[str, list[tuple[_Aday, Kanit, float]]] = {}
+            for (kaynak, _), grup in gruplar.items():
+                if kaynak in r.geri_alinamaz:
+                    continue
+                try:
+                    for g in _kanitla(d, grup, n, len(adaylar) / comb(2 * n, n), rast):
+                        gecen.setdefault(kaynak, []).append(g)
+                        r.kanitlar.append(g[1])  # biçim ölçülemeden bütçe bitse de etki kanıtlıdır
+                except Takildi:
+                    r.geri_alinamaz.append(kaynak)
+            for kaynak, liste in gecen.items():
+                try:
+                    _bicimle(d, bilgi[kaynak], liste, r, rast)
+                except Takildi:
+                    r.geri_alinamaz.append(kaynak)
+    except ButceBitti:
+        pass
+    r.oynayan, r.surme = d.oynayan, d.surme
+    return r
+
+
+def _bicimle(d: _Deney, k: KanalBilgi, gecen: list[tuple[_Aday, Kanit, float]], r: ToleransSonucu,
+             rast: random.Random) -> None:
+    seviye = sorted({k.alt + round((k.ust - k.alt) * i / 4) for i in range(5)})
+    sira = [v for v in seviye for _ in range(SEVIYE_TEKRAR)]
+    rast.shuffle(sira)
+    olcum = _sinayip_olc(d, k.ad, sira)
+    for a, kanit, oynama in gecen:
+        fark = [median(o[0][a.sensor] for o, v in zip(olcum, sira, strict=True) if v == sv) for sv in seviye]
+        tur, esik = _bicim(seviye, fark, a.yon, oynama)
+        i = r.kanitlar.index(kanit)
+        r.kanitlar[i] = Kanit(kanit.kaynak, kanit.sensor, tur, kanit.deger, kanit.once, kanit.sonra,
+                              kanit.deneme, kanit.bos, kanit.sans, esik)

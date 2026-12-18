@@ -415,15 +415,17 @@ anlatır). Kodda olmayan kısımlar **hata değil, henüz eklenmemiş adımlard�
 
 | Amaç | Bugün kodda | Eksik adım |
 |---|---|---|
-| Dolaylı izler (ısı, akım) gözlem sayılır | Yalnızca 3 kesin ilişki + sabit; küçük değişim "açıklayamadım" ya da gürültü | Dolaylı / küçük etkiyi tanıyan ilişkiler |
-| Gerçek sensörün ölçeği farklı olabilir | "açık" = sensör tam üst değere çıkar; "oranlı" = yazılan değerin aynısını okur (taklit cihaza göre) | Toleranslı ilişkiler: artıyor/azalıyor, eşikte açılıyor, ölçekli izliyor |
+| Sabit duran sensör (ör. %57'de pil) tanınır | ✓ v82.58: "sabit" = hep aynı değeri okur. Öncesinde "en alt değeri okur" sayılıyordu; ortada duran sensör "açıklayamadım" çıkardı | — |
+| Dolaylı izler (ısı, akım) gözlem sayılır | ✓ v82.58: gürültüden ayrılan etki boş denemeli kanıtla bulunur; gürültüye gömülü olan "belirsiz" kalır | Yavaş etki: zaman/bekleme |
+| Gerçek sensörün ölçeği farklı olabilir | ✓ v82.58: ölçekli, eşikli, artıyor/azalıyor, biçimi belirsiz (`tolerans.py`) | — |
 | Bir ayar başka bir ayarı etkileyebilir | Sensör yalnızca okunur-yazılamaz kanal; yazılır ayarlar hep kaynak, kendi değişimleri açıklanmaz | Yazılır kanalları da sensör olarak gözlemek (telefondaki etkilerin çoğu bu tür) |
 | Denemeden sonra eski değer geri konur | Test sonrası kanal **kapalıya** (alt) çekilir; dinlenme hâlinde sürülebilenler kapalıya alınır; asıl değerler "geri yükle" ile döner (panel önerir) | Test sonrası asıl değere dönmek (isteğe bağlı) |
 | Her yeni cihaz daha az denemeyle çözülür | Yalnızca benzer kart varsa (kanal benzerliği ≥ 0,5) | Benzemeyen cihazda da genel birikim |
 | "Işığı aç" → ilgili etkiye sinyal | Yok; keşif etkileri dal olarak kaydediyor, kullanan adım yok | Dile bağlama (README'de sıradaki adım) |
 
-Sonuç: yöntem kodda dürüstçe kurulu, ama ilişki modeli taklit cihaza göre. İlk iki ve üçüncü satır
-eklenmeden gerçek cihazda (S7, ESP32) keşif büyük olasılıkla "bağlanıyor, okuyor, çözemiyor" olur.
+Sonuç (v82.58): ilişki modeli artık gerçek sensöre uygun, ama **gerçek cihazda henüz denenmedi**. Yazılır ayarların
+da sensör olarak gözlenmesi ve zaman/bekleme eklenmeden S7'de çoğu etki görünmez: telefonda okunan tek sensör
+kümesi pil dökümüdür ve oradaki etkiler yavaştır. Dikkat: etkisi geç görünen bir sensöre bugün "sabit" denebilir.
 
 ---
 
@@ -765,3 +767,24 @@ olarak Akif'e veriliyor; o `6-Guncelle.cmd` ile kuruyor.
    beyanıyla. Anahtarsız kırma rafta.
 
 **Ölçümlerin özeti (bu oturum):** K0 25/30 (değişmedi), A4 0/100 (yeni taban), denetim 560 test geçti.
+
+---
+
+## 22. Oturum günlüğü: 2026-12-18 (yerel oturum, v82.58) (TR)
+
+Claude Code artık Akif'in bilgisayarında çalışıyor. Geliştirme kopyası `D:\dal\proje\dal-gelistirme`; düzen
+`CLAUDE.md`'de yazılı.
+
+1. **"Sabit" düzeltildi:** hep aynı değeri okuyan sensör. Sabit demeden önce kanallar bir kez de en üst değerlerine
+   sürülür (yüksek eşikli etki kaçmasın); sürülemeyen kanal varsa "belirsiz" kalır.
+2. **Toleranslı ilişkiler, boş denemeli kanıtla** (`donanim/tolerans.py`). Tarama aday bulur; aday, yeni ölçümle,
+   rastgele karıştırılmış gerçek ve boş denemelerle sınanır. Ayrıntı ve sayılar:
+   `docs/olcumler/2026-12-18-donanim-tolerans.md`.
+3. **"Geri alınamaz" da kanıt istiyor:** kendiliğinden kayan bir sensör masum kanalları suçlu gösteriyordu (zor
+   sınavda 200 cihazda 472 yanlış suçlama → 5). Takılan kanal artık ilk sürmede fark edilip bırakılıyor.
+4. **Birebir şemanın rastlantıyla tutması:** seyrek sıçrayan sensör "açık/kapalı" etkisi sanılabiliyordu. Sakin
+   olmayan cihazda birebir etkiler de boş denemeli kanıttan geçiyor.
+5. **Denetim Windows'ta kalıyordu** (v82.57'de 5 test): sahte adb bir Linux betiğiydi, denetim alt sürece UTF-8
+   vermiyordu. İkisi de düzeldi; yalnızca Linux'ta çalışan 4 adb testi artık Windows'ta da çalışıyor.
+
+**Sıradaki:** (a) yazılır ayarların sensör olarak gözlenmesi, (b) zaman/bekleme, (c) kontrol katmanı (bölüm 21).

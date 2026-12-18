@@ -704,6 +704,7 @@
   <div id="don-arac-taklit" class="don-araclar">
     <select id="don-cihaz" class="don-sec" title="Cihaz" data-t-title="don_sec">
       <option value="ornek" data-t="don_c_ornek">örnek cihaz</option>
+      <option value="oda" data-t="don_c_oda">Oda cihazı, gerçeğe yakın</option>
       <option value="A" data-t="don_c_A">Kutu A</option>
       <option value="A2" data-t="don_c_A2">Kutu A, ikinci birim</option>
       <option value="B" data-t="don_c_B">Kutu B, benzer model</option>
@@ -1145,6 +1146,14 @@ const S = {
   don_dokum_ac: ["Yazma dökümü — ne yazdı, ne korudu", "Write log — what it wrote, what it protected"],
   don_kanallar_ac: ["Cihazın kanalları (anlamları bilinmez)", "The device's channels (meanings unknown)"],
   don_gl_ikili: ["{0}’e değer yazınca {1} açılıyor.", "writing to {0} turns {1} on."],
+  don_gl_olcekli: ["{1}, {0} ile doğru orantılı değişiyor (kendi ölçeğinde).", "{1} changes in proportion to {0} (on its own scale)."],
+  don_gl_esik: ["{0} belli bir değeri geçince {1} değişiyor.", "{1} changes once {0} passes a certain value."],
+  don_gl_artan: ["{0} artınca {1} artıyor.", "{1} rises as {0} rises."],
+  don_gl_azalan: ["{0} artınca {1} azalıyor.", "{1} falls as {0} rises."],
+  don_gl_degisiyor: ["{0} {1}’i etkiliyor; nasıl etkilediğini henüz bilmiyorum.", "{0} affects {1}; I don't know the shape yet."],
+  don_oynayan: ["Kendiliğinden oynayan, etkisini kanıtlamadan bağlamadığım: {0}", "Moving on their own; not linked without proof: {0}"],
+  don_kanit: ["Etkileri kanıtlamak için {0} sürme yaptı (karşılaştırma için boş denemeler dahil).", "Made {0} drives to prove effects (including empty trials for comparison)."],
+  don_c_oda: ["Oda cihazı, gerçeğe yakın", "Room device, realistic"],
   don_gl_oranli: ["{1}, {0}’e yazılan değeri izliyor.", "{1} follows the value written to {0}."],
   don_gl_ters: ["{0} kapalıyken {1} yanıyor, açılınca sönüyor.", "{1} is on while {0} is off, and off when it's on."],
   anlama: ["Anlama sınavı", "Understanding exam"], anlama_ipucu: ["Anlama sınavı: Arboris derdini yüzde kaç anlıyor", "Understanding exam: how well Arboris understands you"],
@@ -2540,7 +2549,10 @@ document.getElementById("akis-dugme").onclick = () => document.body.classList.to
 // ---- Donanım keşfi paneli: içinde oluşturduğu dalları ve aklındaki şemaları gösterir ----
 const donanim = document.getElementById("donanim");
 const DON_ILISKI = { ikili: ["açık/kapalı", "on/off"], oranli: ["oranlı", "proportional"],
-                     ters: ["ters (kapalıyken yanar)", "inverted (on when off)"] };
+                     ters: ["ters (kapalıyken yanar)", "inverted (on when off)"],
+                     olcekli: ["kendi ölçeğinde orantılı", "proportional on its own scale"], esik: ["eşikte değişiyor", "changes at a threshold"],
+                     artan: ["artırıyor", "increases"], azalan: ["azaltıyor", "decreases"],
+                     degisiyor: ["değiştiriyor, biçimi belli değil", "changes it, shape unknown"] };
 function donIliski(x) { const m = DON_ILISKI[x]; return m ? (DIL === "en" ? m[1] : m[0]) : x; }
 document.getElementById("donanim-dugme").onclick = () => donanim.classList.add("acik");
 document.getElementById("don-kapat").onclick = () => donanim.classList.remove("acik");
@@ -2571,7 +2583,8 @@ function donOzet(cumHTML, altHTML, cipler, koptu) {
     (c ? `<div class="don-cipler">${c}</div>` : "") + `</div></div>`;
 }
 function donGloss(e) {
-  const k = { ikili: "don_gl_ikili", oranli: "don_gl_oranli", ters: "don_gl_ters" }[e.iliski];
+  const k = { ikili: "don_gl_ikili", oranli: "don_gl_oranli", ters: "don_gl_ters", olcekli: "don_gl_olcekli",
+              esik: "don_gl_esik", artan: "don_gl_artan", azalan: "don_gl_azalan", degisiyor: "don_gl_degisiyor" }[e.iliski];
   return k ? tH(k, e.kaynak, e.hedef) : "";
 }
 function donEtkiKart(e) {
@@ -2623,14 +2636,20 @@ function donBirikim(r) {
   }
   return h + `</div>`;
 }
+function donKanitNotu(r) { return r.kanit_surmesi ? t("don_kanit", r.kanit_surmesi) : ""; }
+function donOynayan(r) {  // etkisi kanıtlanmış sensör burada sayılmaz
+  const bagli = new Set(r.etkiler.map(e => e.hedef)), ls = (r.oynayan || []).filter(s => !bagli.has(s));
+  return ls.length ? `<div class="don-not">${kacis(t("don_oynayan", ls.join(", ")))}</div>` : "";
+}
 function donCiz(r) {
   const cip = [];
   if (r.etkiler.length) cip.push(["coz", t("don_cip_etki", r.etkiler.length)]);
   if (r.belirsiz.length) cip.push(["bel", t("don_cip_belirsiz", r.belirsiz.length)]);
   if (r.aciklanamayan.length) cip.push(["ikaz", t("don_cip_ack", r.aciklanamayan.length)]);
   const cum = r.birikim ? tH("don_oz_taklit_bilgili", r.cihaz) : tH("don_oz_taklit", r.cihaz);
-  const alt = r.testler.length ? t("don_oz_test", r.testler.length) : t("don_oz_test_sifir");
-  let h = donOzet(cum, kacis(alt), cip, false) + donBirikim(r);
+  const alt = [r.testler.length ? t("don_oz_test", r.testler.length) : (r.kanit_surmesi ? "" : t("don_oz_test_sifir")),
+               donKanitNotu(r)].filter(Boolean).join(" ");
+  let h = donOzet(cum, kacis(alt), cip, false) + donBirikim(r) + donOynayan(r);
   // etkiler: insanın ilk göreceği şey — kartlar, tek tek canlanır
   h += `<div class="don-canli">`;
   if (!r.etkiler.length) h += `<div class="don-not">${kacis(t("don_etki_bos"))}</div>`;
@@ -2797,7 +2816,8 @@ function dgSonuc(r) {
   h += `<div class="don-canli">`;
   if (!r.etkiler.length && !r.koptu) h += `<div class="don-not">${kacis(t("don_etki_bos"))}</div>`;
   for (const e of r.etkiler) h += donEtkiKart(e);
-  h += `</div>`;
+  h += `</div>` + donOynayan(r);
+  if (r.kanit_surmesi) h += `<div class="don-not">${kacis(donKanitNotu(r))}</div>`;
   if (deg.length) h += `<div class="dg-satir"><span class="don-not">${kacis(t("don_g_degisen", deg.join(", ")))}</span></div>`;
   if (r.gunluk && r.gunluk.length) {
     let tb = `<table class="dg-gunluk"><thead><tr><th>${kacis(t("don_g_dk_kanal"))}</th>` +

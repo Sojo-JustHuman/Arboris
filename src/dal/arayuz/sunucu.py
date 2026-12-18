@@ -12,10 +12,10 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), arayuz.dallar, ayarlar, bilesenler, bilgi.belgeler, bilgi.dizin,
         dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi, dil.anlayicilar, dil.ingilizce,
-        dil.sohbet, donanim.dal, donanim.gercek, donanim.olcum, donanim.sema, donanim.taklit,
-        donanim.tasiyici, dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir,
-        internet.yardimci, katki, kullanici, tampon, tampon.istemci, tampon.katman,
-        tampon.kurallar, topluluk
+        dil.sohbet, donanim.dal, donanim.gercek, donanim.kanal, donanim.olcum, donanim.sema,
+        donanim.taklit, donanim.taklit_zor, donanim.tasiyici, dongu.__main__, dongu.kuyruk,
+        internet.bilgi, internet.getir, internet.yardimci, katki, kullanici, tampon,
+        tampon.istemci, tampon.katman, tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -771,7 +771,7 @@ class _Dal:
             return self.belgeler.duzenle(oid, tur, metin[:300])
 
     DONANIM_CIHAZLARI: ClassVar[dict[str, str]] = {  # panelde seçilebilen taklit cihazlar: (görünen ad, üretici)
-        "ornek": "örnek cihaz", "A": "Kutu A", "A2": "Kutu A, ikinci birim", "B": "Kutu B, benzer model",
+        "ornek": "örnek cihaz", "oda": "Oda cihazı, gerçeğe yakın", "A": "Kutu A", "A2": "Kutu A, ikinci birim", "B": "Kutu B, benzer model",
     }
 
     def donanim_kesfet(self, secim: str = "ornek") -> dict[str, Any]:
@@ -779,13 +779,15 @@ class _Dal:
         canlı panelde de görünür), ve aklındaki şemaların nasıl daraldığını (iz) geri verir. Depoda benzer bir
         cihazın kartı varsa onu önbilgi olarak kullanır (birikim) ve bunu da söyler."""
         from dal.donanim.dal import kaydet, onbilgi_bul
+        from dal.donanim.kanal import Kanal
         from dal.donanim.sema import semayla_kesfet
         from dal.donanim.taklit import kutu_cihaz, ornek_cihaz
+        from dal.donanim.taklit_zor import oda_cihazi
 
         if secim not in self.DONANIM_CIHAZLARI:
             secim = "ornek"
         ad = self.DONANIM_CIHAZLARI[secim]
-        cihaz = ornek_cihaz() if secim == "ornek" else kutu_cihaz(secim)
+        cihaz: Kanal = (ornek_cihaz() if secim == "ornek" else oda_cihazi() if secim == "oda" else kutu_cihaz(secim))
         with self.kilit:
             ob = onbilgi_bul(self.dal.store, cihaz)
             sonuc = semayla_kesfet(cihaz, onbilgi=ob)
@@ -803,6 +805,8 @@ class _Dal:
             "etkiler": etkiler,
             "belirsiz": sonuc.belirsiz(),
             "aciklanamayan": sonuc.aciklanamayan(),
+            "oynayan": sonuc.oynayan,
+            "kanit_surmesi": sonuc.kanit_surmesi,
             "izin_yok": sonuc.izin_yok,
             "geri_alinamaz": sonuc.geri_alinamaz,
             "testler": [f"{k}={v}" for k, v in sonuc.testler],
@@ -881,6 +885,10 @@ class _Dal:
         except TasiyiciHatasi as e:
             return {"tamam": False, "hata": str(e)}
 
+    #: Gerçek cihazda boş denemeli kanıt için en çok sürme. ADB'de bir sürme yaklaşık iki saniyedir; sınır
+    #: dolunca kalan sensörler "belirsiz" bırakılır. Daha az kanal seçilirse hepsine yeter.
+    GERCEK_KANIT_BUTCESI = 120
+
     def donanim_gercek_kesfet(self, mod: str, izinli: list[str]) -> dict[str, Any]:
         """Bağlı gerçek cihazı güvenlik zarfıyla keşfeder. salt-okur: yalnızca kanalları/değerleri okur.
         dikkatli: yalnızca ``izinli`` kanalları sürer. serbest: hepsini. Can damarına hiç dokunmaz; keşif
@@ -900,7 +908,8 @@ class _Dal:
             onay = set(izinli)
             koptu = False
             try:
-                sonuc = semayla_kesfet(g, guven=mod, izin=lambda k: g.izin_ver(k, onay))
+                sonuc = semayla_kesfet(g, guven=mod, izin=lambda k: g.izin_ver(k, onay),
+                                       tolerans_butce=self.GERCEK_KANIT_BUTCESI)
             except TasiyiciHatasi:
                 koptu = True
                 sonuc = None
@@ -917,6 +926,8 @@ class _Dal:
             "etkiler": etkiler,
             "belirsiz": sonuc.belirsiz() if sonuc else [],
             "aciklanamayan": sonuc.aciklanamayan() if sonuc else [],
+            "oynayan": sonuc.oynayan if sonuc else [],
+            "kanit_surmesi": sonuc.kanit_surmesi if sonuc else 0,
             "surulebilen": g.surulebilenler(onay),
             "geri_alinamaz": sonuc.geri_alinamaz if sonuc else [],
             "testler": [f"{k}={v}" for k, v in sonuc.testler] if sonuc else [],

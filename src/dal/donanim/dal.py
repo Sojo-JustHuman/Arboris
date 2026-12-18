@@ -35,17 +35,20 @@ def _slug(ad: str) -> str:
 
 
 def etki_dali(cihaz_adi: str, kaynak: str, hedef: str, iliski: str, deneme: int,
-              ornek: tuple[int, int, int], geri_alinamaz: bool = False) -> Branch:
+              ornek: tuple[int, int, int], geri_alinamaz: bool = False,
+              kanit: dict[str, object] | None = None) -> Branch:
     """Bir keşfedilen etkiyi kanıtlı bir dala çevirir (henüz saklamaz)."""
     bilgi = {
         "tur": "donanim_etki",
         "cihaz": cihaz_adi,
         "kaynak": kaynak,
         "hedef": hedef,
-        "iliski": iliski,  # ikili | oranli | ters
+        "iliski": iliski,  # ikili | oranli | ters | olcekli | esik | artan | azalan | degisiyor
         "ornek": list(ornek),  # (yazılan, hedefin önceki, sonraki)
         "geri_alinamaz": geri_alinamaz,  # kaynağı yazınca eski hâline dönmüyor: dikkat
     }
+    if kanit is not None:  # toleranslı etkinin dayanağı: gerçek ve boş denemeler, rastlantı olasılığı
+        bilgi["kanit"] = kanit
     return Branch.create(
         f"donanim/{_slug(cihaz_adi)}",
         BranchKind.KALIP,  # genel kural: bu cihazda hep böyle olur
@@ -63,11 +66,14 @@ def cihaz_dali(cihaz_adi: str, kanallar: list[KanalBilgi], sonuc: SemaSonucu) ->
     """Keşfedilen cihazın kimlik kartını dala çevirir (henüz saklamaz). Yalnızca bu cihazda kanıtlananı
     taşır: önbilgiden gelip burada doğrulanmayan açıklamalar karta girmez."""
     geri_alinamaz = sorted({k for g in sonuc.geri_alinamaz for k in g.split("+")})
+    surulen = set(sonuc.surulen())
+    if sonuc.kanit_surmesi:  # tolerans taramasında tek tek sürülüp geri alınanlar da
+        surulen |= {k.ad for k in kanallar if k.yazilir} - set(sonuc.surulmeyen)
     bilgi = {
         "tur": "donanim_cihaz",
         "cihaz": cihaz_adi,
         "kanallar": sorted(_imza(k) for k in kanallar),
-        "guvenli": sorted(set(sonuc.surulen()) - set(geri_alinamaz)),  # sürüp geri alabildikleri
+        "guvenli": sorted(surulen - set(geri_alinamaz)),  # sürüp geri alabildikleri
         "geri_alinamaz": geri_alinamaz,
         # önceki bilgiden ötürü dokunulmayanlar: güvenlik bilgisi bir sonraki karta da taşınır
         "kacinilan": list(sonuc.kacinilan),
@@ -135,6 +141,12 @@ def kaydet(cihaz: Kanal, store: BranchStore, cihaz_adi: str, sonuc: SemaSonucu) 
     geri = {k for g in sonuc.geri_alinamaz for k in g.split("+")}
     dallar = []
     for kaynak, hedef, iliski in sonuc.etkiler():
+        kanit = sonuc.kanit(kaynak, hedef)
+        if kanit is not None:  # örnek de kanıttan: cihazı yeniden sürmeye gerek yok
+            ornek = (kanit.deger, round(kanit.once), round(kanit.sonra))
+            dallar.append(store.put(etki_dali(cihaz_adi, kaynak, hedef, iliski, kanit.deneme, ornek,
+                                              kaynak in geri, kanit.sozluk())))
+            continue
         # bu etkinin kaynağını süren her test onu bir kez daha doğruladı; durgun hâl gözlemi de bir kanıt
         deneme = 1 + sum(1 for g, _ in sonuc.testler if kaynak in g.split("+"))
         b = etki_dali(cihaz_adi, kaynak, hedef, iliski, deneme, _ornek(cihaz, kaynak, hedef), kaynak in geri)
