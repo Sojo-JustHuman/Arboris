@@ -161,6 +161,12 @@ know" instead of guessing, and learns from the person using it.
   parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
   press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
   buttons are off in read-only mode.
+* **Your own board (v82.62):** Arboris now connects over USB to boards such as ESP32 and Arduino. A small sketch
+  (`kartlar/arboris_kart`) describes its own parts; commands go out in pieces and are joined on the board, and lines
+  damaged on the way are dropped and resent (CRC-16). Pressing a button also measures the result on the sensor found
+  during discovery ("light 305 → 385"). Without a board, try the **Simulated board** in the panel. The sketch was
+  compiled on a PC and tested with simulated pins; **not yet tried on a real board**. Guide:
+  `kisayollar/KART-BAGLAMA.txt`.
 * **Discovery speed, progress and Stop (v82.61):** on a real device discovery sat at "discovering" for many minutes. One
   full read went from 2.4 to 1.2 seconds and device calls per trial from 16 to 9. The panel shows the number of trials and
   the time elapsed; "Stop" puts values back and keeps what was proven so far. Chat no longer waits for discovery.

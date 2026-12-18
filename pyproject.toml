@@ -21,6 +21,8 @@ dev = ["pytest>=8", "hypothesis>=6", "mypy>=1.10", "ruff>=0.5", "numpy>=1.26"]  
 egitim = ["torch>=2.2", "numpy>=1.26"]
 # Yalnızca kod derlemini indirip kurmak için (python -m dal.kodderlem)
 kod = ["huggingface_hub>=0.23", "pyarrow>=14"]
+# Yalnızca kendi yaptığın karta (ESP32, Arduino) bağlanmak için (python -m pip install pyserial)
+kart = ["pyserial>=3.5"]
 # Yalnızca dal haritasına PDF bırakmak için (python -m pip install pypdf)
 belge = ["pypdf>=4"]
 

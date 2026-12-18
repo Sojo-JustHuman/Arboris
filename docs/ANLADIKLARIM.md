@@ -849,3 +849,21 @@ fiş.
    okunamıyor). Parçalı gönderme, bir seferde az veri alan fişlerde (BLE, seri) gerekli olacak.
 
 **Sıradaki:** (a) zaman/bekleme, (b) kumandayı konuşarak kullanma, (c) ikinci fiş.
+
+---
+
+## 26. Oturum günlüğü: 2026-12-18 (yerel oturum, v82.62) (TR)
+
+1. **Telefondaki fener rafta:** fenerin yolu var ama telefon USB bağlantısına ne okuma ne yazma izni veriyor. İzin
+   verilmeyen kapı zorlanmaz. Yol araması kodu yazılmadı; Akif kart yönüne geçmeyi seçti (elinde kart yok: "sahte
+   kartla yap").
+2. **İkinci fiş, kart (`kart.py`):** satır satır düz metin dil; soru numarası ve CRC-16. Komut en çok 32 baytlık
+   parçalarla gider, kartta birleşir (Akif'in parçalı gönderme fikri). Seri port için isteğe bağlı `pyserial`.
+3. **Kart yazılımı (`kartlar/arboris_kart`):** kullanıcı yalnızca parça tablosunu yazar. Testte g++ ile derlenip sahte
+   pinlerle Arboris'e bağlanır.
+4. **Sahte kart:** lamba, motor, servo ve sensörleri. Beş tohumda üç etkinin üçü bulundu, fazladan etki yok, her şey
+   yerine kondu. Baytların %1'i bozulan kabloda da sonuç aynı. Bu küçük ve temiz bir karttır; zor cihaz ölçümü değildir.
+5. **Kumanda ölçüyor:** basınca keşifte bulunan sensörlerin önceki ve sonraki değeri gösterilir.
+
+**Denenmedi:** gerçek kart, gerçek seri port. **Sıradaki:** (a) kumandayı konuşarak kullanma, (b) zaman/bekleme,
+(c) gerçek kartta deneme, (d) BLE.

@@ -21,7 +21,7 @@ Okunur adlar (``etiketler``) da fişin bilgisidir ve yalnızca kumanda düğmele
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: donanim.kanal
-    Kullananlar: arayuz.sunucu, donanim.__main__, donanim.gercek
+    Kullananlar: arayuz.sunucu, donanim.__main__, donanim.gercek, donanim.kart
 """
 
 from __future__ import annotations

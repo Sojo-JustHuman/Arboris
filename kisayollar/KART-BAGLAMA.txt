@@ -1,0 +1,49 @@
+KENDİ KARTINI ARBORIS'E BAĞLAMA (ESP32, Arduino)
+================================================
+
+Kartın yoksa: Arboris > Donanım > Gerçek cihaz > "Sahte kart" > Cihazları tara. Her şey aynı çalışır.
+
+1. 18-Kart-Destegi-Kur.cmd dosyasına bir kez çift tıkla (pyserial kurar).
+2. Arduino IDE'de kartlar\arboris_kart\arboris_kart.ino dosyasını aç.
+3. PARCALAR tablosuna neyi hangi pine bağladığını yaz. Her satır bir parça:
+     kısa ad, görünen ad, pin, tür, en yüksek değer, açılış değeri, denenmesi zararsız mı
+   Türler: ACIK_KAPALI (röle, led), PARLAKLIK (kısılabilen led), ANALOG_SENSOR, DUGME.
+4. Karta yükle. Arduino IDE'deki Seri Monitör açık kalmasın: port aynı anda tek program kullanır.
+5. Arboris > Donanım > Gerçek cihaz > "Kendi kartım (USB)" > Cihazları tara > kartını seç.
+6. Dikkatli modda denenecek parçaları işaretle, "Keşfet"e bas. Çalışanlar düğme olur.
+
+Bir sensör de bağlarsan (lambanın yanına ışık sensörü gibi) Arboris işin gerçekten olduğunu kendisi ölçer.
+Sensör yoksa yalnızca kartın değeri kabul ettiğini görür; ışığın yandığını bilemez.
+
+Dikkat
+- Motor, röle, pompa gibi parçaları pinden doğrudan besleme; sürücü devresi kullan.
+- 220 V şebeke gerilimi bağlama.
+- "Serbest" mod bütün çıkışları dener; hareket eden bir parça varsa "Dikkatli" modu kullan.
+- ESP32'de 6-11 arası pinleri kullanma (kartın kendi belleği). S3, C3 gibi türlerde pinler farklıdır.
+
+Durum: yazılım bilgisayarda derlenip sahte pinlerle sınandı; gerçek bir kartta henüz denenmedi.
+
+
+---
+
+CONNECTING YOUR OWN BOARD TO ARBORIS (ESP32, Arduino)
+=====================================================
+
+No board? Arboris > Hardware > Real device > "Simulated board" > Scan devices. Everything works the same.
+
+1. Double-click 18-Kart-Destegi-Kur.cmd once (installs pyserial).
+2. Open kartlar\arboris_kart\arboris_kart.ino in the Arduino IDE.
+3. In the PARCALAR table write what is wired to which pin. One part per line:
+     short name, shown name, pin, kind, highest value, start value, harmless to try?
+   Kinds: ACIK_KAPALI (on/off), PARLAKLIK (dimmable), ANALOG_SENSOR, DUGME (button).
+4. Upload. Close the Serial Monitor: only one program can use the port at a time.
+5. Arboris > Hardware > Real device > "My own board (USB)" > Scan devices > pick your board.
+6. In Careful mode tick the parts to try and press "Discover". The ones that work become buttons.
+
+With a sensor attached (say, a light sensor near the lamp) Arboris measures that it really happened.
+Without one it only sees that the board accepted the value.
+
+Caution: use driver circuits for motors, relays and pumps; never connect mains voltage; "Free" mode tries every
+output. On ESP32 avoid pins 6-11 (the board's own flash); S3, C3 and others have different pins.
+
+Status: the sketch was compiled on a PC and tested with simulated pins; not yet tried on a real board.

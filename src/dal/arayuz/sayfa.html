@@ -727,7 +727,7 @@
     <button class="h-dugme" id="don-olc" data-t="don_olc" title="Birikimi ölç" data-t-title="don_olc_ipucu">Birikimi ölç</button>
   </div>
   <div id="don-arac-gercek" class="don-araclar" hidden>
-    <span class="don-kaynak-et" data-t="don_kaynak_adb">USB hata ayıklama (ADB)</span>
+    <span class="dg-mod" id="don-kaynak"></span>
     <button class="h-dugme etkin" id="don-tara" data-t="don_tara">Cihazları tara</button>
   </div>
   <div id="don-icerik"><div class="don-bos" data-t="don_bos">“Cihazı keşfet”e bas: Arboris bilmediği bir taklit cihazı deneyerek çözsün. Aklındaki şemaları ve oluşturduğu dalları burada göreceksin.</div></div>
@@ -1074,7 +1074,16 @@ const S = {
   don_olc_kaynak: ["önbilgi: “{0}”", "prior: “{0}”"],
   don_sek_taklit: ["Taklit keşif", "Simulated"],
   don_sek_gercek: ["Gerçek cihaz", "Real device"],
-  don_kaynak_adb: ["USB hata ayıklama (ADB)", "USB debugging (ADB)"],
+  don_kaynak_adb: ["Android (USB)", "Android (USB)"],
+  don_kaynak_kart: ["Kendi kartım (USB)", "My own board (USB)"],
+  don_kaynak_sahte_kart: ["Sahte kart", "Simulated board"],
+  don_ts_pyserial_yok_b: ["Karta bağlanmak için küçük bir ek parça (pyserial) gerekiyor; kurulu değil.", "Connecting to a board needs a small add-on (pyserial), which is not installed."],
+  don_ts_p1: ["Arboris'i kapat, kisayollar\\18-Kart-Destegi-Kur.cmd dosyasına çift tıkla, sonra Arboris'i yeniden aç.", "Close Arboris, double-click kisayollar\\18-Kart-Destegi-Kur.cmd, then open Arboris again."],
+  don_ts_p2: ["Kartın yoksa “Sahte kart”ı seçip her şeyi deneyebilirsin.", "If you have no board, pick “Simulated board” to try everything."],
+  don_ts_kart_yok_b: ["USB'den takılı bir kart göremedim.", "I could not see a board on USB."],
+  don_ts_k1: ["Kablo veri taşımalı; yalnızca şarj kablosu olmaz.", "The cable must carry data; charge-only cables won't do."],
+  don_ts_k2: ["Karta Arboris yazılımını yükle: kartlar\\arboris_kart (anlatımı kisayollar\\KART-BAGLAMA.txt).", "Upload the Arboris sketch to the board: kartlar\\arboris_kart (guide: kisayollar\\KART-BAGLAMA.txt)."],
+  don_k_olctum: ["Sensörde ölçtüm: {0}.", "Measured on the sensor: {0}."],
   don_tara: ["Cihazları tara", "Scan devices"],
   don_tariyor: ["taranıyor…", "scanning…"],
   don_g_bos: ["Bir bağlantı seç ve “Cihazları tara”ya bas. Arboris karşısında yalnızca bir cihaz görür; ne olduğunu deneyerek kendisi bulur.",
@@ -1465,6 +1474,7 @@ function t(k, ...a) {
 function arayuzuCevir() {
   kok.lang = DIL;
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t, AD));
+  if (document.querySelector("#don-kaynak button")) dgKaynakCiz();
   document.querySelectorAll("[data-t-html]").forEach(e => e.innerHTML = t(e.dataset.tHtml));
   document.querySelectorAll("[data-t-title]").forEach(e => e.title = t(e.dataset.tTitle));
   document.querySelectorAll("[data-t-ph]").forEach(e => e.placeholder = t(e.dataset.tPh));
@@ -2734,10 +2744,10 @@ function donSekme(ad) {
 }
 document.getElementById("don-sek-taklit").onclick = () => donSekme("taklit");
 document.getElementById("don-sek-gercek").onclick = () => donSekme("gercek");
+dgKaynakCiz();
 
 document.getElementById("don-tara").onclick = async (e) => {
   const d = e.currentTarget, eski = d.textContent;
-  DG.kaynak = "adb";
   d.disabled = true; d.textContent = t("don_tariyor");
   try {
     const r = await istek("/donanim-cihazlar", { kaynak: DG.kaynak });
@@ -2750,7 +2760,7 @@ function dgTeshis(te) {
   const kod = (te && te.kod) || "hata";
   let h = donOzet(kacis(t("don_ts_" + kod + "_b", te.ayrinti || "")), "", [], true);
   const adimlar = { adb_yok: ["don_ts_a1", "don_ts_a2"], cihaz_yok: ["don_ts_c1", "don_ts_c2", "don_ts_c3", "don_ts_c4"],
-                    izin_yok: ["don_ts_i1", "don_ts_i2"], cevrimdisi: ["don_ts_o1"], hata: ["don_ts_o1"] }[kod] || [];
+                    izin_yok: ["don_ts_i1", "don_ts_i2"], pyserial_yok: ["don_ts_p1", "don_ts_p2"], kart_yok: ["don_ts_k1", "don_ts_k2", "don_ts_p2"], cevrimdisi: ["don_ts_o1"], hata: ["don_ts_o1"] }[kod] || [];
   if (adimlar.length) h += `<ol class="dg-adim">${adimlar.map(a => `<li>${kacis(t(a))}</li>`).join("")}</ol>`;
   if (te.gorulen && te.gorulen.length) {
     h += `<div class="don-not">${kacis(t("don_ts_gorulen"))} ` +
@@ -2776,6 +2786,12 @@ function dgCihazlar(r) {
   g.innerHTML = h;
   g.querySelectorAll(".dg-cihaz").forEach(b => b.onclick = () => dgSeviyeSor(b.dataset.k));
 }
+function dgKaynakCiz() {
+  dgDugmeler("don-kaynak", ["adb", "kart", "sahte_kart"], DG.kaynak, "don_kaynak_", v => {
+    DG.kaynak = v;
+    document.getElementById("don-gercek").innerHTML = `<div class="don-bos" data-t="don_g_bos">${kacis(t("don_g_bos"))}</div>`;
+  });
+}
 function dgSeviyeSor(kimlik) {
   DG.kimlik = kimlik; DG.seviye = "sinirli";
   const g = document.getElementById("don-gercek");
@@ -2786,6 +2802,10 @@ function dgSeviyeSor(kimlik) {
   dgDugmeler("dg-sev", SEVIYE_LISTE, DG.seviye, "don_sev_", v => { DG.seviye = v; dgSevAc(); });
   dgSevAc();
   document.getElementById("dg-bagla").onclick = dgBagla;
+  if (DG.kaynak !== "adb") {  // kart neyi açacağına kendisi karar verir: seviye sorulmaz
+    DG.seviye = "orta";
+    document.getElementById("dg-bagla").click();
+  }
 }
 function dgDugmeler(kap, liste, secili, onek, sec) {
   const e = document.getElementById(kap); e.innerHTML = "";
@@ -2903,6 +2923,10 @@ function dkCiz(odak) {
   }
   if (odak) { const o = document.getElementById(odak); if (o) o.focus(); }
 }
+function dkOlculen(o) {
+  const ls = Object.entries(o || {}).filter(([, v]) => v[0] != null && v[1] != null).map(([s, v]) => `${s} ${v[0]} → ${v[1]}`);
+  return ls.length ? " " + t("don_k_olctum", ls.join(", ")) : "";
+}
 async function dkYaz(k, deger, odak) {
   if (DG.kMesgul || deger === k.deger) return;
   DG.kMesgul = true; dkCiz();
@@ -2913,7 +2937,7 @@ async function dkYaz(k, deger, odak) {
       const goster = v => k.bicim === "anahtar" ? t(v === k.ust ? "don_k_acik" : "don_k_kapali") : v;
       const yan = Object.keys(r.yan);
       DG.kMesaj = t(r.tuttu ? "don_k_oldu" : "don_k_tutmadi", dkAd(k), goster(r.istenen), goster(r.deger)) +
-        (yan.length ? " " + t("don_k_yan", yan.map(a => dkAd(DG.kumanda.find(x => x.ad === a) || { ad: a })).join(", ")) : "");
+        dkOlculen(r.olculen) + (yan.length ? " " + t("don_k_yan", yan.map(a => dkAd(DG.kumanda.find(x => x.ad === a) || { ad: a })).join(", ")) : "");
     } else DG.kMesaj = t("don_k_hata", r.hata || "?");
   } catch (err) { DG.kMesaj = t("don_k_hata", "?"); }
   DG.kMesgul = false; dkCiz(odak);

@@ -141,6 +141,11 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
   aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
   söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
+* **Kendi yaptığın kart (v82.62):** Arboris artık ESP32 ve Arduino gibi kartlara USB'den bağlanır. Karta yüklenen küçük
+  yazılım (`kartlar/arboris_kart`) parçalarını kendisi tanıtır; komutlar parça parça gider, kartta birleşir, yolda
+  bozulan satır atılıp yinelenir (CRC-16). Düğmeye basınca keşifte bulunan sensörden işin olup olmadığını da ölçer
+  ("ışık 305 → 385"). Kart yoksa panelde **Sahte kart** ile denenir. Yazılım bilgisayarda derlenip sahte pinlerle
+  sınandı; **gerçek kartta henüz denenmedi**. Anlatım: `kisayollar/KART-BAGLAMA.txt`.
 * **Keşif hızı, ilerleme ve Durdur (v82.61):** gerçek cihazda keşif dakikalarca "keşfediyor"da kalıyordu. Bir tam okuma
   2,4 saniyeden 1,2'ye, deneme başına cihaz çağrısı 16'dan 9'a indi. Panel kaç deneme yapıldığını ve geçen süreyi gösterir;
   "Durdur" değerleri yerine koyup o ana dek kanıtlananı verir. Keşif sürerken sohbet beklemez.
@@ -156,7 +161,7 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   kanallarına (bağlantıyı kesecek ayarlar) hiç yazılmaz; yapılan her yazma dökümde durur (kanal, eski→yeni, geri
   alındı mı, korundu mu). Panelde “Donanım > Gerçek cihaz” sekmesi bu akışı yürütür; gerçek telefon için adım adım
   anlatım `kisayollar/DONANIM-GERCEK-CIHAZ.txt` dosyasında. Telefona hiçbir şey kurulmaz, kişisel veri okunmaz, her
-  şey yerelde kalır. Sıradaki adım: ESP32 köprü kartı ve keşfedilen etkiye dil bağlama (“ışığı aç”).
+  şey yerelde kalır. Sıradaki adım: keşfedilen etkiye dil bağlama (“ışığı aç”).
 * **Telefonu bulma ve “neden göremiyorum?” teşhisi:** Arboris ADB’yi artık yalnızca PATH’te değil, bilinen
   klasörlerde de arar (`C:\platform-tools` gibi; PATH’e eklemek gerekmez). Telefon görünmezse panel nedenini ve
   ne yapılacağını söyler: ADB yok, cihaz görünmüyor (sürücü / kablo / USB hata ayıklama), bu bilgisayara izin

@@ -12,10 +12,10 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), arayuz.dallar, ayarlar, bilesenler, bilgi.belgeler, bilgi.dizin,
         dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi, dil.anlayicilar, dil.ingilizce,
-        dil.sohbet, donanim.dal, donanim.gercek, donanim.kanal, donanim.olcum, donanim.sema,
-        donanim.taklit, donanim.taklit_zor, donanim.tasiyici, dongu.__main__, dongu.kuyruk,
-        internet.bilgi, internet.getir, internet.yardimci, katki, kullanici, tampon,
-        tampon.istemci, tampon.katman, tampon.kurallar, topluluk
+        dil.sohbet, donanim.dal, donanim.gercek, donanim.kanal, donanim.kart, donanim.olcum,
+        donanim.sema, donanim.taklit, donanim.taklit_zor, donanim.tasiyici, dongu.__main__,
+        dongu.kuyruk, internet.bilgi, internet.getir, internet.yardimci, katki, kullanici,
+        tampon, tampon.istemci, tampon.katman, tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -167,6 +167,7 @@ class _Dal:
         self.dal = self.kur()
         self.dongu_klasoru = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "dongu"
         self.donanim_yedek = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "donanim"
+        self._sahte_kart: Any = None
         self._gercek: Any = None  # bağlı gerçek cihaz (GercekCihaz); yoksa None
         from dal.tampon.kurallar import Kurallar
 
@@ -830,9 +831,20 @@ class _Dal:
     # --- Gerçek cihaz: taşıyıcı (fiş) üzerinden bağlan, güvenle keşfet ---
 
     def _tasiyici_yap(self, kaynak: str = "adb") -> Any:
-        """Gerçek cihazın taşıyıcısı (fişi). Şimdilik tek fiş: USB hata ayıklama (ADB)."""
+        """Cihazın taşıyıcısı (fişi): "adb" (Android, USB hata ayıklama), "kart" (USB seri port) ya da
+        "sahte_kart" (elde kart yokken denemek için; sunucu açık kaldıkça aynı kart)."""
         from dal.donanim.tasiyici import AdbTasiyici
 
+        if kaynak == "kart":
+            from dal.donanim.kart import kart_tasiyici
+
+            return kart_tasiyici()
+        if kaynak == "sahte_kart":
+            from dal.donanim.kart import SahteKart, sahte_kart_tasiyici
+
+            if self._sahte_kart is None:
+                self._sahte_kart = SahteKart()
+            return sahte_kart_tasiyici(self._sahte_kart)
         return AdbTasiyici()
 
     def donanim_cihazlar(self, kaynak: str = "adb") -> dict[str, Any]:
@@ -840,7 +852,15 @@ class _Dal:
         (``teshis``: adb yok / cihaz görünmüyor / izin onaylanmamış / çevrimdışı)."""
         from dal.donanim.tasiyici import adb_teshis
 
-        te = adb_teshis(self._tasiyici_yap(kaynak))
+        if kaynak == "kart":
+            from dal.donanim.kart import kart_teshis
+
+            te = kart_teshis()
+        elif kaynak == "sahte_kart":
+            te = {"kod": "tamam", "gorulen": [{"seri": c.kimlik, "durum": "device", "model": c.etiket}
+                                              for c in self._tasiyici_yap(kaynak).cihazlar()]}
+        else:
+            te = adb_teshis(self._tasiyici_yap(kaynak))
         cihazlar = [{"kimlik": g["seri"], "etiket": g["model"]}
                     for g in cast("list[dict[str, str]]", te.get("gorulen") or []) if g["durum"] == "device"]
         return {"cihazlar": cihazlar, "kaynak": kaynak, "teshis": te}
@@ -856,6 +876,8 @@ class _Dal:
         if self._donanim_is["calisiyor"]:
             return self._donanim_mesgul()
         try:
+            if self._gercek is not None:
+                self._gercek.tasiyici.kapat()  # seri port aynı anda tek bağlantı kabul eder
             t = self._tasiyici_yap(kaynak)
             t.baglan(kimlik)
             yol = self.donanim_yedek / f"{kaynak}-{_dosya_adi(kimlik)}.json"
@@ -884,8 +906,11 @@ class _Dal:
         if not yarim:
             return {"tamam": True, "geri": []}
         try:
-            t = self._tasiyici_yap(kaynak)
-            t.baglan(kimlik)
+            if self._gercek is not None and self._gercek.ad == kimlik and self._gercek.tasiyici.canli():
+                t = self._gercek.tasiyici  # seri port aynı anda tek bağlantı kabul eder: açık olanı kullan
+            else:
+                t = self._tasiyici_yap(kaynak)
+                t.baglan(kimlik)
             geri = yedekten_geri_yukle(t, yarim)
             yol.unlink(missing_ok=True)  # geri yüklendi: yarım iş kapandı
             return {"tamam": True, "geri": sorted(geri)}
@@ -1010,10 +1035,12 @@ class _Dal:
             g.mod = mod if mod in MODLAR else "salt_okur"
             try:
                 with self.kilit:
-                    denenmis = {k["ad"] for k in kumanda_kanallari(self.dal.store, g.ad, g.kanallar())}
+                    denenmis = {str(k["ad"]): set(cast("list[str]", k["etkiler"]))
+                                for k in kumanda_kanallari(self.dal.store, g.ad, g.kanallar())}
                 if kanal not in denenmis:
                     return {"tamam": False, "hata": "bu kanal henüz denenmedi"}
-                r = g.kumanda(kanal, deger)
+                sensor = {k.ad for k in g.kanallar() if k.okunur and not k.yazilir}
+                r = g.kumanda(kanal, deger, sorted(denenmis[kanal] & sensor))
                 degerler = cast("dict[str, int]", r.pop("degerler"))
                 return {"tamam": True, **r, "kumanda": self._kumanda_listesi(degerler)}
             except (ErisimHatasi, TasiyiciHatasi) as e:

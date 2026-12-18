@@ -43,6 +43,9 @@ DONANIM-GERCEK-CIHAZ.txt    Gerçek bir Android cihazı (ör. Samsung S7) USB ha
                             şey kurulmaz. Arayüzde: Donanım > Gerçek cihaz sekmesi.
 17-ADB-Kontrol.cmd          Telefon USB ile görünüyor mu? Görünmüyorsa nedenini (ADB yok, sürücü,
                             izin onaylanmamış, çevrimdışı) ve ne yapılacağını yazar.
+KART-BAGLAMA.txt            Kendi yaptığın kartı (ESP32, Arduino) bağlamanın anlatımı. Kartın
+                            yoksa panelde "Sahte kart" ile dene.
+18-Kart-Destegi-Kur.cmd     Karta USB'den bağlanmak için gereken küçük parçayı (pyserial) kurar.
 13-Arka-Plani-Durdur.cmd    Bilgisayarı kapatmadan önce: eğitimler durumlarını kaydeder ve durur.
                             Çalıştırmadan kapatırsan da çoğu kurtulur: eğitim 20-30 dakikada bir
                             kendiliğinden kaydedilir.
