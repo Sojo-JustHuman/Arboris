@@ -412,10 +412,14 @@ def _anlam_en(store: BranchStore, b: Branch) -> dict[str, str]:
         cumle = f"{TUR_ADI_EN.get(b.kind, str(b.kind)).capitalize()}: {etiket(b)}"
     e = b.evidence
     sinandi = e.exact + e.approx + e.wrong
+
+    def kez(n: int) -> str:
+        return "once" if n == 1 else f"{n} times"
+
     if e.wrong and e.wrong * 3 >= max(1, sinandi):
-        guven = f"tested {sinandi} times, wrong {e.wrong} times; not trusted"
+        guven = f"tested {kez(sinandi)}, wrong {kez(e.wrong)}; not trusted"
     elif sinandi:
-        guven = f"tested {sinandi} times" + (f", wrong {e.wrong} times" if e.wrong else ", never wrong")
+        guven = f"tested {kez(sinandi)}" + (f", wrong {kez(e.wrong)}" if e.wrong else ", never wrong")
     elif b.provenance is Provenance.TOHUM:
         guven = "core knowledge; doesn't need testing"
     elif b.provenance is Provenance.HESAPLANDI:

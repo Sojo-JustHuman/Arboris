@@ -1,3 +1,5 @@
+![Arboris: a local AI that shows its evidence](docs/gorseller/afis-en.png)
+
 # Arboris
 
 [Türkçe](README.md) · **English**
@@ -14,7 +16,7 @@ Its focus is software, mathematics and science. It speaks Turkish best and is le
 ### Download and try
 
 **[Latest release page →](https://github.com/Sojo-JustHuman/Arboris/releases/latest)**: download the file for your system and double-click it. You don't need to
-install Python or anything else; Arboris opens in your browser and runs only on your computer.
+install Python or anything else; Arboris opens in its own window and runs only on your computer.
 
 | System | File | First launch |
 |---|---|---|
@@ -42,7 +44,13 @@ know" instead of guessing, and learns from the person using it.
 * **Its own knowledge.** Arboris learns only from human-written, license-compatible sources and from
   discoveries it has verified itself. It is never trained on text produced by another AI.
 
+![Branch map: what Arboris knows on the left; where the selected branch came from and how often it was tested on the right](docs/gorseller/harita-en.png)
+
+*The branch map shows where every piece of knowledge came from and how often it was tested.*
+
 ## What it can do today (honestly)
+
+![Chat: answers to "what is 47 times 36" and "how did you find it"](docs/gorseller/sohbet-en.png)
 
 * Computes and explains how it got the result; infers the rule of a new operation you teach it from examples.
 * Builds a working Python function from input → output examples, and explains Python code by actually running it.

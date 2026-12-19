@@ -1,3 +1,5 @@
+![Arboris: bilgisayarında çalışan, kanıtını gösteren yapay zekâ](docs/gorseller/afis-tr.png)
+
 # Arboris
 
 **Türkçe** · [English](README.en.md)
@@ -36,7 +38,13 @@ Bu paket Arboris'in çekirdeğidir; model eğitmek gibi ağır işler için aşa
 * **Kendi bilgisi.** Arboris'in bilgisi ve eğitimi insan yazımı, lisansı uygun kaynaklardan ve
   kendi doğruladığı keşiflerden gelir; başka bir yapay zekânın ürettiği metinle eğitilmez.
 
+![Dal haritası: solda Arboris'in bildikleri, sağda seçilen dalın nereden geldiği ve kaç kez sınandığı](docs/gorseller/harita-tr.png)
+
+*Dal haritası: her bilginin nereden geldiği ve kaç kez sınandığı görünür.*
+
 ## Şu an ne yapabiliyor (dürüstçe)
+
+![Sohbet: "47 çarpı 36 kaç" ve "nasıl buldun" sorularının cevapları](docs/gorseller/sohbet-tr.png)
 
 * Hesap yapar, yöntemini açıklar; kendisine öğretilen yeni işlemlerden kural çıkarır.
 * Örneklerden (girdi → çıktı) çalışan Python fonksiyonu kurar; Python kodunu çalıştırarak açıklar. Örnekler tam
