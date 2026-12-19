@@ -907,3 +907,16 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
    yapılamadı; kapalı, yok ve izin verilmedi durumları artık ayrı ayrı söyleniyor.
 
 **Sıradaki:** Bluetooth açıkken gerçek tarama.
+
+---
+
+## 31. Oturum günlüğü: 2026-12-19 (yerel oturum, v82.67) (TR)
+
+1. **Soru (Akif):** telefona Bluetooth'la bağlanılır mı? Hayır: telefon ayarlarını Bluetooth'tan vermez. Kablosuz yol
+   ADB'nin Wi-Fi hâlidir; istek üzerine eklendi (`kablosuz.py`).
+2. **Kapı açık unutulmaz:** cihaza ulaşılamazsa geri kapatılır; kapatılamazsa kullanıcıya söylenir.
+3. **Ağ adresi kimlik değildir:** adres yarın başka cihazın olabilir. Yedek yanlış cihaza yüklenmesin diye
+   `ro.serialno` kullanılır; kabloyla bulunan düğmeler Wi-Fi'da da görünür.
+4. **Can damarı genişledi:** Wi-Fi'dayken adı ağla, uçak moduyla, güç tasarrufuyla ilgili ayarlara yazılmaz.
+5. **Sınama:** taklit ADB ve panel. Takılı Android 7 cihazda yalnızca okundu (adres biçimi, numara); Wi-Fi'a
+   geçirme gerçek cihazda henüz denenmedi.

@@ -161,6 +161,11 @@ know" instead of guessing, and learns from the person using it.
   parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
   press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
   buttons are off in read-only mode.
+* **Android over Wi-Fi (v82.67):** any Android connects after plugging in once; Android 11 and later can pair with a
+  wireless debugging code. Only local network addresses are accepted; if the device cannot be reached, the port that was
+  opened is closed again, and there is a "Close Wi-Fi connection" button. While on Wi-Fi, settings that could affect the
+  network are never written. Backups, branches and control buttons are tied to the device's permanent number, not its
+  network address. Tested on a simulated device.
 * **"Install" button (v82.66):** if the small add-on for Bluetooth or boards is missing, the Hardware window shows an
   "Install" button: it says what will be downloaded, asks, installs and scans again. The same on Windows, Mac and Linux,
   with no restart. If the operating system manages Python (Debian, Ubuntu) it does not force it and shows the command to use. The ready-made package ships with these add-ons inside.

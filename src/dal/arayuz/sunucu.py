@@ -12,8 +12,8 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), arayuz.dallar, ayarlar, bilesenler, bilgi.belgeler, bilgi.dizin,
         dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi, dil.anlayicilar, dil.ingilizce,
-        dil.sohbet, donanim.bekleme, donanim.ble, donanim.dal, donanim.gercek, donanim.kanal,
-        donanim.kart, donanim.olcum, donanim.sema, donanim.soz, donanim.taklit,
+        dil.sohbet, donanim.bekleme, donanim.ble, donanim.dal, donanim.gercek, donanim.kablosuz,
+        donanim.kanal, donanim.kart, donanim.olcum, donanim.sema, donanim.soz, donanim.taklit,
         donanim.taklit_zor, donanim.tasiyici, dongu.__main__, dongu.kuyruk, internet.bilgi,
         internet.getir, internet.yardimci, katki, kullanici, tampon, tampon.istemci,
         tampon.katman, tampon.kurallar, topluluk
@@ -174,6 +174,7 @@ class _Dal:
         self._soz_mod = "salt_okur"
         self._kumanda_son: dict[str, int] = {}  # bağlı cihazda düğmelerin son görülen değerleri
         self._gercek: Any = None  # bağlı gerçek cihaz (GercekCihaz); yoksa None
+        self._gercek_kimlik = ""  # bağlanırken seçilen kimlik (Wi-Fi'da ağ adresi)
         from dal.tampon.kurallar import Kurallar
 
         self.kurallar = Kurallar(Path(hafiza).parent / "tampon_kurallari.json" if hafiza else None)
@@ -938,7 +939,7 @@ class _Dal:
     def donanim_cihazlar(self, kaynak: str = "adb") -> dict[str, Any]:
         """Fişe takılı fiziksel cihazları listeler. Hiç kullanılabilir cihaz yoksa nedenini de söyler
         (``teshis``: adb yok / cihaz görünmüyor / izin onaylanmamış / çevrimdışı)."""
-        from dal.donanim.tasiyici import adb_teshis
+        from dal.donanim.tasiyici import adb_teshis, agdan_mi
 
         if kaynak == "kart":
             from dal.donanim.kart import kart_teshis
@@ -953,9 +954,34 @@ class _Dal:
                                               for c in self._tasiyici_yap(kaynak).cihazlar()]}
         else:
             te = adb_teshis(self._tasiyici_yap(kaynak))
-        cihazlar = [{"kimlik": g["seri"], "etiket": g["model"]}
+        cihazlar = [{"kimlik": g["seri"], "etiket": g["model"], "ag": kaynak == "adb" and agdan_mi(g["seri"])}
                     for g in cast("list[dict[str, str]]", te.get("gorulen") or []) if g["durum"] == "device"]
         return {"cihazlar": cihazlar, "kaynak": kaynak, "teshis": te}
+
+    def donanim_ag(self, is_: str, kimlik: str = "", kod: str = "") -> dict[str, Any]:
+        """Android'e Wi-Fi'dan bağlanma düğmeleri: "gec" (takılı cihazı geçir), "esle" (Android 11+ koduyla),
+        "baglan" (adresle), "kapat". ``kod`` alanı hata olunca panelin ne söyleyeceğini belirler."""
+        from dal.donanim import kablosuz
+        from dal.donanim.tasiyici import TasiyiciHatasi
+
+        if not self.donanim_kilit.acquire(blocking=False):
+            return self._donanim_mesgul()
+        try:
+            t = self._tasiyici_yap("adb")
+            if is_ == "gec":
+                return {"tamam": True, "kimlik": kablosuz.gec(t, kimlik)}
+            if is_ == "esle":
+                yeni = kablosuz.esle(t, kimlik, kod)
+                return {"tamam": True, "kimlik": yeni} if yeni else {"tamam": False, "kod": "ag_kapi"}
+            if is_ == "baglan":
+                return {"tamam": True, "kimlik": kablosuz.baglan(t, kimlik)}
+            if is_ == "kapat":
+                return {"tamam": True, "kapandi": kablosuz.kapat(t, kimlik)}
+            return {"tamam": False, "kod": "ag_hata", "hata": "bilinmeyen iş"}
+        except TasiyiciHatasi as e:
+            return {"tamam": False, "kod": getattr(e, "kod", "ag_hata"), "hata": str(e)}
+        finally:
+            self.donanim_kilit.release()
 
     def donanim_bagla(self, kaynak: str, kimlik: str, seviye: str) -> dict[str, Any]:
         """Bir cihaza bağlanır (varsayılan salt-okur). Kanallarını ve o anki değerlerini verir; yarıda kalmış
@@ -972,10 +998,12 @@ class _Dal:
                 self._gercek.tasiyici.kapat()  # seri port aynı anda tek bağlantı kabul eder
             t = self._tasiyici_yap(kaynak)
             t.baglan(kimlik)
-            yol = self.donanim_yedek / f"{kaynak}-{_dosya_adi(kimlik)}.json"
+            kalici = getattr(t, "kalici_kimlik", "") or kimlik
+            yol = self.donanim_yedek / f"{kaynak}-{_dosya_adi(kalici)}.json"
             with self.donanim_kilit:
                 self._kumanda_son = {}
-                self._gercek = GercekCihaz(t, ad=kimlik, seviye=seviye, mod="salt_okur", yedek_yolu=yol)
+                self._gercek_kimlik = kimlik
+                self._gercek = GercekCihaz(t, ad=kalici, seviye=seviye, mod="salt_okur", yedek_yolu=yol)
                 kanallar = [{"ad": k.ad, "yazilir": k.yazilir, "okunur": k.okunur, "alt": k.alt,
                              "ust": k.ust, "deger": self._gercek._guvenli_oku(k.ad),
                              "etiket": list(t.etiketler().get(k.ad, ())),
@@ -996,16 +1024,18 @@ class _Dal:
         from dal.donanim.gercek import yarim_is_var_mi, yedekten_geri_yukle
         from dal.donanim.tasiyici import TasiyiciHatasi
 
-        yol = self.donanim_yedek / f"{kaynak}-{_dosya_adi(kimlik)}.json"
-        yarim = yarim_is_var_mi(yol)
-        if not yarim:
-            return {"tamam": True, "geri": []}
         try:
-            if self._gercek is not None and self._gercek.ad == kimlik and self._gercek.tasiyici.canli():
+            if self._gercek is not None and self._gercek_kimlik == kimlik and self._gercek.tasiyici.canli():
                 t = self._gercek.tasiyici  # seri port aynı anda tek bağlantı kabul eder: açık olanı kullan
             else:
                 t = self._tasiyici_yap(kaynak)
                 t.baglan(kimlik)
+            # yedek, adrese değil cihazın kalıcı kimliğine aittir: başka cihaza geri yüklenmez
+            kalici = getattr(t, "kalici_kimlik", "") or kimlik
+            yol = self.donanim_yedek / f"{kaynak}-{_dosya_adi(kalici)}.json"
+            yarim = yarim_is_var_mi(yol)
+            if not yarim:
+                return {"tamam": True, "geri": []}
             geri = yedekten_geri_yukle(t, yarim)
             yol.unlink(missing_ok=True)  # geri yüklendi: yarım iş kapandı
             return {"tamam": True, "geri": sorted(geri)}
@@ -1451,6 +1481,9 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                 self._json(HTTPStatus.OK, dal.kurulum.ozet())
             elif self.path == "/donanim-cihazlar":
                 self._json(HTTPStatus.OK, dal.donanim_cihazlar(str(veri.get("kaynak", "adb"))))
+            elif self.path == "/donanim-ag":
+                self._json(HTTPStatus.OK, dal.donanim_ag(str(veri.get("is", "")), str(veri.get("kimlik", "")),
+                                                         str(veri.get("kod", ""))))
             elif self.path == "/donanim-bagla":
                 self._json(HTTPStatus.OK, dal.donanim_bagla(str(veri.get("kaynak", "adb")),
                            str(veri.get("kimlik", "")), str(veri.get("seviye", "sinirli"))))

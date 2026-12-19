@@ -38,7 +38,7 @@ C) Arboris'te keşfet
 --------------------
 1. Arboris açıkken (1-Arboris-Ac.cmd) soldaki "Donanım" düğmesine bas.
 2. Üstte "Gerçek cihaz" sekmesine geç.
-3. Bağlantı: "USB hata ayıklama (ADB)" seç, "Cihazları tara"ya bas. Telefonun listede çıkar.
+3. Bağlantı: "Android (USB / Wi-Fi)" seç, "Cihazları tara"ya bas. Telefonun listede çıkar.
 4. Telefonu seç. Erişim seviyesi sor:
        Sınırlı  — yalnızca ayar değerleri (en güvenli).
        Orta     — ayarlara ek olarak sistem durumları (sensör, pil) OKUNUR. Keşif için en anlamlısı.
@@ -62,6 +62,16 @@ C) Arboris'te keşfet
    Çalıştığı görülen parçalar "Kumanda" bölümünde düğme olur: açık/kapalı olanlar tek dokunuşla,
    parlaklık gibi olanlar kaydırma çubuğuyla. Verdiğin değer cihazda öyle kalır.
 9. Bir şey yerinde kalmadıysa "Geri yükle" ile cihazı ilk hâline döndürebilirsin.
+
+
+D) Kablosuz (Wi-Fi), isteğe bağlı
+---------------------------------
+Yalnızca kendi ev ağında yap. Telefon ve bilgisayar aynı ağda olsun.
+- Her Android: kabloyla tak, tara, "Wi-Fi ile bağlan" bölümünde "Wi-Fi'a geçir"e bas, sonra kabloyu çıkar.
+  Listede "Wi-Fi" yazanı seç. Telefon yeniden başlayınca bir kez daha kabloyla gerekir.
+- Android 11 ve sonrası: Geliştirici seçenekleri > Kablosuz hata ayıklama > "Cihazı eşleştirme koduyla eşle".
+  Çıkan adresi ve kodu Arboris'e yaz.
+- İşin bitince "Wi-Fi bağlantısını kapat"a bas.
 
 
 Güvenlik — sözümüz

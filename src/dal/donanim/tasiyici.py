@@ -21,7 +21,8 @@ Okunur adlar (``etiketler``) da fişin bilgisidir ve yalnızca kumanda düğmele
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: donanim.kanal
-    Kullananlar: arayuz.sunucu, donanim.__main__, donanim.ble, donanim.gercek, donanim.kart
+    Kullananlar: arayuz.sunucu, donanim.__main__, donanim.ble, donanim.gercek, donanim.kablosuz,
+        donanim.kart
 """
 
 from __future__ import annotations
@@ -212,6 +213,7 @@ class AdbTasiyici:
     adb: str = ""  # boşsa _adb_bul() arar
     zaman_asimi: float = 20.0  # ilk çağrıda adb kendi arka plan sürecini başlatır; birkaç saniye sürebilir
     _seri: str = ""
+    kalici_kimlik: str = ""  # bağlı cihazın kablodan da Wi-Fi'dan da aynı kalan kimliği
     # son "adb devices" taramasında görülen her şey: (seri, durum, model);
     # durum: device / unauthorized / offline …
     son_tarama: list[tuple[str, str, str]] = field(default_factory=list)
@@ -259,6 +261,12 @@ class AdbTasiyici:
         self._seri = kimlik
         self._anlik = None
         self._ab("shell", "echo", "1")  # erişilebilir mi?
+        self.kalici_kimlik = kimlik
+        if agdan_mi(kimlik):
+            # ağ adresi yarın başka cihazın olabilir: yedek ve dallar cihazın değişmeyen numarasına bağlanır
+            no = self._ab("shell", "getprop", "ro.serialno").strip()
+            if no and no != "unknown":
+                self.kalici_kimlik = no
 
     def kanal_bilgileri(self, seviye: str) -> list[KanalBilgi]:
         self._bilgi.clear()
@@ -299,7 +307,11 @@ class AdbTasiyici:
 
     def yasam_hatti(self) -> list[str]:
         # ADB'yi kapatan ayarlar: yazılırsa bağlantı gider. Fişin bilgisi; keşif bunlara dokunmaz.
-        return [a for a in ("adb_enabled", "development_settings_enabled") if a in self._bilgi]
+        # Wi-Fi'dan bağlıyken ağı etkileyebilecek her ayar da can damarıdır.
+        sabit = {"adb_enabled", "adb_wifi_enabled", "development_settings_enabled"}
+        agda = agdan_mi(self._seri)
+        return [a for a in self._bilgi
+                if a in sabit or (agda and a in self._tablolar and _AG_AYARI.search(a))]
 
     def _listeler(self, tablolar: list[str]) -> dict[str, str]:
         """Ayar tabloları, hepsi **aynı anda** istenerek. Cihazda her liste yeni bir süreç açar (yaklaşık bir
@@ -389,6 +401,11 @@ class AdbTasiyici:
         self._seri = ""
 
 
+def agdan_mi(seri: str) -> bool:
+    """Bu kimlik kabloyla değil ağdan bağlı bir cihazın mı ("ip:kapı" ya da adb'nin ağda bulduğu ad)?"""
+    return re.fullmatch(r"[\d.]+:\d+|.+\._adb(-tls-connect)?\._tcp\.?", seri) is not None
+
+
 def adb_devices_coz(cikti: str) -> list[tuple[str, str, str]]:
     """``adb devices -l`` çıktısını (seri, durum, model) listesine çevirir. Başlık satırını ve adb'nin kendi
     arka plan süreci iletilerini ("* daemon …") yok sayar; Windows satır sonlarına dayanıklıdır."""
@@ -475,6 +492,10 @@ def adb_teshis(tasiyici: AdbTasiyici | None = None) -> dict[str, object]:
         kod = "cihaz_yok"
     return {"kod": kod, "adb": yol, "gorulen": goruler}
 
+
+#: ağ bağlantısını kesebilecek ayar adları (her Android'de aynı kökler)
+_AG_AYARI = re.compile(r"wifi|wlan|airplane|network|low_power|power_sav|battery_sav|vpn|proxy|tether|hotspot|"
+                       r"ethernet|captive|_dns|dhcp", re.I)
 
 #: kabuk komutuna olduğu gibi yazılabilecek ayar adı
 _DUZ_AD = re.compile(r"[A-Za-z0-9_.]+")

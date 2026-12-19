@@ -226,6 +226,7 @@
   .dk-ayar .sur button { font-size: 1.2em; min-width: 40px; min-height: 40px; }
   .dk-ayar input[type=range] { flex: 1; min-width: 80px; accent-color: var(--vurgu); }
   .dk-ayar output { font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
+  .dg-satir input[type=text] { border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); font: inherit; padding: 6px 10px; width: 200px; }
   .dg-satir { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
   /* Donanım: katmanlı, sıcak, canlı — insana önce hikâye, teknik ayrıntı bir tık ötede */
   #don-icerik h3, #don-gercek h3 { font-size: .9em; margin: 18px 0 7px; color: var(--metin); font-weight: 600; }
@@ -1074,7 +1075,33 @@ const S = {
   don_olc_kaynak: ["önbilgi: “{0}”", "prior: “{0}”"],
   don_sek_taklit: ["Taklit keşif", "Simulated"],
   don_sek_gercek: ["Gerçek cihaz", "Real device"],
-  don_kaynak_adb: ["Android (USB)", "Android (USB)"],
+  don_kaynak_adb: ["Android (USB / Wi-Fi)", "Android (USB / Wi-Fi)"],
+  don_ag_baslik: ["Wi-Fi ile bağlan (kablosuz)", "Connect over Wi-Fi (wireless)"],
+  don_ag_guven: ["Yalnızca kendi ev ağında kullan; ortak ağlarda (kafe, okul) açma. İşin bitince “Wi-Fi bağlantısını kapat”a bas.", "Use it only on your own home network, not on shared ones (café, school). When done, press “Close Wi-Fi connection”."],
+  don_ag_yol1: ["Her Android: kabloyla bir kez", "Any Android: once with the cable"],
+  don_ag_yol1_ac: ["Cihazı kabloyla tak, bilgisayarla aynı ağa bağla ve tara. Aşağıda çıkan düğmeye bas, sonra kabloyu çıkar. Cihaz yeniden başlayınca bir kez daha gerekir.", "Plug the device in, put it on the same network as the computer and scan. Press the button that appears below, then unplug. Needed again after the device restarts."],
+  don_ag_gec: ["{0}: Wi-Fi'a geçir", "{0}: switch to Wi-Fi"],
+  don_ag_gec_onay: ["{0} Wi-Fi'a geçirilsin mi?\n\nCihazda hata ayıklama için bir ağ kapısı (5555) açılır. Aynı ağdaki başka bir bilgisayar da bağlanmayı isteyebilir; cihaz ona izin sorar, tanımadığın bir isteği onaylama.\nYalnızca güvendiğin ev ağında yap.", "Switch {0} to Wi-Fi?\n\nThis opens a network port (5555) for debugging on the device. Another computer on the same network could ask to connect; the device will ask you, so do not allow a request you do not recognise.\nOnly do this on a home network you trust."],
+  don_ag_yol2: ["Android 11 ve sonrası: kablosuz", "Android 11 or later: no cable"],
+  don_ag_yol2_ac: ["Cihazda Geliştirici seçenekleri › Kablosuz hata ayıklama'yı aç, “Cihazı eşleştirme koduyla eşle”ye dokun. Çıkan adresi ve kodu buraya yaz.", "On the device open Developer options › Wireless debugging and tap “Pair device with pairing code”. Type the address and code shown."],
+  don_ag_adres_ph: ["192.168.1.20:37011", "192.168.1.20:37011"], don_ag_kod_ph: ["6 haneli kod", "6-digit code"],
+  don_ag_esle: ["Eşle ve bağlan", "Pair and connect"],
+  don_ag_yol3: ["Daha önce bağladıysan: adresiyle", "Connected before: by address"],
+  don_ag_baglan: ["Bağlan", "Connect"],
+  don_ag_kapat: ["Wi-Fi bağlantısını kapat", "Close Wi-Fi connection"],
+  don_ag_suruyor: ["Bağlanıyor… birkaç saniye sürebilir.", "Connecting… this can take a few seconds."],
+  don_ag_tamam: ["Wi-Fi'dan bağlandı. Takılıysa kabloyu çıkarabilirsin; listede “Wi-Fi” yazanı seç.", "Connected over Wi-Fi. You can unplug the cable; pick the one marked “Wi-Fi”."],
+  don_ag_kapandi: ["Wi-Fi bağlantısı kapandı; cihazdaki ağ kapısı da kapatıldı.", "Wi-Fi connection closed; the network port on the device is closed too."],
+  don_ag_kapandi2: ["Bağlantı bırakıldı. Cihazda “Kablosuz hata ayıklama”yı da kapat.", "Disconnected. Also turn off “Wireless debugging” on the device."],
+  ag_adres: ["Bu bir yerel ağ adresi değil. Cihazın ekranında yazan adresi (192.168… gibi) aynen yaz.", "That is not a local network address. Type the address shown on the device (like 192.168…) exactly."],
+  ag_kod: ["Eşleştirme kodu 6 rakamdır.", "The pairing code has 6 digits."],
+  ag_ip_yok: ["Cihaz bir Wi-Fi ağına bağlı görünmüyor. Bilgisayarla aynı ağa bağlayıp yeniden dene.", "The device does not seem to be on Wi-Fi. Put it on the same network as the computer and try again."],
+  ag_ulasilamadi: ["Cihaza ağdan ulaşamadım; açtığım bir kapı varsa geri kapattım. Aynı ağda olduklarına bak; bazı ağlar (misafir ağı) cihazları birbirinden ayırır, güvenlik duvarı da engelleyebilir.", "I could not reach the device over the network; if I opened a port I closed it again. Check both are on the same network; some networks (guest Wi-Fi) isolate devices, and a firewall can block it too."],
+  ag_izin: ["Cihaz senden izin bekliyor. Ekranındaki pencerede izin ver, sonra yeniden tara.", "The device is waiting for your permission. Allow it on its screen, then scan again."],
+  ag_acik_kaldi: ["Dikkat: cihazdaki ağ kapısını kapattığımı doğrulayamadım. Kapatmak için cihazı yeniden başlat ya da USB hata ayıklamayı kapat.", "Careful: I could not confirm that the network port on the device is closed. Restart the device or turn off USB debugging to close it."],
+  ag_eslesmedi: ["Eşleşemedi. Kod her açılışta değişir; penceredeki yeni adresi ve kodu yaz, pencere açık kalsın.", "Pairing failed. The code changes each time; type the new address and code, and keep that window open."],
+  ag_kapi: ["Eşleşti, ama bağlantı adresini ağda bulamadım. “Kablosuz hata ayıklama” ekranının üstünde yazan adresi aşağıya yazıp “Bağlan”a bas.", "Paired, but I could not find the connection address. Type the address at the top of the “Wireless debugging” screen below and press “Connect”."],
+  ag_hata: ["Olmadı: {0}", "That did not work: {0}"],
   don_kaynak_kart: ["Kendi kartım (USB)", "My own board (USB)"],
   don_kaynak_sahte_kart: ["Sahte kart", "Simulated board"],
   don_kaynak_ble: ["Bluetooth", "Bluetooth"],
@@ -2800,6 +2827,47 @@ function dgTeshis(te) {
   else h += `<div class="dg-satir"><button class="h-dugme etkin" id="dg-yine">${kacis(t("don_ts_yine"))}</button></div>`;
   return h;
 }
+function dgAgPanel(cihazlar, acik) {
+  // Android'e Wi-Fi'dan bağlanma: marka bilmez; hangi yol uygunsa kullanıcı seçer
+  if (DG.kaynak !== "adb") return "";
+  const giris = (id, ph) => `<input type="text" id="${id}" autocomplete="off" placeholder="${kacis(t(ph))}">`;
+  const dugme = (ne, ad, k) => `<button class="h-dugme" data-ag="${ne}" data-k="${kacis(k || "")}" data-ad="${kacis(ad)}">`;
+  let h = "";
+  for (const c of cihazlar.filter(c => c.ag)) h += `<div class="dg-satir">${dugme("kapat", c.etiket, c.kimlik)}${kacis(c.etiket)}: ${kacis(t("don_ag_kapat"))}</button></div>`;
+  h += `<details class="don-ayrinti" ${acik ? "open" : ""}><summary><span class="ik">▸</span>${kacis(t("don_ag_baslik"))}</summary><div class="ic">` +
+    `<div class="don-not">${kacis(t("don_ag_guven"))}</div>` +
+    `<h4>${kacis(t("don_ag_yol1"))}</h4><div class="don-not">${kacis(t("don_ag_yol1_ac"))}</div>` +
+    cihazlar.filter(c => !c.ag).map(c => `<div class="dg-satir">${dugme("gec", c.etiket, c.kimlik)}${kacis(t("don_ag_gec", c.etiket))}</button></div>`).join("") +
+    `<h4>${kacis(t("don_ag_yol2"))}</h4><div class="don-not">${kacis(t("don_ag_yol2_ac"))}</div>` +
+    `<div class="dg-satir">${giris("ag-es-adres", "don_ag_adres_ph")}${giris("ag-es-kod", "don_ag_kod_ph")}${dugme("esle", "")}${kacis(t("don_ag_esle"))}</button></div>` +
+    `<h4>${kacis(t("don_ag_yol3"))}</h4><div class="dg-satir">${giris("ag-adres", "don_ag_adres_ph")}${dugme("baglan", "")}${kacis(t("don_ag_baglan"))}</button></div>` +
+    `</div></details><div id="ag-mesaj"></div>`;
+  return h;
+}
+function dgAgBagla() {
+  const deger = id => document.getElementById(id).value.trim(), g = document.getElementById("don-gercek");
+  const dugmeler = [...g.querySelectorAll("[data-ag]")];
+  dugmeler.forEach(b => b.onclick = async () => {
+    const ne = b.dataset.ag, govde = { is: ne, kimlik: b.dataset.k };
+    if (ne === "esle") { govde.kimlik = deger("ag-es-adres"); govde.kod = deger("ag-es-kod"); }
+    if (ne === "baglan") govde.kimlik = deger("ag-adres");
+    if (ne === "gec" && !confirm(t("don_ag_gec_onay", b.dataset.ad))) return;
+    const yaz = (s, kotu) => { const m = document.getElementById("ag-mesaj"); if (m) m.innerHTML = `<div class="${kotu ? "dg-uyari" : "don-not"}">${kacis(s)}</div>`; };
+    dugmeler.forEach(x => x.disabled = true); yaz(t("don_ag_suruyor"));
+    try {
+      const r = await istek("/donanim-ag", govde);
+      if (!b.isConnected) return;
+      if (r.tamam) {
+        const c = await istek("/donanim-cihazlar", { kaynak: "adb" });
+        if (!b.isConnected) return;
+        dgCihazlar(c); yaz(t(ne !== "kapat" ? "don_ag_tamam" : r.kapandi ? "don_ag_kapandi" : "don_ag_kapandi2"));
+        return;
+      }
+      yaz(r.mesgul ? t("don_ks_mesgul") : t(r.kod || "ag_hata", r.hata || "?"), true);
+    } catch (e) { yaz(t("ag_hata", String(e)), true); }
+    dugmeler.forEach(x => x.disabled = false);
+  });
+}
 async function dgParcaKur(d) {
   const ad = d.dataset.p, yer = document.getElementById("dg-kur-durum"), bekle = ms => new Promise(r => setTimeout(r, ms));
   if (!confirm(t("don_pk_onay", ad === "ble" ? "bleak" : "pyserial"))) return;
@@ -2822,7 +2890,8 @@ async function dgParcaKur(d) {
 function dgCihazlar(r) {
   const g = document.getElementById("don-gercek");
   if (!r.cihazlar.length) {
-    g.innerHTML = dgTeshis(r.teshis || { kod: "hata", ayrinti: r.hata || "" });
+    g.innerHTML = dgTeshis(r.teshis || { kod: "hata", ayrinti: r.hata || "" }) + ((r.teshis || {}).kod === "adb_yok" ? "" : dgAgPanel([], false));
+    dgAgBagla();
     const y = document.getElementById("dg-yine");
     if (y) y.onclick = () => document.getElementById("don-tara").click();
     const kur = document.getElementById("dg-kur");
@@ -2830,8 +2899,9 @@ function dgCihazlar(r) {
     return;
   }
   let h = `<h3>${kacis(t("don_g_sec"))}</h3>` + (DG.kaynak === "ble" ? `<div class="don-not">${kacis(t("don_ble_uyari"))}</div>` : "");
-  for (const c of r.cihazlar) h += `<button class="dg-cihaz" data-k="${kacis(c.kimlik)}"><b>${kacis(c.etiket)}</b> <span>${kacis(c.kimlik)}</span></button>`;
-  g.innerHTML = h;
+  for (const c of r.cihazlar) h += `<button class="dg-cihaz" data-k="${kacis(c.kimlik)}"><b>${kacis(c.etiket)}</b> <span>${c.ag ? "Wi-Fi · " : ""}${kacis(c.kimlik)}</span></button>`;
+  g.innerHTML = h + dgAgPanel(r.cihazlar, false);
+  dgAgBagla();
   g.querySelectorAll(".dg-cihaz").forEach(b => b.onclick = () => dgSeviyeSor(b.dataset.k));
 }
 function dgKaynakCiz() {

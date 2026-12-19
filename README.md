@@ -141,6 +141,10 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
   aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
   söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
+* **Android'e Wi-Fi'dan bağlanma (v82.67):** her Android bir kez kabloyla, Android 11 ve sonrası kablosuz hata ayıklama
+  koduyla bağlanır. Yalnızca yerel ağ adresi kabul edilir; cihaza ulaşılamazsa açılan ağ kapısı geri kapatılır,
+  "Wi-Fi bağlantısını kapat" düğmesi vardır. Wi-Fi'dan bağlıyken ağı etkileyebilecek ayarlara yazılmaz. Yedek, dallar ve
+  kumanda düğmeleri ağ adresine değil cihazın değişmeyen numarasına bağlıdır. Taklit cihazla sınandı.
 * **"Kur" düğmesi (v82.66):** Bluetooth ya da kart için gereken küçük parça yoksa Donanım penceresi "Kur" düğmesi
   gösterir: ne indirileceğini söyler, onay alır, kurar ve yeniden tarar. Windows, Mac ve Linux'ta aynıdır; kapatıp
   açmak gerekmez. Python'u işletim sistemi yönetiyorsa (Debian, Ubuntu) zorlamaz, hangi komutun gerektiğini yazar. Hazır pakette bu parçalar içinde gelir.
