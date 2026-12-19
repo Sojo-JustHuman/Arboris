@@ -27,8 +27,10 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -358,6 +360,17 @@ class AdbTasiyici:
     def son_okunan(self, ad: str) -> int | None:
         return None if self._anlik is None else self._anlik.get(ad)
 
+    def oku_az(self, adlar: Sequence[str]) -> dict[str, int | None] | None:
+        """Birkaç ayarın taze değeri tek çağrıyla, bütün cihazı okumadan. Uygun değilse None (tam okuma
+        daha hızlıdır ya da istenen bir ayar değildir)."""
+        if not 0 < len(adlar) <= 3 or any(a not in self._tablolar or not _DUZ_AD.fullmatch(a) for a in adlar):
+            return None
+        komut = "; ".join(f"settings get {self._tablolar[a]} {a}" for a in adlar)
+        satirlar = [s.strip() for s in self._ab("shell", komut).splitlines() if s.strip()]
+        if len(satirlar) != len(adlar):
+            return None
+        return {a: int(s) if _tamsayi_mi(s) else None for a, s in zip(adlar, satirlar, strict=True)}
+
     def yaz(self, ad: str, deger: int) -> None:
         b = self._bilgi.get(ad)
         if b is None or not b.yazilir:
@@ -461,6 +474,10 @@ def adb_teshis(tasiyici: AdbTasiyici | None = None) -> dict[str, object]:
     else:
         kod = "cihaz_yok"
     return {"kod": kod, "adb": yol, "gorulen": goruler}
+
+
+#: kabuk komutuna olduğu gibi yazılabilecek ayar adı
+_DUZ_AD = re.compile(r"[A-Za-z0-9_.]+")
 
 
 def _tamsayi_mi(s: str) -> bool:

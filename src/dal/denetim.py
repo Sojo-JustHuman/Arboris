@@ -8,7 +8,7 @@ Denetlenenler:
    dosyayı değiştirmez. Yabancı satır varsa sayısı söylenir (Arboris açılınca onları karantinaya ayırır).
 3. ``~/.dal`` içinde Arboris'in oluşturmadığı dosyalar.
 4. ``experiments/`` betikleri Arboris'in klasörüne (``~/.dal``) yazıyor mu? Deneyler yalnızca kendi
-   çıktı klasörlerine yazar (AGENTS.md).
+   çıktı klasörlerine yazar.
 5. Dosyalardaki "Bağlantılar" açıklamaları güncel mi (``python -m dal.harita``)?
 
 Çıkış kodu: sorun (✗) varsa 1, yalnızca uyarı (⚠) varsa 0.
@@ -99,7 +99,7 @@ def deneyler(proje: Path) -> tuple[str, str]:
                 if _DAL_YAZAN.search(p.read_text(encoding="utf-8", errors="ignore"))]
     if yazanlar:
         return "⚠", ("Arboris'in klasörüne (~/.dal) yazan deney betikleri: " + ", ".join(yazanlar)
-                     + ". Deneyler yalnızca kendi çıktı klasörlerine yazmalı (AGENTS.md).")
+                     + ". Deneyler yalnızca kendi çıktı klasörlerine yazmalı.")
     return "✓", "deney betiklerinden hiçbiri Arboris'in klasörüne yazmıyor."
 
 

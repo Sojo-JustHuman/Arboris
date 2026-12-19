@@ -96,6 +96,11 @@ def takildi(cihaz: Kanal, surulen: list[str], taban: dict[str, int], onceki: dic
         return True
     simdi = {s: cihaz.oku(s) for s in onceki}
     donmeyen = {s for s in onceki if s not in oynayan and simdi[s] != onceki[s]}
+    uzun_bekle = getattr(cihaz, "uzun_bekle", None)
+    if donmeyen and uzun_bekle is not None:  # yavaş soğuyan parça takılmış sayılmasın
+        uzun_bekle()
+        simdi = {s: cihaz.oku(s) for s in onceki}
+        donmeyen = {s for s in donmeyen if simdi[s] != onceki[s]}
     if donmeyen and okunur.issuperset(surulen):
         for _ in range(UZUN_BAKIS):
             oynayan |= {s for s in donmeyen if cihaz.oku(s) != simdi[s]}

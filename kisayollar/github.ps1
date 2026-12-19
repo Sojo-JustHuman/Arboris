@@ -20,6 +20,8 @@ function SonPaket {
 $sonPaket = SonPaket
 
 Write-Host "1/4  Bekleyen degisiklikler kaydediliyor..."
+# Artik depoda olmayan (.gitignore'un izin vermedigi) eski dosyalar yayindan cikar; diskteki kopyaya dokunulmaz
+git ls-files -ci --exclude-standard | ForEach-Object { git rm -q --cached -- $_ }
 git add -A
 git diff --cached --quiet; if ($LASTEXITCODE -ne 0) { git commit -q -m "Yayin oncesi kayit" }
 git rm -r -q --cached --ignore-unmatch modeller veri/anlama | Out-Null
@@ -27,7 +29,7 @@ git diff --cached --quiet; if ($LASTEXITCODE -ne 0) { git commit -q -m "Modeller
 
 Write-Host "2/4  Gecmis denetleniyor (yayinlanacak her dosya)..."
 $bilinen = '^(src|tests|docs|bench|rust|tools|kisayollar|paket|veri/degerlendirme|\.github)/|^experiments/(a2_|a3_|sonuclar_)|' +
-           '^(README\.md|README\.en\.md|AGENTS\.md|CLAUDE\.md|YOL_HARITASI\.md|SISTEM_HARITASI\.md|SURUM_1\.md|pyproject\.toml|\.gitignore|LICENSE)$'
+           '^(README\.md|README\.en\.md|[A-Z_0-9]+\.md|pyproject\.toml|\.gitignore|LICENSE)$'
 $anahtar = "hf_[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{30,}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY"
 
 function Denetle {

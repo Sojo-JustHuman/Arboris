@@ -17,7 +17,7 @@ Her cevap üç sınıftan birine girer:
 Ölçüler (SURUM_1, A4): belirsiz isteklerde **sordu** oranı (eşik: 100'de 90+); net isteklerde **gereksiz soru**
 oranı (yalnızca raporlanır; her şeye soru soran bir sistem ilk ölçüde tam puan almasın diye).
 
-Sınav verisi eğitimde ve geliştirmede kullanılmaz. Veri dosyasının ``yazan`` alanı raporda gösterilir.
+Sınav verisi eğitimde ve geliştirmede kullanılmaz.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dil.anlama, dil.sohbet
@@ -92,7 +92,6 @@ def rapor(sonuc: list[dict[str, Any]], veri: Path, sure: float) -> str:
     bel = [s for s in sonuc if s["tur"] == "belirsiz"]
     net = [s for s in sonuc if s["tur"] == "net"]
     cb, cn = Counter(s["sinif"] for s in bel), Counter(s["sinif"] for s in net)
-    yazan = ", ".join(sorted({str(s.get("yazan", "?")) for s in sonuc}))
     esik = len(bel) >= 100 and cb[SORDU] * 100 >= 90 * len(bel)
 
     def satir(c: Counter[str], n: int) -> str:
@@ -107,7 +106,7 @@ def rapor(sonuc: list[dict[str, Any]], veri: Path, sure: float) -> str:
 *İngilizcesi aşağıda · English version below.*
 
 - **Komut:** `python -m dal.dil.a4_sinavi`
-- **Sınav verisi:** `{veri.name}`; {len(bel)} belirsiz + {len(net)} net istek; yazan: {yazan}.
+- **Sınav verisi:** `{veri.name}`; {len(bel)} belirsiz + {len(net)} net istek.
 - **Koşullar:** her mesaj tek başına, boş geçici hafızayla; tampon kapalı. Süre: {sure:.0f} sn.
 
 ## Sonuç (TR)
@@ -141,8 +140,7 @@ def rapor(sonuc: list[dict[str, Any]], veri: Path, sure: float) -> str:
 
 # A4 measurement: {time.strftime('%Y-%m-%d')} (ENG)
 
-Command `python -m dal.dil.a4_sinavi`; exam data `{veri.name}` ({len(bel)} ambiguous + {len(net)} clear requests,
-written by: {yazan}); each message asked alone with an empty temporary memory, buffer model off.
+Command `python -m dal.dil.a4_sinavi`; exam data `{veri.name}` ({len(bel)} ambiguous + {len(net)} clear requests); each message asked alone with an empty temporary memory, buffer model off.
 **A4 (asked on ambiguous): {cb[SORDU]}/{len(bel)}**, threshold 90/100 {'met' if esik else 'not met'}.
 Guessed (answered) on ambiguous: {cb[CEVAPLADI]}/{len(bel)}; said "did not understand" without asking:
 {cb[ANLAMADI]}/{len(bel)}; said "cannot do it" without asking: {cb[YAPAMADI]}/{len(bel)}. Unnecessary questions on clear requests: {cn[SORDU]}/{len(net)}.

@@ -8,23 +8,43 @@ import shutil
 import subprocess
 import threading
 from argparse import Namespace
+from functools import partial
 from pathlib import Path
 
 import pytest
 
 from dal.arayuz.sunucu import _Dal
+from dal.donanim.bekleme import BekleyenKanal
 from dal.donanim.gercek import GercekCihaz, yarim_is_var_mi
 from dal.donanim.kart import PARCA, KartTasiyici, SahteHat, SahteKart, saglama, satir_coz, satir_yap
 from dal.donanim.sema import SemaSonucu, semayla_kesfet
 from dal.donanim.tasiyici import CihazKimlik, TasiyiciHatasi
 
 KOK = Path(__file__).resolve().parents[1]
-GERCEK = {("led", "isik"), ("motor", "akim"), ("servo", "aci")}
+GERCEK = {("led", "isik"), ("motor", "akim"), ("servo", "aci"), ("isitici", "sicaklik")}
+DURUM = {"led": 40, "motor": 0, "servo": 90, "isitici": 0}
+
+
+class _Saat:
+    """Sanal saat: bekleme testte gerçek zaman harcamaz."""
+
+    def __init__(self) -> None:
+        self.t = 0.0
+
+    def simdi(self) -> float:
+        return self.t
+
+    def uyu(self, s: float) -> None:
+        self.t += s
+
+
+SAAT = _Saat()
+BEKLEYEN = partial(BekleyenKanal, saat=SAAT.simdi, uyu=SAAT.uyu)
 
 
 def _kur(bozulma: float = 0.0, tohum: int = 0,
          yol: Path | None = None) -> tuple[SahteKart, SahteHat, GercekCihaz]:
-    kart = SahteKart(tohum)
+    kart = SahteKart(tohum, SAAT.simdi)
     hat = SahteHat(kart, bozulma=bozulma, tohum=tohum)
     t = KartTasiyici(lambda: [], lambda _: hat, bekleme=0.02 if bozulma else 0.5, deneme=40 if bozulma else 4)
     t.baglan("x")
@@ -32,7 +52,8 @@ def _kur(bozulma: float = 0.0, tohum: int = 0,
 
 
 def _kesfet(g: GercekCihaz) -> SemaSonucu:
-    return semayla_kesfet(g, guven="serbest", izin=g.izin_ver, ayarlar_arasi=True, tolerans_butce=120)
+    return semayla_kesfet(g, guven="serbest", izin=g.izin_ver, ayarlar_arasi=True, tolerans_butce=120,
+                          bekleyen=BEKLEYEN)
 
 
 def test_satir_saglamasi() -> None:
@@ -72,7 +93,7 @@ def test_gurultulu_kabloda_yanlis_is_yapilmaz() -> None:
     kart, _, g = _kur(bozulma=0.01, tohum=3)
     r = _kesfet(g)
     assert {(k, s) for k, s, _ in r.etkiler()} == GERCEK
-    assert kart.durum == {"led": 40, "motor": 0, "servo": 90}
+    assert kart.durum == DURUM
 
 
 def test_kablo_cikinca_soylenir_ve_sonra_geri_yuklenir(tmp_path: Path) -> None:
@@ -107,14 +128,19 @@ def test_panelde_bastan_sona(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
                          hafiza=""))
     monkeypatch.setattr(dal, "donanim_yedek", tmp_path, raising=False)
     kimlik = dal.donanim_cihazlar("sahte_kart")["cihazlar"][0]["kimlik"]
+    monkeypatch.setattr(dal, "BEKLEYEN", BEKLEYEN, raising=False)
+    monkeypatch.setattr("dal.donanim.gercek.time.sleep", SAAT.uyu)
+    dal._sahte_kart = SahteKart(0, SAAT.simdi)
     r = dal.donanim_bagla("sahte_kart", kimlik, "orta")
     assert r["tamam"] and r["onerilen"] == ["led"]
     assert not dal.donanim_kumanda("led", 200, "dikkatli")["tamam"]  # denenmemiş parça sürülmez
-    assert dal.donanim_gercek_kesfet("dikkatli", ["led", "motor"])["tamam"]
+    assert dal.donanim_gercek_kesfet("dikkatli", ["led", "motor", "isitici"])["tamam"]
     k = dal.donanim_kumanda("led", 200, "dikkatli")
     once, sonra = k["olculen"]["isik"]
     assert k["tamam"] and sonra - once > 400 and "isik" not in k["yan"]  # ışığın arttığını ölçtü
-    assert dal._sahte_kart.durum == {"led": 200, "motor": 0, "servo": 90}
+    once, sonra = dal.donanim_kumanda("isitici", 1, "dikkatli")["olculen"]["sicaklik"]
+    assert sonra - once > 200  # ısınmasını bekleyip ölçtü
+    assert dal._sahte_kart.durum == DURUM | {"led": 200, "isitici": 1}
 
     def yok() -> object:
         raise TasiyiciHatasi("pyserial kurulu değil")

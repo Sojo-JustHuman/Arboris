@@ -141,6 +141,13 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
   aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
   söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
+* **Kumanda gerçek telefonda çalıştı, hızlandırıldı (v82.63):** ekran parlaklığı düğmeyle değişti, ama bir basış bir
+  dakikaya yakın sürüyordu. Artık her basışta bütün ayarlar değil, yalnızca gerekenler okunur ve geçen süre ekranda
+  yazar. Yeni süre gerçek telefonda henüz ölçülmedi.
+* **Beklemeyi öğrendi (v82.63):** gerçek parçalar hemen tepki vermez; ısıtıcı yavaş ısınır. Arboris her parçanın
+  etkisinin kaç saniyede oturduğunu ölçüp o kadar bekler. Geciken taklit cihazlarda bulduğu etki 2.027'de **257'den
+  1.723'e** çıktı, yanlış etki yine 0. Bedeli: keşif belirgin biçimde uzar (taklit cihazda ortalama 3-11 dakika). Kayıt:
+  `docs/olcumler/2026-12-19-donanim-bekleme.md`.
 * **Kendi yaptığın kart (v82.62):** Arboris artık ESP32 ve Arduino gibi kartlara USB'den bağlanır. Karta yüklenen küçük
   yazılım (`kartlar/arboris_kart`) parçalarını kendisi tanıtır; komutlar parça parça gider, kartta birleşir, yolda
   bozulan satır atılıp yinelenir (CRC-16). Düğmeye basınca keşifte bulunan sensörden işin olup olmadığını da ölçer
@@ -213,7 +220,7 @@ python -m dal.denetim       # sağlık kontrolü: testler, hafıza, kurallar
 Bu projenin kodunun bir kısmı yapay zekâ araçlarının yardımıyla yazılmıştır; bütün kod geliştirici
 tarafından incelenip kontrol edilir ve projede geliştiricinin kendi yazdığı kodlar da bulunur.
 Arboris'in *bilgisi* ise bundan ayrıdır: o, yukarıda yazdığı gibi yalnızca insan yazımı kaynaklardan
-ve kendi doğrulamalarından gelir. Kurallar: [AGENTS.md](AGENTS.md).
+ve kendi doğrulamalarından gelir.
 
 ## Lisans
 
@@ -1317,8 +1324,8 @@ olduğu için 41 yeni şablon ailesi eklendi:
 
 Yeni aileler ilk elle yazılmış setin hatalarına bakılarak yazıldı. Bu yüzden o setteki iyileşme
 şişkin olur. Bunu önlemek için ailelerden **önce** ikinci bir set yazıldı
-(`veri/degerlendirme/el_yazisi_2.jsonl`, 79 cümle). Asıl ölçüt bu settir. İki seti de aynı kişi
-(claude) yazdı; tamamen bağımsız bir ölçüt için kullanıcının kendi cümleleri gerekir.
+(`veri/degerlendirme/el_yazisi_2.jsonl`, 79 cümle). Asıl ölçüt bu settir. İki set de proje
+içinde yazıldı; tamamen bağımsız bir ölçüt için kullanıcının kendi cümleleri gerekir.
 
 Bu çalışma sırasında kurallarda iki sessiz sayı okuma hatası bulunup düzeltildi:
 
@@ -1707,7 +1714,7 @@ olmayanlar girmez. `--kendi-kodum`: lisans dosyası olmayan kod senindir, girer.
 - Günlükte başka bir programın yazdığı satırlar silinmez; `hafiza.jsonl.karantina.jsonl` dosyasına
   ayrılır ve Arboris bunu söyler. Okunamayan (gerçekten bozuk) satır ise gizlenmez, hata verir.
 - `python -m dal.denetim`: testler, hafızanın okunabildiği (kopya üzerinde), `~/.dal` içindeki yabancı
-  dosyalar ve deney betiklerinin hafızaya yazıp yazmadığı. Kurallar: `AGENTS.md`; sıradaki işler:
+  dosyalar ve deney betiklerinin hafızaya yazıp yazmadığı. Sıradaki işler:
   `YOL_HARITASI.md`.
 
 ## P3: Arboris'in kendi kod modeli

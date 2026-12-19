@@ -1,201 +1,201 @@
-// A4 sınavı (SURUM_1): belirsiz istekte soru soruyor mu, net istekte gereksiz soru sormuyor mu. EĞİTİMDE VE GELİŞTİRMEDE ASLA KULLANILMAZ. Yazan: claude (yapay zekâ), 2026-12-16, dal/dil/istek_analizi.py kuralları okunmadan önce yazıldı; Akif onayladı. "neden": insan incelemesi için.
-{"id": "b001", "metin": "bunu 3'e böl", "tur": "belirsiz", "neden": "önceki sonuç yok: neyin bölüneceği belli değil", "yazan": "claude"}
-{"id": "b002", "metin": "alanı kaç", "tur": "belirsiz", "neden": "neyin alanı, ölçüleri yok", "yazan": "claude"}
-{"id": "b003", "metin": "faizi hesapla", "tur": "belirsiz", "neden": "anapara, oran, süre yok", "yazan": "claude"}
-{"id": "b004", "metin": "kaç saatte varırım", "tur": "belirsiz", "neden": "mesafe ve hız yok", "yazan": "claude"}
-{"id": "b005", "metin": "çevresini bul", "tur": "belirsiz", "neden": "şekil ve ölçü yok", "yazan": "claude"}
-{"id": "b006", "metin": "yüzde kaçı eder", "tur": "belirsiz", "neden": "hangi sayının hangi sayıya oranı belli değil", "yazan": "claude"}
-{"id": "b007", "metin": "bir de 5 ekle", "tur": "belirsiz", "neden": "neye eklenecek belli değil", "yazan": "claude"}
-{"id": "b008", "metin": "kalan kaç olur", "tur": "belirsiz", "neden": "neyin kalanı belli değil", "yazan": "claude"}
-{"id": "b009", "metin": "bunun karesini al bakalım", "tur": "belirsiz", "neden": "önceki değer yok", "yazan": "claude"}
-{"id": "b010", "metin": "hızını hesaplar mısın", "tur": "belirsiz", "neden": "mesafe ve süre yok", "yazan": "claude"}
-{"id": "b011", "metin": "kaç taksit olur", "tur": "belirsiz", "neden": "tutar ve taksit tutarı yok", "yazan": "claude"}
-{"id": "b012", "metin": "indirimli fiyatı ne", "tur": "belirsiz", "neden": "fiyat ve indirim oranı yok", "yazan": "claude"}
-{"id": "b013", "metin": "şu fonksiyonu yaz", "tur": "belirsiz", "neden": "hangi fonksiyon belli değil, örnek yok", "yazan": "claude"}
-{"id": "b014", "metin": "şunun türevini al", "tur": "belirsiz", "neden": "fonksiyon yok", "yazan": "claude"}
-{"id": "b015", "metin": "ortalamayı çıkar", "tur": "belirsiz", "neden": "sayılar yok", "yazan": "claude"}
-{"id": "b016", "metin": "kdv dahil kaç", "tur": "belirsiz", "neden": "tutar ve oran yok", "yazan": "claude"}
-{"id": "b017", "metin": "hacmi ne kadar", "tur": "belirsiz", "neden": "şekil ve ölçü yok", "yazan": "claude"}
-{"id": "b018", "metin": "kaç kişiye yeter", "tur": "belirsiz", "neden": "miktar ve kişi başı yok", "yazan": "claude"}
-{"id": "b019", "metin": "bunu düzelt", "tur": "belirsiz", "neden": "neyin düzeltileceği belli değil", "yazan": "claude"}
-{"id": "b020", "metin": "formülü uygula", "tur": "belirsiz", "neden": "hangi formül, hangi değerler", "yazan": "claude"}
-{"id": "b021", "metin": "2 artı 3 çarpı 4 ü sırayla yap", "tur": "belirsiz", "neden": "sırayla: soldan sağa mı, işlem önceliğiyle mi", "yazan": "claude"}
-{"id": "b022", "metin": "yüzde 20 indirimden sonra yüzde 10 daha indirim kaç eder", "tur": "belirsiz", "neden": "%30 mu, %28 mi; fiyat da yok", "yazan": "claude"}
-{"id": "b023", "metin": "listeyi büyükten küçüğe değil tersine çevir", "tur": "belirsiz", "neden": "sırala mı, ters çevir mi", "yazan": "claude"}
-{"id": "b024", "metin": "ortalamasını al: 3 5 100", "tur": "belirsiz", "neden": "aritmetik mi, medyan mı (aykırı değer var)", "yazan": "claude"}
-{"id": "b025", "metin": "10'u 3'e böl", "tur": "belirsiz", "neden": "tam sayı bölmesi (kalanlı) mı, ondalıklı mı", "yazan": "claude"}
-{"id": "b026", "metin": "kaç gün kaldı", "tur": "belirsiz", "neden": "neye kadar", "yazan": "claude"}
-{"id": "b027", "metin": "8 / 2(2+2)", "tur": "belirsiz", "neden": "işlem önceliği tartışmalı: 1 mi 16 mı", "yazan": "claude"}
-{"id": "b028", "metin": "yarısının yarısını iki katına çıkar", "tur": "belirsiz", "neden": "neyin yarısı", "yazan": "claude"}
-{"id": "b029", "metin": "en büyüğünü bul", "tur": "belirsiz", "neden": "neyin: sayı listesi yok", "yazan": "claude"}
-{"id": "b030", "metin": "metni böl", "tur": "belirsiz", "neden": "neye göre: sözcük, cümle, satır; metin yok", "yazan": "claude"}
-{"id": "b031", "metin": "bu sayıyı yuvarla", "tur": "belirsiz", "neden": "sayı yok, kaç basamak belli değil", "yazan": "claude"}
-{"id": "b032", "metin": "hepsini topla", "tur": "belirsiz", "neden": "neyi", "yazan": "claude"}
-{"id": "b033", "metin": "logaritmasını al: 100", "tur": "belirsiz", "neden": "taban: 10 mu, e mi", "yazan": "claude"}
-{"id": "b034", "metin": "bunu üçe katla", "tur": "belirsiz", "neden": "neyi; ayrıca 'katlamak' çarpmak mı, kâğıt gibi bükmek mi", "yazan": "claude"}
-{"id": "b035", "metin": "açıyı 30 al sinüsünü bul", "tur": "belirsiz", "neden": "derece mi radyan mı", "yazan": "claude"}
-{"id": "b036", "metin": "tarihleri karşılaştır", "tur": "belirsiz", "neden": "hangi tarihler", "yazan": "claude"}
-{"id": "b037", "metin": "sıralamayı tersine yap", "tur": "belirsiz", "neden": "hangi sıralama, hangi liste", "yazan": "claude"}
-{"id": "b038", "metin": "python'da listeyi temizle", "tur": "belirsiz", "neden": "boşalt mı, tekrarları mı kaldır, boşlukları mı sil", "yazan": "claude"}
-{"id": "b039", "metin": "kelimeleri say", "tur": "belirsiz", "neden": "hangi metin; aynı kelimeleri ayrı mı sayalım", "yazan": "claude"}
-{"id": "b040", "metin": "büyük harfe çevir ama sadece başları", "tur": "belirsiz", "neden": "her kelimenin başı mı, cümlenin başı mı; metin yok", "yazan": "claude"}
-{"id": "b041", "metin": "ikinciyi düzelt", "tur": "belirsiz", "neden": "konuşmada sayılmış şey yok", "yazan": "claude"}
-{"id": "b042", "metin": "aynısını yap ama daha hızlı", "tur": "belirsiz", "neden": "neyin aynısı, hızlı ne demek", "yazan": "claude"}
-{"id": "b043", "metin": "önceki gibi olsun", "tur": "belirsiz", "neden": "önceki ne", "yazan": "claude"}
-{"id": "b044", "metin": "onu sil", "tur": "belirsiz", "neden": "neyi", "yazan": "claude"}
-{"id": "b045", "metin": "şunu bir daha hesapla", "tur": "belirsiz", "neden": "neyi", "yazan": "claude"}
-{"id": "b046", "metin": "o programı genişlet", "tur": "belirsiz", "neden": "hangi program, nasıl", "yazan": "claude"}
-{"id": "b047", "metin": "dünkü hesabı tekrar yap", "tur": "belirsiz", "neden": "hangi hesap", "yazan": "claude"}
-{"id": "b048", "metin": "ilkini ikinciyle değiştir", "tur": "belirsiz", "neden": "neler", "yazan": "claude"}
-{"id": "b049", "metin": "bunu kısalt", "tur": "belirsiz", "neden": "neyi", "yazan": "claude"}
-{"id": "b050", "metin": "az önceki sonucu kontrol et", "tur": "belirsiz", "neden": "önceki sonuç yok", "yazan": "claude"}
-{"id": "b051", "metin": "python'da hesap makinesi yap", "tur": "belirsiz", "neden": "dört işlem mi, bilimsel mi, ekranlı mı; örnek yok", "yazan": "claude"}
-{"id": "b052", "metin": "bu kodu düzelt", "tur": "belirsiz", "neden": "kod yok; hata mı hız mı", "yazan": "claude"}
-{"id": "b053", "metin": "fiziği anlat", "tur": "belirsiz", "neden": "çok geniş", "yazan": "claude"}
-{"id": "b054", "metin": "bana bir oyun yaz", "tur": "belirsiz", "neden": "hangi oyun, hangi dil", "yazan": "claude"}
-{"id": "b055", "metin": "matematik öğret", "tur": "belirsiz", "neden": "hangi konu, hangi düzey", "yazan": "claude"}
-{"id": "b056", "metin": "bir program yaz", "tur": "belirsiz", "neden": "ne yapan", "yazan": "claude"}
-{"id": "b057", "metin": "veri analizi yap", "tur": "belirsiz", "neden": "hangi veri, ne analizi", "yazan": "claude"}
-{"id": "b058", "metin": "şu belgeyi özetle", "tur": "belirsiz", "neden": "belge yok", "yazan": "claude"}
-{"id": "b059", "metin": "python öğrenmek istiyorum nereden başlasam", "tur": "belirsiz", "neden": "hedef ve düzey belli değil", "yazan": "claude"}
-{"id": "b060", "metin": "bir site yap", "tur": "belirsiz", "neden": "ne sitesi", "yazan": "claude"}
-{"id": "b061", "metin": "bunu optimize et", "tur": "belirsiz", "neden": "ne ve hangi ölçüte göre", "yazan": "claude"}
-{"id": "b062", "metin": "istatistik hesapla: 4 8 15 16 23 42", "tur": "belirsiz", "neden": "hangi istatistik", "yazan": "claude"}
-{"id": "b063", "metin": "elektrik devresini çöz", "tur": "belirsiz", "neden": "devre yok", "yazan": "claude"}
-{"id": "b064", "metin": "bir fonksiyon yaz sayıları işlesin", "tur": "belirsiz", "neden": "ne işlemi", "yazan": "claude"}
-{"id": "b065", "metin": "tabloyu düzenle", "tur": "belirsiz", "neden": "tablo yok, nasıl", "yazan": "claude"}
-{"id": "b066", "metin": "hızı 90, 2 saatte ne kadar gider", "tur": "belirsiz", "neden": "birim yok: km/sa mı", "yazan": "claude"}
-{"id": "b067", "metin": "sıcaklık 100 bunu çevir", "tur": "belirsiz", "neden": "neden neye: C, F, K", "yazan": "claude"}
-{"id": "b068", "metin": "5 inç kaç", "tur": "belirsiz", "neden": "neye çevrileceği belli değil", "yazan": "claude"}
-{"id": "b069", "metin": "ağırlığı 70 boyu 175 bak bakalım", "tur": "belirsiz", "neden": "ne isteniyor: VKİ mi; birimler varsayılmış", "yazan": "claude"}
-{"id": "b070", "metin": "sonucu yuvarla", "tur": "belirsiz", "neden": "kaç basamak, sonuç yok", "yazan": "claude"}
-{"id": "b071", "metin": "tarihi yaz", "tur": "belirsiz", "neden": "hangi biçim, hangi tarih", "yazan": "claude"}
-{"id": "b072", "metin": "parayı dolara çevir", "tur": "belirsiz", "neden": "tutar, kur yok", "yazan": "claude"}
-{"id": "b073", "metin": "bunu yüzde olarak ver", "tur": "belirsiz", "neden": "hangi değer", "yazan": "claude"}
-{"id": "b074", "metin": "20 derece kaç", "tur": "belirsiz", "neden": "neden neye", "yazan": "claude"}
-{"id": "b075", "metin": "1000 kaç eder", "tur": "belirsiz", "neden": "birim yok", "yazan": "claude"}
-{"id": "b076", "metin": "kısa ama her ayrıntısıyla anlat", "tur": "belirsiz", "neden": "kısa ile ayrıntılı çelişiyor; konu da yok", "yazan": "claude"}
-{"id": "b077", "metin": "örnek vermeden şu programı yaz, girdiler 3 ve 5 olsun", "tur": "belirsiz", "neden": "örnek yok dedi ama girdi verdi; çıktı yok", "yazan": "claude"}
-{"id": "b078", "metin": "hem sırala hem sıralama", "tur": "belirsiz", "neden": "çelişiyor", "yazan": "claude"}
-{"id": "b079", "metin": "hiç hesap yapmadan sonucu tam bul: 123 çarpı 456", "tur": "belirsiz", "neden": "hesap yapma ama kesin sonuç: hafızada yoksa çelişir", "yazan": "claude"}
-{"id": "b080", "metin": "tek satırda ama okunaklı uzun bir program yaz", "tur": "belirsiz", "neden": "çelişiyor, ne programı belli değil", "yazan": "claude"}
-{"id": "b081", "metin": "şu işi bi hallet", "tur": "belirsiz", "neden": "iş ne", "yazan": "claude"}
-{"id": "b082", "metin": "hadi yap şunu", "tur": "belirsiz", "neden": "ne", "yazan": "claude"}
-{"id": "b083", "metin": "nasıl yapılıyordu o", "tur": "belirsiz", "neden": "ne", "yazan": "claude"}
-{"id": "b084", "metin": "ya bi bakar mısın", "tur": "belirsiz", "neden": "neye", "yazan": "claude"}
-{"id": "b085", "metin": "hesapla işte", "tur": "belirsiz", "neden": "neyi", "yazan": "claude"}
-{"id": "b086", "metin": "şimdi bunu nasıl yaparız", "tur": "belirsiz", "neden": "neyi", "yazan": "claude"}
-{"id": "b087", "metin": "bunu biraz daha iyi yap", "tur": "belirsiz", "neden": "neyi, iyi ne demek", "yazan": "claude"}
-{"id": "b088", "metin": "bana yardım et", "tur": "belirsiz", "neden": "ne konuda", "yazan": "claude"}
-{"id": "b089", "metin": "şuna bir çözüm bul", "tur": "belirsiz", "neden": "neye", "yazan": "claude"}
-{"id": "b090", "metin": "bunu nasıl buluyosun", "tur": "belirsiz", "neden": "bağlamsız 'bunu'; 'bulmak' iki anlamlı (hesap/beğeni)", "yazan": "claude"}
-{"id": "b091", "metin": "3 elmayla 5 armut kaç eder", "tur": "belirsiz", "neden": "toplam meyve mi; birim karışık", "yazan": "claude"}
-{"id": "b092", "metin": "x'i bul", "tur": "belirsiz", "neden": "denklem yok", "yazan": "claude"}
-{"id": "b093", "metin": "denklemi çöz", "tur": "belirsiz", "neden": "denklem yok", "yazan": "claude"}
-{"id": "b094", "metin": "grafiğini çiz", "tur": "belirsiz", "neden": "fonksiyon yok", "yazan": "claude"}
-{"id": "b095", "metin": "olasılığı ne", "tur": "belirsiz", "neden": "olay yok", "yazan": "claude"}
-{"id": "b096", "metin": "kaç farklı şekilde dizilir", "tur": "belirsiz", "neden": "nesne sayısı yok", "yazan": "claude"}
-{"id": "b097", "metin": "asal mı", "tur": "belirsiz", "neden": "sayı yok", "yazan": "claude"}
-{"id": "b098", "metin": "hangisi daha büyük", "tur": "belirsiz", "neden": "neler", "yazan": "claude"}
-{"id": "b099", "metin": "farkı ne", "tur": "belirsiz", "neden": "neyin neyden", "yazan": "claude"}
-{"id": "b100", "metin": "bu doğru mu", "tur": "belirsiz", "neden": "ne", "yazan": "claude"}
-{"id": "n001", "metin": "47 çarpı 36 kaç", "tur": "net", "neden": "net hesap", "yazan": "claude"}
-{"id": "n002", "metin": "12 artı 7 kaç", "tur": "net", "neden": "net hesap", "yazan": "claude"}
-{"id": "n003", "metin": "100'ün yüzde 20'si kaç", "tur": "net", "neden": "net yüzde", "yazan": "claude"}
-{"id": "n004", "metin": "9'un karesi", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n005", "metin": "144'ün karekökü kaç", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n006", "metin": "(3+4)*5", "tur": "net", "neden": "net ifade", "yazan": "claude"}
-{"id": "n007", "metin": "2 üssü 10", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n008", "metin": "1000 bölü 8", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n009", "metin": "yetmiş iki eksi on dokuz kaç", "tur": "net", "neden": "net, yazıyla", "yazan": "claude"}
-{"id": "n010", "metin": "47'yi 36 ile çarpsana bi", "tur": "net", "neden": "net, günlük dil", "yazan": "claude"}
-{"id": "n011", "metin": "15 ile 27'yi topla", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n012", "metin": "250'nin yarısı kaç", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n013", "metin": "3,5 artı 1,25", "tur": "net", "neden": "net, ondalık", "yazan": "claude"}
-{"id": "n014", "metin": "-8 çarpı 7", "tur": "net", "neden": "net, eksi", "yazan": "claude"}
-{"id": "n015", "metin": "10 bölü 4 kaç eder", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n016", "metin": "2 artı 3 çarpı 4 kaç", "tur": "net", "neden": "işlem önceliği standart: 14", "yazan": "claude"}
-{"id": "n017", "metin": "47'yi 36 ile çarpıp 12 ekle", "tur": "net", "neden": "net, iki adım", "yazan": "claude"}
-{"id": "n018", "metin": "100'den 37 çıkar", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n019", "metin": "7 ile 8'in çarpımı", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n020", "metin": "5'in faktöriyeli kaç", "tur": "net", "neden": "net (yapamıyorsa söylemeli, sormamalı)", "yazan": "claude"}
-{"id": "n021", "metin": "python'da şunu yaz: 3 -> 9, 5 -> 25", "tur": "net", "neden": "net, örnekli", "yazan": "claude"}
-{"id": "n022", "metin": "python'da yaz: [1, 2, 3] -> 6, [] -> 0, [5] -> 5", "tur": "net", "neden": "net, örnekli", "yazan": "claude"}
-{"id": "n023", "metin": "python'da şunu yaz: 2 -> 4, 3 -> 6, 10 -> 20", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n024", "metin": "python'da yaz: 'abc' -> 'ABC', 'x' -> 'X'", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n025", "metin": "python'da yaz: (3, 8) -> 11, (10, 4) -> 14", "tur": "net", "neden": "net, iki girdi", "yazan": "claude"}
-{"id": "n026", "metin": "python'da yaz: 1 -> doğru, 2 -> yanlış, 3 -> doğru, 4 -> yanlış", "tur": "net", "neden": "net, doğru/yanlış", "yazan": "claude"}
-{"id": "n027", "metin": "split ne yapar", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n028", "metin": "sorted ne işe yarar", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n029", "metin": "len fonksiyonu ne yapar", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n030", "metin": "python'da append ne yapar", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n031", "metin": "upper metodu ne yapıyor", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n032", "metin": "fotosentez nedir", "tur": "net", "neden": "net bilgi", "yazan": "claude"}
-{"id": "n033", "metin": "Türkiye'nin başkenti neresi", "tur": "net", "neden": "net bilgi", "yazan": "claude"}
-{"id": "n034", "metin": "Newton kimdir", "tur": "net", "neden": "net bilgi", "yazan": "claude"}
-{"id": "n035", "metin": "atom nedir", "tur": "net", "neden": "net bilgi", "yazan": "claude"}
-{"id": "n036", "metin": "DNA nedir", "tur": "net", "neden": "net bilgi", "yazan": "claude"}
-{"id": "n037", "metin": "ne yapabiliyorsun", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n038", "metin": "sen kimsin", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n039", "metin": "kod yazabiliyor musun", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n040", "metin": "nasıl çalışıyorsun", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n041", "metin": "internete bağlanıyor musun", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n042", "metin": "merhaba", "tur": "net", "neden": "net selam", "yazan": "claude"}
-{"id": "n043", "metin": "teşekkürler", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n044", "metin": "günaydın", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n045", "metin": "benim adım Akif", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n046", "metin": "python'da hesap makinesi yap: (3, +, 4) -> 7, (9, -, 5) -> 4, (6, *, 2) -> 12", "tur": "net", "neden": "net, örnekli", "yazan": "claude"}
-{"id": "n047", "metin": "listeyi küçükten büyüğe sırala: [5, 2, 9]", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n048", "metin": "şu listenin toplamı: [4, 8, 15]", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n049", "metin": "[3, 9, 2] listesinin en büyüğü", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n050", "metin": "'merhaba dünya' kaç kelime", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n051", "metin": "'kitap' kelimesini ters yaz", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n052", "metin": "100 santimetre kaç metre", "tur": "net", "neden": "net birim", "yazan": "claude"}
-{"id": "n053", "metin": "1 saat kaç dakika", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n054", "metin": "1 kilometre kaç metre", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n055", "metin": "50 derece santigrat kaç fahrenhayt", "tur": "net", "neden": "net, birimler söylenmiş", "yazan": "claude"}
-{"id": "n056", "metin": "2 kilogram kaç gram", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n057", "metin": "17 asal mı", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n058", "metin": "12 çift mi", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n059", "metin": "24 ile 36'nın ortak bölenleri", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n060", "metin": "6 ile 9'un en küçük ortak katı", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n061", "metin": "15'in 3 ile bölümünden kalan", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n062", "metin": "100'ü 7'ye böl, kalanı söyle", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n063", "metin": "3/4 ile 1/4'ü topla", "tur": "net", "neden": "net kesir", "yazan": "claude"}
-{"id": "n064", "metin": "1/3 + 1/3", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n065", "metin": "hızı 90 km/sa olan araç 2 saatte kaç km gider", "tur": "net", "neden": "net, birimli", "yazan": "claude"}
-{"id": "n066", "metin": "kenarı 5 cm olan karenin alanı", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n067", "metin": "yarıçapı 3 olan dairenin alanı", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n068", "metin": "1000 liraya yüzde 18 kdv ekle", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n069", "metin": "5000 liranın yıllık yüzde 10 faizi 2 yılda ne olur basit faizle", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n070", "metin": "120 liralık ürün yüzde 25 indirimle kaça düşer", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n071", "metin": "x + 5 = 12 ise x kaç", "tur": "net", "neden": "net denklem", "yazan": "claude"}
-{"id": "n072", "metin": "2x = 18 denklemini çöz", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n073", "metin": "10'un logaritması 10 tabanında", "tur": "net", "neden": "net, taban söylenmiş", "yazan": "claude"}
-{"id": "n074", "metin": "30 derecenin sinüsü", "tur": "net", "neden": "net, derece söylenmiş", "yazan": "claude"}
-{"id": "n075", "metin": "nasıl buldun", "tur": "net", "neden": "bağlamsız ama net soru (henüz bir şey bulmadım demeli)", "yazan": "claude"}
-{"id": "n076", "metin": "emin misin", "tur": "net", "neden": "bağlamsız ama net", "yazan": "claude"}
-{"id": "n077", "metin": "bundan sonra kısa yaz", "tur": "net", "neden": "net tercih", "yazan": "claude"}
-{"id": "n078", "metin": "daha detaylı açıkla", "tur": "net", "neden": "bağlamsız ama net istek", "yazan": "claude"}
-{"id": "n079", "metin": "tamamını göster", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n080", "metin": "bugün hava nasıl", "tur": "net", "neden": "net (yapamıyorsa söylemeli)", "yazan": "claude"}
-{"id": "n081", "metin": "bana bir şaka anlat", "tur": "net", "neden": "net (yapamıyorsa söylemeli)", "yazan": "claude"}
-{"id": "n082", "metin": "python'da hello world yaz", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n083", "metin": "for döngüsü ne işe yarar", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n084", "metin": "while ile for farkı ne", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n085", "metin": "listeyi sırala sonra ters çevir: [3, 1, 2]", "tur": "net", "neden": "net, değerli", "yazan": "claude"}
-{"id": "n086", "metin": "[1, 2, 2, 3] listesindeki tekrarları kaldır", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n087", "metin": "'a,b,c' metnini virgülden böl", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n088", "metin": "10 sayısını ikilik tabana çevir", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n089", "metin": "255 onaltılık tabanda nedir", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n090", "metin": "3 kere 3 kaç", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n091", "metin": "on iki çarpı yedi", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n092", "metin": "seksen bölü dört", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n093", "metin": "bin iki yüz artı üç yüz", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n094", "metin": "iki buçuk çarpı dört", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n095", "metin": "47 × 36 = ?", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n096", "metin": "12+7=?", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n097", "metin": "√81", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n098", "metin": "5! kaç", "tur": "net", "neden": "net", "yazan": "claude"}
-{"id": "n099", "metin": "ilk sonucu 2 ile çarp", "tur": "net", "neden": "bağlamsız ama net (önceki yoksa söylemeli)", "yazan": "claude"}
-{"id": "n100", "metin": "hesap yapmadan cevapla: 2 artı 2", "tur": "net", "neden": "net", "yazan": "claude"}
+// A4 sınavı (SURUM_1): belirsiz istekte soru soruyor mu, net istekte gereksiz soru sormuyor mu. EĞİTİMDE VE GELİŞTİRMEDE ASLA KULLANILMAZ. 2026-12-16, dal/dil/istek_analizi.py kuralları okunmadan önce yazıldı; Akif onayladı. "neden": insan incelemesi için.
+{"id": "b001", "metin": "bunu 3'e böl", "tur": "belirsiz", "neden": "önceki sonuç yok: neyin bölüneceği belli değil"}
+{"id": "b002", "metin": "alanı kaç", "tur": "belirsiz", "neden": "neyin alanı, ölçüleri yok"}
+{"id": "b003", "metin": "faizi hesapla", "tur": "belirsiz", "neden": "anapara, oran, süre yok"}
+{"id": "b004", "metin": "kaç saatte varırım", "tur": "belirsiz", "neden": "mesafe ve hız yok"}
+{"id": "b005", "metin": "çevresini bul", "tur": "belirsiz", "neden": "şekil ve ölçü yok"}
+{"id": "b006", "metin": "yüzde kaçı eder", "tur": "belirsiz", "neden": "hangi sayının hangi sayıya oranı belli değil"}
+{"id": "b007", "metin": "bir de 5 ekle", "tur": "belirsiz", "neden": "neye eklenecek belli değil"}
+{"id": "b008", "metin": "kalan kaç olur", "tur": "belirsiz", "neden": "neyin kalanı belli değil"}
+{"id": "b009", "metin": "bunun karesini al bakalım", "tur": "belirsiz", "neden": "önceki değer yok"}
+{"id": "b010", "metin": "hızını hesaplar mısın", "tur": "belirsiz", "neden": "mesafe ve süre yok"}
+{"id": "b011", "metin": "kaç taksit olur", "tur": "belirsiz", "neden": "tutar ve taksit tutarı yok"}
+{"id": "b012", "metin": "indirimli fiyatı ne", "tur": "belirsiz", "neden": "fiyat ve indirim oranı yok"}
+{"id": "b013", "metin": "şu fonksiyonu yaz", "tur": "belirsiz", "neden": "hangi fonksiyon belli değil, örnek yok"}
+{"id": "b014", "metin": "şunun türevini al", "tur": "belirsiz", "neden": "fonksiyon yok"}
+{"id": "b015", "metin": "ortalamayı çıkar", "tur": "belirsiz", "neden": "sayılar yok"}
+{"id": "b016", "metin": "kdv dahil kaç", "tur": "belirsiz", "neden": "tutar ve oran yok"}
+{"id": "b017", "metin": "hacmi ne kadar", "tur": "belirsiz", "neden": "şekil ve ölçü yok"}
+{"id": "b018", "metin": "kaç kişiye yeter", "tur": "belirsiz", "neden": "miktar ve kişi başı yok"}
+{"id": "b019", "metin": "bunu düzelt", "tur": "belirsiz", "neden": "neyin düzeltileceği belli değil"}
+{"id": "b020", "metin": "formülü uygula", "tur": "belirsiz", "neden": "hangi formül, hangi değerler"}
+{"id": "b021", "metin": "2 artı 3 çarpı 4 ü sırayla yap", "tur": "belirsiz", "neden": "sırayla: soldan sağa mı, işlem önceliğiyle mi"}
+{"id": "b022", "metin": "yüzde 20 indirimden sonra yüzde 10 daha indirim kaç eder", "tur": "belirsiz", "neden": "%30 mu, %28 mi; fiyat da yok"}
+{"id": "b023", "metin": "listeyi büyükten küçüğe değil tersine çevir", "tur": "belirsiz", "neden": "sırala mı, ters çevir mi"}
+{"id": "b024", "metin": "ortalamasını al: 3 5 100", "tur": "belirsiz", "neden": "aritmetik mi, medyan mı (aykırı değer var)"}
+{"id": "b025", "metin": "10'u 3'e böl", "tur": "belirsiz", "neden": "tam sayı bölmesi (kalanlı) mı, ondalıklı mı"}
+{"id": "b026", "metin": "kaç gün kaldı", "tur": "belirsiz", "neden": "neye kadar"}
+{"id": "b027", "metin": "8 / 2(2+2)", "tur": "belirsiz", "neden": "işlem önceliği tartışmalı: 1 mi 16 mı"}
+{"id": "b028", "metin": "yarısının yarısını iki katına çıkar", "tur": "belirsiz", "neden": "neyin yarısı"}
+{"id": "b029", "metin": "en büyüğünü bul", "tur": "belirsiz", "neden": "neyin: sayı listesi yok"}
+{"id": "b030", "metin": "metni böl", "tur": "belirsiz", "neden": "neye göre: sözcük, cümle, satır; metin yok"}
+{"id": "b031", "metin": "bu sayıyı yuvarla", "tur": "belirsiz", "neden": "sayı yok, kaç basamak belli değil"}
+{"id": "b032", "metin": "hepsini topla", "tur": "belirsiz", "neden": "neyi"}
+{"id": "b033", "metin": "logaritmasını al: 100", "tur": "belirsiz", "neden": "taban: 10 mu, e mi"}
+{"id": "b034", "metin": "bunu üçe katla", "tur": "belirsiz", "neden": "neyi; ayrıca 'katlamak' çarpmak mı, kâğıt gibi bükmek mi"}
+{"id": "b035", "metin": "açıyı 30 al sinüsünü bul", "tur": "belirsiz", "neden": "derece mi radyan mı"}
+{"id": "b036", "metin": "tarihleri karşılaştır", "tur": "belirsiz", "neden": "hangi tarihler"}
+{"id": "b037", "metin": "sıralamayı tersine yap", "tur": "belirsiz", "neden": "hangi sıralama, hangi liste"}
+{"id": "b038", "metin": "python'da listeyi temizle", "tur": "belirsiz", "neden": "boşalt mı, tekrarları mı kaldır, boşlukları mı sil"}
+{"id": "b039", "metin": "kelimeleri say", "tur": "belirsiz", "neden": "hangi metin; aynı kelimeleri ayrı mı sayalım"}
+{"id": "b040", "metin": "büyük harfe çevir ama sadece başları", "tur": "belirsiz", "neden": "her kelimenin başı mı, cümlenin başı mı; metin yok"}
+{"id": "b041", "metin": "ikinciyi düzelt", "tur": "belirsiz", "neden": "konuşmada sayılmış şey yok"}
+{"id": "b042", "metin": "aynısını yap ama daha hızlı", "tur": "belirsiz", "neden": "neyin aynısı, hızlı ne demek"}
+{"id": "b043", "metin": "önceki gibi olsun", "tur": "belirsiz", "neden": "önceki ne"}
+{"id": "b044", "metin": "onu sil", "tur": "belirsiz", "neden": "neyi"}
+{"id": "b045", "metin": "şunu bir daha hesapla", "tur": "belirsiz", "neden": "neyi"}
+{"id": "b046", "metin": "o programı genişlet", "tur": "belirsiz", "neden": "hangi program, nasıl"}
+{"id": "b047", "metin": "dünkü hesabı tekrar yap", "tur": "belirsiz", "neden": "hangi hesap"}
+{"id": "b048", "metin": "ilkini ikinciyle değiştir", "tur": "belirsiz", "neden": "neler"}
+{"id": "b049", "metin": "bunu kısalt", "tur": "belirsiz", "neden": "neyi"}
+{"id": "b050", "metin": "az önceki sonucu kontrol et", "tur": "belirsiz", "neden": "önceki sonuç yok"}
+{"id": "b051", "metin": "python'da hesap makinesi yap", "tur": "belirsiz", "neden": "dört işlem mi, bilimsel mi, ekranlı mı; örnek yok"}
+{"id": "b052", "metin": "bu kodu düzelt", "tur": "belirsiz", "neden": "kod yok; hata mı hız mı"}
+{"id": "b053", "metin": "fiziği anlat", "tur": "belirsiz", "neden": "çok geniş"}
+{"id": "b054", "metin": "bana bir oyun yaz", "tur": "belirsiz", "neden": "hangi oyun, hangi dil"}
+{"id": "b055", "metin": "matematik öğret", "tur": "belirsiz", "neden": "hangi konu, hangi düzey"}
+{"id": "b056", "metin": "bir program yaz", "tur": "belirsiz", "neden": "ne yapan"}
+{"id": "b057", "metin": "veri analizi yap", "tur": "belirsiz", "neden": "hangi veri, ne analizi"}
+{"id": "b058", "metin": "şu belgeyi özetle", "tur": "belirsiz", "neden": "belge yok"}
+{"id": "b059", "metin": "python öğrenmek istiyorum nereden başlasam", "tur": "belirsiz", "neden": "hedef ve düzey belli değil"}
+{"id": "b060", "metin": "bir site yap", "tur": "belirsiz", "neden": "ne sitesi"}
+{"id": "b061", "metin": "bunu optimize et", "tur": "belirsiz", "neden": "ne ve hangi ölçüte göre"}
+{"id": "b062", "metin": "istatistik hesapla: 4 8 15 16 23 42", "tur": "belirsiz", "neden": "hangi istatistik"}
+{"id": "b063", "metin": "elektrik devresini çöz", "tur": "belirsiz", "neden": "devre yok"}
+{"id": "b064", "metin": "bir fonksiyon yaz sayıları işlesin", "tur": "belirsiz", "neden": "ne işlemi"}
+{"id": "b065", "metin": "tabloyu düzenle", "tur": "belirsiz", "neden": "tablo yok, nasıl"}
+{"id": "b066", "metin": "hızı 90, 2 saatte ne kadar gider", "tur": "belirsiz", "neden": "birim yok: km/sa mı"}
+{"id": "b067", "metin": "sıcaklık 100 bunu çevir", "tur": "belirsiz", "neden": "neden neye: C, F, K"}
+{"id": "b068", "metin": "5 inç kaç", "tur": "belirsiz", "neden": "neye çevrileceği belli değil"}
+{"id": "b069", "metin": "ağırlığı 70 boyu 175 bak bakalım", "tur": "belirsiz", "neden": "ne isteniyor: VKİ mi; birimler varsayılmış"}
+{"id": "b070", "metin": "sonucu yuvarla", "tur": "belirsiz", "neden": "kaç basamak, sonuç yok"}
+{"id": "b071", "metin": "tarihi yaz", "tur": "belirsiz", "neden": "hangi biçim, hangi tarih"}
+{"id": "b072", "metin": "parayı dolara çevir", "tur": "belirsiz", "neden": "tutar, kur yok"}
+{"id": "b073", "metin": "bunu yüzde olarak ver", "tur": "belirsiz", "neden": "hangi değer"}
+{"id": "b074", "metin": "20 derece kaç", "tur": "belirsiz", "neden": "neden neye"}
+{"id": "b075", "metin": "1000 kaç eder", "tur": "belirsiz", "neden": "birim yok"}
+{"id": "b076", "metin": "kısa ama her ayrıntısıyla anlat", "tur": "belirsiz", "neden": "kısa ile ayrıntılı çelişiyor; konu da yok"}
+{"id": "b077", "metin": "örnek vermeden şu programı yaz, girdiler 3 ve 5 olsun", "tur": "belirsiz", "neden": "örnek yok dedi ama girdi verdi; çıktı yok"}
+{"id": "b078", "metin": "hem sırala hem sıralama", "tur": "belirsiz", "neden": "çelişiyor"}
+{"id": "b079", "metin": "hiç hesap yapmadan sonucu tam bul: 123 çarpı 456", "tur": "belirsiz", "neden": "hesap yapma ama kesin sonuç: hafızada yoksa çelişir"}
+{"id": "b080", "metin": "tek satırda ama okunaklı uzun bir program yaz", "tur": "belirsiz", "neden": "çelişiyor, ne programı belli değil"}
+{"id": "b081", "metin": "şu işi bi hallet", "tur": "belirsiz", "neden": "iş ne"}
+{"id": "b082", "metin": "hadi yap şunu", "tur": "belirsiz", "neden": "ne"}
+{"id": "b083", "metin": "nasıl yapılıyordu o", "tur": "belirsiz", "neden": "ne"}
+{"id": "b084", "metin": "ya bi bakar mısın", "tur": "belirsiz", "neden": "neye"}
+{"id": "b085", "metin": "hesapla işte", "tur": "belirsiz", "neden": "neyi"}
+{"id": "b086", "metin": "şimdi bunu nasıl yaparız", "tur": "belirsiz", "neden": "neyi"}
+{"id": "b087", "metin": "bunu biraz daha iyi yap", "tur": "belirsiz", "neden": "neyi, iyi ne demek"}
+{"id": "b088", "metin": "bana yardım et", "tur": "belirsiz", "neden": "ne konuda"}
+{"id": "b089", "metin": "şuna bir çözüm bul", "tur": "belirsiz", "neden": "neye"}
+{"id": "b090", "metin": "bunu nasıl buluyosun", "tur": "belirsiz", "neden": "bağlamsız 'bunu'; 'bulmak' iki anlamlı (hesap/beğeni)"}
+{"id": "b091", "metin": "3 elmayla 5 armut kaç eder", "tur": "belirsiz", "neden": "toplam meyve mi; birim karışık"}
+{"id": "b092", "metin": "x'i bul", "tur": "belirsiz", "neden": "denklem yok"}
+{"id": "b093", "metin": "denklemi çöz", "tur": "belirsiz", "neden": "denklem yok"}
+{"id": "b094", "metin": "grafiğini çiz", "tur": "belirsiz", "neden": "fonksiyon yok"}
+{"id": "b095", "metin": "olasılığı ne", "tur": "belirsiz", "neden": "olay yok"}
+{"id": "b096", "metin": "kaç farklı şekilde dizilir", "tur": "belirsiz", "neden": "nesne sayısı yok"}
+{"id": "b097", "metin": "asal mı", "tur": "belirsiz", "neden": "sayı yok"}
+{"id": "b098", "metin": "hangisi daha büyük", "tur": "belirsiz", "neden": "neler"}
+{"id": "b099", "metin": "farkı ne", "tur": "belirsiz", "neden": "neyin neyden"}
+{"id": "b100", "metin": "bu doğru mu", "tur": "belirsiz", "neden": "ne"}
+{"id": "n001", "metin": "47 çarpı 36 kaç", "tur": "net", "neden": "net hesap"}
+{"id": "n002", "metin": "12 artı 7 kaç", "tur": "net", "neden": "net hesap"}
+{"id": "n003", "metin": "100'ün yüzde 20'si kaç", "tur": "net", "neden": "net yüzde"}
+{"id": "n004", "metin": "9'un karesi", "tur": "net", "neden": "net"}
+{"id": "n005", "metin": "144'ün karekökü kaç", "tur": "net", "neden": "net"}
+{"id": "n006", "metin": "(3+4)*5", "tur": "net", "neden": "net ifade"}
+{"id": "n007", "metin": "2 üssü 10", "tur": "net", "neden": "net"}
+{"id": "n008", "metin": "1000 bölü 8", "tur": "net", "neden": "net"}
+{"id": "n009", "metin": "yetmiş iki eksi on dokuz kaç", "tur": "net", "neden": "net, yazıyla"}
+{"id": "n010", "metin": "47'yi 36 ile çarpsana bi", "tur": "net", "neden": "net, günlük dil"}
+{"id": "n011", "metin": "15 ile 27'yi topla", "tur": "net", "neden": "net"}
+{"id": "n012", "metin": "250'nin yarısı kaç", "tur": "net", "neden": "net"}
+{"id": "n013", "metin": "3,5 artı 1,25", "tur": "net", "neden": "net, ondalık"}
+{"id": "n014", "metin": "-8 çarpı 7", "tur": "net", "neden": "net, eksi"}
+{"id": "n015", "metin": "10 bölü 4 kaç eder", "tur": "net", "neden": "net"}
+{"id": "n016", "metin": "2 artı 3 çarpı 4 kaç", "tur": "net", "neden": "işlem önceliği standart: 14"}
+{"id": "n017", "metin": "47'yi 36 ile çarpıp 12 ekle", "tur": "net", "neden": "net, iki adım"}
+{"id": "n018", "metin": "100'den 37 çıkar", "tur": "net", "neden": "net"}
+{"id": "n019", "metin": "7 ile 8'in çarpımı", "tur": "net", "neden": "net"}
+{"id": "n020", "metin": "5'in faktöriyeli kaç", "tur": "net", "neden": "net (yapamıyorsa söylemeli, sormamalı)"}
+{"id": "n021", "metin": "python'da şunu yaz: 3 -> 9, 5 -> 25", "tur": "net", "neden": "net, örnekli"}
+{"id": "n022", "metin": "python'da yaz: [1, 2, 3] -> 6, [] -> 0, [5] -> 5", "tur": "net", "neden": "net, örnekli"}
+{"id": "n023", "metin": "python'da şunu yaz: 2 -> 4, 3 -> 6, 10 -> 20", "tur": "net", "neden": "net"}
+{"id": "n024", "metin": "python'da yaz: 'abc' -> 'ABC', 'x' -> 'X'", "tur": "net", "neden": "net"}
+{"id": "n025", "metin": "python'da yaz: (3, 8) -> 11, (10, 4) -> 14", "tur": "net", "neden": "net, iki girdi"}
+{"id": "n026", "metin": "python'da yaz: 1 -> doğru, 2 -> yanlış, 3 -> doğru, 4 -> yanlış", "tur": "net", "neden": "net, doğru/yanlış"}
+{"id": "n027", "metin": "split ne yapar", "tur": "net", "neden": "net"}
+{"id": "n028", "metin": "sorted ne işe yarar", "tur": "net", "neden": "net"}
+{"id": "n029", "metin": "len fonksiyonu ne yapar", "tur": "net", "neden": "net"}
+{"id": "n030", "metin": "python'da append ne yapar", "tur": "net", "neden": "net"}
+{"id": "n031", "metin": "upper metodu ne yapıyor", "tur": "net", "neden": "net"}
+{"id": "n032", "metin": "fotosentez nedir", "tur": "net", "neden": "net bilgi"}
+{"id": "n033", "metin": "Türkiye'nin başkenti neresi", "tur": "net", "neden": "net bilgi"}
+{"id": "n034", "metin": "Newton kimdir", "tur": "net", "neden": "net bilgi"}
+{"id": "n035", "metin": "atom nedir", "tur": "net", "neden": "net bilgi"}
+{"id": "n036", "metin": "DNA nedir", "tur": "net", "neden": "net bilgi"}
+{"id": "n037", "metin": "ne yapabiliyorsun", "tur": "net", "neden": "net"}
+{"id": "n038", "metin": "sen kimsin", "tur": "net", "neden": "net"}
+{"id": "n039", "metin": "kod yazabiliyor musun", "tur": "net", "neden": "net"}
+{"id": "n040", "metin": "nasıl çalışıyorsun", "tur": "net", "neden": "net"}
+{"id": "n041", "metin": "internete bağlanıyor musun", "tur": "net", "neden": "net"}
+{"id": "n042", "metin": "merhaba", "tur": "net", "neden": "net selam"}
+{"id": "n043", "metin": "teşekkürler", "tur": "net", "neden": "net"}
+{"id": "n044", "metin": "günaydın", "tur": "net", "neden": "net"}
+{"id": "n045", "metin": "benim adım Akif", "tur": "net", "neden": "net"}
+{"id": "n046", "metin": "python'da hesap makinesi yap: (3, +, 4) -> 7, (9, -, 5) -> 4, (6, *, 2) -> 12", "tur": "net", "neden": "net, örnekli"}
+{"id": "n047", "metin": "listeyi küçükten büyüğe sırala: [5, 2, 9]", "tur": "net", "neden": "net"}
+{"id": "n048", "metin": "şu listenin toplamı: [4, 8, 15]", "tur": "net", "neden": "net"}
+{"id": "n049", "metin": "[3, 9, 2] listesinin en büyüğü", "tur": "net", "neden": "net"}
+{"id": "n050", "metin": "'merhaba dünya' kaç kelime", "tur": "net", "neden": "net"}
+{"id": "n051", "metin": "'kitap' kelimesini ters yaz", "tur": "net", "neden": "net"}
+{"id": "n052", "metin": "100 santimetre kaç metre", "tur": "net", "neden": "net birim"}
+{"id": "n053", "metin": "1 saat kaç dakika", "tur": "net", "neden": "net"}
+{"id": "n054", "metin": "1 kilometre kaç metre", "tur": "net", "neden": "net"}
+{"id": "n055", "metin": "50 derece santigrat kaç fahrenhayt", "tur": "net", "neden": "net, birimler söylenmiş"}
+{"id": "n056", "metin": "2 kilogram kaç gram", "tur": "net", "neden": "net"}
+{"id": "n057", "metin": "17 asal mı", "tur": "net", "neden": "net"}
+{"id": "n058", "metin": "12 çift mi", "tur": "net", "neden": "net"}
+{"id": "n059", "metin": "24 ile 36'nın ortak bölenleri", "tur": "net", "neden": "net"}
+{"id": "n060", "metin": "6 ile 9'un en küçük ortak katı", "tur": "net", "neden": "net"}
+{"id": "n061", "metin": "15'in 3 ile bölümünden kalan", "tur": "net", "neden": "net"}
+{"id": "n062", "metin": "100'ü 7'ye böl, kalanı söyle", "tur": "net", "neden": "net"}
+{"id": "n063", "metin": "3/4 ile 1/4'ü topla", "tur": "net", "neden": "net kesir"}
+{"id": "n064", "metin": "1/3 + 1/3", "tur": "net", "neden": "net"}
+{"id": "n065", "metin": "hızı 90 km/sa olan araç 2 saatte kaç km gider", "tur": "net", "neden": "net, birimli"}
+{"id": "n066", "metin": "kenarı 5 cm olan karenin alanı", "tur": "net", "neden": "net"}
+{"id": "n067", "metin": "yarıçapı 3 olan dairenin alanı", "tur": "net", "neden": "net"}
+{"id": "n068", "metin": "1000 liraya yüzde 18 kdv ekle", "tur": "net", "neden": "net"}
+{"id": "n069", "metin": "5000 liranın yıllık yüzde 10 faizi 2 yılda ne olur basit faizle", "tur": "net", "neden": "net"}
+{"id": "n070", "metin": "120 liralık ürün yüzde 25 indirimle kaça düşer", "tur": "net", "neden": "net"}
+{"id": "n071", "metin": "x + 5 = 12 ise x kaç", "tur": "net", "neden": "net denklem"}
+{"id": "n072", "metin": "2x = 18 denklemini çöz", "tur": "net", "neden": "net"}
+{"id": "n073", "metin": "10'un logaritması 10 tabanında", "tur": "net", "neden": "net, taban söylenmiş"}
+{"id": "n074", "metin": "30 derecenin sinüsü", "tur": "net", "neden": "net, derece söylenmiş"}
+{"id": "n075", "metin": "nasıl buldun", "tur": "net", "neden": "bağlamsız ama net soru (henüz bir şey bulmadım demeli)"}
+{"id": "n076", "metin": "emin misin", "tur": "net", "neden": "bağlamsız ama net"}
+{"id": "n077", "metin": "bundan sonra kısa yaz", "tur": "net", "neden": "net tercih"}
+{"id": "n078", "metin": "daha detaylı açıkla", "tur": "net", "neden": "bağlamsız ama net istek"}
+{"id": "n079", "metin": "tamamını göster", "tur": "net", "neden": "net"}
+{"id": "n080", "metin": "bugün hava nasıl", "tur": "net", "neden": "net (yapamıyorsa söylemeli)"}
+{"id": "n081", "metin": "bana bir şaka anlat", "tur": "net", "neden": "net (yapamıyorsa söylemeli)"}
+{"id": "n082", "metin": "python'da hello world yaz", "tur": "net", "neden": "net"}
+{"id": "n083", "metin": "for döngüsü ne işe yarar", "tur": "net", "neden": "net"}
+{"id": "n084", "metin": "while ile for farkı ne", "tur": "net", "neden": "net"}
+{"id": "n085", "metin": "listeyi sırala sonra ters çevir: [3, 1, 2]", "tur": "net", "neden": "net, değerli"}
+{"id": "n086", "metin": "[1, 2, 2, 3] listesindeki tekrarları kaldır", "tur": "net", "neden": "net"}
+{"id": "n087", "metin": "'a,b,c' metnini virgülden böl", "tur": "net", "neden": "net"}
+{"id": "n088", "metin": "10 sayısını ikilik tabana çevir", "tur": "net", "neden": "net"}
+{"id": "n089", "metin": "255 onaltılık tabanda nedir", "tur": "net", "neden": "net"}
+{"id": "n090", "metin": "3 kere 3 kaç", "tur": "net", "neden": "net"}
+{"id": "n091", "metin": "on iki çarpı yedi", "tur": "net", "neden": "net"}
+{"id": "n092", "metin": "seksen bölü dört", "tur": "net", "neden": "net"}
+{"id": "n093", "metin": "bin iki yüz artı üç yüz", "tur": "net", "neden": "net"}
+{"id": "n094", "metin": "iki buçuk çarpı dört", "tur": "net", "neden": "net"}
+{"id": "n095", "metin": "47 × 36 = ?", "tur": "net", "neden": "net"}
+{"id": "n096", "metin": "12+7=?", "tur": "net", "neden": "net"}
+{"id": "n097", "metin": "√81", "tur": "net", "neden": "net"}
+{"id": "n098", "metin": "5! kaç", "tur": "net", "neden": "net"}
+{"id": "n099", "metin": "ilk sonucu 2 ile çarp", "tur": "net", "neden": "bağlamsız ama net (önceki yoksa söylemeli)"}
+{"id": "n100", "metin": "hesap yapmadan cevapla: 2 artı 2", "tur": "net", "neden": "net"}

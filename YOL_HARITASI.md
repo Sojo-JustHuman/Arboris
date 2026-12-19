@@ -1,7 +1,7 @@
 # Arboris yol haritası
 
 Her aşamanın bir **bitti** tanımı ve tur sınırı var. Bitti tanımı sağlanınca ya da tur sınırı
-dolunca aşama kapanır; kalan iyileştirmeler "sonra" listesine yazılır. Kurallar: `AGENTS.md`.
+dolunca aşama kapanır; kalan iyileştirmeler "sonra" listesine yazılır.
 
 Uzun vadeli hedef ve sürüm koşulları: [SURUM_1.md](SURUM_1.md) (1.0 için ölçülebilir koşullar,
 0.2 … 0.9 ara hedefleri). Bu dosyadaki aşamalar o koşullara giden işlerdir.
@@ -40,7 +40,7 @@ hesabı kanıtlar, deney verisinden ilişki keşfeder, hiçbir şeyi dışarı g
 
 ### Koruma (v51)
 Hafıza açılışta yedeklenir (`.yedek1..3`); başka programların yazdığı satırlar silinmez, karantinaya
-ayrılır; `python -m dal.denetim`; `AGENTS.md`. **Bitti:** v51'de.
+ayrılır; `python -m dal.denetim`. **Bitti:** v51'de.
 
 ### P3: Arboris'in kendi kod modeli
 Bölücü → derlemi kodlama → eğitim → sınav (`python -m dal.kodmodel …`). Sınav: 109 görev, gizli

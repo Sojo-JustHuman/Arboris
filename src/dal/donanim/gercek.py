@@ -93,7 +93,8 @@ class GercekCihaz:
     def oku(self, ad: str) -> int:
         return self.tasiyici.oku(ad)
 
-    def yaz(self, ad: str, deger: int) -> None:
+    def yaz(self, ad: str, deger: int, bilinen: int | None = None) -> None:
+        """``bilinen``: kanalın az önce okunan değeri (döküm için; yeniden okumayı önler)."""
         if self._yedek is None:
             self._yedekle()  # ilk yazmadan önce her şeyin yedeği
         elif not self._acik:
@@ -103,7 +104,8 @@ class GercekCihaz:
                                              self.seviye, self.mod, korundu=True))
             return
         # döküm için eski değer; az önce okunduysa bütün cihazı yeniden okumaya değmez
-        bilinen = self.tasiyici.son_okunan(ad)
+        if bilinen is None:
+            bilinen = self.tasiyici.son_okunan(ad)
         eski = self._guvenli_oku(ad) if bilinen is None else bilinen
         try:
             self.tasiyici.yaz(ad, deger)
@@ -213,13 +215,24 @@ class GercekCihaz:
         if self._yedek is not None:
             self._yedek_yaz(acik=False)
 
-    def kumanda(self, ad: str, deger: int, izlenen: Sequence[str] = ()) -> dict[str, object]:
+    def _oku_az(self, adlar: Sequence[str]) -> dict[str, int | None]:
+        """Yalnızca bu kanallar; fiş kestirme yol biliyorsa onunla."""
+        kestirme = getattr(self.tasiyici, "oku_az", None)
+        d = kestirme(adlar) if kestirme is not None else None
+        return {a: self._guvenli_oku(a) for a in adlar} if d is None else d
+
+    def kumanda(self, ad: str, deger: int, izlenen: Sequence[str] = (),
+                bekle: float = 0.0, yan_adlar: Sequence[str] | None = None) -> dict[str, object]:
         """Kullanıcının bastığı düğme: kanala yazar, okuyarak doğrular ve değeri **orada bırakır**.
 
         Keşiften farkı budur: değer kullanıcının yeni tercihi sayılır, yedek de ona göre güncellenir ("Geri
         yükle" onu bozmaz). ``izlenen``: bu kanalın etkilediği bilinen sensörler; basmadan önceki ve sonraki
         değerleri de verilir, böylece işin gerçekten olduğu ölçümle görülür.
+        ``bekle``: etkinin keşifte ölçülen gecikmesi (saniye); sensörlere ondan sonra bakılır.
+        ``yan_adlar``: keşifte bu kanalın değiştirdiği görülen başka kanallar. Verilirse yalnızca onlara
+        bakılır; her basışta bütün cihazı okumak gerçek telefonda düğmeyi saniyelerce bekletiyordu.
         Can damarına ve salt-okur modda hiçbir şeye yazılmaz."""
+        basla = time.monotonic()
         b = next((k for k in self._bilgiler if k.ad == ad), None)
         if b is None or not b.yazilir or not b.okunur or ad in self._yasam:
             raise ErisimHatasi(f"bu kanal kumandadan sürülemez: {ad}")
@@ -229,14 +242,17 @@ class GercekCihaz:
                                and yarim_is_var_mi(self.yedek_yolu) is not None)
         if self._yedek is None:
             self._yedekle()
-        bakilan = [*self._okunur_yazilir(), *izlenen]
-        once = {k: self._guvenli_oku(k) for k in dict.fromkeys(bakilan)}  # hepsi tek turda: hızlı
+        bakilan = list(dict.fromkeys([ad, *(self._okunur_yazilir() if yan_adlar is None else yan_adlar),
+                                      *izlenen]))
+        once = self._oku_az(bakilan)
         ilk = once.get(ad)
         self._kumanda_ilk.setdefault(ad, self.oku(ad) if ilk is None else ilk)
         istenen = max(b.alt, min(b.ust, int(deger)))
-        self.yaz(ad, istenen)
+        self.yaz(ad, istenen, ilk)
+        if izlenen and bekle > 0:
+            time.sleep(bekle)
         for _ in range(3):  # cihaz değeri biraz geç gösterebilir
-            sonra = {k: self._guvenli_oku(k) for k in dict.fromkeys(bakilan)}
+            sonra = self._oku_az(bakilan)
             if sonra.get(ad) == istenen:
                 break
         okunan = sonra.get(ad)
@@ -250,6 +266,7 @@ class GercekCihaz:
         return {"kanal": ad, "istenen": istenen, "deger": simdi, "tuttu": simdi == istenen,
                 "ilk": self._kumanda_ilk[ad], "yan": yan,
                 "olculen": {k: [once[k], sonra[k]] for k in izlenen},
+                "sure": round(time.monotonic() - basla, 1),
                 "degerler": {k: v for k, v in sonra.items() if v is not None}}
 
     def gunluk(self) -> list[dict[str, object]]:

@@ -12,10 +12,10 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), arayuz.dallar, ayarlar, bilesenler, bilgi.belgeler, bilgi.dizin,
         dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi, dil.anlayicilar, dil.ingilizce,
-        dil.sohbet, donanim.dal, donanim.gercek, donanim.kanal, donanim.kart, donanim.olcum,
-        donanim.sema, donanim.taklit, donanim.taklit_zor, donanim.tasiyici, dongu.__main__,
-        dongu.kuyruk, internet.bilgi, internet.getir, internet.yardimci, katki, kullanici,
-        tampon, tampon.istemci, tampon.katman, tampon.kurallar, topluluk
+        dil.sohbet, donanim.bekleme, donanim.dal, donanim.gercek, donanim.kanal, donanim.kart,
+        donanim.olcum, donanim.sema, donanim.taklit, donanim.taklit_zor, donanim.tasiyici,
+        dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir, internet.yardimci, katki,
+        kullanici, tampon, tampon.istemci, tampon.katman, tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -168,6 +168,7 @@ class _Dal:
         self.dongu_klasoru = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "dongu"
         self.donanim_yedek = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "donanim"
         self._sahte_kart: Any = None
+        self._kumanda_son: dict[str, int] = {}  # bağlı cihazda düğmelerin son görülen değerleri
         self._gercek: Any = None  # bağlı gerçek cihaz (GercekCihaz); yoksa None
         from dal.tampon.kurallar import Kurallar
 
@@ -882,6 +883,7 @@ class _Dal:
             t.baglan(kimlik)
             yol = self.donanim_yedek / f"{kaynak}-{_dosya_adi(kimlik)}.json"
             with self.donanim_kilit:
+                self._kumanda_son = {}
                 self._gercek = GercekCihaz(t, ad=kimlik, seviye=seviye, mod="salt_okur", yedek_yolu=yol)
                 kanallar = [{"ad": k.ad, "yazilir": k.yazilir, "okunur": k.okunur, "alt": k.alt,
                              "ust": k.ust, "deger": self._gercek._guvenli_oku(k.ad),
@@ -919,12 +921,14 @@ class _Dal:
 
     #: Gerçek cihazda boş denemeli kanıt için en çok sürme. ADB'de bir sürme yaklaşık iki saniyedir; sınır
     #: dolunca kalan sensörler "belirsiz" bırakılır. Daha az kanal seçilirse hepsine yeter.
-    GERCEK_KANIT_BUTCESI = 120
+    GERCEK_KANIT_BUTCESI = 160
+    BEKLEYEN: Any = None  # None: BekleyenKanal, gerçek saatle (testler sanal saatlisini verir)
 
     def donanim_gercek_kesfet(self, mod: str, izinli: list[str]) -> dict[str, Any]:
         """Bağlı gerçek cihazı güvenlik zarfıyla keşfeder. salt-okur: yalnızca kanalları/değerleri okur.
         dikkatli: yalnızca ``izinli`` kanalları sürer. serbest: hepsini. Can damarına hiç dokunmaz; keşif
         bitince her şeyi yerine koyar ve bulduğu etkileri kanıtlı dal yapar."""
+        from dal.donanim.bekleme import BekleyenKanal
         from dal.donanim.dal import kaydet
         from dal.donanim.gercek import MODLAR
         from dal.donanim.sema import semayla_kesfet
@@ -953,7 +957,7 @@ class _Dal:
             try:
                 sonuc = semayla_kesfet(g, guven=mod, izin=lambda k: g.izin_ver(k, onay),
                                        tolerans_butce=self.GERCEK_KANIT_BUTCESI, ayarlar_arasi=True,
-                                       devam=devam)
+                                       devam=devam, bekleyen=self.BEKLEYEN or BekleyenKanal)
             except TasiyiciHatasi:
                 koptu = True
                 sonuc = None
@@ -978,6 +982,8 @@ class _Dal:
             "oynayan": sonuc.oynayan if sonuc else [],
             "kanit_surmesi": sonuc.kanit_surmesi if sonuc else 0,
             "tutmayan": sonuc.tutmayan if sonuc else [],
+            "gecikme": sonuc.gecikme if sonuc else {},
+            "pencere": sonuc.pencere if sonuc else 0.0,
             "kumanda": self._kumanda_listesi(),
             "surulebilen": g.surulebilenler(onay),
             "geri_alinamaz": sonuc.geri_alinamaz if sonuc else [],
@@ -1017,6 +1023,7 @@ class _Dal:
             deger = (None if ad in g._yasam else degerler.get(ad) if degerler is not None
                      else g._guvenli_oku(ad))
             if deger is not None:
+                self._kumanda_son[ad] = deger
                 out.append({**k, "deger": deger, "etiket": list(adlar.get(str(k["ad"]), ()))})
         return out
 
@@ -1035,13 +1042,17 @@ class _Dal:
             g.mod = mod if mod in MODLAR else "salt_okur"
             try:
                 with self.kilit:
-                    denenmis = {str(k["ad"]): set(cast("list[str]", k["etkiler"]))
+                    denenmis = {str(k["ad"]): k
                                 for k in kumanda_kanallari(self.dal.store, g.ad, g.kanallar())}
                 if kanal not in denenmis:
                     return {"tamam": False, "hata": "bu kanal henüz denenmedi"}
                 sensor = {k.ad for k in g.kanallar() if k.okunur and not k.yazilir}
-                r = g.kumanda(kanal, deger, sorted(denenmis[kanal] & sensor))
-                degerler = cast("dict[str, int]", r.pop("degerler"))
+                k = denenmis[kanal]
+                etkiler = set(cast("list[str]", k["etkiler"]))
+                yan = etkiler & (set(g._okunur_yazilir()) - {kanal})
+                r = g.kumanda(kanal, deger, sorted(sensor & etkiler), cast("float", k["gecikme"]), sorted(yan))
+                # okunmayan düğmelerin değeri son bilinendir
+                self._kumanda_son = degerler = self._kumanda_son | cast("dict[str, int]", r.pop("degerler"))
                 return {"tamam": True, **r, "kumanda": self._kumanda_listesi(degerler)}
             except (ErisimHatasi, TasiyiciHatasi) as e:
                 return {"tamam": False, "hata": str(e), "koptu": g.baglanti_koptu_mu()}

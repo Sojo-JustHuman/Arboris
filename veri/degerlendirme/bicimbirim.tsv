@@ -1,5 +1,5 @@
 # Elle bölünmüş Türkçe sözcükler: sözlük parçalarının ek sınırlarıyla ne kadar örtüştüğünü ölçmek için.
-# Yazan: claude. Eğitimde kullanılmaz. Kural: kaynaştırma ünsüzü eke bağlanır (araba+yı), ünsüz
+# Eğitimde kullanılmaz. Kural: kaynaştırma ünsüzü eke bağlanır (araba+yı), ünsüz
 # yumuşaması gövdede kalır (kitab+ı değil: "kitabı" burada yok), sözlükleşmiş sözcükler bölünmez.
 ev+ler+imiz+den
 kitap+lar+ı

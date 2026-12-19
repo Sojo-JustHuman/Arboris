@@ -46,6 +46,10 @@ if a[:3] == ["shell", "settings", "list"]:
     sys.exit(0)
 if a[:3] == ["shell", "settings", "get"]:
     print(st.get(a[4], "null")); sys.exit(0)
+if len(a) == 2 and a[1].startswith("settings get"):  # birkaç ayar tek çağrıda
+    for p in a[1].split("; "):
+        print(st.get(p.split()[3], "null"))
+    sys.exit(0)
 if a[:3] == ["shell", "settings", "put"]:
     st[a[4]] = int(a[5]); json.dump(st, open(dosya, "w")); sys.exit(0)
 if a[:2] == ["shell", "dumpsys"]:
@@ -187,3 +191,15 @@ def test_bir_deneme_cihazi_iki_kereden_cok_okumaz(sahte_adb: Path) -> None:
     r = tolerans_kesfi(g, list(k), [k["screen_brightness"]], taban, duragan=set(k),
                        ayarlar=list(taban), butce=20)
     assert r.surme == 20 and (t.cagri_sayisi - once) / r.surme < 11  # 2 yazma + 2 tam okuma (4'er çağrı)
+
+
+def test_kumanda_butun_telefonu_okumaz(sahte_adb: Path) -> None:
+    t = AdbTasiyici()
+    t.baglan("R58M1")
+    g = GercekCihaz(t, ad="tel", seviye="sinirli", mod="dikkatli")
+    g.kumanda("screen_brightness", 120, yan_adlar=[])  # ilk basış yedek de alır
+    n = t.cagri_sayisi
+    r = g.kumanda("screen_brightness", 60, yan_adlar=["auto_rotate"])
+    assert r["deger"] == 60 and r["tuttu"] and r["yan"] == {} and r["ilk"] == 100
+    assert t.cagri_sayisi - n == 3  # önce, yaz, sonra
+    assert t.oku_az(["screen_brightness; reboot"]) is None  # ayar adı olmayan şey kabuğa gitmez

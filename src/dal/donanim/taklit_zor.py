@@ -19,7 +19,7 @@ alınsa da **öyle kalır**. Kanallar rastgele bir değerden başlar; keşif cih
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: donanim.kanal
-    Kullananlar: arayuz.sunucu, donanim.__main__, donanim.olcum_zor
+    Kullananlar: arayuz.sunucu, donanim.__main__, donanim.olcum_yavas, donanim.olcum_zor
 """
 
 from __future__ import annotations

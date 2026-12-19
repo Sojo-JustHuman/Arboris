@@ -26,6 +26,7 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
 from __future__ import annotations
 
 import importlib
+import math
 import random
 import time
 from collections.abc import Callable
@@ -265,7 +266,8 @@ def kart_teshis() -> dict[str, object]:
 # --- sahte kart: elde kart yokken aynı dili konuşan benzetim ---
 
 class SahteKart:
-    """Üzerinde lamba, motor ve servo; karşılarında ışık, akım ve açı ölçen sensörler olan bir kart.
+    """Üzerinde lamba, motor, servo ve ısıtıcı; karşılarında ışık, akım, açı ve sıcaklık ölçen sensörler olan
+    bir kart. Isıtıcı yavaştır: sıcaklık hedefine saniyenin kesirlerinde değil, yavaş yavaş varır.
 
     Yalnızca bayt alır ve bayt verir; Arboris'e gerçek kartın vereceğinden fazlasını söylemez. Alma belleği
     gerçek kartlardaki gibi dardır: okunmadan taşan bayt kaybolur."""
@@ -273,22 +275,34 @@ class SahteKart:
     KIMLIK = "sahte-kart"
     BELLEK = 64
 
-    def __init__(self, tohum: int = 0) -> None:
+    ISINMA = 0.3  # sıcaklığın zaman sabiti (saniye)
+
+    def __init__(self, tohum: int = 0, saat: Callable[[], float] = time.monotonic) -> None:
         self.kanallar = [
             ("led", "rw", 0, 255, 1, "Lamba"), ("motor", "rw", 0, 1, 0, "Motor"),
-            ("servo", "rw", 0, 180, 0, "Servo açısı"), ("isik", "r", 0, 1023, 0, "Işık sensörü"),
+            ("servo", "rw", 0, 180, 0, "Servo açısı"), ("isitici", "rw", 0, 1, 0, "Isıtıcı"),
+            ("sicaklik", "r", 0, 1023, 0, "Sıcaklık sensörü"), ("isik", "r", 0, 1023, 0, "Işık sensörü"),
             ("akim", "r", 0, 1023, 0, "Akım ölçer"), ("aci", "r", 0, 1023, 0, "Açı ölçer"),
             ("dugme", "r", 0, 1, 0, "Düğme"),
         ]
-        self.durum = {"led": 40, "motor": 0, "servo": 90}
+        self.durum = {"led": 40, "motor": 0, "servo": 90, "isitici": 0}
+        self._saat, self._isi, self._isi_an = saat, 0.0, saat()
         self._rast = random.Random(tohum)
         self._birikim = b""
+
+    def _isin(self) -> float:
+        an = self._saat()
+        hedef = 250.0 * self.durum["isitici"]
+        self._isi = hedef + (self._isi - hedef) * math.exp((self._isi_an - an) / self.ISINMA)
+        self._isi_an = an
+        return self._isi
 
     def _oku(self, ad: str) -> int:
         if ad in self.durum:
             return self.durum[ad]
         gurultu = self._rast.randint(-3, 3)
         return {"isik": 110 + self.durum["led"] * 3 + gurultu,
+                "sicaklik": round(220 + self._isin()) + gurultu // 2,
                 "akim": 60 + 340 * self.durum["motor"] + gurultu,
                 "aci": 100 + self.durum["servo"] * 4 + gurultu, "dugme": 0}[ad]
 
@@ -317,6 +331,7 @@ class SahteKart:
                 ad, yon, alt, ust, *_ = self.kanallar[int(s[1])]
                 if "w" not in yon:
                     return "H yazilamaz"
+                self._isin()  # o ana kadarki ısınma eski değerle
                 self.durum[ad] = max(alt, min(ust, int(s[2])))
                 return f"T {int(s[1])} {self.durum[ad]}"
         except ValueError:

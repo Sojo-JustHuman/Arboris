@@ -161,6 +161,13 @@ know" instead of guessing, and learns from the person using it.
   parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
   press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
   buttons are off in read-only mode.
+* **The remote worked on a real phone, and is now lighter (v82.63):** a button changed the screen brightness, but one press
+  took close to a minute. A press now reads only the settings it needs instead of all of them, and shows how long it
+  took. The new time has not been measured on a real phone yet.
+* **It learned to wait (v82.63):** real parts don't react at once; a heater warms up slowly. Arboris measures how long
+  each part's effect takes to settle and waits that long. On delayed simulated devices it found **1,723 instead of 257**
+  of 2,027 effects, still with 0 false ones. The price: discovery takes clearly longer (3-11 minutes on average on simulated devices). Record:
+  `docs/olcumler/2026-12-19-donanim-bekleme.md`.
 * **Your own board (v82.62):** Arboris now connects over USB to boards such as ESP32 and Arduino. A small sketch
   (`kartlar/arboris_kart`) describes its own parts; commands go out in pieces and are joined on the board, and lines
   damaged on the way are dropped and resent (CRC-16). Pressing a button also measures the result on the sensor found
@@ -447,7 +454,7 @@ technical log in [README.md](README.md) are in Turkish.
 Part of this project's code was written with the help of AI tools; all code is reviewed and checked by
 the developer, and the project also contains code written by the developer himself. Arboris's
 *knowledge* is separate from this: as described above, it comes only from human-written sources and
-from its own verification. Project rules: [AGENTS.md](AGENTS.md) (in Turkish).
+from its own verification.
 
 ## License
 

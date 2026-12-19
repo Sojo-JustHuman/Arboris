@@ -1083,6 +1083,9 @@ const S = {
   don_ts_kart_yok_b: ["USB'den takılı bir kart göremedim.", "I could not see a board on USB."],
   don_ts_k1: ["Kablo veri taşımalı; yalnızca şarj kablosu olmaz.", "The cable must carry data; charge-only cables won't do."],
   don_ts_k2: ["Karta Arboris yazılımını yükle: kartlar\\arboris_kart (anlatımı kisayollar\\KART-BAGLAMA.txt).", "Upload the Arboris sketch to the board: kartlar\\arboris_kart (guide: kisayollar\\KART-BAGLAMA.txt)."],
+  don_yavas: ["Etkisi geç oturan parçalar: {0}. Denerken o kadar bekledim.", "Parts whose effect settles late: {0}. I waited that long in each trial."],
+  don_pencere: ["Her parçanın tepkisini en çok {0} izledim; daha geç görünen bir etkiyi kaçırmış olabilirim.", "I watched each part for at most {0}; an effect that shows up later may have been missed."],
+  don_k_sure: ["({0} sürdü)", "(took {0})"],
   don_k_olctum: ["Sensörde ölçtüm: {0}.", "Measured on the sensor: {0}."],
   don_tara: ["Cihazları tara", "Scan devices"],
   don_tariyor: ["taranıyor…", "scanning…"],
@@ -2923,6 +2926,7 @@ function dkCiz(odak) {
   }
   if (odak) { const o = document.getElementById(odak); if (o) o.focus(); }
 }
+function dkSaniye(v) { return v.toFixed(1).replace(".", DIL === "en" ? "." : ",") + (DIL === "en" ? " s" : " sn"); }
 function dkOlculen(o) {
   const ls = Object.entries(o || {}).filter(([, v]) => v[0] != null && v[1] != null).map(([s, v]) => `${s} ${v[0]} → ${v[1]}`);
   return ls.length ? " " + t("don_k_olctum", ls.join(", ")) : "";
@@ -2937,7 +2941,7 @@ async function dkYaz(k, deger, odak) {
       const goster = v => k.bicim === "anahtar" ? t(v === k.ust ? "don_k_acik" : "don_k_kapali") : v;
       const yan = Object.keys(r.yan);
       DG.kMesaj = t(r.tuttu ? "don_k_oldu" : "don_k_tutmadi", dkAd(k), goster(r.istenen), goster(r.deger)) +
-        dkOlculen(r.olculen) + (yan.length ? " " + t("don_k_yan", yan.map(a => dkAd(DG.kumanda.find(x => x.ad === a) || { ad: a })).join(", ")) : "");
+        " " + t("don_k_sure", dkSaniye(r.sure)) + dkOlculen(r.olculen) + (yan.length ? " " + t("don_k_yan", yan.map(a => dkAd(DG.kumanda.find(x => x.ad === a) || { ad: a })).join(", ")) : "");
     } else DG.kMesaj = t("don_k_hata", r.hata || "?");
   } catch (err) { DG.kMesaj = t("don_k_hata", "?"); }
   DG.kMesgul = false; dkCiz(odak);
@@ -3021,6 +3025,9 @@ function dgSonuc(r) {
   h += `</div>` + donBelirsiz(r) + donOynayan(r);
   if ((r.tutmayan || []).length) h += `<div class="don-not">${kacis(t("don_tutmayan", r.tutmayan.join(", ")))}</div>`;
   if (r.kanit_surmesi) h += `<div class="don-not">${kacis(donKanitNotu(r))}</div>`;
+  const yavas = Object.entries(r.gecikme || {}).filter(([, v]) => v >= 0.1);
+  if (yavas.length) h += `<div class="don-not">${kacis(t("don_yavas", yavas.map(([k, v]) => `${k} (${dkSaniye(v)})`).join(", ")))}</div>`;
+  if (r.pencere) h += `<div class="don-not">${kacis(t("don_pencere", dkSaniye(r.pencere)))}</div>`;
   if (deg.length) h += `<div class="dg-satir"><span class="don-not">${kacis(t("don_g_degisen", deg.join(", ")))}</span></div>`;
   if (r.gunluk && r.gunluk.length) {
     let tb = `<table class="dg-gunluk"><thead><tr><th>${kacis(t("don_g_dk_kanal"))}</th>` +

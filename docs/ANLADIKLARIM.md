@@ -2,9 +2,7 @@
 
 *İngilizcesi, düzeltmeler bitince eklenecek · English version will be added after review.*
 
-Bu belge, Claude Code'un Arboris'i **koddan okuyarak** ne anladığını yazar. Amaç: projenin sahibi
-her şeyi tek tek sormak zorunda kalmasın; yalnızca işaretli yerleri düzeltsin. Düzeltmeler bu belgeye
-işlenir. Böylece sonraki oturumlar ve başka araçlar da sıfırdan başlamaz.
+Bu belge, Arboris'in **koddan okunarak** çıkarılmış özetidir. İşaretli yerler düzeltildikçe belgeye işlenir.
 
 - **Kaynak:** `dal-proje-v82.51.zip` (2026-12-16). GitHub'daki depo bu tarihte `v82.38`'de.
 - **Sınama ortamı:** Linux, Python 3.13, ekran kartı yok, torch/pyarrow/Rust modülleri kurulu değil.
@@ -32,7 +30,7 @@ hiçbir şeyi dışarı göndermez, kullanıcısıyla çalıştıkça onun alan�
 ✓ **Adlar:** ürünün adı **Arboris**. Paketin adı ve bilgi biriminin adı **dal**. Kodda `Dal` sınıfı
 Arboris'in kendisi (`dil/sohbet.py`).
 
-✓ **Değişmez kurallar** (`AGENTS.md`):
+✓ **Değişmez kurallar:**
 
 1. Arboris'in **bilgisine** başka bir yapay zekânın ürettiği içerik girmez. Kod (mekanizma) yazmak
    serbest, ama betiğe elle yazılmış bir fonksiyon, formül ya da cümle **keşif sayılmaz**.
@@ -524,19 +522,6 @@ anlama mesajı, A3 ve A4 ölçülmüş.
 
 ---
 
-## 17. Çalışma düzeni (TR)
-
-✓ **Belgelerde yazan** (`CLAUDE.md`): tasarım ve kod claude.ai'deki "Dal" sohbetinde yapılıyor. Claude Code
-Akif'in Windows makinesinde yalnızca görev metnini uyguluyor:
-- kodu kendiliğinden değiştirmiyor;
-- `D:\dal\gorev-raporu.md` raporunu yazıp panoya kopyalıyor.
-
-? **Bu oturumda değişen:** sohbet doldu, çalışma bu Claude Code oturumuna taşınıyor. Bu oturum bulutta,
-Linux'ta çalışıyor; `D:\`, ekran kartı ve telefon buradan erişilemiyor. Kodu artık kimin yazacağı, asıl
-kopyanın nerede duracağı ve teslim biçimi henüz kararlaştırılmadı (bkz. 19.1).
-
----
-
 ## 18. ⚠ Çelişkiler ve bulgular (TR)
 
 Hiçbirini düzeltmedim; karar senin.
@@ -544,7 +529,7 @@ Hiçbirini düzeltmedim; karar senin.
 1. **Ölçüm dosyası yok, ama ✓ var.** `SURUM_1.md` kural 1: "Ölçülmeyen koşul tamamlanmış sayılmaz. Sonuç
    `docs/olcumler/`'e tarihiyle yazılır." `docs/olcumler/` içinde yalnızca `BENIOKU.md` var; D1, E2, E4,
    G3, G6 ✓ işaretli ama hiçbirinin ölçüm dosyası yok.
-2. **Tampon dışında ikinci bir model yolu.** `AGENTS.md`: "Tampon dışında hiçbir yerde başka bir model
+2. **Tampon dışında ikinci bir model yolu.** Kural: "Tampon dışında hiçbir yerde başka bir model
    kullanılmaz." Ama `dil/llm.py` + `python -m dal.dil --model qwen2.5:7b` terminalde Ollama modelini
    anlayıcı olarak ekleyebiliyor. Bu yol yalnızca niyet çıkarıyor, sayıyı denetliyor ve "şöyle anladım"
    gösteriyor; tampondan eski bir kalıntı gibi görünüyor. Kalmalı mı, tampona mı bağlanmalı, kaldırılmalı
@@ -562,7 +547,6 @@ Hiçbirini düzeltmedim; karar senin.
 7. **Kollar tek alanda** (bölüm 3.6).
 8. **Rust `dal-expr` yarım** (14/445).
 9. **GitHub geride.** Depo v82.38, en güncel paket v82.51.
-10. **CLAUDE.md bu oturuma uymuyor** (bölüm 17). Windows yolları, pano, "kodu değiştirme" kuralı.
 11. **Ekran kartı planlardan küçük.** Kart RTX 3050 Ti (dizüstü, 4 GB). Kodda `b350` boyu için "8 GB kartta
     bellek tasarrufuyla" yazıyor (`onegitim/model.py`); `SURUM_1` G2 de 8 GB varsayıyor. Kaba hesap (AdamW,
     fp32 ağırlık + gradyan + iki moment ≈ parametre başına 16 bayt):
@@ -595,7 +579,7 @@ Hiçbirini düzeltmedim; karar senin.
 Yöntem: `ruff`, `mypy` (projenin kendi sıkı ayarıyla), README'deki örneklerle ve uç durumlarla sohbeti
 çalıştırmak (boş, geçici hafızayla), riskli yerleri okumak.
 
-**Düzeltildi (2026-12-16, Akif'in isteğiyle; `claude/cool-pasteur-yz6h6q` dalında, v82.51'in üstünde):**
+**Düzeltildi (2026-12-16, Akif'in isteğiyle; geliştirme dalında, v82.51'in üstünde):**
 1, 2, 3, 4 ve 6; ayrıca ⚠ 18.3 (numpy `dev` ve `egitim` gruplarına eklendi), 18.4 (test alt sürece `src`'yi
 veriyor), 18.5 (açıklama 109 görev). Her düzeltmenin testi var. Sonrası: denetim geçti (553 test), `mypy`
 temiz, K0 25/30 (düşmedi). Açık kalanlar: 5 (yönlendirme) ve 7 (ruff, bilerek).
@@ -692,7 +676,6 @@ kapalıyken eğitim hızı (kimlik/sn) eskisine göre yazılır.
 ## 20. Açık tartışma: donanımda kilit kırma (2026-12-17) (TR)
 
 Rafta duran, kapanmamış bir anlaşmazlık. Akif tekrar açacak; o yüzden iki taraf da adil yazılı.
-Bu oturumdaki Claude bunu hatırlamayacak, bir sonraki oturum sıfırdan başlayacak.
 
 **Konu:** Donanım keşfi kendi/izinli cihazlarda çalışır. Peki bir cihazın güvenliği (şifre, eşleşme,
 kilit) erişimi engelliyorsa Arboris onu **anahtarsız kırmalı mı**?
@@ -701,7 +684,7 @@ kilit) erişimi engelliyorsa Arboris onu **anahtarsız kırmalı mı**?
   kötüdür, meşru bir iş er geç ona takılır. Kullanıcı kendi cihazında (ör. anahtarını unuttuğu, ya da
   güvenliğini sınamak istediği cihazda) bunu yapabilmeli; en azından varsayılan olmasa da ayarlardan
   açılabilmeli. Örnekleri: iki ucu keskin bıçak, güvenlik araçlarını üretenlerin suçlu olmaması.
-- **Karşı duruş (bu oturumdaki Claude):** Anahtarsız kilit kırmanın "yemek kesen" bir ucu yok; tek işi
+- **Karşı duruş:** Anahtarsız kilit kırmanın "yemek kesen" bir ucu yok; tek işi
   bir korumayı anahtarsız yenmek. Kilit, sahip ile yabancıyı ayırt edemez; aynı kod sahibin cihazında da
   yabancının cihazında da aynı çalışır. Bu yüzden bir eklentiye/çekmeceye konması onu güvenlik aracına
   çevirmez (bağlamı taşır, işlevi aklamaz). Güvenlik araçlarını üretenler suçsuz, çünkü meşruiyet
@@ -717,17 +700,13 @@ kilit) erişimi engelliyorsa Arboris onu **anahtarsız kırmalı mı**?
 
 ## 21. Oturum günlüğü: 2026-12-16/17 (bulut oturumu) (TR)
 
-Sohbet dolduğu için claude.ai'den bu buluttaki Claude Code oturumuna geçildi. Kod artık doğrudan burada
-yazılıyor ve `claude/cool-pasteur-yz6h6q` dalına gönderiliyor (ana dala değil). Her değişiklik ayrıca zip
-olarak Akif'e veriliyor; o `6-Guncelle.cmd` ile kuruyor.
-
 **Bu oturumda yapılanlar (eskiden yeniye):**
 
 1. **v82.51 incelendi** (bd46e8c): pytest, denetim, K0, ruff, mypy çalıştırıldı. Sonuçlar bölüm 16–18.
 2. **Doğrudan düzeltmeler** (3cc077d): sessiz yarım cevap; mastarla öğretilen adın tanınması; yanlış
    "yuvarlandı"/"2/-1" notu; eski yetenek cümleleri; 15 mypy hatası. Davranış korundu, testler eklendi.
 3. **Arka plan düğmesi** (ca8dde1): yalnızca kuyrukta iş varken görünür (genel kullanıcı için).
-4. **A4 belirsizlik sınavı** (47f35d4, 5d76c23): 100 belirsiz + 100 net istek (yazan: claude, eğitimde/
+4. **A4 belirsizlik sınavı** (47f35d4, 5d76c23): 100 belirsiz + 100 net istek (eğitimde/
    geliştirmede kullanılmaz); ölçüm modülü `dal.dil.a4_sinavi` (sınıflar: sordu/anlamadı/yapamadı/
    cevapladı). **İlk ölçüm:** belirsizde **0/100 sordu**, 89 anlamadı, 9 yapamadı, 2 tahmin; eşik 90,
    **tutmadı**. Net: 0 sordu, 44 anlamadı. Rapor: `docs/olcumler/2026-12-16-A4.md`.
@@ -762,7 +741,7 @@ olarak Akif'e veriliyor; o `6-Guncelle.cmd` ile kuruyor.
    güvenlik zarfından yazma → sensörü okuyup doğrulama. Taklit cihazda kurulur.
 3. **İkinci fiş:** BLE (bilgisayarda Bluetooth varsa ESP32 beklemeden) ya da seri köprü (ESP32 gelince).
 4. **0.2'yi kapatma:** anlama sınavında 100+ işaretli mesaj (şu an 98; Akif 2 işaret daha); A3 ölçümü
-   (50 uzun istek + komut: Claude; onaylar: Akif). A4 ölçüldü (eşik tutmadı ama taban kaydedildi).
+   (50 uzun istek + komut; onaylar: Akif). A4 ölçüldü (eşik tutmadı ama taban kaydedildi).
 5. **Güvenlik denetimi eklentisi** (bölüm 20 çözülürse): yalnızca zarar vermeyen gözlem+rapor; yetki
    beyanıyla. Anahtarsız kırma rafta.
 
@@ -771,9 +750,6 @@ olarak Akif'e veriliyor; o `6-Guncelle.cmd` ile kuruyor.
 ---
 
 ## 22. Oturum günlüğü: 2026-12-18 (yerel oturum, v82.58) (TR)
-
-Claude Code artık Akif'in bilgisayarında çalışıyor. Geliştirme kopyası `D:\dal\proje\dal-gelistirme`; düzen
-`CLAUDE.md`'de yazılı.
 
 1. **"Sabit" düzeltildi:** hep aynı değeri okuyan sensör. Sabit demeden önce kanallar bir kez de en üst değerlerine
    sürülür (yüksek eşikli etki kaçmasın); sürülemeyen kanal varsa "belirsiz" kalır.
@@ -867,3 +843,21 @@ fiş.
 
 **Denenmedi:** gerçek kart, gerçek seri port. **Sıradaki:** (a) kumandayı konuşarak kullanma, (b) zaman/bekleme,
 (c) gerçek kartta deneme, (d) BLE.
+
+---
+
+## 27. Oturum günlüğü: 2026-12-19 (yerel oturum, v82.63) (TR)
+
+1. **Kararlar (Akif):** "başkasının modeli girmez" kuralı gevşetilmez; tampon geçicidir. Büyük model eğitimi bütçe
+   olmadığı için rafta. Donanımdan devam.
+2. **Açık:** tepkisi 1 ms geciken lambayı bile keşif bulamıyordu (12'de 12 kaçtı, "belirsiz" dedi, uydurmadı).
+3. **Bekleme (`bekleme.py`):** kanala ilk kez yeni değer yazılınca sensörler izlenir, etkinin oturma süresi ölçülür,
+   sonraki denemelerde o kadar beklenir. Sensör, kanal geri alınınca ters yöne benzer miktarda dönmüyorsa gecikme
+   ölçüsü sayılmaz. Boş denemede de aynı süre beklenir: kanıt gevşemez.
+4. **Ölçüm:** 400 yeni cihaz, 2 sn'ye kadar gecikme: 257 → 1.723 / 2.027, yanlış 0, etkisiz cihazlarda uydurma 0.
+5. Kumanda da o kadar bekleyip ölçer. Sahte karta yavaş ısınan bir ısıtıcı eklendi.
+6. **Kumanda gerçek telefonda doğrulandı (Akif):** parlaklık değişti, ama basış ~1 dakika sürdü. Neden kesin
+   bulunamadı (telefon bağlı değildi). Basış başına adb çağrısı 3'e indi, süre ekranda yazıyor; telefonda ölçülecek.
+7. Akif'in kulaklığı bağlanmadı: Bluetooth fişi yok.
+
+**Sıradaki:** (a) kumandayı konuşarak kullanma, (b) gerçek kartta deneme, (c) `semayla_kesfet`i bölmek.

@@ -35,8 +35,9 @@ hiç dokunmaz. Yeni (tanımadığı) kanalları yine tek tek dener. Önceki şem
 da ayrıca söyler; eleme her zaman bu cihazdan okunan değerlerle yapılır, önbilgi yalnızca test seçer.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: donanim.kanal, donanim.tolerans
-    Kullananlar: arayuz.sunucu, donanim.__main__, donanim.dal, donanim.olcum, donanim.olcum_zor
+    Kullandıkları: donanim.bekleme, donanim.kanal, donanim.tolerans
+    Kullananlar: arayuz.sunucu, donanim.__main__, donanim.dal, donanim.olcum,
+        donanim.olcum_yavas, donanim.olcum_zor
 """
 
 from __future__ import annotations
@@ -44,6 +45,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from dal.donanim.bekleme import BekleyenKanal
 from dal.donanim.kanal import Kanal, KanalBilgi
 from dal.donanim.tolerans import TURLER as TOLERANSLI
 from dal.donanim.tolerans import (
@@ -149,6 +151,8 @@ class SemaSonucu:
     ornekler: dict[tuple[str, str], tuple[int, int, int]] = field(default_factory=dict)
     ayarlar_tarandi: bool = False  # kanalların birbirine etkisi bütün kanallar için arandı mı
     tutmayan: list[str] = field(default_factory=list)  # yazılan değeri almayan kanallar
+    gecikme: dict[str, float] = field(default_factory=dict)  # kanalın etkisi kaç saniyede oturuyor
+    pencere: float = 0.0  # tepki için en çok bu kadar saniye bakıldı; daha geç görünen etki bilinmez
 
     def kanit(self, kaynak: str, sensor: str) -> Kanit | None:
         """Bu etkinin boş denemeli kanıtı; birebir şemayla çözülmüşse None."""
@@ -252,7 +256,8 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
                    izin: Callable[[str], bool] | None = None,
                    onbilgi: Onbilgi | None = None, tolerans_butce: int = 400,
                    ayarlar_arasi: bool = False, tohum: int = 0,
-                   devam: Callable[[], bool] | None = None) -> SemaSonucu:
+                   devam: Callable[[], bool] | None = None,
+                   bekleyen: Callable[[Kanal, int], BekleyenKanal] | None = None) -> SemaSonucu:
     """Cihazı çoklu şemayla keşfeder: durgun hâli okur, sonra en bölücü testi seçip eler.
 
     Güvenlik (``guven``):
@@ -272,7 +277,9 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
     sınırı; 0 ise tolerans adımı yapılmaz. ``ayarlar_arasi``: kanalların birbirine etkisini de baştan sona
     tara (kapalıyken yalnızca denemeler sırasında göze çarpan kıpırdama araştırılır).
     ``tohum``: boş denemelerin karıştırılma sırası. ``devam``: her denemeden önce sorulur; False dönerse keşif
-    cihazı yerine koymuş hâlde durur, o ana kadar kanıtlananı verir, gerisi belirsiz kalır."""
+    cihazı yerine koymuş hâlde durur, o ana kadar kanıtlananı verir, gerisi belirsiz kalır.
+    ``bekleyen``: gerçek cihazda ``BekleyenKanal``; etkinin ne kadar geç göründüğü ölçülür ve her denemede o
+    kadar beklenir. Verilmezse beklenmez (zamanı olmayan taklit cihazlar)."""
     bilgiler = cihaz.kanallar()
     sb = {k.ad: k for k in bilgiler}
     # açıklanacak şey "sensör": okunur ama yazılamaz. Yazılır kanallar eylem kanalıdır (kaynak); onların
@@ -294,6 +301,8 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
             (surulebilir if (izin is not None and izin(k)) else izin_yok).append(k)
     else:
         surulebilir, izin_yok = list(yazilir), []
+    bekleme = bekleyen(cihaz, len(surulebilir)) if bekleyen is not None and surulebilir else None
+    cihaz = bekleme or cihaz
     geri_alinamaz: list[str] = []
     kacinilan: list[str] = []
     if onbilgi is not None:  # önceki cihazda geri alınamaz çıkan kanala dokunma
@@ -554,4 +563,6 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
             # ayakta ama tek değil: burada sınanamadı (onbilgiden() söyler)
     return SemaSonucu(aday, testler, sorted(izin_yok), sorted(geri_alinamaz), guven, iz,
                       onbilgi, sorted(kacinilan), tuttu, tutmadi, kanitlar, sorted(oynayan), surulmeyen,
-                      kanit_surmesi, ornekler, ayarlar_tarandi, sorted(tutmayan))
+                      kanit_surmesi, ornekler, ayarlar_tarandi, sorted(tutmayan),
+                      {k: v for k, v in bekleme.gecikme.items() if v > 0} if bekleme else {},
+                      bekleme.pencere if bekleme else 0.0)

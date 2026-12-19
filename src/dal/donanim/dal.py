@@ -79,6 +79,8 @@ def cihaz_dali(cihaz_adi: str, kanallar: list[KanalBilgi], sonuc: SemaSonucu) ->
         "kacinilan": list(sonuc.kacinilan),
         "sema": {s: ("sabit" if hs[0].sabit() else f"{hs[0].kaynak}/{hs[0].tur}")
                  for s, hs in sorted(sonuc.sema.items()) if len(hs) == 1},
+        # etkisi geç görünen kanallar: kaç saniyede oturuyor (kumanda ölçmeden önce bu kadar bekler)
+        "gecikme": {k: round(v, 3) for k, v in sorted(sonuc.gecikme.items())},
     }
     return Branch.create(
         f"donanim/{_slug(cihaz_adi)}",
@@ -96,6 +98,7 @@ def kumanda_kanallari(store: BranchStore, cihaz_adi: str,
     guvenli: set[str] = set()
     kotu: set[str] = set()
     etki: dict[str, set[str]] = {}
+    gecikme: dict[str, float] = {}
     for b in store.region(f"donanim/{_slug(cihaz_adi)}"):
         k = b.knowledge
         if k.get("cihaz") != cihaz_adi:
@@ -103,10 +106,11 @@ def kumanda_kanallari(store: BranchStore, cihaz_adi: str,
         if k.get("tur") == "donanim_cihaz":
             guvenli |= set(k.get("guvenli", []))
             kotu |= set(k.get("geri_alinamaz", []))
+            gecikme.update({a: float(v) for a, v in (k.get("gecikme") or {}).items()})
         elif k.get("tur") == "donanim_etki":
             etki.setdefault(str(k["kaynak"]), set()).add(str(k["hedef"]))
     return [{"ad": k.ad, "alt": k.alt, "ust": k.ust, "bicim": "anahtar" if k.ust - k.alt == 1 else "ayar",
-             "etkiler": sorted(etki.get(k.ad, ()))}
+             "etkiler": sorted(etki.get(k.ad, ())), "gecikme": gecikme.get(k.ad, 0.0)}
             for k in kanallar if k.yazilir and k.okunur and k.ad in guvenli - kotu]
 
 
