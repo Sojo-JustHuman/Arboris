@@ -8,6 +8,8 @@ kullanıcı isterse "Ek bileşenler" bölümünden kurar:
 * **egitim**: kendi modellerini eğitmek ve kullanmak için ekran kartına uygun PyTorch. ~3 GB.
   Kaynak koddan kurulumda o Python'a kurulur. Hazır pakette ayrı bir Python ortamı (``uv`` ile) ve tam
   Arboris kurulur; paket bir sonraki açılışta o tam sürümü başlatır (``paket/arboris.py``).
+* **ble**, **kart**: Bluetooth (``bleak``) ve USB kart (``pyserial``) için birkaç MB'lık parçalar. Donanım
+  penceresindeki "Kur" düğmesi kurar; her işletim sisteminde aynı yoldur. Hazır paketin içinde gelirler.
 
 Kurallar: hiçbir şey sorulmadan kurulmaz; kurulumdan önce nereye bağlanılacağı ve ne kadar indirileceği
 yazılır; kurulum günlüğü canlı gösterilir. Ana sohbet penceresi yine internete çıkmaz.
@@ -19,12 +21,15 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
 
 from __future__ import annotations
 
+import importlib
 import os
 import platform
 import re
 import shutil
+import site
 import subprocess
 import sys
+import sysconfig
 import threading
 import time
 import urllib.request
@@ -35,6 +40,9 @@ from typing import Any
 
 PROJE = "https://github.com/Sojo-JustHuman/Arboris"
 UV_SURUM = "latest"
+
+#: donanım parçaları: (pip adı, Debian/Ubuntu paketi); sürümler pyproject.toml ile aynıdır
+DONANIM_PARCALARI = {"ble": ("bleak>=0.22", "python3-bleak"), "kart": ("pyserial>=3.5", "python3-serial")}
 
 
 def paketli_mi() -> bool:
@@ -225,6 +233,28 @@ def tampon_kur(k: Kurulum, ayar_yolu: Path | None, ayarla: Callable[[], None]) -
     k.komut([ollama, "pull", VARSAYILAN_MODEL])
     ayarla()
     k.yaz("Tampon açıldı. Kapatmak için üstteki “tampon” düğmesi.")
+
+
+def _sistem_yonetiyor() -> bool:
+    """Bu Python'un paketlerini işletim sistemi mi yönetiyor (PEP 668; Debian, Ubuntu, Homebrew)?"""
+    isaret = Path(sysconfig.get_path("stdlib")) / "EXTERNALLY-MANAGED"
+    return sys.prefix == sys.base_prefix and isaret.exists()
+
+
+def donanim_parcasi_kur(k: Kurulum, ad: str) -> None:
+    """Küçük donanım parçasını Arboris'i çalıştıran Python'a kurar; Arboris'i yeniden açmak gerekmez."""
+    paket, sistem_paketi = DONANIM_PARCALARI[ad]
+    if paketli_mi():
+        raise RuntimeError("bu parça hazır paketin içinde gelmeliydi; Arboris'in yeni sürümünü indir")
+    if _sistem_yonetiyor():  # sistemin Python'unu zorlamayız
+        raise RuntimeError("bu Python'un paketlerini işletim sistemi yönetiyor. Debian/Ubuntu: "
+                           f"sudo apt install {sistem_paketi} · ya da Arboris'i bir venv içinde çalıştır")
+    k.yaz(f"Bu Python'a kuruluyor: {sys.executable}")
+    k.komut([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", paket])
+    kullanici = site.getusersitepackages()  # pip yazamadığı yerde buraya kurar; açılışta yoksa yolda değildir
+    if site.ENABLE_USER_SITE and Path(kullanici).is_dir() and kullanici not in sys.path:
+        site.addsitedir(kullanici)
+    importlib.invalidate_caches()
 
 
 def _uv_indir(k: Kurulum, hedef: Path) -> Path:

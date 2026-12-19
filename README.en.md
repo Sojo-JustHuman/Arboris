@@ -161,6 +161,9 @@ know" instead of guessing, and learns from the person using it.
   parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
   press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
   buttons are off in read-only mode.
+* **"Install" button (v82.66):** if the small add-on for Bluetooth or boards is missing, the Hardware window shows an
+  "Install" button: it says what will be downloaded, asks, installs and scans again. The same on Windows, Mac and Linux,
+  with no restart. If the operating system manages Python (Debian, Ubuntu) it does not force it and shows the command to use. The ready-made package ships with these add-ons inside.
 * **Bluetooth (v82.65):** connects to Bluetooth Low Energy (BLE) devices. It knows no brands or models; whatever values the
   device announces become channels. It never writes to a part whose old value it cannot read, nor to firmware update or
   health services, and does not force anything that asks for a password. Audio on classic Bluetooth headphones cannot be

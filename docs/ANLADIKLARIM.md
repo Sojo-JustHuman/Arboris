@@ -893,3 +893,17 @@ fiş.
 
 **Sıradaki:** (a) telefonda konuşarak deneme ve basış süresi, (b) gerçek kart, (c) adsız parçaya ad verme ("bunun adı
 lamba olsun"), (d) `semayla_kesfet`i bölmek.
+
+---
+
+## 30. Oturum günlüğü: 2026-12-19 (yerel oturum, v82.66) (TR)
+
+1. **İstek (Akif):** ek parça yalnızca kendi bilgisayarına değil, projeyi indiren herkese uygun olmalı. Önceki yol
+   yalnızca Windows'ta çalışan bir dosyaydı.
+2. **"Kur" düğmesi:** Donanım penceresi eksik parçayı (`bleak`, `pyserial`) onay alıp kurar. Windows'ta gerçekten
+   denendi (7 sn, yeniden açmadan çalıştı); Mac ve Linux'ta denenmedi. İşletim sisteminin yönettiği Python zorlanmaz.
+3. **Hazır paket:** iki parça pakete eklendi (`paketler.yml`); ilk yayında sınanacak.
+4. **Gerçek `bleak` (3.1.0):** kodun kullandığı imzalarla uyuşuyor. Bilgisayarın Bluetooth'u kapalı olduğu için tarama
+   yapılamadı; kapalı, yok ve izin verilmedi durumları artık ayrı ayrı söyleniyor.
+
+**Sıradaki:** Bluetooth açıkken gerçek tarama.

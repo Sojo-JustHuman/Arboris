@@ -668,6 +668,16 @@ class _Dal:
             return {"tamam": False, "hata": "başka bir kurulum sürüyor"}
         return {"tamam": True, **self.bilesenler()}
 
+    def donanim_parca_kur(self, ad: str) -> dict[str, Any]:
+        """Bluetooth ya da kart desteğini kurar (yalnızca "Kur"a basıp onaylayınca). Arka planda sürer."""
+        from dal.bilesenler import DONANIM_PARCALARI, donanim_parcasi_kur
+
+        if ad not in DONANIM_PARCALARI:
+            return {"tamam": False, "hata": "bilinmeyen parça"}
+        if not self.kurulum.baslat(ad, lambda k: donanim_parcasi_kur(k, ad)):
+            return {"tamam": False, "hata": "başka bir kurulum sürüyor"}
+        return {"tamam": True}
+
     # ---- katkı paketleri (dal.katki)
     def katki_adaylar(self, dil: str = "tr") -> dict[str, Any]:
         from dal.katki import adaylar
@@ -1435,6 +1445,10 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                 self._json(HTTPStatus.OK, dal.donanim_kesfet(str(veri.get("cihaz", "ornek"))))
             elif self.path == "/donanim-olc":
                 self._json(HTTPStatus.OK, dal.donanim_olc())
+            elif self.path == "/donanim-parca-kur":
+                self._json(HTTPStatus.OK, dal.donanim_parca_kur(str(veri.get("ad", ""))))
+            elif self.path == "/donanim-parca-durum":
+                self._json(HTTPStatus.OK, dal.kurulum.ozet())
             elif self.path == "/donanim-cihazlar":
                 self._json(HTTPStatus.OK, dal.donanim_cihazlar(str(veri.get("kaynak", "adb"))))
             elif self.path == "/donanim-bagla":

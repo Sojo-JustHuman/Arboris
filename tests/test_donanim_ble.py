@@ -237,3 +237,23 @@ def test_yalniz_yazinca_bildiren_sensor_takilma_sayilmaz() -> None:
         c = C(kayma)
         c.yaz("k", 0)
         assert takildi(c, ["k"], {"k": 0}, {"s": 503 if c.v != 503 else 498}, {"k"}, set()) is beklenen
+
+
+@pytest.mark.parametrize("neden, kod", [
+    ("POWERED_OFF", "ble_acik_degil"), ("NO_BLUETOOTH", "ble_donanim_yok"),
+    ("DENIED_BY_USER", "ble_izin_yok"),
+    ("", "ble_kapali")])
+def test_bluetooth_kullanilamiyorsa_nedeni_soylenir(
+        neden: str, kod: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    class Yok(Exception):
+        reason = Namespace(name=neden)
+
+    class Tarayici:
+        @staticmethod
+        async def discover(timeout: float, return_adv: bool) -> dict[str, object]:
+            raise Yok("radio", neden)
+
+    monkeypatch.setattr(ble, "_bleak", lambda: types.SimpleNamespace(BleakScanner=Tarayici))
+    monkeypatch.setattr(ble, "_YOL", None)
+    te = ble.ble_teshis()
+    assert te["kod"] == kod and te["ayrinti"] == "Bluetooth taranamadı: radio"

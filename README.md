@@ -141,6 +141,9 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
   aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
   söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
+* **"Kur" düğmesi (v82.66):** Bluetooth ya da kart için gereken küçük parça yoksa Donanım penceresi "Kur" düğmesi
+  gösterir: ne indirileceğini söyler, onay alır, kurar ve yeniden tarar. Windows, Mac ve Linux'ta aynıdır; kapatıp
+  açmak gerekmez. Python'u işletim sistemi yönetiyorsa (Debian, Ubuntu) zorlamaz, hangi komutun gerektiğini yazar. Hazır pakette bu parçalar içinde gelir.
 * **Bluetooth (v82.65):** düşük enerjili Bluetooth (BLE) cihazlara bağlanır. Marka ve model bilmez; cihaz hangi değerleri
   tanıtıyorsa onları kanal yapar. Eski değeri okunamayan parçaya, yazılım güncelleme ve sağlık hizmetlerine yazmaz;
   şifre isteyeni zorlamaz. Klasik Bluetooth'lu kulaklıkların sesi bu yolla yönetilemez. ESP32 kart yazılımı da isteğe

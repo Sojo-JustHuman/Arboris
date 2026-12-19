@@ -373,7 +373,8 @@ class BleakYolu:
         except OSError as e:
             raise BleHatasi(str(e)) from e
         except Exception as e:  # bleak'in kendi hata türleri işletim sistemine göre değişir
-            raise BleHatasi(str(e) or type(e).__name__) from e
+            # Bluetooth hiç kullanılamıyorsa e.args = (açıklama, neden)
+            raise BleHatasi(str(e.args[0]) if e.args else type(e).__name__) from e
 
     def tara(self) -> list[CihazKimlik]:
         async def is_() -> Any:
@@ -446,6 +447,20 @@ def ble_tasiyici() -> BleTasiyici:
     return BleTasiyici(_YOL)
 
 
+def _neden(e: BaseException | None) -> str:
+    """Bluetooth neden kullanılamıyor? ``bleak``in bildirdiği neden, hatanın kaynak zincirinden."""
+    while e is not None:
+        ad = str(getattr(getattr(e, "reason", None), "name", ""))
+        if ad == "POWERED_OFF":
+            return "ble_acik_degil"
+        if ad in {"NO_BLUETOOTH", "NO_BLE_CENTRAL_ROLE"}:
+            return "ble_donanim_yok"
+        if ad.startswith("DENIED"):
+            return "ble_izin_yok"
+        e = e.__cause__
+    return "ble_kapali"
+
+
 def ble_teshis() -> dict[str, object]:
     """Çevredeki BLE cihazları; yoksa neden: ek parça yok, Bluetooth kapalı ya da kimse görünmüyor."""
     try:
@@ -455,7 +470,7 @@ def ble_teshis() -> dict[str, object]:
     try:
         g = [{"seri": c.kimlik, "durum": "device", "model": c.etiket or "?"} for c in t.cihazlar()]
     except TasiyiciHatasi as e:
-        return {"kod": "ble_kapali", "ayrinti": str(e), "gorulen": []}
+        return {"kod": _neden(e), "ayrinti": str(e), "gorulen": []}
     return {"kod": "tamam" if g else "ble_yok", "gorulen": g}
 
 

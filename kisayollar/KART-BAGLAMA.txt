@@ -3,7 +3,8 @@ KENDİ KARTINI ARBORIS'E BAĞLAMA (ESP32, Arduino)
 
 Kartın yoksa: Arboris > Donanım > Gerçek cihaz > "Sahte kart" > Cihazları tara. Her şey aynı çalışır.
 
-1. 18-Kart-Destegi-Kur.cmd dosyasına bir kez çift tıkla (pyserial kurar).
+1. Arboris > Donanım > Gerçek cihaz > "Kendi kartım (USB)" > Cihazları tara. Ek parça (pyserial) yoksa çıkan
+   "Kur" düğmesine bas. Bir kez yapılır; Windows, Mac ve Linux'ta aynıdır.
 2. Arduino IDE'de kartlar\arboris_kart\arboris_kart.ino dosyasını aç.
 3. PARCALAR tablosuna neyi hangi pine bağladığını yaz. Her satır bir parça:
      kısa ad, görünen ad, pin, tür, en yüksek değer, açılış değeri, denenmesi zararsız mı
@@ -12,8 +13,8 @@ Kartın yoksa: Arboris > Donanım > Gerçek cihaz > "Sahte kart" > Cihazları ta
 5. Arboris > Donanım > Gerçek cihaz > "Kendi kartım (USB)" > Cihazları tara > kartını seç.
 6. Dikkatli modda denenecek parçaları işaretle, "Keşfet"e bas. Çalışanlar düğme olur.
 
-Kablosuz (yalnızca Bluetooth'lu ESP32): arboris_kart.ino'nun başındaki KABLOSUZ değerini 1 yap, 19 numaralı
-dosyayla bleak'i kur, Arboris'te "Bluetooth"u seç. Şifre yoktur, yakındaki herkes karta bağlanabilir; hareket eden
+Kablosuz (yalnızca Bluetooth'lu ESP32): arboris_kart.ino'nun başındaki KABLOSUZ değerini 1 yap, Arboris'te
+"Bluetooth"u seçip cihazları tara; ek parça (bleak) yoksa "Kur"a bas. Şifre yoktur, yakındaki herkes karta bağlanabilir; hareket eden
 ya da ısınan parça varsa kablosuzu açma.
 
 Bir sensör de bağlarsan (lambanın yanına ışık sensörü gibi) Arboris işin gerçekten olduğunu kendisi ölçer.
@@ -35,7 +36,8 @@ CONNECTING YOUR OWN BOARD TO ARBORIS (ESP32, Arduino)
 
 No board? Arboris > Hardware > Real device > "Simulated board" > Scan devices. Everything works the same.
 
-1. Double-click 18-Kart-Destegi-Kur.cmd once (installs pyserial).
+1. Arboris > Hardware > Real device > "My own board (USB)" > Scan devices. If the add-on (pyserial) is missing,
+   press the "Install" button. Needed once; the same on Windows, Mac and Linux.
 2. Open kartlar\arboris_kart\arboris_kart.ino in the Arduino IDE.
 3. In the PARCALAR table write what is wired to which pin. One part per line:
      short name, shown name, pin, kind, highest value, start value, harmless to try?
@@ -44,8 +46,8 @@ No board? Arboris > Hardware > Real device > "Simulated board" > Scan devices. E
 5. Arboris > Hardware > Real device > "My own board (USB)" > Scan devices > pick your board.
 6. In Careful mode tick the parts to try and press "Discover". The ones that work become buttons.
 
-Wireless (ESP32 with Bluetooth only): set KABLOSUZ to 1 at the top of arboris_kart.ino, install bleak with file 19 and
-pick "Bluetooth" in Arboris. There is no password, anyone nearby can connect; keep it off if a part moves or heats.
+Wireless (ESP32 with Bluetooth only): set KABLOSUZ to 1 at the top of arboris_kart.ino, pick
+"Bluetooth" in Arboris and scan; if the add-on (bleak) is missing, press "Install". There is no password, anyone nearby can connect; keep it off if a part moves or heats.
 
 With a sensor attached (say, a light sensor near the lamp) Arboris measures that it really happened.
 Without one it only sees that the board accepted the value.
