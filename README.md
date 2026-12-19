@@ -141,6 +141,11 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
   aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
   söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
+* **Cihazla konuşma (v82.64):** bağlı cihaz sohbetten yönetiliyor: "lambayı aç", "biraz kıs", "motoru durdur",
+  "lambayı 100 yap", "sıcaklık kaç", "geri al". Model kullanmaz, kurallıdır. Cümledeki her sözün karşılığı
+  bulunmadan cihaza dokunmaz: "5 dakika sonra kapat" ya da "açma" komut sayılmaz, birden çok parça uyuyorsa sorar.
+  Yalnızca keşifte çalıştığını gördüğü parçayı sürer. "Burası karanlık oldu" gibi dolaylı sözleri anlamaz. Sahte
+  kartta denendi; gerçek cihazda henüz denenmedi.
 * **Kumanda gerçek telefonda çalıştı, hızlandırıldı (v82.63):** ekran parlaklığı düğmeyle değişti, ama bir basış bir
   dakikaya yakın sürüyordu. Artık her basışta bütün ayarlar değil, yalnızca gerekenler okunur ve geçen süre ekranda
   yazar. Yeni süre gerçek telefonda henüz ölçülmedi.

@@ -1605,7 +1605,8 @@ async function gonder(yazi) {
   benEkle(yazi);
   const govde = dalEkle(`<p class="bekle">${t("dusunuyorum")}</p>`);
   try {
-    const c = await istek("/soyle", { metin: yazi, konusma: acikId });
+    const c = await istek("/soyle", { metin: yazi, konusma: acikId, ...(DG.kimlik ? { mod: DG.mod } : {}) });
+    if (c.kumanda) { DG.kumanda = c.kumanda; DG.kMesaj = ""; dkCiz(); }
     if (c.konusma && c.konusma !== acikId) { acikId = c.konusma; }
     listeyiYenile();
     let etiket = "";

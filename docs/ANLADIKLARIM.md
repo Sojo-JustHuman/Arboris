@@ -861,3 +861,19 @@ fiş.
 7. Akif'in kulaklığı bağlanmadı: Bluetooth fişi yok.
 
 **Sıradaki:** (a) kumandayı konuşarak kullanma, (b) gerçek kartta deneme, (c) `semayla_kesfet`i bölmek.
+
+---
+
+## 28. Oturum günlüğü: 2026-12-19 (yerel oturum, v82.64) (TR)
+
+1. **Cihazla konuşma (`soz.py`):** sohbet mesajı önce bağlı cihaza bakılarak çözülür; cihazla ilgisizse sohbete geçer.
+   Kurallıdır, model yok. İlke: cümledeki her sözün karşılığı yoksa cihaza dokunulmaz, karşılıksız söz söylenir.
+2. **Sorar:** birden çok parça uyuyorsa, hepsi birden değişecekse, değer belli değilse ya da söylenen yön ters ise.
+   "Evet" yalnız hemen önceki soruya ve beş dakika içinde geçer; araya söz girerse unutulur.
+3. **Sensör söylenirse** ("sıcaklığı artır") keşifte onu değiştirdiği görülen parça önerilir; kendiliğinden yapılmaz.
+4. **İzin değişmedi:** salt-okur modda yazmaz, keşifte denenmemiş parçayı sürmez, yazdığını okuyup doğrular.
+5. Parça bilinmiyorsa ("feneri aç") söylenir; tampon modelin "açtım" demesine yol bırakılmaz.
+6. **Deneme:** sahte kartta ve panelde. Projedeki 227 sıradan sohbet cümlesinin hiçbiri cihaz sözü sayılmadı. Komut
+   cümlelerini yazan kuralları da yazdı; başkalarının nasıl söyleyeceği ölçülmedi.
+
+**Sıradaki:** (a) gerçek cihazda konuşarak deneme, (b) gerçek kart, (c) BLE, (d) `semayla_kesfet`i bölmek.

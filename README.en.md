@@ -161,6 +161,11 @@ know" instead of guessing, and learns from the person using it.
   parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
   press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
   buttons are off in read-only mode.
+* **Talking to the device (v82.64):** the connected device can be controlled from the chat: "turn on the lamp", "dim the
+  lamp a bit", "stop the motor", "set the lamp to 100". It uses rules, not a model. It touches nothing unless every word
+  in the sentence is accounted for ("don't turn on the lamp" is not a command), asks when several parts fit, and drives
+  only parts it saw working during discovery. It does not understand indirect wishes like "it got dark in here". Tested
+  on the simulated board, not yet on a real device.
 * **The remote worked on a real phone, and is now lighter (v82.63):** a button changed the screen brightness, but one press
   took close to a minute. A press now reads only the settings it needs instead of all of them, and shows how long it
   took. The new time has not been measured on a real phone yet.

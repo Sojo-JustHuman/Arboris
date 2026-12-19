@@ -13,9 +13,10 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), arayuz.dallar, ayarlar, bilesenler, bilgi.belgeler, bilgi.dizin,
         dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi, dil.anlayicilar, dil.ingilizce,
         dil.sohbet, donanim.bekleme, donanim.dal, donanim.gercek, donanim.kanal, donanim.kart,
-        donanim.olcum, donanim.sema, donanim.taklit, donanim.taklit_zor, donanim.tasiyici,
-        dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir, internet.yardimci, katki,
-        kullanici, tampon, tampon.istemci, tampon.katman, tampon.kurallar, topluluk
+        donanim.olcum, donanim.sema, donanim.soz, donanim.taklit, donanim.taklit_zor,
+        donanim.tasiyici, dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir,
+        internet.yardimci, katki, kullanici, tampon, tampon.istemci, tampon.katman,
+        tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -168,6 +169,8 @@ class _Dal:
         self.dongu_klasoru = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "dongu"
         self.donanim_yedek = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "donanim"
         self._sahte_kart: Any = None
+        self._donanim_sozu: tuple[Any, str | None, Any] | None = None  # (cihaz, konuşma, konuşma durumu)
+        self._soz_mod = "salt_okur"
         self._kumanda_son: dict[str, int] = {}  # bağlı cihazda düğmelerin son görülen değerleri
         self._gercek: Any = None  # bağlı gerçek cihaz (GercekCihaz); yoksa None
         from dal.tampon.kurallar import Kurallar
@@ -272,7 +275,73 @@ class _Dal:
         finally:
             self.dal.kayit = kayit
 
-    def soyle(self, metin: str, kid: str | None = None) -> dict[str, Any]:
+    def _donanim_soz(self, metin: str, kid: str | None, mod: str | None) -> tuple[str | None, str]:
+        """Mesaj bağlı cihaza yönelikse yapılanın cevabı; değilse ``None`` (ve sohbet de anlamazsa söylenecek
+        ipucu). ``kilit`` tutulmadan çağrılır: telefonda bir iş saniyeler sürebilir, kumanda da onu ister."""
+        from dal.donanim.dal import kumanda_kanallari
+        from dal.donanim.gercek import MODLAR
+        from dal.donanim.soz import DonanimSozu, Parca
+
+        g = self._gercek
+        if g is None:
+            return None, ""
+        mod = mod if mod in MODLAR else g.mod
+        durum = self._donanim_sozu
+        if durum is None or durum[0] is not g or (kid is not None and kid != durum[1]):
+            def oku(ad: str) -> int | None:
+                if not self.donanim_kilit.acquire(blocking=False):
+                    return None
+                try:
+                    return cast("int | None", g._oku_az([ad]).get(ad))
+                finally:
+                    self.donanim_kilit.release()
+
+            durum = (g, kid, DonanimSozu(oku, lambda ad, v: self.donanim_kumanda(ad, v, self._soz_mod)))
+        self._donanim_sozu, self._soz_mod = durum, mod
+        adlar = g.tasiyici.etiketler()
+        kanallar = [k for k in g.kanallar() if k.ad not in g._yasam]
+        with self.kilit:
+            bilinen = {str(k["ad"]): k for k in kumanda_kanallari(self.dal.store, g.ad, kanallar)}
+        parcalar = [Parca(k.ad, k.alt, k.ust, "dugme" if k.ad in bilinen else "denenmedi" if k.yazilir else "sensor",
+                          tuple(adlar.get(k.ad, ())), tuple(cast("list[str]", bilinen[k.ad]["etkiler"]))
+                          if k.ad in bilinen else ()) for k in kanallar if k.okunur]
+        # Adı konmamış yüzlerce ayar sohbete karışmasın: yalnız çalıştığı görülen ya da okunur adı olan parçalar
+        parcalar = [p for p in parcalar if p.tur == "dugme" or p.etiket]
+        if self._donanim_is["calisiyor"]:
+            from dal.donanim.soz import coz
+
+            karar = coz(metin, parcalar)
+            ilgili = karar is not None and not getattr(karar, "ipucu", False)
+            return ("Keşif hâlâ sürüyor; bitmesini bekle ya da Donanım penceresinden durdur. "
+                    "(Discovery is still running.)" if ilgili else None), ""
+        return durum[2].yanitla(metin, parcalar, mod != "salt_okur")
+
+    def soyle(self, metin: str, kid: str | None = None, mod: str | None = None) -> dict[str, Any]:
+        donanim, ipucu = self._donanim_soz(metin, kid, mod)
+        if donanim is None:
+            return self._sohbet(metin, kid, ipucu)
+        with self.kilit:
+            if self.acik is None or (kid is not None and self.acik["id"] != kid):
+                self._ac(kid)
+            c = self._kaydet(metin, {"metin": donanim, "yazan": "", "kaynakli": False, "bitti": True, "donanim": True},
+                             bool(self.acik.get("internet")) if self.acik is not None else self._internet_yeni)
+            if self._donanim_sozu is not None:
+                self._donanim_sozu = (self._donanim_sozu[0], c["konusma"], self._donanim_sozu[2])
+        if self._gercek is not None and self._kumanda_son:
+            c["kumanda"] = self._kumanda_listesi(dict(self._kumanda_son))
+        return c
+
+    def _kaydet(self, metin: str, cevap: dict[str, Any], internetli: bool) -> dict[str, Any]:
+        if self.acik is None:
+            baslik = " ".join(metin.split())
+            self.acik = {"id": self.konusmalar.yeni_kimlik(), "baslik": baslik[:48] + ("…" if len(baslik) > 48 else ""),
+                         "olusturma": time.time(), "mesajlar": [], "internet": internetli}
+        self.acik["mesajlar"] += [{"rol": "ben", "metin": metin}, {"rol": "o", **cevap}]
+        self.acik["guncel"] = time.time()
+        self.konusmalar.yaz(self.acik)
+        return {**cevap, "konusma": self.acik["id"], "baslik": self.acik["baslik"]}
+
+    def _sohbet(self, metin: str, kid: str | None, ipucu: str = "") -> dict[str, Any]:
         with self.kilit:
             self._ac(kid)
             y = self.dal.soyle(metin)
@@ -321,6 +390,8 @@ class _Dal:
                 ic = adim(metin, y, self.web, self.belge_ekle, ogretim=self.dal.ogretim, tampon_al=self._tampon)
                 if ic is not None:
                     cevap, anlamadi = ic, False
+            if anlamadi and ipucu:  # "feneri aç" ve cihazda öyle bir parça yok: tampon "açtım" demesin
+                cevap, anlamadi = {"metin": ipucu, "yazan": "", "kaynakli": False, "bitti": True}, False
             tampon = None
             try:
                 tampon = self._tampon()
@@ -349,20 +420,14 @@ class _Dal:
                             cevap = {"metin": t["metin"], "yazan": YAZAN, "kaynakli": False, "bitti": True}
                     except TamponHatasi as e:
                         cevap["tampon_hata"] = str(e)
-            if self.acik is None:
-                baslik = " ".join(metin.split())
-                self.acik = {"id": self.konusmalar.yeni_kimlik(), "baslik": baslik[:48] + ("…" if len(baslik) > 48 else ""),
-                             "olusturma": time.time(), "mesajlar": [], "internet": internetli}
-            self.acik["mesajlar"] += [{"rol": "ben", "metin": metin}, {"rol": "o", **cevap}]
-            self.acik["guncel"] = time.time()
-            self.konusmalar.yaz(self.acik)
-            return {**cevap, "konusma": self.acik["id"], "baslik": self.acik["baslik"]}
+            return self._kaydet(metin, cevap, internetli)
 
     def yeni(self, internet: bool = False) -> None:
         with self.kilit:
             self.dal = self.kur()
             self.acik = None
             self._internet_yeni = internet
+            self._donanim_sozu = None  # yeni konuşmada eski sorunun "evet"i geçmez
 
     def getir(self, kid: str) -> dict[str, Any] | None:
         """Kilitsiz: Arboris bir mesajı işlerken (tampon modeli saniyeler sürebilir) eski bir konuşmayı açmak
@@ -1290,7 +1355,8 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                     return
                 kid = veri.get("konusma")
                 try:
-                    self._json(HTTPStatus.OK, dal.soyle(metin, str(kid) if kid else None))
+                    self._json(HTTPStatus.OK, dal.soyle(metin, str(kid) if kid else None,
+                                                             str(veri["mod"]) if veri.get("mod") else None))
                 except Exception as e:  # konuşma hatası sunucuyu düşürmemeli
                     self._json(HTTPStatus.OK, {"metin": f"(Bir hata oldu: {type(e).__name__}: {e})", "yazan": ""})
             elif self.path == "/kullanici":
