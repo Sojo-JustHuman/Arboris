@@ -12,6 +12,10 @@ Kartın yoksa: Arboris > Donanım > Gerçek cihaz > "Sahte kart" > Cihazları ta
 5. Arboris > Donanım > Gerçek cihaz > "Kendi kartım (USB)" > Cihazları tara > kartını seç.
 6. Dikkatli modda denenecek parçaları işaretle, "Keşfet"e bas. Çalışanlar düğme olur.
 
+Kablosuz (yalnızca Bluetooth'lu ESP32): arboris_kart.ino'nun başındaki KABLOSUZ değerini 1 yap, 19 numaralı
+dosyayla bleak'i kur, Arboris'te "Bluetooth"u seç. Şifre yoktur, yakındaki herkes karta bağlanabilir; hareket eden
+ya da ısınan parça varsa kablosuzu açma.
+
 Bir sensör de bağlarsan (lambanın yanına ışık sensörü gibi) Arboris işin gerçekten olduğunu kendisi ölçer.
 Sensör yoksa yalnızca kartın değeri kabul ettiğini görür; ışığın yandığını bilemez.
 
@@ -39,6 +43,9 @@ No board? Arboris > Hardware > Real device > "Simulated board" > Scan devices. E
 4. Upload. Close the Serial Monitor: only one program can use the port at a time.
 5. Arboris > Hardware > Real device > "My own board (USB)" > Scan devices > pick your board.
 6. In Careful mode tick the parts to try and press "Discover". The ones that work become buttons.
+
+Wireless (ESP32 with Bluetooth only): set KABLOSUZ to 1 at the top of arboris_kart.ino, install bleak with file 19 and
+pick "Bluetooth" in Arboris. There is no password, anyone nearby can connect; keep it off if a part moves or heats.
 
 With a sensor attached (say, a light sensor near the lamp) Arboris measures that it really happened.
 Without one it only sees that the board accepted the value.

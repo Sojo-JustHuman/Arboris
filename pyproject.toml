@@ -23,6 +23,8 @@ egitim = ["torch>=2.2", "numpy>=1.26"]
 kod = ["huggingface_hub>=0.23", "pyarrow>=14"]
 # Yalnızca kendi yaptığın karta (ESP32, Arduino) bağlanmak için (python -m pip install pyserial)
 kart = ["pyserial>=3.5"]
+# Yalnızca Bluetooth (BLE) cihazlara bağlanmak için (python -m pip install bleak)
+ble = ["bleak>=0.22"]
 # Yalnızca dal haritasına PDF bırakmak için (python -m pip install pypdf)
 belge = ["pypdf>=4"]
 

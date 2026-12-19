@@ -44,6 +44,7 @@ TURLER = ("olcekli", "esik", "artan", "azalan", "degisiyor")
 
 #: bir kanaldan sonra sensör eski değerine dönmezse, dokunmadan en çok bu kadar kez daha bakılır
 UZUN_BAKIS = 40
+BOS_YAZMA = 6  # yalnızca yazınca bildiren sensörün oynamasını görmek için, değeri değiştirmeyen yazma sayısı
 
 
 def donmedi(cihaz: Kanal, kanal: str, dinlenme: int) -> bool:
@@ -106,6 +107,19 @@ def takildi(cihaz: Kanal, surulen: list[str], taban: dict[str, int], onceki: dic
             oynayan |= {s for s in donmeyen if cihaz.oku(s) != simdi[s]}
             if donmeyen <= oynayan:
                 break
+        # (3) Bazı sensörler yalnızca bir şey yazılınca yeni değer bildirir: dokunmadan bakınca sakin görünür.
+        # Hiçbir şeyi değiştirmeyen yazmalarla oynuyor ve eski değeri o oynamanın içindeyse takılma değildir.
+        if donmeyen - oynayan:
+            bakislar = [simdi]
+            for _ in range(BOS_YAZMA):
+                for k in surulen:
+                    cihaz.yaz(k, taban[k])
+                bakislar.append({s: cihaz.oku(s) for s in donmeyen - oynayan})
+            for s in sorted(donmeyen - oynayan):
+                gorulen = [b[s] for b in bakislar]
+                pay = max(gorulen) - min(gorulen)
+                if pay and min(gorulen) - pay <= onceki[s] <= max(gorulen) + pay:
+                    oynayan.add(s)
     return bool(donmeyen - oynayan)
 
 

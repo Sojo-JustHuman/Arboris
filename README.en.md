@@ -161,6 +161,13 @@ know" instead of guessing, and learns from the person using it.
   parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
   press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
   buttons are off in read-only mode.
+* **Bluetooth (v82.65):** connects to Bluetooth Low Energy (BLE) devices. It knows no brands or models; whatever values the
+  device announces become channels. It never writes to a part whose old value it cannot read, nor to firmware update or
+  health services, and does not force anything that asks for a password. Audio on classic Bluetooth headphones cannot be
+  controlled this way. The ESP32 sketch can optionally work wirelessly. Tested on simulated devices only.
+* **For any device (v82.65):** a test fails if phone or brand knowledge enters the shared code; connect, discover and talk
+  is tested on devices with random names, ranges and wiring. "Stop" writes 0 on a two-way motor. Sensors that report
+  only after a write are now solved too. [Measurement](docs/olcumler/2026-12-19-donanim-her-cihaz.md)
 * **Talking to the device (v82.64):** the connected device can be controlled from the chat: "turn on the lamp", "dim the
   lamp a bit", "stop the motor", "set the lamp to 100". It uses rules, not a model. It touches nothing unless every word
   in the sentence is accounted for ("don't turn on the lamp" is not a command), asks when several parts fit, and drives

@@ -302,8 +302,18 @@ class Parca:
         return frozenset(w for h in ham for kume in _ad_sozleri(h) for w in kume)
 
     @property
+    def kapali(self) -> int:
+        """Kapalı değeri en küçük değer olmayabilir: -255..255 arası dönen motorda durmak 0'dır."""
+        return 0 if self.alt < 0 <= self.ust else self.alt
+
+    @property
+    def yonlu(self) -> bool:
+        return self.alt < 0 < self.ust
+
+    @property
     def acilir(self) -> bool:
-        return self.anahtar or bool(self.sozler() & _AC_KAPA)
+        """"Aç/kapat" denince ne yazılacağı belli mi? 10–30 arası bir ısıtıcıda 10 "kapalı" değildir."""
+        return self.anahtar or (self.alt <= 0 and bool(self.sozler() & _AC_KAPA))
 
 
 @dataclass(frozen=True)
@@ -413,7 +423,7 @@ def _cumleler(metin: str, parcalar: list[Parca]) -> tuple[list[_Cumle], bool]:
                 c.yuzde = c.yuzde or w == "percent"
                 continue
         # sayı: "100", "100'e", "yüz elli", "elliye"
-        m = re.fullmatch(r"(\d+)(y?[ea]|s[iu]n[ea])?", w)
+        m = re.fullmatch(r"(-?\d+)(y?[ea]|s[iu]n[ea])?", w)
         sayi, yonelme = (int(m[1]), bool(m[2])) if m else (None, False)
         if sayi is None and not en:
             sayi, yonelme, i = _yaziyla(sozler, i - 1)
@@ -575,7 +585,11 @@ def _istek(c: _Cumle, p: Parca, is_: str, en: bool) -> Istek | Soru | Red:
                 (Istek(p, yon),),
             )
         return Istek(p, is_)
+    if p.yonlu and (c.yuzde or c.uc):
+        return kac  # iki yöne dönende "yarısı", "en düşüğü" tek anlamlı değil
     if c.sayi is not None:
+        if c.sayi < 0 and (c.yuzde or is_ != "koy"):
+            return _emin_degil([str(c.sayi)], en)
         if c.uc or c.az is not None or is_ == "kapat" or (is_ == "ac" and not c.yuzde):
             return _emin_degil([str(c.sayi)], en)
         if c.yuzde and c.sayi > 100:
@@ -848,7 +862,7 @@ def hedef(i: Istek, simdi: int, acikken: int | None, en: bool) -> int | Red | So
     """İsteğin yazacağı değer; o anki değere göre. Yapacak iş yoksa ya da sınır dışındaysa söyler."""
     p, ad = i.parca, i.parca.isim(en)
     if i.is_ == "ac":
-        if simdi > p.alt:
+        if simdi != p.kapali:
             if p.anahtar:
                 return Red(f"{ad}: already on." if en else f"{ad}: zaten açık.")
             return Red(
@@ -856,14 +870,29 @@ def hedef(i: Istek, simdi: int, acikken: int | None, en: bool) -> int | Red | So
                 if en
                 else f"{ad}: zaten açık, {simdi} (en çok {p.ust}). Daha fazlası için “artır” de."
             )
-        return p.ust if p.anahtar or acikken is None else acikken
+        if p.anahtar or acikken is not None:
+            return p.ust if acikken is None or p.anahtar else acikken
+        if p.sozler() & _ES[0]:
+            return p.ust  # ışık
+        return Soru(  # motoru ya da ısıtıcıyı sormadan sonuna kadar açma
+            f"{ad} for what value ({p.alt}–{p.ust})?"
+            if en
+            else f"{ad}: ne kadar açayım? ({p.alt}–{p.ust} arası)",
+            "sayi",
+            (Istek(p, "koy"),),
+        )
     if i.is_ == "kapat":
-        return p.alt if simdi > p.alt else Red(f"{ad}: already off." if en else f"{ad}: zaten kapalı.")
+        return p.kapali if simdi != p.kapali else Red(f"{ad}: already off." if en else f"{ad}: zaten kapalı.")
     if i.is_ in {"artir", "azalt"}:
-        fark = i.deger if i.deger is not None else max(1, round((p.ust - p.alt) * (i.oran or 0.2)))
-        yeni = max(p.alt, min(p.ust, simdi + (fark if i.is_ == "artir" else -fark)))
+        tam = p.ust if p.yonlu else p.ust - p.alt
+        fark = i.deger if i.deger is not None else max(1, round(tam * (i.oran or 0.2)))
+        if p.yonlu:  # iki yöne dönen parçada azaltmak durmaya yaklaşmaktır; yön kendiliğinden değişmez
+            boy = max(0, abs(simdi) + (fark if i.is_ == "artir" else -fark))
+            yeni = max(p.alt, -boy) if simdi < 0 else min(p.ust, boy)
+        else:
+            yeni = max(p.alt, min(p.ust, simdi + (fark if i.is_ == "artir" else -fark)))
         if yeni == simdi:
-            uc = simdi == (p.ust if i.is_ == "artir" else p.alt)
+            uc = simdi in ({p.ust, p.alt} if i.is_ == "artir" else {p.kapali, p.alt})
             return Red(
                 (f"{ad}: already at the limit ({simdi})." if en else f"{ad}: zaten sınırda ({simdi}).")
                 if uc
@@ -1010,7 +1039,7 @@ class DonanimSozu:
                 )
                 break
             geri.append((p, simdi))
-            if simdi > p.alt:
+            if simdi != p.kapali:
                 self._acikken[p.ad] = simdi
             out.append(_sonuc(p, r, en, {a: q.isim(en) for a, q in self._parcalar.items()}))
         self._son = istekler[0] if len(istekler) == 1 else None

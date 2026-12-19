@@ -14,6 +14,21 @@
 #include <stdlib.h>
 #include <string.h>
 
+// KABLOSUZ 1 olursa kart USB'nin yaninda Bluetooth'tan da baglanir (yalnizca Bluetooth'lu ESP32; S2'de yoktur).
+// DIKKAT: sifre yoktur, yakindaki herkes baglanabilir. Hareket eden ya da isinan parca varsa 0 birak.
+// Henuz gercek kartta denenmedi. / 1 also enables Bluetooth (ESP32 only). No password: anyone nearby can connect.
+#ifndef KABLOSUZ
+#define KABLOSUZ 0
+#endif
+#if KABLOSUZ
+#if !defined(ESP32)
+#error "KABLOSUZ yalnizca ESP32'de calisir"
+#endif
+#include <BLE2902.h>
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#endif
+
 enum Tur { ACIK_KAPALI, PARLAKLIK, ANALOG_SENSOR, DUGME };  // dijital cikis, PWM cikis, analog giris, dijital giris
 
 struct Parca {
@@ -51,9 +66,47 @@ const Parca PARCALAR[] = {
 const int ADET = sizeof(PARCALAR) / sizeof(PARCALAR[0]);
 const int SATIR = 97;  // biriktirilecek en uzun satir + bitis
 int deger[ADET];
-char satir[SATIR];
-int boy = 0;
-bool tasti = false;
+struct Alici { char satir[SATIR]; int boy; bool tasti; };  // her yolun kendi satiri: USB ve Bluetooth karismaz
+Alici usb = {{0}, 0, false};
+
+#if KABLOSUZ
+Alici hava = {{0}, 0, false};
+BLECharacteristic *gonderen = nullptr;
+volatile uint8_t halka[256];  // gelen baytlar: Bluetooth gorevi yazar, loop okur
+volatile uint8_t halkaBas = 0, halkaSon = 0;
+uint8_t parca[20];
+uint8_t parcaBoy = 0;
+bool havadan = false;  // su anki cevap nereye gidiyor
+void parcaGonder() {
+  if (!parcaBoy) return;
+  gonderen->setValue(parca, parcaBoy);
+  gonderen->notify();
+  parcaBoy = 0;
+  delay(5);  // arka arkaya bildirimler kaybolmasin
+}
+class Gelen : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *c) override {
+    const uint8_t *d = c->getData();
+    for (size_t i = 0; i < c->getLength(); i++) {
+      uint8_t sonraki = (uint8_t)(halkaBas + 1);
+      if (sonraki == halkaSon) return;  // doldu: satir bozulur, Arboris yeniden sorar
+      halka[halkaBas] = d[i];
+      halkaBas = sonraki;
+    }
+  }
+};
+class Baglanti : public BLEServerCallbacks {
+  void onDisconnect(BLEServer *) override { BLEDevice::startAdvertising(); }
+};
+#endif
+
+// Cevabin bir baytini sorunun geldigi yola verir
+void cik(uint8_t b) {
+#if KABLOSUZ
+  if (havadan) { parca[parcaBoy++] = b; if (parcaBoy == sizeof parca) parcaGonder(); return; }
+#endif
+  Serial.write(b);
+}
 
 bool yazilir(int i) { return PARCALAR[i].tur == ACIK_KAPALI || PARCALAR[i].tur == PARLAKLIK; }
 
@@ -66,11 +119,11 @@ uint16_t crcEkle(uint16_t x, char c) {
 // Cevap bellege sigdirilmaz, parca parca yazilir; saglama yazarken hesaplanir.
 uint16_t cevapCrc;
 void yaz(const char *s) {
-  for (; *s; s++) { cevapCrc = crcEkle(cevapCrc, *s); Serial.write((uint8_t)*s); }
+  for (; *s; s++) { cevapCrc = crcEkle(cevapCrc, *s); cik((uint8_t)*s); }
 }
 void yazSayi(long v) { char b[14]; snprintf(b, sizeof b, "%ld", v); yaz(b); }
 void basla(long no) { cevapCrc = 0xFFFF; yazSayi(no); yaz(" "); }
-void bitir() { char b[8]; snprintf(b, sizeof b, "*%04X\n", (unsigned)cevapCrc); Serial.print(b); }
+void bitir() { char b[8]; snprintf(b, sizeof b, "*%04X\n", (unsigned)cevapCrc); for (char *c = b; *c; c++) cik((uint8_t)*c); }
 
 void uygula(int i, long v) {
   if (v < 0) v = 0;
@@ -96,7 +149,7 @@ bool sayi(const char **p, long *v) {
   return true;
 }
 
-void isle() {
+void isle(char *satir) {
   char *yildiz = strrchr(satir, '*');
   if (!yildiz || strlen(yildiz + 1) != 4) return;  // bozuk satira cevap yok: Arboris yeniden sorar
   uint16_t x = 0xFFFF;
@@ -134,17 +187,39 @@ void setup() {
     if (yazilir(i)) { pinMode(PARCALAR[i].pin, OUTPUT); uygula(i, PARCALAR[i].baslangic); }
     else if (PARCALAR[i].tur == DUGME) pinMode(PARCALAR[i].pin, INPUT_PULLUP);
   }
+#if KABLOSUZ
+  BLEDevice::init(KIMLIK);
+  BLEServer *sunucu = BLEDevice::createServer();
+  sunucu->setCallbacks(new Baglanti());
+  BLEService *hat = sunucu->createService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");  // yaygin BLE seri hatti
+  gonderen = hat->createCharacteristic("6e400003-b5a3-f393-e0a9-e50e24dcca9e", BLECharacteristic::PROPERTY_NOTIFY);
+  gonderen->addDescriptor(new BLE2902());
+  BLECharacteristic *alan = hat->createCharacteristic("6e400002-b5a3-f393-e0a9-e50e24dcca9e",
+      BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR);
+  alan->setCallbacks(new Gelen());
+  hat->start();
+  BLEDevice::getAdvertising()->addServiceUUID("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+  BLEDevice::startAdvertising();
+#endif
+}
+
+// Parcalar satir sonuna kadar birikir, sonra birlestirilmis satir islenir
+void biriktir(Alici &a, char c) {
+  if (c == '\n') {
+    a.satir[a.boy] = 0;
+    if (!a.tasti && a.boy) isle(a.satir);
+    a.boy = 0; a.tasti = false;
+  } else if (c != '\r') {
+    if (a.boy < SATIR - 1) a.satir[a.boy++] = c; else a.tasti = true;
+  }
 }
 
 void loop() {
-  while (Serial.available() > 0) {  // parcalar satir sonuna kadar birikir, sonra birlestirilmis satir islenir
-    char c = (char)Serial.read();
-    if (c == '\n') {
-      satir[boy] = 0;
-      if (!tasti && boy) isle();
-      boy = 0; tasti = false;
-    } else if (c != '\r') {
-      if (boy < SATIR - 1) satir[boy++] = c; else tasti = true;
-    }
-  }
+  while (Serial.available() > 0) biriktir(usb, (char)Serial.read());
+#if KABLOSUZ
+  havadan = true;
+  while (halkaSon != halkaBas) { char c = (char)halka[halkaSon]; halkaSon = (uint8_t)(halkaSon + 1); biriktir(hava, c); }
+  parcaGonder();
+  havadan = false;
+#endif
 }

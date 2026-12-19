@@ -238,7 +238,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `arayuz` | Dal'ın yerel arayüzü: tarayıcıda açılan, ama hiçbir şeyi bilgisayardan dışarı çıkarmayan sohbet ekranı. | 0 | 0 |
 | `arayuz.__main__` | ``python -m dal.arayuz``: yerel sohbet ekranını başlatır (asıl iş ``arayuz.sunucu``). | 1 | 0 |
 | `arayuz.dallar` | Dal haritası: hafızadaki dalları ve aralarındaki bağları arayüze vermek, istenen dalı silmek. | 6 | 3 |
-| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 35 | 1 |
+| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 36 | 1 |
 | `ayarlar` | Kullanıcı ayarları (``~/.dal/ayarlar.json``): arayüz dili ve depolama yerleri. | 0 | 3 |
 | `bilesenler` | Ek bileşenler: Arboris'in çekirdeğine gerekmeyen, isteyenin uygulamanın içinden kurduğu parçalar. | 3 | 1 |
 | `bilgi` | Bilgi: Dal bilgi sorularını ezberinden değil, Vikipedi derleminde arayarak ve kaynağını göstererek cevaplar. | 0 | 0 |
@@ -311,10 +311,11 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `donanim` | Donanım keşfi: Dal, bilmediği bir cihazı deneyerek, kanıtla ve içine girmeden çözer. | 3 | 0 |
 | `donanim.__main__` | python -m dal.donanim  —  Dal bilmediği bir taklit cihazı çoklu şemayla keşfeder. | 5 | 0 |
 | `donanim.bekleme` | Beklemeyi öğrenmek: etki hemen görünmeyebilir (ısıtıcı yavaş ısınır, motor yavaş hızlanır). | 1 | 3 |
+| `donanim.ble` | Bluetooth fişi (düşük enerjili Bluetooth, BLE): herhangi bir BLE cihazı ve onun sahtesi. | 3 | 1 |
 | `donanim.dal` | Keşfedilen donanım etkilerini kanıtlı dal olarak saklar; böylece harita, canlı panel ve kanıt | 5 | 2 |
 | `donanim.gercek` | Güvenlik zarfı: bir taşıyıcıyı (fişi), keşif aklının güvenle konuşabileceği bir ``Kanal``a çevirir. | 2 | 1 |
-| `donanim.kanal` | Kanal: Dal'ın aklının donanıma eriştiği tek soyutlama. | 0 | 13 |
-| `donanim.kart` | Kart fişi: kullanıcının kendi yaptığı cihaz (ESP32, Arduino ve benzeri) ve onun sahtesi. | 2 | 1 |
+| `donanim.kanal` | Kanal: Dal'ın aklının donanıma eriştiği tek soyutlama. | 0 | 14 |
+| `donanim.kart` | Kart fişi: kullanıcının kendi yaptığı cihaz (ESP32, Arduino ve benzeri) ve onun sahtesi. | 2 | 2 |
 | `donanim.kesif` | En basit donanım keşfi: oku, küçük bir değer yaz, neyin değiştiğini gözle, kanıtla. | 1 | 1 |
 | `donanim.olcum` | Birikimi ölçer: Arboris bir cihazı çözdükten sonra benzer cihazları daha az denemeyle mi çözüyor? | 4 | 2 |
 | `donanim.olcum_yavas` | Geç görünen etkilerin ölçümü: rastgele zor cihazların sensörleri sanal saatle geciktirilir. | 4 | 0 |
@@ -323,7 +324,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `donanim.soz` | Bağlı cihazı konuşarak yönetme: "lambayı aç", "biraz kıs", "motor çalışıyor mu". | 0 | 1 |
 | `donanim.taklit` | Taklit cihaz: gizli kablolaması olan bir yazılım cihazı. | 1 | 4 |
 | `donanim.taklit_zor` | Zor taklit cihazlar: gerçek cihazların yaptığı şeyleri yapan, gizli kablolaması bilinen yazılım cihazları. | 1 | 4 |
-| `donanim.tasiyici` | Taşıyıcı: donanıma giden fişin dili. Keşif aklı buna değil, hep ``Kanal``a konuşur. | 1 | 4 |
+| `donanim.tasiyici` | Taşıyıcı: donanıma giden fişin dili. Keşif aklı buna değil, hep ``Kanal``a konuşur. | 1 | 5 |
 | `donanim.tolerans` | Toleranslı etkiyi kanıtlamak: ölçeği farklı, eşikli ya da gürültülü etkiyi gör, olmayanı uydurma. | 1 | 1 |
 | `dongu` | Arboris döngüsü: iş kuyruğunu sırayla, kaldığı yerden ve sen uğraşmadan yürütür. | 0 | 0 |
 | `dongu.__main__` | python -m dal.dongu <komut>  —  Arboris döngüsü (ayrıntı: ``dal.dongu.kuyruk``). | 2 | 1 |

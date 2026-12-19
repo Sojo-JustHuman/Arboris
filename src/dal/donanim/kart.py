@@ -20,7 +20,7 @@ yazmak bir şeyi bozmaz.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: donanim.kanal, donanim.tasiyici
-    Kullananlar: arayuz.sunucu
+    Kullananlar: arayuz.sunucu, donanim.ble
 """
 
 from __future__ import annotations

@@ -1077,6 +1077,18 @@ const S = {
   don_kaynak_adb: ["Android (USB)", "Android (USB)"],
   don_kaynak_kart: ["Kendi kartım (USB)", "My own board (USB)"],
   don_kaynak_sahte_kart: ["Sahte kart", "Simulated board"],
+  don_kaynak_ble: ["Bluetooth", "Bluetooth"],
+  don_kaynak_sahte_ble: ["Sahte Bluetooth", "Simulated Bluetooth"],
+  don_ble_uyari: ["Burada çevredeki başkalarının cihazları da görünebilir. Yalnızca sana ait olan cihazı seç.", "Other people's devices nearby may also show up here. Pick only a device that is yours."],
+  don_atlanan: ["Kanal yapamadıklarım", "What I could not turn into a channel"],
+  don_ts_bleak_yok_b: ["Bluetooth için küçük bir ek parça (bleak) gerekiyor; kurulu değil.", "Bluetooth needs a small add-on (bleak), which is not installed."],
+  don_ts_b1: ["Arboris'i kapat, kisayollar\\19-Bluetooth-Destegi-Kur.cmd dosyasına çift tıkla, sonra Arboris'i yeniden aç.", "Close Arboris, double-click kisayollar\\19-Bluetooth-Destegi-Kur.cmd, then open Arboris again."],
+  don_ts_b2: ["Cihazın yoksa “Sahte Bluetooth”u seçip her şeyi deneyebilirsin.", "If you have no device, pick “Simulated Bluetooth” to try everything."],
+  don_ts_ble_kapali_b: ["Bluetooth'u kullanamadım: {0}", "I could not use Bluetooth: {0}"],
+  don_ts_b3: ["Windows'ta Ayarlar › Bluetooth ve cihazlar › Bluetooth açık olsun.", "In Windows, Settings › Bluetooth & devices › Bluetooth must be on."],
+  don_ts_ble_yok_b: ["Çevrede düşük enerjili Bluetooth (BLE) cihazı göremedim.", "I saw no Bluetooth Low Energy (BLE) device nearby."],
+  don_ts_b4: ["Cihaz açık ve yakında olsun; başka bir telefona ya da uygulamaya bağlıysa oradan ayır.", "Keep the device on and near; if it is connected to another phone or app, disconnect it there."],
+  don_ts_b5: ["Kulaklık ve hoparlörlerin çoğu sesi klasik Bluetooth'la alır; burada görünmeyebilir ya da yalnızca pil düzeyini verebilir.", "Most headphones and speakers get audio over classic Bluetooth; they may not show up here, or may only give their battery level."],
   don_ts_pyserial_yok_b: ["Karta bağlanmak için küçük bir ek parça (pyserial) gerekiyor; kurulu değil.", "Connecting to a board needs a small add-on (pyserial), which is not installed."],
   don_ts_p1: ["Arboris'i kapat, kisayollar\\18-Kart-Destegi-Kur.cmd dosyasına çift tıkla, sonra Arboris'i yeniden aç.", "Close Arboris, double-click kisayollar\\18-Kart-Destegi-Kur.cmd, then open Arboris again."],
   don_ts_p2: ["Kartın yoksa “Sahte kart”ı seçip her şeyi deneyebilirsin.", "If you have no board, pick “Simulated board” to try everything."],
@@ -2651,8 +2663,8 @@ function donGloss(e) {
               esik: "don_gl_esik", artan: "don_gl_artan", azalan: "don_gl_azalan", degisiyor: "don_gl_degisiyor" }[e.iliski];
   return k ? tH(k, e.kaynak, e.hedef) : "";
 }
-function donEtkiKart(e) {
-  return `<div class="don-etki${e.geri_alinamaz ? " ikaz" : ""}"><div class="ust"><span class="ok">${kacis(e.kaynak)} → ${kacis(e.hedef)}</span>` +
+function donEtkiKart(e, ad = x => x) {
+  return `<div class="don-etki${e.geri_alinamaz ? " ikaz" : ""}"><div class="ust"><span class="ok">${kacis(ad(e.kaynak))} → ${kacis(ad(e.hedef))}</span>` +
     `<span class="rozet">${kacis(donIliski(e.iliski))}</span></div>` +
     (donGloss(e) ? `<div class="gloss">${donGloss(e)}</div>` : "") +
     `<div class="alt">${kacis(t("don_deneme", e.deneme))}</div>` +
@@ -2764,7 +2776,8 @@ function dgTeshis(te) {
   const kod = (te && te.kod) || "hata";
   let h = donOzet(kacis(t("don_ts_" + kod + "_b", te.ayrinti || "")), "", [], true);
   const adimlar = { adb_yok: ["don_ts_a1", "don_ts_a2"], cihaz_yok: ["don_ts_c1", "don_ts_c2", "don_ts_c3", "don_ts_c4"],
-                    izin_yok: ["don_ts_i1", "don_ts_i2"], pyserial_yok: ["don_ts_p1", "don_ts_p2"], kart_yok: ["don_ts_k1", "don_ts_k2", "don_ts_p2"], cevrimdisi: ["don_ts_o1"], hata: ["don_ts_o1"] }[kod] || [];
+                    izin_yok: ["don_ts_i1", "don_ts_i2"], pyserial_yok: ["don_ts_p1", "don_ts_p2"], kart_yok: ["don_ts_k1", "don_ts_k2", "don_ts_p2"],
+                    bleak_yok: ["don_ts_b1", "don_ts_b2"], ble_kapali: ["don_ts_b3", "don_ts_b2"], ble_yok: ["don_ts_b4", "don_ts_b5", "don_ts_b2"], cevrimdisi: ["don_ts_o1"], hata: ["don_ts_o1"] }[kod] || [];
   if (adimlar.length) h += `<ol class="dg-adim">${adimlar.map(a => `<li>${kacis(t(a))}</li>`).join("")}</ol>`;
   if (te.gorulen && te.gorulen.length) {
     h += `<div class="don-not">${kacis(t("don_ts_gorulen"))} ` +
@@ -2785,13 +2798,13 @@ function dgCihazlar(r) {
     if (y) y.onclick = () => document.getElementById("don-tara").click();
     return;
   }
-  let h = `<h3>${kacis(t("don_g_sec"))}</h3>`;
+  let h = `<h3>${kacis(t("don_g_sec"))}</h3>` + (DG.kaynak === "ble" ? `<div class="don-not">${kacis(t("don_ble_uyari"))}</div>` : "");
   for (const c of r.cihazlar) h += `<button class="dg-cihaz" data-k="${kacis(c.kimlik)}"><b>${kacis(c.etiket)}</b> <span>${kacis(c.kimlik)}</span></button>`;
   g.innerHTML = h;
   g.querySelectorAll(".dg-cihaz").forEach(b => b.onclick = () => dgSeviyeSor(b.dataset.k));
 }
 function dgKaynakCiz() {
-  dgDugmeler("don-kaynak", ["adb", "kart", "sahte_kart"], DG.kaynak, "don_kaynak_", v => {
+  dgDugmeler("don-kaynak", ["adb", "kart", "ble", "sahte_kart", "sahte_ble"], DG.kaynak, "don_kaynak_", v => {
     DG.kaynak = v;
     document.getElementById("don-gercek").innerHTML = `<div class="don-bos" data-t="don_g_bos">${kacis(t("don_g_bos"))}</div>`;
   });
@@ -2849,11 +2862,13 @@ function dgBagliCiz(r) {
   for (const k of r.kanallar) {
     const yon = k.okunur && k.yazilir ? "oku/yaz" : k.yazilir ? "yaz" : "oku";
     const et = k.yasam ? ` <span class="y">· ${kacis(t("don_g_yasam"))}</span>` : "";
-    cip += `<span class="kanal-cip${k.yasam ? " yasam" : ""}"><b>${kacis(k.ad)}</b> <span class="y">${yon}</span> ` +
+    cip += `<span class="kanal-cip${k.yasam ? " yasam" : ""}"><b title="${kacis(k.ad)}">${kacis(dgIsim(k.ad))}</b> <span class="y">${yon}</span> ` +
       `<span class="d">${k.deger == null ? "—" : k.deger}</span>${et}</span>`;
   }
   h += `<details class="don-ayrinti" open><summary><span class="ik">▸</span>${kacis(t("don_kanallar_ac"))}</summary>` +
     `<div class="ic">${cip}</div></details>`;
+  if ((r.atlanan || []).length) h += `<details class="don-ayrinti"><summary><span class="ik">▸</span>${kacis(t("don_atlanan"))}</summary>` +
+    `<div class="ic don-not">${r.atlanan.map(a => `<div><b>${kacis(a[0])}</b>: ${kacis(a[1])}</div>`).join("")}</div></details>`;
   h += `<div class="dg-satir"><span>${kacis(t("don_g_mod"))}:</span><span class="dg-mod" id="dg-mod"></span>` +
        `<button class="h-dugme etkin" id="dg-kesfet" data-t="don_g_kesfet">${kacis(t("don_g_kesfet"))}</button>` +
        `<button class="h-dugme" id="dg-geri" data-t="don_g_geri">${kacis(t("don_g_geri"))}</button></div>`;
@@ -2886,6 +2901,7 @@ function dkAd(k) {
   const e = k.etiket || [];
   return e.length ? (DIL === "en" ? e[1] : e[0]) : k.ad.replace(/[_.]+/g, " ");
 }
+function dgIsim(ad) { const k = (DG.kanallar || []).find(x => x.ad === ad); return k && (k.etiket || []).length ? dkAd(k) : ad; }
 function dkCiz(odak) {
   const kap = document.getElementById("dg-kumanda");
   if (!kap) return;
@@ -2959,13 +2975,13 @@ function dgModAc() {
     `<button class="h-dugme" id="dg-izin-hepsi">${kacis(t("don_iz_gorunen"))}</button>` +
     `<button class="h-dugme" id="dg-izin-temiz">${kacis(t("don_iz_temizle"))}</button></div>` +
     `<div class="don-not">${kacis(t(on.length ? "don_iz_oneri_ac" : "don_iz_oneri_yok"))}</div><div class="dg-izinler">`;
-  for (const ad of dgSecilebilir()) h += `<label><input type="checkbox" data-k="${kacis(ad)}"> ${kacis(ad)}</label>`;
+  for (const ad of dgSecilebilir()) h += `<label><input type="checkbox" data-k="${kacis(ad)}"> ${kacis(dgIsim(ad))}${dgIsim(ad) === ad ? "" : ` <span class="y">${kacis(ad)}</span>`}</label>`;
   iz.innerHTML = h + `</div><div class="don-not" id="dg-izin-sayi" aria-live="polite"></div>`;
   const kutular = [...iz.querySelectorAll(".dg-izinler input")];
   kutular.forEach(c => c.onchange = () => { c.checked ? DG.izinli.add(c.dataset.k) : DG.izinli.delete(c.dataset.k); dgSecimYaz(); });
   document.getElementById("dg-izin-ara").oninput = e => {
     const ara = e.target.value.trim().toLowerCase();
-    kutular.forEach(c => { c.parentElement.hidden = !c.dataset.k.toLowerCase().includes(ara); });
+    kutular.forEach(c => { c.parentElement.hidden = !c.parentElement.textContent.toLowerCase().includes(ara); });
   };
   document.getElementById("dg-izin-hepsi").onclick = () => {
     kutular.forEach(c => { if (!c.parentElement.hidden) DG.izinli.add(c.dataset.k); }); dgSecimYaz();
@@ -3022,7 +3038,7 @@ function dgSonuc(r) {
   if (r.koptu) h += `<div class="dg-uyari">${kacis(t("don_g_koptu"))}</div>`;
   h += `<div class="don-canli">`;
   if (!r.etkiler.length && !r.koptu) h += `<div class="don-not">${kacis(t("don_etki_bos"))}</div>`;
-  for (const e of r.etkiler) h += donEtkiKart(e);
+  for (const e of r.etkiler) h += donEtkiKart(e, dgIsim);
   h += `</div>` + donBelirsiz(r) + donOynayan(r);
   if ((r.tutmayan || []).length) h += `<div class="don-not">${kacis(t("don_tutmayan", r.tutmayan.join(", ")))}</div>`;
   if (r.kanit_surmesi) h += `<div class="don-not">${kacis(donKanitNotu(r))}</div>`;

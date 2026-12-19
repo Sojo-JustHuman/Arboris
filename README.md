@@ -141,6 +141,13 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
   aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
   söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
+* **Bluetooth (v82.65):** düşük enerjili Bluetooth (BLE) cihazlara bağlanır. Marka ve model bilmez; cihaz hangi değerleri
+  tanıtıyorsa onları kanal yapar. Eski değeri okunamayan parçaya, yazılım güncelleme ve sağlık hizmetlerine yazmaz;
+  şifre isteyeni zorlamaz. Klasik Bluetooth'lu kulaklıkların sesi bu yolla yönetilemez. ESP32 kart yazılımı da isteğe
+  bağlı olarak kablosuz çalışır. Yalnızca sahte cihazlarda denendi.
+* **Her cihaz için (v82.65):** ortak koda telefon ya da marka bilgisi girerse test düşer; bağlan, keşfet, konuşarak yönet
+  akışı adı, aralığı ve kablolaması rastgele cihazlarda sınanır. İki yöne dönen motorda "durdur" 0 yazar. Yalnızca bir
+  şey yazılınca değer bildiren sensörler de artık çözülüyor. [Ölçüm](docs/olcumler/2026-12-19-donanim-her-cihaz.md)
 * **Cihazla konuşma (v82.64):** bağlı cihaz sohbetten yönetiliyor: "lambayı aç", "biraz kıs", "motoru durdur",
   "lambayı 100 yap", "sıcaklık kaç", "geri al". Model kullanmaz, kurallıdır. Cümledeki her sözün karşılığı
   bulunmadan cihaza dokunmaz: "5 dakika sonra kapat" ya da "açma" komut sayılmaz, birden çok parça uyuyorsa sorar.

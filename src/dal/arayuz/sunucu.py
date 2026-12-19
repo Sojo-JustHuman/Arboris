@@ -12,11 +12,11 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), arayuz.dallar, ayarlar, bilesenler, bilgi.belgeler, bilgi.dizin,
         dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi, dil.anlayicilar, dil.ingilizce,
-        dil.sohbet, donanim.bekleme, donanim.dal, donanim.gercek, donanim.kanal, donanim.kart,
-        donanim.olcum, donanim.sema, donanim.soz, donanim.taklit, donanim.taklit_zor,
-        donanim.tasiyici, dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir,
-        internet.yardimci, katki, kullanici, tampon, tampon.istemci, tampon.katman,
-        tampon.kurallar, topluluk
+        dil.sohbet, donanim.bekleme, donanim.ble, donanim.dal, donanim.gercek, donanim.kanal,
+        donanim.kart, donanim.olcum, donanim.sema, donanim.soz, donanim.taklit,
+        donanim.taklit_zor, donanim.tasiyici, dongu.__main__, dongu.kuyruk, internet.bilgi,
+        internet.getir, internet.yardimci, katki, kullanici, tampon, tampon.istemci,
+        tampon.katman, tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -169,6 +169,7 @@ class _Dal:
         self.dongu_klasoru = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "dongu"
         self.donanim_yedek = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "donanim"
         self._sahte_kart: Any = None
+        self._sahte_ble: Any = None
         self._donanim_sozu: tuple[Any, str | None, Any] | None = None  # (cihaz, konuşma, konuşma durumu)
         self._soz_mod = "salt_okur"
         self._kumanda_son: dict[str, int] = {}  # bağlı cihazda düğmelerin son görülen değerleri
@@ -897,14 +898,25 @@ class _Dal:
     # --- Gerçek cihaz: taşıyıcı (fiş) üzerinden bağlan, güvenle keşfet ---
 
     def _tasiyici_yap(self, kaynak: str = "adb") -> Any:
-        """Cihazın taşıyıcısı (fişi): "adb" (Android, USB hata ayıklama), "kart" (USB seri port) ya da
-        "sahte_kart" (elde kart yokken denemek için; sunucu açık kaldıkça aynı kart)."""
+        """Cihazın taşıyıcısı (fişi): "adb" (Android, USB hata ayıklama), "kart" (USB seri port), "ble"
+        (Bluetooth) ya da sahteleri (elde cihaz yokken denemek için; sunucu açık kaldıkça aynı cihaz)."""
         from dal.donanim.tasiyici import AdbTasiyici
 
         if kaynak == "kart":
             from dal.donanim.kart import kart_tasiyici
 
             return kart_tasiyici()
+        if kaynak == "ble":
+            from dal.donanim.ble import ble_tasiyici
+
+            return ble_tasiyici()
+        if kaynak == "sahte_ble":
+            from dal.donanim.ble import sahte_ble_kart, sahte_ble_tasiyici, sahte_lamba
+            from dal.donanim.kart import SahteKart
+
+            if self._sahte_ble is None:
+                self._sahte_ble = [sahte_lamba(), sahte_ble_kart(SahteKart())]
+            return sahte_ble_tasiyici(self._sahte_ble)
         if kaynak == "sahte_kart":
             from dal.donanim.kart import SahteKart, sahte_kart_tasiyici
 
@@ -922,7 +934,11 @@ class _Dal:
             from dal.donanim.kart import kart_teshis
 
             te = kart_teshis()
-        elif kaynak == "sahte_kart":
+        elif kaynak == "ble":
+            from dal.donanim.ble import ble_teshis
+
+            te = ble_teshis()
+        elif kaynak in {"sahte_kart", "sahte_ble"}:
             te = {"kod": "tamam", "gorulen": [{"seri": c.kimlik, "durum": "device", "model": c.etiket}
                                               for c in self._tasiyici_yap(kaynak).cihazlar()]}
         else:
@@ -952,10 +968,12 @@ class _Dal:
                 self._gercek = GercekCihaz(t, ad=kimlik, seviye=seviye, mod="salt_okur", yedek_yolu=yol)
                 kanallar = [{"ad": k.ad, "yazilir": k.yazilir, "okunur": k.okunur, "alt": k.alt,
                              "ust": k.ust, "deger": self._gercek._guvenli_oku(k.ad),
+                             "etiket": list(t.etiketler().get(k.ad, ())),
                              "yasam": k.ad in self._gercek._yasam} for k in self._gercek.kanallar()]
             yarim = yarim_is_var_mi(yol)
             return {"tamam": True, "kimlik": kimlik, "seviye": seviye, "kanallar": kanallar,
                     "yasam_hatti": list(self._gercek._yasam),
+                    "atlanan": [list(a) for a in getattr(t, "atlanan", [])],
                     "onerilen": self._gercek.onerilenler(),
                     "kumanda": self._kumanda_listesi(),
                     "yarim_is": {"zaman": yarim.get("zaman"), "kanal_sayisi": len(cast("dict[str, Any]", yarim.get("degerler") or {}))}

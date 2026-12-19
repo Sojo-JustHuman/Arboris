@@ -178,9 +178,10 @@ class _ProgramHat:
 
 
 @pytest.mark.skipif(shutil.which("g++") is None, reason="C++ derleyicisi yok")
-def test_gercek_kart_yazilimi_derlenir_ve_cozulur(tmp_path: Path) -> None:
+@pytest.mark.parametrize("secenek", [[], ["-DESP32"], ["-DESP32", "-DKABLOSUZ=1"]])  # Uno, ESP32, kablosuz
+def test_gercek_kart_yazilimi_derlenir_ve_cozulur(tmp_path: Path, secenek: list[str]) -> None:
     program = tmp_path / "kart.exe"
-    for ek in (["-DESP32", "-fsyntax-only"], ["-static", "-o", str(program)]):  # iki pin tablosu da derlenir
+    for ek in ([*secenek, "-static", "-o", str(program)],):
         derle = subprocess.run(["g++", "-std=c++11", "-Wall", "-Wextra", "-Werror", "-I",
                                 str(KOK / "tests/kart_sahte"), "-x", "c++",
                                 str(KOK / "kartlar/arboris_kart/arboris_kart.ino"), *ek],

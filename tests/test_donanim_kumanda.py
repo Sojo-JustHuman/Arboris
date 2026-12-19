@@ -121,7 +121,7 @@ def test_kesif_istenince_durur_ve_cihaz_yerinde_kalir() -> None:
 
 def test_yarida_durunca_sabit_denmez() -> None:
     sonuclar = set()
-    for n in range(0, 12):
+    for n in range(0, 18):  # keşif başta 5 boş yazma da yapar
         c = ZorCihaz([KanalBilgi("p1", okunur=True, yazilir=True, alt=0, ust=100)],
                      [ZorSensor("pil", 57)], 1, (), {"p1": 0})
         durdu = []

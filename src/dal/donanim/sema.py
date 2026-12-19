@@ -360,6 +360,18 @@ def semayla_kesfet(cihaz: Kanal, *, tekrar: int = 2, butce: int = 40, guven: str
         return simdi
 
     geri_okunur = set(ayarlar)
+    # Bazı sensörler yalnızca bir şey yazılınca yeni değer bildirir; dokunmadan bakınca sakin görünürler.
+    # Değeri değiştirmeyen yazmalarla oynayan sensör de kendiliğinden oynuyordur.
+    bos_yazilacak = [k for k in surulebilir if k in geri_okunur]
+    for i in range(BAKIS if bos_yazilacak else 0):
+        if devam is not None and not devam():
+            durdu = True
+            break
+        k = bos_yazilacak[i % len(bos_yazilacak)]
+        cihaz.yaz(k, taban[k])
+        dinlen()
+    surulebilir = [k for k in surulebilir if k not in oynayan]
+
     tek_olay: set[str] = set()
     denenen: dict[str, set[int]] = {}  # her kanalın sürüldüğü değerler
     ornekler: dict[tuple[str, str], tuple[int, int, int]] = {}

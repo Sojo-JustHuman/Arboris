@@ -877,3 +877,19 @@ fiş.
    cümlelerini yazan kuralları da yazdı; başkalarının nasıl söyleyeceği ölçülmedi.
 
 **Sıradaki:** (a) gerçek cihazda konuşarak deneme, (b) gerçek kart, (c) BLE, (d) `semayla_kesfet`i bölmek.
+
+---
+
+## 29. Oturum günlüğü: 2026-12-19 (yerel oturum, v82.65) (TR)
+
+1. **Hatırlatma (Akif):** telefon yalnızca eldeki cihaz olduğu için kullanılıyor; sistem herhangi bir cihaz içindir.
+   Başka cihazla yakında denenemeyeceği için bu artık testle korunuyor (`tests/test_donanim_her_cihaz.py`).
+2. **Bu gözle bulunan hatalar:** "durdur" en küçük değeri yazıyordu (-255..255 motorda tam hız geri); ilk kez açılan
+   motor/ısıtıcı sormadan sonuna kadar açılıyordu; yalnızca yazınca bildiren sensör parçayı "geri alınamaz" yapıyordu.
+3. **Bluetooth fişi (`ble.py`):** GATT özellikleri kanal olur; ad, biçim ve aralık cihazın kendi tarifinden gelir.
+   Yalnızca yazılan özellik kanal olmaz (eski hâline konamaz). Güncelleme, bağlantı ve sağlık hizmetlerine yazılmaz.
+4. **Kart dili kablosuz da çalışır:** ESP32 yazılımında `KABLOSUZ` (varsayılan kapalı, şifresiz).
+5. **Denenmedi:** gerçek Bluetooth (`bleak` bu bilgisayarda kurulu değil), gerçek kart.
+
+**Sıradaki:** (a) telefonda konuşarak deneme ve basış süresi, (b) gerçek kart, (c) adsız parçaya ad verme ("bunun adı
+lamba olsun"), (d) `semayla_kesfet`i bölmek.

@@ -46,6 +46,7 @@ DONANIM-GERCEK-CIHAZ.txt    Gerçek bir Android cihazı (ör. Samsung S7) USB ha
 KART-BAGLAMA.txt            Kendi yaptığın kartı (ESP32, Arduino) bağlamanın anlatımı. Kartın
                             yoksa panelde "Sahte kart" ile dene.
 18-Kart-Destegi-Kur.cmd     Karta USB'den bağlanmak için gereken küçük parçayı (pyserial) kurar.
+19-Bluetooth-Destegi-Kur.cmd  Bluetooth (BLE) cihazlara bağlanmak için gereken küçük parçayı (bleak) kurar.
 13-Arka-Plani-Durdur.cmd    Bilgisayarı kapatmadan önce: eğitimler durumlarını kaydeder ve durur.
                             Çalıştırmadan kapatırsan da çoğu kurtulur: eğitim 20-30 dakikada bir
                             kendiliğinden kaydedilir.

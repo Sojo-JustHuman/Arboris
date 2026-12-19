@@ -8,11 +8,11 @@
 #include <io.h>
 #endif
 enum { LOW, HIGH, INPUT, OUTPUT, INPUT_PULLUP, A0 = 14 };
-static int pin_[32];
+static int pin_[40];
 inline void pinMode(int, int) {}
 inline void analogWrite(int p, int v) { pin_[p] = v; }
 inline void digitalWrite(int p, int v) { pin_[p] = v; }
-inline int analogRead(int) { static int n = 0; n = (n + 5) % 7; return 100 + pin_[9] * 3 + n; }
+inline int analogRead(int) { static int n = 0; n = (n + 5) % 7; return 100 + (pin_[9] + pin_[25]) * 3 + n; }
 inline int digitalRead(int) { return HIGH; }
 struct Seri {
   int c = -1;
@@ -23,6 +23,9 @@ struct Seri {
   void print(const char *s) { fputs(s, stdout); }
 };
 static Seri Serial;
+#if KABLOSUZ
+#include "BLEDevice.h"
+#endif
 void setup();
 void loop();
 int main() {
@@ -30,5 +33,13 @@ int main() {
   _setmode(0, _O_BINARY); _setmode(1, _O_BINARY);
 #endif
   setup();
+#if KABLOSUZ  // bayt USB'den degil, Bluetooth'tan 20'ser 20'ser gelir
+  std::string p;
+  for (int c; (c = getchar()) != EOF;) {
+    p += (char)c;
+    if (p.size() == 20 || c == '\n') { BLEDevice::sunucu()->s.yaz.gelsin(p); p.clear(); loop(); fflush(stdout); }
+  }
+  return 0;
+#endif
   for (int c; (c = getchar()) != EOF;) { Serial.c = c; loop(); if (c == '\n') fflush(stdout); }
 }

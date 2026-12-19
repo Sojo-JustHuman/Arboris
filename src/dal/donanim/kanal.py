@@ -7,9 +7,9 @@ aynı arayüzü uygular, bu yüzden akıl hangisinin arkada olduğunu bilmez.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
-    Kullananlar: arayuz.sunucu, donanim, donanim.bekleme, donanim.dal, donanim.gercek,
-        donanim.kart, donanim.kesif, donanim.olcum_yavas, donanim.sema, donanim.taklit,
-        donanim.taklit_zor, donanim.tasiyici, donanim.tolerans
+    Kullananlar: arayuz.sunucu, donanim, donanim.bekleme, donanim.ble, donanim.dal,
+        donanim.gercek, donanim.kart, donanim.kesif, donanim.olcum_yavas, donanim.sema,
+        donanim.taklit, donanim.taklit_zor, donanim.tasiyici, donanim.tolerans
 """
 
 from __future__ import annotations

@@ -55,7 +55,7 @@ def test_acik_soz_anlasilir(metin: str, beklenen: object) -> None:
     "lambayı açma", "lambayı sakın açma", "5 dakika sonra lambayı kapat", "lambayı 5 dakika aç",
     "eski lambayı aç",
     "hava karanlık olursa lambayı aç", "lambayı açma ama motoru durdur", "lambayı kapatmazsan aç",
-    "lambayı -5 yap",
+    "lambayı -5 artır",
     "lambayı 0,5 yap", "lambayı 2 3 yap", "lambayı açınca motoru durdur", "lambayı aç, sonra kapat",
     "lamba ışığı açar", "ışık sensörünü 5 yap", "don't turn on the lamp", "lambayı aç lambayı kapat"])
 def test_tam_anlasilmayan_soz_yapilmaz(metin: str) -> None:
@@ -123,6 +123,40 @@ def test_konusma_surer() -> None:
     assert "0–255" in str(c.de("lambayı 300 yap")) and "ters yöne" in str(c.de("lambayı 200'e indir"))
     assert len(c.yazilan) == n
     assert "dokunmadım" in str(c.de("hayır")) and len(c.yazilan) == n
+
+
+def test_telefon_gibi_olmayan_parcalar() -> None:
+    """Aralık 0'dan başlamak zorunda değil: iki yöne dönen motor, 10–30 arası ısıtıcı, 5/6 anahtar."""
+    d = {"m": -100, "i": 20, "r": 6, "f": 0}
+    parcalar = [Parca("m", -255, 255, "dugme", ("Motor", "Motor")),
+                Parca("i", 10, 30, "dugme", ("Isıtıcı", "Heater")),
+                Parca("r", 5, 6, "dugme", ("Röle", "Relay")), Parca("f", 0, 255, "dugme", ("Fan", "Fan"))]
+
+    def sur(ad: str, v: int) -> dict[str, object]:
+        d[ad] = v
+        return {"tamam": True, "tuttu": True, "istenen": v, "deger": v, "olculen": {}, "yan": {}}
+
+    s = DonanimSozu(d.get, sur)
+
+    def de(metin: str) -> str:
+        return str(s.yanitla(metin, parcalar, True)[0])
+
+    de("motoru kıs")
+    assert d["m"] == -49  # yavaşladı, yönü değişmedi
+    de("motoru kıs")
+    assert d["m"] == 0
+    de("motoru çalıştır")
+    assert d["m"] == -49  # en son döndüğü gibi
+    de("motoru durdur")
+    assert d["m"] == 0  # -255 (tam hız geri) değil
+    de("motoru -100 yap")
+    assert d["m"] == -100 and "olmaz" in de("fanı -5 yap") and "kaç olsun" in de("motoru yarıya getir")
+    assert "ne kadar açayım" in de("fanı çalıştır") and d["f"] == 0  # sormadan sonuna kadar açmaz
+    de("80")
+    assert d["f"] == 80
+    assert "kaç olsun" in de("ısıtıcıyı kapat") and d["i"] == 20  # 10 "kapalı" demek değil
+    de("röleyi kapat")
+    assert d["r"] == 5
 
 
 def test_soru_ve_cevap() -> None:
