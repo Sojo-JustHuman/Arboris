@@ -238,7 +238,8 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `arayuz` | Dal'ın yerel arayüzü: tarayıcıda açılan, ama hiçbir şeyi bilgisayardan dışarı çıkarmayan sohbet ekranı. | 0 | 0 |
 | `arayuz.__main__` | ``python -m dal.arayuz``: yerel sohbet ekranını başlatır (asıl iş ``arayuz.sunucu``). | 1 | 0 |
 | `arayuz.dallar` | Dal haritası: hafızadaki dalları ve aralarındaki bağları arayüze vermek, istenen dalı silmek. | 6 | 3 |
-| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 37 | 1 |
+| `arayuz.pencere` | Arboris'i ayrı bir uygulama penceresinde açar: adres çubuğu ve sekme yoktur, kendi simgesi vardır. | 0 | 1 |
+| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 38 | 1 |
 | `ayarlar` | Kullanıcı ayarları (``~/.dal/ayarlar.json``): arayüz dili ve depolama yerleri. | 0 | 3 |
 | `bilesenler` | Ek bileşenler: Arboris'in çekirdeğine gerekmeyen, isteyenin uygulamanın içinden kurduğu parçalar. | 3 | 1 |
 | `bilgi` | Bilgi: Dal bilgi sorularını ezberinden değil, Vikipedi derleminde arayarak ve kaynağını göstererek cevaplar. | 0 | 0 |

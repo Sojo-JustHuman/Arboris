@@ -10,13 +10,13 @@
   her konuşma bir dosya olarak tutulur; ``--gecici`` ile hiç yazılmaz. Silinen konuşmanın dosyası silinir.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: dal (kök), arayuz.dallar, ayarlar, bilesenler, bilgi.belgeler, bilgi.dizin,
-        dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi, dil.anlayicilar, dil.ingilizce,
-        dil.sohbet, donanim.bekleme, donanim.ble, donanim.dal, donanim.gercek, donanim.kablosuz,
-        donanim.kanal, donanim.kart, donanim.olcum, donanim.sema, donanim.soz, donanim.taklit,
-        donanim.taklit_zor, donanim.tasiyici, dongu.__main__, dongu.kuyruk, internet.bilgi,
-        internet.getir, internet.yardimci, katki, kullanici, tampon, tampon.istemci,
-        tampon.katman, tampon.kurallar, topluluk
+    Kullandıkları: dal (kök), arayuz.dallar, arayuz.pencere, ayarlar, bilesenler,
+        bilgi.belgeler, bilgi.dizin, dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi,
+        dil.anlayicilar, dil.ingilizce, dil.sohbet, donanim.bekleme, donanim.ble, donanim.dal,
+        donanim.gercek, donanim.kablosuz, donanim.kanal, donanim.kart, donanim.olcum,
+        donanim.sema, donanim.soz, donanim.taklit, donanim.taklit_zor, donanim.tasiyici,
+        dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir, internet.yardimci, katki,
+        kullanici, tampon, tampon.istemci, tampon.katman, tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -174,6 +174,7 @@ class _Dal:
         self._soz_mod = "salt_okur"
         self._kumanda_son: dict[str, int] = {}  # bağlı cihazda düğmelerin son görülen değerleri
         self._gercek: Any = None  # bağlı gerçek cihaz (GercekCihaz); yoksa None
+        self.sayfa_acildi = False  # pencere gerçekten açıldı mı? (``_pencerede_ac``)
         self._gercek_kimlik = ""  # bağlanırken seçilen kimlik (Wi-Fi'da ağ adresi)
         from dal.tampon.kurallar import Kurallar
 
@@ -1150,6 +1151,18 @@ class _Dal:
                 out.append({**k, "deger": deger, "etiket": list(adlar.get(str(k["ad"]), ()))})
         return out
 
+    def kapanmaya_hazirla(self) -> None:
+        """Pencere kapandı: süren keşif durdurulup cihaz eski hâline konur, süren kurulum yarım bırakılmaz."""
+        if self._donanim_is["calisiyor"]:
+            print("Keşif durduruluyor; cihazdaki değerler yerine konuyor…")
+            self.donanim_durdur()
+        if self.kurulum.durum == "calisiyor":
+            print("Kurulum sürüyor; bitince kapanacağım…")
+        while self._donanim_is["calisiyor"] or self.kurulum.durum == "calisiyor":
+            time.sleep(0.2)
+        with self.donanim_kilit:  # süren bir kumanda yazması da bitsin
+            pass
+
     def donanim_kumanda(self, kanal: str, deger: int, mod: str) -> dict[str, Any]:
         """Kumanda düğmesi: yalnızca keşifte çalıştığı görülen kanala yazar, okuyup doğrular, öyle bırakır."""
         from dal.donanim.dal import kumanda_kanallari
@@ -1284,7 +1297,7 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Security-Policy",
                              "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-                             "connect-src 'self'; base-uri 'none'; form-action 'none'")
+                             "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(govde)
@@ -1307,6 +1320,7 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
             if self.path in ("/", "/index.html"):
                 from dal import URUN_ADI
 
+                dal.sayfa_acildi = True
                 html = _sayfa().replace(b"__ANAHTAR__", anahtar.encode()).replace(b"__AD__", URUN_ADI.encode())
                 self._gonder(HTTPStatus.OK, html, "text/html; charset=utf-8")
                 return
@@ -1533,6 +1547,38 @@ def _cikti_dayanikli() -> None:
             akis.reconfigure(errors="replace")  # type: ignore[union-attr]
 
 
+def _pencerede_ac(dal: _Dal, sunucu: _Sunucu, adres: str, profil: Path | None, sekmede: bool) -> None:
+    """Arboris'i kendi penceresinde açar; pencere kapanınca sunucu da kapanır. Olmazsa tarayıcıda açar."""
+    import tempfile
+
+    from dal.arayuz.pencere import konsolu_kucult, pencere_ac
+
+    gecici = None
+    if profil is None:
+        gecici = tempfile.TemporaryDirectory(prefix="arboris-", ignore_cleanup_errors=True)
+        profil = Path(gecici.name) / "pencere"
+    surec = None if sekmede else pencere_ac(adres, profil)
+    if surec is None:
+        webbrowser.open(adres)
+        return
+    konsolu_kucult()
+
+    def bekle() -> None:
+        basla = time.time()
+        surec.wait()
+        if time.time() - basla < 8:  # pencere açılmadı ya da iş başka bir tarayıcı sürecine devredildi
+            time.sleep(3)
+            if not dal.sayfa_acildi:
+                webbrowser.open(adres)
+            return  # kapanış izlenemiyor: Arboris açık kalır
+        dal.kapanmaya_hazirla()
+        sunucu.shutdown()
+        if gecici is not None:
+            gecici.cleanup()
+
+    threading.Thread(target=bekle, daemon=True, name="pencere").start()
+
+
 def main(argv: list[str] | None = None) -> int:
     from dal import URUN_ADI
 
@@ -1547,7 +1593,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--soz-modeli", default=OTOMATIK)
     ap.add_argument("--soz-cihaz", default=None, help="auto, cpu ya da cuda (arkada eğitim sürerken cpu)")
     ap.add_argument("--bilgi", default="otomatik")
-    ap.add_argument("--acma", action="store_true", help="tarayıcıyı kendiliğinden açma")
+    ap.add_argument("--acma", action="store_true", help="pencereyi kendiliğinden açma")
+    ap.add_argument("--tarayici", action="store_true", help="ayrı pencere yerine tarayıcı sekmesinde aç")
     ap.add_argument("--konusmalar", default=None, help="konuşma geçmişinin klasörü (varsayılan: ~/.dal/konusmalar)")
     a = ap.parse_args(argv)
     print(f"{URUN_ADI} hazırlanıyor…")
@@ -1567,7 +1614,7 @@ def main(argv: list[str] | None = None) -> int:
     adres = f"http://{ADRES}:{a.port}/"
     print(f"{URUN_ADI} açık: {adres}  (yalnızca bu bilgisayardan erişilir; kapatmak için bu pencereyi kapat)")
     if not a.acma:
-        webbrowser.open(adres)
+        _pencerede_ac(dal, sunucu, adres, None if a.gecici else Path(a.hafiza).resolve().parent / "pencere", a.tarayici)
     try:
         sunucu.serve_forever()
     except KeyboardInterrupt:

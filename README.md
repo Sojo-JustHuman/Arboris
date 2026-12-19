@@ -14,7 +14,7 @@ Ana alanları yazılım, matematik ve bilim; Türkçe konuşur.
 ### İndir ve dene
 
 **[Son sürümün sayfası →](https://github.com/Sojo-JustHuman/Arboris/releases/latest)**: işletim sistemine uygun dosyayı indir, çift tıkla. Python ya da başka
-bir şey kurman gerekmez; Arboris tarayıcıda açılır ve yalnızca senin bilgisayarında çalışır.
+bir şey kurman gerekmez; Arboris kendi penceresinde açılır ve yalnızca senin bilgisayarında çalışır.
 
 | Sistem | Dosya | İlk açılışta |
 |---|---|---|
@@ -141,6 +141,10 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
   aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
   söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
+* **Kendi penceresi (v82.68):** Arboris artık tarayıcı sekmesinde değil, adres çubuğu olmayan ve kendi simgesi olan ayrı
+  bir pencerede açılır; pencereyi kapatınca Arboris de kapanır. Süren keşif varsa önce cihaz eski hâline konur. Yeni bir
+  şey indirilmez: bilgisayardaki Edge, Chrome, Brave ya da Chromium kullanılır, yoksa eskisi gibi tarayıcıda açılır.
+  Eski görünüm: `python -m dal.arayuz --tarayici`.
 * **Android'e Wi-Fi'dan bağlanma (v82.67):** her Android bir kez kabloyla, Android 11 ve sonrası kablosuz hata ayıklama
   koduyla bağlanır. Yalnızca yerel ağ adresi kabul edilir; cihaza ulaşılamazsa açılan ağ kapısı geri kapatılır,
   "Wi-Fi bağlantısını kapat" düğmesi vardır. Wi-Fi'dan bağlıyken ağı etkileyebilecek ayarlara yazılmaz. Yedek, dallar ve
@@ -230,7 +234,7 @@ Komutla:
 
 ```bash
 pip install -e ".[dev]"
-python -m dal.arayuz        # sohbet ekranı tarayıcıda açılır (yalnızca bu bilgisayar)
+python -m dal.arayuz        # sohbet ekranı kendi penceresinde açılır (yalnızca bu bilgisayar)
 python -m dal.denetim       # sağlık kontrolü: testler, hafıza, kurallar
 ```
 

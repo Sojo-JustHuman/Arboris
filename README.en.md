@@ -161,6 +161,10 @@ know" instead of guessing, and learns from the person using it.
   parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
   press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
   buttons are off in read-only mode.
+* **Its own window (v82.68):** Arboris now opens in a separate window with its own icon and no address bar instead of a
+  browser tab; closing the window closes Arboris. If a discovery is running, the device is put back first. Nothing new is
+  downloaded: the Edge, Chrome, Brave or Chromium already on the computer is used, otherwise it opens in the browser as
+  before. Old view: `python -m dal.arayuz --tarayici`.
 * **Android over Wi-Fi (v82.67):** any Android connects after plugging in once; Android 11 and later can pair with a
   wireless debugging code. Only local network addresses are accepted; if the device cannot be reached, the port that was
   opened is closed again, and there is a "Close Wi-Fi connection" button. While on Wi-Fi, settings that could affect the

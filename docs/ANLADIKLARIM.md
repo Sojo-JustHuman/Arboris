@@ -920,3 +920,12 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 4. **Can damarı genişledi:** Wi-Fi'dayken adı ağla, uçak moduyla, güç tasarrufuyla ilgili ayarlara yazılmaz.
 5. **Sınama:** taklit ADB ve panel. Takılı Android 7 cihazda yalnızca okundu (adres biçimi, numara); Wi-Fi'a
    geçirme gerçek cihazda henüz denenmedi.
+
+---
+
+## 32. Oturum günlüğü: 2026-12-19 (yerel oturum, v82.68) (TR)
+
+1. **İstek (Akif):** Arboris site gibi değil, ayrı bir uygulama gibi açılsın.
+2. **Yol:** kurulu tarayıcının uygulama penceresi, kendi profiliyle (`~/.dal/pencere`, ~40 MB). Ayrı bir uygulama
+   çatısı indirmek gerekmedi. Windows ve Edge ile gerçekten açılıp kapatıldı; Mac ve Linux'ta denenmedi.
+3. **Kapanış:** pencere kapanınca süren keşif durdurulur, cihaz eski hâline konur, sonra Arboris kapanır.

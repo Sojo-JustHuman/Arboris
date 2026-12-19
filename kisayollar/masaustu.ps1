@@ -12,6 +12,7 @@ foreach ($ad in $liste.Keys) {
   $k = $ws.CreateShortcut((Join-Path $masaustu "$ad.lnk"))
   $k.TargetPath = Join-Path $kisayollar $liste[$ad]
   $k.WorkingDirectory = $kisayollar
+  if ($ad -eq "Arboris") { $k.IconLocation = (Join-Path $kisayollar "arboris.ico") }
   $k.Save()
   Write-Host "Eklendi: $ad"
 }
