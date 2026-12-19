@@ -33,10 +33,11 @@ _ISTEK = re.compile(
     r"yap(sin|sin|abilsin|ilsin|man[ıi]|mal[ıi])?|yaz(sin|abilsin)?|ekle(sin)?|olustur(sun)?|"
     r"hazirla(sin)?|goster(sin|ebilsin)?|kaydet(sin|ebilsin)?|hesapla(sin|yabilsin)?|"
     r"calis(sin|abilsin)|uyar(sin)?|bildir(sin)?|sakla(sin)?|ac(sin|abilsin)?|"
+    r"ozetle|anlat|acikla|listele|sirala|oner|karsilastir|tanimla|ciz|soyle|"
     r"\w{3,}(sin|sun)|\w{3,}(mali|meli)|\w{3,}(abilsin|ebilsin))\b")
 _KOSUL = re.compile(
-    r"\b(icin|eger|cunku|zira|olmadan|olmaksizin|internetsiz|cevrimdisi|ken|iken|sadece|yalnizca|"
-    r"hicbir zaman|asla|en fazla|en az|\w+(da|de|ta|te)ki?|\w{3,}(ken|se|sa|yken))\b")
+    r"\b(icin|eger|cunku|zira|olmadan|olmaksizin|internetsiz|cevrimdisi|ken|iken|sadece|yalnizca|henuz|sakin|"
+    r"hicbir zaman|asla|en fazla|en az|\w+(da|de|ta|te)ki?|(?!\w*(?:gereken|eken|ecekken)\b)\w{3,}(ken|se|sa|yken))\b")
 _BELIRSIZ = re.compile(
     r"\b(bir ?sey(ler)?|falan|filan|vs|vb|gibi bir|guzel bir|guzel|kolay|basit bir|biraz|herhangi|sey|"
     r"bazi|uygun bir|duzgun|hos|iyi bir)\b")
@@ -99,6 +100,31 @@ class Analiz:
                 "belirsizler": list(self.belirsizler)}
 
 
+def _parantez_disi_bol(bolucu: re.Pattern[str], cumle: str) -> list[tuple[str, str]]:
+    """Cümleyi bağlaçlardan böler, parantez içine dokunmaz. Dönüş: (parça, ardından gelen ayraç)."""
+    derinlik, acik = [], 0
+    for ch in cumle:
+        acik += {"(": 1, ")": -1}.get(ch, 0)
+        derinlik.append(max(acik, 0))
+    out: list[tuple[str, str]] = []
+    bas = 0
+    for m in bolucu.finditer(cumle):
+        if m.start() == m.end() or derinlik[m.start()] > 0:
+            continue
+        out.append((cumle[bas:m.start()], m.group(0)))
+        bas = m.end()
+    out.append((cumle[bas:], ""))
+    return out
+
+
+def _ortak_eylem(sol: str, sag: str, ayrac: str, dil: str) -> bool:
+    """"mimariyi ve formülleri özetle": sol parçada eylem yok, sağdaki eylem ikisine birden ait."""
+    if dil == "en" or not re.fullmatch(r"\s+ve\s+", ayrac, re.I):
+        return False
+    fs, fg = fold(sol), fold(sag)
+    return not _ISTEK.search(fs) and not _SORU.search(fs) and bool(_ISTEK.search(fg))
+
+
 def _parcalar(metin: str, dil: str = "tr") -> list[str]:
     out: list[str] = []
     for cumle in _BOLUCU.split(metin):
@@ -107,7 +133,20 @@ def _parcalar(metin: str, dil: str = "tr") -> list[str]:
             continue
         # uzun cümleler virgül ve bağlaçlardan da bölünür; çok kısa parçalar öncekine eklenir
         bolucu = _BAGLAC_EN if dil == "en" else _BAGLAC_TR
-        alt = [p.strip() for p in bolucu.split(cumle) if p and p.strip()] if len(cumle.split()) > 6 else [cumle]
+        if len(cumle.split()) > 6:
+            ham = _parantez_disi_bol(bolucu, cumle)
+            alt = []
+            i = 0
+            while i < len(ham):
+                p, ayrac = ham[i]
+                while i + 1 < len(ham) and _ortak_eylem(p, ham[i + 1][0], ayrac, dil):
+                    i += 1
+                    p, ayrac = p + ayrac + ham[i][0], ham[i][1]
+                alt.append(p.strip())
+                i += 1
+            alt = [p for p in alt if p]
+        else:
+            alt = [cumle]
         birlesik: list[str] = []
         for p in alt:
             p = (_BAS_BAGLAC_EN if dil == "en" else _BAS_BAGLAC).sub("", p).strip()
@@ -158,9 +197,14 @@ def uzun_istek_mi(metin: str, dil: str = "tr") -> bool:
 
 def cozumle(metin: str, dil: str = "tr") -> Analiz:
     a = Analiz(metin, dil)
+    gorulen: set[str] = set()
     for p in _parcalar(metin, dil):
         tur, neden = _tur(p, dil)
         p = p.rstrip(".!;")
+        anahtar = " ".join((p.lower() if dil == "en" else fold(p)).split())
+        if anahtar in gorulen:  # aynı cümle iki kez yazılmış (ör. iki kez yapıştırılmış): bir kez sayılır
+            continue
+        gorulen.add(anahtar)
         a.maddeler.append(Madde(p[:1].upper() + p[1:], tur, neden))
         fp = p.lower() if dil == "en" else fold(p)
         for b in (_BELIRSIZ_EN if dil == "en" else _BELIRSIZ).finditer(fp):

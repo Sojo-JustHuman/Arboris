@@ -1,6 +1,6 @@
 Arboris kısayolları: çift tıkla, çalışsın.
 
-1-Arboris-Ac.cmd            Sohbet ekranını açar (tarayıcıda).
+1-Arboris-Ac.cmd            Arboris'i kendi penceresinde açar. Pencereyi kapatınca Arboris de kapanır.
 2-Dongu-Baslat.cmd          Arboris döngüsünü başlatır. Pencere açık kaldıkça Arboris kendi
                             kendine çalışır: kuyruktaki eğitimler, deneyler, sınavlar.
 3-Dongu-Durum.cmd           Döngü ne yapıyor, ne bitti, ne başarısız oldu.
@@ -14,8 +14,9 @@ Arboris kısayolları: çift tıkla, çalışsın.
 9-Romanlari-Indir.cmd       Telifi düşmüş Türkçe romanları ve hikâyeleri Vikikaynak'tan
                             D:\dal\veri\romanlar klasörüne indirir (kaynaklarıyla).
 10-Haftalik-Yayin.cmd       Haftanın sonunda: o haftanın paketlerini (82.1, 82.2 …) GitHub'a
-                            gönderir ve "v82" diye etiketler. Önce geçmişi ve gizli bilgileri
-                            denetler. 6-Guncelle GitHub'a göndermez, yalnızca kurar ve yerelde
+                            gönderir ve "v82" diye etiketler. Giden şey ayrı kurulan bir yayın
+                            kopyasıdır: kişisel veri ya da anahtar varsa durur, yerel geçmiş gitmez,
+                            göndermeden önce sorar. 6-Guncelle GitHub'a göndermez, yalnızca kurar ve yerelde
                             kaydeder. (Eski 10-GitHuba-Gonder.cmd de aynı işi yapar.)
 11-Ingilizce-Derlem.cmd     İngilizce derlemi (Vikipedi Mart 2022 + Project Gutenberg) döngüye
                             ekler ve başlatır. ~45 GB indirir, saatler sürer; pencere açık kalsın.

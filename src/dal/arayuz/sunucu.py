@@ -10,11 +10,11 @@
   her konuşma bir dosya olarak tutulur; ``--gecici`` ile hiç yazılmaz. Silinen konuşmanın dosyası silinir.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: dal (kök), arayuz.dallar, ayarlar, bilesenler, bilgi.belgeler, bilgi.dizin,
-        dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi, dil.anlayicilar, dil.ingilizce,
-        dil.sohbet, dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir,
-        internet.yardimci, katki, kullanici, tampon, tampon.istemci, tampon.katman,
-        tampon.kurallar, topluluk
+    Kullandıkları: dal (kök), arayuz.dallar, arayuz.pencere, ayarlar, bilesenler,
+        bilgi.belgeler, bilgi.dizin, dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi,
+        dil.anlayicilar, dil.ingilizce, dil.sohbet, dongu.__main__, dongu.kuyruk,
+        internet.bilgi, internet.getir, internet.yardimci, katki, kullanici, tampon,
+        tampon.istemci, tampon.katman, tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -34,7 +34,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar, cast
 
 ADRES = "127.0.0.1"
 PORT = 8642
@@ -164,7 +164,11 @@ class _Dal:
             self._gecici_topluluk = tempfile.TemporaryDirectory(prefix="arboris-topluluk-")
             self.topluluk = ToplulukModelleri(Path(self._gecici_topluluk.name))
         self.dal = self.kur()
+        # Her kurulumda aynı olan hazır dallar (çarpım tablosu, temel kurallar): haritada kullanıcının kendi
+        # dallarıyla karışmasın diye bilinir. Boş hafızayla kurulan bir Arboris'in dallarıdır.
+        self.hazir_dallar = frozenset(Dal().store.ids())
         self.dongu_klasoru = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "dongu"
+        self.sayfa_acildi = False  # pencere gerçekten açıldı mı? (``_pencerede_ac``)
         from dal.tampon.kurallar import Kurallar
 
         self.kurallar = Kurallar(Path(hafiza).parent / "tampon_kurallari.json" if hafiza else None)
@@ -264,7 +268,21 @@ class _Dal:
         finally:
             self.dal.kayit = kayit
 
-    def soyle(self, metin: str, kid: str | None = None) -> dict[str, Any]:
+    def soyle(self, metin: str, kid: str | None = None, mod: str | None = None) -> dict[str, Any]:
+        ipucu = ""
+        return self._sohbet(metin, kid, ipucu)
+
+    def _kaydet(self, metin: str, cevap: dict[str, Any], internetli: bool) -> dict[str, Any]:
+        if self.acik is None:
+            baslik = " ".join(metin.split())
+            self.acik = {"id": self.konusmalar.yeni_kimlik(), "baslik": baslik[:48] + ("…" if len(baslik) > 48 else ""),
+                         "olusturma": time.time(), "mesajlar": [], "internet": internetli}
+        self.acik["mesajlar"] += [{"rol": "ben", "metin": metin}, {"rol": "o", **cevap}]
+        self.acik["guncel"] = time.time()
+        self.konusmalar.yaz(self.acik)
+        return {**cevap, "konusma": self.acik["id"], "baslik": self.acik["baslik"]}
+
+    def _sohbet(self, metin: str, kid: str | None, ipucu: str = "") -> dict[str, Any]:
         with self.kilit:
             self._ac(kid)
             y = self.dal.soyle(metin)
@@ -313,6 +331,8 @@ class _Dal:
                 ic = adim(metin, y, self.web, self.belge_ekle, ogretim=self.dal.ogretim, tampon_al=self._tampon)
                 if ic is not None:
                     cevap, anlamadi = ic, False
+            if anlamadi and ipucu:  # "feneri aç" ve cihazda öyle bir parça yok: tampon "açtım" demesin
+                cevap, anlamadi = {"metin": ipucu, "yazan": "", "kaynakli": False, "bitti": True}, False
             tampon = None
             try:
                 tampon = self._tampon()
@@ -341,14 +361,7 @@ class _Dal:
                             cevap = {"metin": t["metin"], "yazan": YAZAN, "kaynakli": False, "bitti": True}
                     except TamponHatasi as e:
                         cevap["tampon_hata"] = str(e)
-            if self.acik is None:
-                baslik = " ".join(metin.split())
-                self.acik = {"id": self.konusmalar.yeni_kimlik(), "baslik": baslik[:48] + ("…" if len(baslik) > 48 else ""),
-                             "olusturma": time.time(), "mesajlar": [], "internet": internetli}
-            self.acik["mesajlar"] += [{"rol": "ben", "metin": metin}, {"rol": "o", **cevap}]
-            self.acik["guncel"] = time.time()
-            self.konusmalar.yaz(self.acik)
-            return {**cevap, "konusma": self.acik["id"], "baslik": self.acik["baslik"]}
+            return self._kaydet(metin, cevap, internetli)
 
     def yeni(self, internet: bool = False) -> None:
         with self.kilit:
@@ -637,8 +650,34 @@ class _Dal:
         from dal.arayuz.dallar import grafik
 
         with self.kilit:
-            return grafik(self.dal.store, filtre=filtre, ara=ara, belgeler=self.belgeler.liste(), dil=dil,
-                          ogrenilenler=self.belgeler.ogrenilenler(), kurallar=self.kurallar.liste(), web=self.web.liste())
+            g = grafik(self.dal.store, filtre=filtre, ara=ara, belgeler=self.belgeler.liste(), dil=dil,
+                       ogrenilenler=self.belgeler.ogrenilenler(), kurallar=self.kurallar.liste(), web=self.web.liste())
+        for d in g["dugumler"]:
+            d["hazir"] = d["id"] in self.hazir_dallar
+        return g
+
+    def dal_akis(self, sonra: int | None, dil: str = "tr") -> dict[str, Any]:
+        """Canlı dal akışı: ``sonra`` verilmezse yalnızca şu anki sıra başı döner (panel boş başlar,
+        bundan sonrasını yoklar). Verilirse o sıradan sonra oluşan yeni dallar, panelde gösterilecek
+        kısa biçimleriyle (etiket, kategori) döner. Silinmiş dallar atlanır."""
+        from dal.arayuz.dallar import KATEGORI_EN, etiket, kategori
+
+        with self.kilit:
+            bas = self.dal.store.akis_basi()
+            if sonra is None:
+                return {"bas": bas, "yeni": []}
+            yeni = []
+            for s, bid in self.dal.store.akis_sonra(int(sonra)):
+                try:
+                    b = self.dal.store.get(bid)
+                except KeyError:
+                    continue  # bu arada silinmiş
+                kat, _ = kategori(b)
+                if dil == "en":
+                    kat = KATEGORI_EN.get(kat, kat)
+                yeni.append({"sira": s, "id": bid, "etiket": etiket(b), "kategori": kat,
+                             "durum": str(b.state)})
+            return {"bas": bas, "yeni": yeni}
 
     # ---- arayüz ayarları (dil): ~/.dal/ayarlar.json
     def ayar_oku(self) -> dict[str, Any]:
@@ -735,6 +774,22 @@ class _Dal:
                 return {"silindi": self.belgeler.sil(bid), "supheli": 0}
             return sil(self.dal.store, bid, onay=onay)
 
+    def dal_duzenle(self, oid: str, tur: str, metin: str, geri_al: bool = False) -> dict[str, Any]:
+        """Belgeden öğrenilmiş bir formülü ya da sabiti kullanıcının düzeltmesiyle değiştirir (ya da geri alır)."""
+        if not oid.startswith("ogr-"):
+            return {"tamam": False, "hata": "yalnızca belgeden öğrenilen formül ve sabitler düzenlenebilir"}
+        with self.kilit:
+            if geri_al:
+                return {"tamam": self.belgeler.duzeltme_geri_al(oid)}
+            return self.belgeler.duzenle(oid, tur, metin[:300])
+
+    def kapanmaya_hazirla(self) -> None:
+        """Pencere kapandı: süren keşif durdurulup cihaz eski hâline konur, süren kurulum yarım bırakılmaz."""
+        if self.kurulum.durum == "calisiyor":
+            print("Kurulum sürüyor; bitince kapanacağım…")
+        while self.kurulum.durum == "calisiyor":
+            time.sleep(0.2)
+
     def belge_ekle(self, ad: str, veri: bytes, kaynak_turu: str = "bilinmiyor") -> dict[str, Any]:
         """Belgeyi kütüphaneye ekler ve ondan öğrenir (formül, sabit; kitabın örnekleriyle sınanmış)."""
         from dal.bilgi.belgeler import BelgeHatasi
@@ -820,7 +875,7 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Security-Policy",
                              "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-                             "connect-src 'self'; base-uri 'none'; form-action 'none'")
+                             "connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(govde)
@@ -843,6 +898,7 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
             if self.path in ("/", "/index.html"):
                 from dal import URUN_ADI
 
+                dal.sayfa_acildi = True
                 html = _sayfa().replace(b"__ANAHTAR__", anahtar.encode()).replace(b"__AD__", URUN_ADI.encode())
                 self._gonder(HTTPStatus.OK, html, "text/html; charset=utf-8")
                 return
@@ -860,6 +916,13 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                                                          "en" if (q.get("dil") or [""])[0] == "en" else "tr"))
                 except Exception as e:  # harita hatası sunucuyu düşürmemeli; neden sayfada görünsün
                     self._json(HTTPStatus.OK, {"hata": f"{type(e).__name__}: {e}"})
+            elif yol == "/dal-akis":
+                from urllib.parse import parse_qs
+
+                q = parse_qs(sorgu)
+                s = q.get("sonra")
+                self._json(HTTPStatus.OK, dal.dal_akis(int(s[0]) if s else None,
+                                                       "en" if (q.get("dil") or [""])[0] == "en" else "tr"))
             elif yol == "/ayar":
                 self._json(HTTPStatus.OK, dal.ayar_oku())
             elif yol == "/tampon":
@@ -942,7 +1005,8 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                     return
                 kid = veri.get("konusma")
                 try:
-                    self._json(HTTPStatus.OK, dal.soyle(metin, str(kid) if kid else None))
+                    self._json(HTTPStatus.OK, dal.soyle(metin, str(kid) if kid else None,
+                                                             str(veri["mod"]) if veri.get("mod") else None))
                 except Exception as e:  # konuşma hatası sunucuyu düşürmemeli
                     self._json(HTTPStatus.OK, {"metin": f"(Bir hata oldu: {type(e).__name__}: {e})", "yazan": ""})
             elif self.path == "/kullanici":
@@ -994,6 +1058,9 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
             elif self.path == "/anlama-etiket":
                 self._json(HTTPStatus.OK, dal.anlama_etiket(str(veri.get("id", "")), bool(veri.get("dogru")),
                                                             str(veri.get("kastettigim", ""))))
+            elif self.path == "/dal-duzenle":
+                self._json(HTTPStatus.OK, dal.dal_duzenle(str(veri.get("id", "")), str(veri.get("tur", "")),
+                                                          str(veri.get("metin", "")), bool(veri.get("geri_al"))))
             elif self.path == "/dal-sil":
                 self._json(HTTPStatus.OK, dal.dal_sil(str(veri.get("id", "")), bool(veri.get("onay"))))
             elif self.path == "/belge":
@@ -1021,6 +1088,38 @@ def _cikti_dayanikli() -> None:
             akis.reconfigure(errors="replace")  # type: ignore[union-attr]
 
 
+def _pencerede_ac(dal: _Dal, sunucu: _Sunucu, adres: str, profil: Path | None, sekmede: bool) -> None:
+    """Arboris'i kendi penceresinde açar; pencere kapanınca sunucu da kapanır. Olmazsa tarayıcıda açar."""
+    import tempfile
+
+    from dal.arayuz.pencere import konsolu_kucult, pencere_ac
+
+    gecici = None
+    if profil is None:
+        gecici = tempfile.TemporaryDirectory(prefix="arboris-", ignore_cleanup_errors=True)
+        profil = Path(gecici.name) / "pencere"
+    surec = None if sekmede else pencere_ac(adres, profil)
+    if surec is None:
+        webbrowser.open(adres)
+        return
+    konsolu_kucult()
+
+    def bekle() -> None:
+        basla = time.time()
+        surec.wait()
+        if time.time() - basla < 8:  # pencere açılmadı ya da iş başka bir tarayıcı sürecine devredildi
+            time.sleep(3)
+            if not dal.sayfa_acildi:
+                webbrowser.open(adres)
+            return  # kapanış izlenemiyor: Arboris açık kalır
+        dal.kapanmaya_hazirla()
+        sunucu.shutdown()
+        if gecici is not None:
+            gecici.cleanup()
+
+    threading.Thread(target=bekle, daemon=True, name="pencere").start()
+
+
 def main(argv: list[str] | None = None) -> int:
     from dal import URUN_ADI
 
@@ -1035,7 +1134,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--soz-modeli", default=OTOMATIK)
     ap.add_argument("--soz-cihaz", default=None, help="auto, cpu ya da cuda (arkada eğitim sürerken cpu)")
     ap.add_argument("--bilgi", default="otomatik")
-    ap.add_argument("--acma", action="store_true", help="tarayıcıyı kendiliğinden açma")
+    ap.add_argument("--acma", action="store_true", help="pencereyi kendiliğinden açma")
+    ap.add_argument("--tarayici", action="store_true", help="ayrı pencere yerine tarayıcı sekmesinde aç")
     ap.add_argument("--konusmalar", default=None, help="konuşma geçmişinin klasörü (varsayılan: ~/.dal/konusmalar)")
     a = ap.parse_args(argv)
     print(f"{URUN_ADI} hazırlanıyor…")
@@ -1055,7 +1155,7 @@ def main(argv: list[str] | None = None) -> int:
     adres = f"http://{ADRES}:{a.port}/"
     print(f"{URUN_ADI} açık: {adres}  (yalnızca bu bilgisayardan erişilir; kapatmak için bu pencereyi kapat)")
     if not a.acma:
-        webbrowser.open(adres)
+        _pencerede_ac(dal, sunucu, adres, None if a.gecici else Path(a.hafiza).resolve().parent / "pencere", a.tarayici)
     try:
         sunucu.serve_forever()
     except KeyboardInterrupt:

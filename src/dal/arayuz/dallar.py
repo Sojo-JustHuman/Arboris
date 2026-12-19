@@ -268,6 +268,7 @@ def _anlam_en(store: BranchStore, b: Branch) -> dict[str, str]:
     from dal.dil.ingilizce import ISARET as ISARET_EN
     from dal.dil.ingilizce import sayi_yaz
 
+
     k = b.knowledge
     op = str(k.get("op", ""))
     baslik, cumle = etiket(b), ""
@@ -307,10 +308,14 @@ def _anlam_en(store: BranchStore, b: Branch) -> dict[str, str]:
         cumle = f"{TUR_ADI_EN.get(b.kind, str(b.kind)).capitalize()}: {etiket(b)}"
     e = b.evidence
     sinandi = e.exact + e.approx + e.wrong
+
+    def kez(n: int) -> str:
+        return "once" if n == 1 else f"{n} times"
+
     if e.wrong and e.wrong * 3 >= max(1, sinandi):
-        guven = f"tested {sinandi} times, wrong {e.wrong} times; not trusted"
+        guven = f"tested {kez(sinandi)}, wrong {kez(e.wrong)}; not trusted"
     elif sinandi:
-        guven = f"tested {sinandi} times" + (f", wrong {e.wrong} times" if e.wrong else ", never wrong")
+        guven = f"tested {kez(sinandi)}" + (f", wrong {kez(e.wrong)}" if e.wrong else ", never wrong")
     elif b.provenance is Provenance.TOHUM:
         guven = "core knowledge; doesn't need testing"
     elif b.provenance is Provenance.HESAPLANDI:
@@ -503,6 +508,12 @@ def _ogrenilen_dugum(o: dict[str, Any], dil: str) -> dict[str, Any]:
                 f"sayılır.{ek_tr}"
             )
             durum = "aday"
+    if o.get("duzeltildi"):
+        cumle = (
+            f"You corrected this; Arboris had read it from the document as “{o['kitaptan']}”. "
+            if en
+            else f"Bunu sen düzelttin; Arboris belgeden “{o['kitaptan']}” diye okumuştu. "
+        ) + cumle.replace("A constant written in", "A constant in").replace("içinde yazan sabit", "içindeki sabit")
     if o["paylasilir"]:
         cumle += (
             " This fact (not the book's text) can be shared as a contribution, with its source."
@@ -520,7 +531,12 @@ def _ogrenilen_dugum(o: dict[str, Any], dil: str) -> dict[str, Any]:
     anlam = {
         "baslik": o["metin"],
         "cumle": cumle,
-        "koken": (f"Extracted from {yer}" if en else f"{yer} içinden çıkarıldı"),
+        "koken": (
+            (f"Your correction (read from {yer} as “{o['kitaptan']}”)" if en
+             else f"Senin düzeltmen ({yer} içinden “{o['kitaptan']}” diye okunmuştu)")
+            if o.get("duzeltildi")
+            else (f"Extracted from {yer}" if en else f"{yer} içinden çıkarıldı")
+        ),
         "durum": {
             "kararli": ("verified", "doğrulandı"),
             "aday": ("not verified", "sınanmadı"),
@@ -546,6 +562,9 @@ def _ogrenilen_dugum(o: dict[str, Any], dil: str) -> dict[str, Any]:
         "koken": "belge",
         "etiket": o["metin"],
         "belge_kaynakli": True,
+        "duzeltildi": bool(o.get("duzeltildi")),
+        "kitaptan": o.get("kitaptan", ""),
+        "ogr_tur": o["tur"],
         "bilgi": {k: x for k, x in v.items() if k != "ornek"}
         | ({"örnek": v["ornek"]} if v.get("ornek") else {}),
         "kanit": {},

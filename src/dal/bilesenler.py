@@ -19,12 +19,15 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
 
 from __future__ import annotations
 
+import importlib
 import os
 import platform
 import re
 import shutil
+import site
 import subprocess
 import sys
+import sysconfig
 import threading
 import time
 import urllib.request
@@ -35,6 +38,7 @@ from typing import Any
 
 PROJE = "https://github.com/Sojo-JustHuman/Arboris"
 UV_SURUM = "latest"
+
 
 
 def paketli_mi() -> bool:

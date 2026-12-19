@@ -200,7 +200,7 @@ yazma; başvuru çözümünü çalıştırarak hesapla (`kodmodel/sinav.py` örn
 3. `python -m dal.denetim` → "Geçti" görmeden bitmiş sayma.
 4. `git add -A; git commit -m "ne yaptım"` → bir şey bozulursa `git checkout .` ile geri dön.
 
-Kurallar: `AGENTS.md`. Sıradaki işler: `YOL_HARITASI.md`.
+Sıradaki işler: `YOL_HARITASI.md`.
 
 ---
 
@@ -238,7 +238,8 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `arayuz` | Dal'ın yerel arayüzü: tarayıcıda açılan, ama hiçbir şeyi bilgisayardan dışarı çıkarmayan sohbet ekranı. | 0 | 0 |
 | `arayuz.__main__` | ``python -m dal.arayuz``: yerel sohbet ekranını başlatır (asıl iş ``arayuz.sunucu``). | 1 | 0 |
 | `arayuz.dallar` | Dal haritası: hafızadaki dalları ve aralarındaki bağları arayüze vermek, istenen dalı silmek. | 6 | 3 |
-| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 24 | 1 |
+| `arayuz.pencere` | Arboris'i ayrı bir uygulama penceresinde açar: adres çubuğu ve sekme yoktur, kendi simgesi vardır. | 0 | 1 |
+| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 25 | 1 |
 | `ayarlar` | Kullanıcı ayarları (``~/.dal/ayarlar.json``): arayüz dili ve depolama yerleri. | 0 | 3 |
 | `bilesenler` | Ek bileşenler: Arboris'in çekirdeğine gerekmeyen, isteyenin uygulamanın içinden kurduğu parçalar. | 3 | 1 |
 | `bilgi` | Bilgi: Dal bilgi sorularını ezberinden değil, Vikipedi derleminde arayarak ve kaynağını göstererek cevaplar. | 0 | 0 |
@@ -281,8 +282,9 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `derlem.viki` | Vikipedi işaretlemesinden (wikitext) düz Türkçe metin. | 0 | 2 |
 | `dil` | Dil katmanı: Türkçe cümleyi anlamak (niyet), cevabı kurmak, açıklamak ve sohbeti yürütmek. | 0 | 0 |
 | `dil.__main__` | Komut satırında Dal ile konuşma. | 4 | 0 |
+| `dil.a4_sinavi` | A4 sınavı: belirsiz bir istekte Arboris tahmin mi ediyor, soru mu soruyor? **Yalnızca ölçüm içindir.** | 2 | 0 |
 | `dil.aciklama` | Açıklama planı: Dal ne zaman, ne kadar açıklayacağına içerikten karar verir. | 3 | 1 |
-| `dil.anlama` | Anlama: Türkçe cümleden niyete. | 2 | 16 |
+| `dil.anlama` | Anlama: Türkçe cümleden niyete. | 2 | 17 |
 | `dil.anlama_karsilastir` | Anlama modelini kurallarla karşılaştırmak: anlama sınavındaki işaretli mesajlarda (SURUM_1, A1 ve A5). | 4 | 1 |
 | `dil.anlama_sinavi` | Anlama sınavı: "Arboris derdimi yüzde kaç anlıyor?" | 0 | 2 |
 | `dil.anlayicilar` | Dal'ın hangi anlayıcılarla çalışacağını seçmek ve kurulu anlama modellerini bulmak. | 6 | 5 |
@@ -304,7 +306,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `dil.ozet` | Çıktı bütçesi: hiçbir cevap destana dönüşmesin — nereden gelirse gelsin. | 0 | 1 |
 | `dil.roller` | Eklerden anlamak: Türkçe hesap cümlelerini sözcük sırasına değil, eklerin verdiği **rollere** bakarak çözmek. | 2 | 1 |
 | `dil.sema` | Niyet şeması: bir cümlenin anlamının tek ve kanonik JSON biçimi. | 2 | 10 |
-| `dil.sohbet` | Sohbet: anlaşılan niyeti Dal'ın dallarına, doğrulayıcısına ve kanıtına bağlar. | 34 | 7 |
+| `dil.sohbet` | Sohbet: anlaşılan niyeti Dal'ın dallarına, doğrulayıcısına ve kanıtına bağlar. | 34 | 8 |
 | `dil.uretec` | Anlama modeli için Türkçe eğitim verisi üreteci. | 2 | 2 |
 | `dil.zincir` | Çok adımlı hesap: cümleyi sıralı adımlara böler (“47'yi 36 ile çarp, sonra 12 ekle”). | 1 | 1 |
 | `dongu` | Arboris döngüsü: iş kuyruğunu sırayla, kaldığı yerden ve sen uğraşmadan yürütür. | 0 | 0 |
@@ -351,7 +353,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `kodmodel` | P3: Arboris'in kendi kod modeli. Bölücü, derlemi kodlama, eğitim (onegitim ile) ve sınav. | 0 | 0 |
 | `kodmodel.__main__` | python -m dal.kodmodel <komut>  —  Arboris'in kendi kod modeli (P3). | 6 | 0 |
 | `kodmodel.bolucu` | Kod bölücüsü: Python kodu için kayıpsız, girinti dostu BPE. | 1 | 3 |
-| `kodmodel.gorevler` | Kod modeli sınavı: 100 görev. **Yalnızca ölçüm içindir; hiçbir eğitimde kullanılmaz.** | 0 | 2 |
+| `kodmodel.gorevler` | Kod modeli sınavı: 109 görev. **Yalnızca ölçüm içindir; hiçbir eğitimde kullanılmaz.** | 0 | 2 |
 | `kodmodel.kodla` | Kod derlemini kimliklere çevirir: ``egitim.bin`` / ``dogrulama.bin`` (küçük uçlu ``uint16``). | 1 | 1 |
 | `kodmodel.sinav` | Kod modeli sınavı: model fonksiyon gövdesini yazar, Arboris kum havuzunda sınar. | 2 | 3 |
 | `kullanici` | Seni tanıma: kullanıcının kendisi hakkında söylediklerini aklında tutmak. | 1 | 2 |

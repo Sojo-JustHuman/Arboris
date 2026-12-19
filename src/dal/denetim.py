@@ -8,7 +8,7 @@ Denetlenenler:
    dosyayı değiştirmez. Yabancı satır varsa sayısı söylenir (Arboris açılınca onları karantinaya ayırır).
 3. ``~/.dal`` içinde Arboris'in oluşturmadığı dosyalar.
 4. ``experiments/`` betikleri Arboris'in klasörüne (``~/.dal``) yazıyor mu? Deneyler yalnızca kendi
-   çıktı klasörlerine yazar (AGENTS.md).
+   çıktı klasörlerine yazar.
 5. Dosyalardaki "Bağlantılar" açıklamaları güncel mi (``python -m dal.harita``)?
 
 Çıkış kodu: sorun (✗) varsa 1, yalnızca uyarı (⚠) varsa 0.
@@ -21,6 +21,7 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -30,7 +31,8 @@ from pathlib import Path
 
 #: Arboris'in kendi oluşturduğu ~/.dal içerikleri
 BILINEN = {"hafiza.jsonl", "atlas.json", "konusmalar", "anlasilmayan.jsonl", "anlama", "bilgi", "sohbet", "soz", "dongu",
-           "belgeler", "ayarlar.json", "tampon_kurallari.json", "internet_ogrenilenler.json", "kullanici.json"}
+           "belgeler", "ayarlar.json", "tampon_kurallari.json", "internet_ogrenilenler.json", "kullanici.json",
+           "pencere"}  # uygulama penceresinin kendi tarayıcı profili
 _BILINEN_DESEN = re.compile(r"^hafiza\.jsonl\.(yedek\d+|karantina\.jsonl)$")
 _DAL_YAZAN = re.compile(r"""Path\.home\(\)\s*/\s*["']\.dal["']|["']~[/\\]\.dal|\\\.dal\\|dal_hafiza""")
 
@@ -47,7 +49,8 @@ def testler(proje: Path) -> tuple[str, str]:
     except ImportError:
         return "⚠", "testler: pytest kurulu değil (python -m pip install pytest); atlandı."
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider"], cwd=proje,
-                       capture_output=True, text=True, timeout=3600)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600,
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})  # Windows'ta varsayılan UTF-8 değildir
     satirlar = r.stdout.strip().splitlines() or ["?"]
     son = satirlar[-1]
     if r.returncode == 0:
@@ -96,7 +99,7 @@ def deneyler(proje: Path) -> tuple[str, str]:
                 if _DAL_YAZAN.search(p.read_text(encoding="utf-8", errors="ignore"))]
     if yazanlar:
         return "⚠", ("Arboris'in klasörüne (~/.dal) yazan deney betikleri: " + ", ".join(yazanlar)
-                     + ". Deneyler yalnızca kendi çıktı klasörlerine yazmalı (AGENTS.md).")
+                     + ". Deneyler yalnızca kendi çıktı klasörlerine yazmalı.")
     return "✓", "deney betiklerinden hiçbiri Arboris'in klasörüne yazmıyor."
 
 

@@ -17,8 +17,8 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
         dil.roller, dil.sema, dil.zincir, interfaces, invent, kod.acikla, kod.cozucu, kod.istek,
         kod.kesif, kod.ogretim, kullanici, learn.synthesis, math, math.expression,
         math.verifier, pipeline, pipeline.pipeline
-    Kullananlar: arayuz.sunucu, bilgi.__main__, dil.__main__, dil.anlama_karsilastir,
-        dil.anlayicilar, dil.ogret, onegitim.soz
+    Kullananlar: arayuz.sunucu, bilgi.__main__, dil.__main__, dil.a4_sinavi,
+        dil.anlama_karsilastir, dil.anlayicilar, dil.ogret, onegitim.soz
 """
 
 from __future__ import annotations
@@ -963,12 +963,12 @@ class Dal:
             return Yanit(f"Örneklerini okudum ama kullanamadım: {n.sorun}.", n)
         if not n.ornekler:
             return Yanit(
-                "Bunu kod isteği olarak anladım ama cümleden program yazmayı henüz bilmiyorum, o yüzden "
-                "uydurmayacağım.\n\n"
+                "Bunu kod isteği olarak anladım ama cümlende bana öğrettiğin bir kavram yok; öğretilmemiş bir "
+                "şeyi cümleden yazamam, o yüzden uydurmayacağım.\n\n"
                 "**Şu an yapabildiğim:** verdiğin girdi → çıktı örneklerinden küçük bir Python fonksiyonu "
                 "kurmak, gerçek Python'da çalıştırarak doğrulamak ve nasıl bulduğumu satır satır açıklamak.\n\n"
                 "**Henüz yapamadığım:** kullanıcıdan girdi okuyan, menüsü ve ekranı olan tam bir program; "
-                "cümleden doğrudan program yazmak.\n\n"
+                "öğretmediğin kavramları cümleden yazmak.\n\n"
                 "**Bana örnekle öğretebilirsin:** bir programı adıyla ve örnekleriyle anlatırsan onu kurar, "
                 "doğrular ve adıyla hatırlarım. Ör.\n"
                 "```\nhesap makinesi şu demek: (3, +, 4) -> 7, (10, +, 5) -> 15, (9, -, 5) -> 4, (10, -, 3) -> 7, "

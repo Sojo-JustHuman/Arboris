@@ -1,3 +1,5 @@
+![Arboris: bilgisayarında çalışan, kanıtını gösteren yapay zekâ](docs/gorseller/afis-tr.png)
+
 # Arboris
 
 **Türkçe** · [English](README.en.md)
@@ -14,7 +16,7 @@ Ana alanları yazılım, matematik ve bilim; Türkçe konuşur.
 ### İndir ve dene
 
 **[Son sürümün sayfası →](https://github.com/Sojo-JustHuman/Arboris/releases/latest)**: işletim sistemine uygun dosyayı indir, çift tıkla. Python ya da başka
-bir şey kurman gerekmez; Arboris tarayıcıda açılır ve yalnızca senin bilgisayarında çalışır.
+bir şey kurman gerekmez; Arboris kendi penceresinde açılır ve yalnızca senin bilgisayarında çalışır.
 
 | Sistem | Dosya | İlk açılışta |
 |---|---|---|
@@ -36,7 +38,13 @@ Bu paket Arboris'in çekirdeğidir; model eğitmek gibi ağır işler için aşa
 * **Kendi bilgisi.** Arboris'in bilgisi ve eğitimi insan yazımı, lisansı uygun kaynaklardan ve
   kendi doğruladığı keşiflerden gelir; başka bir yapay zekânın ürettiği metinle eğitilmez.
 
+![Dal haritası: solda Arboris'in bildikleri, sağda seçilen dalın nereden geldiği ve kaç kez sınandığı](docs/gorseller/harita-tr.png)
+
+*Dal haritası: her bilginin nereden geldiği ve kaç kez sınandığı görünür.*
+
 ## Şu an ne yapabiliyor (dürüstçe)
+
+![Sohbet: "47 çarpı 36 kaç" ve "nasıl buldun" sorularının cevapları](docs/gorseller/sohbet-tr.png)
 
 * Hesap yapar, yöntemini açıklar; kendisine öğretilen yeni işlemlerden kural çıkarır.
 * Örneklerden (girdi → çıktı) çalışan Python fonksiyonu kurar; Python kodunu çalıştırarak açıklar. Örnekler tam
@@ -84,6 +92,21 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   Arboris cevaplar; yapamadığını "hayır" diye söyler.
 
 **Arayüz ve güvenilirlik**
+* **Kendi penceresi (v82.68):** Arboris artık tarayıcı sekmesinde değil, adres çubuğu olmayan ve kendi simgesi olan ayrı
+  bir pencerede açılır; pencereyi kapatınca Arboris de kapanır. Yeni bir
+  şey indirilmez: bilgisayardaki Edge, Chrome, Brave ya da Chromium kullanılır, yoksa eskisi gibi tarayıcıda açılır.
+  Eski görünüm: `python -m dal.arayuz --tarayici`.
+* **Herkes temiz başlar (v82.69):** yeni kurulan Arboris'te kimsenin dalı, konuşması ya da belgesi yoktur; bunlar yalnızca
+  her kullanıcının kendi klasöründe (`~/.dal`) durur. Her bilgisayarda aynı olan hazır bilgi (çarpım tablosu, temel
+  kurallar) artık dal haritasında gizli gelir; “Filtreler > Arboris'le hazır gelenler” ile açılır.
+* **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
+  öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
+  dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca
+  haritada o dal açılır. Böylece "her şey pat diye oluştu" değil, tek tek dallar hâlinde oluştuğu görülür.
+* **Belgeden öğrenileni düzenlemek:** PDF'ten yanlış okunmuş bir formülü ya da sabiti dalın ayrıntısındaki
+  **Düzenle** ile düzeltirsin (`t1 = t0 + 2*qc`). Arboris düzeltilmiş hâli kitabın aynı yerindeki örneklerle yeniden
+  sınar; dalda senin düzeltmen olduğu ve kitaptan nasıl okunduğu görünür; **Kitaptan okunan hâline dön** geri alır.
+  Düzeltmeler ve silinenler belge yeniden öğrenilince de kalır ([ayrıntı](#dal-haritası-ve-belgeler-arayüz)).
 * **Dal haritasında kalabalık gruplar:** toplama, çıkarma gibi hesap sonuçları haritayı uzatmaz; gruba tıklayınca
   sağ sütunda aranabilir bir liste açılır. Python belgesi gibi gruplarda ilk 30 dal haritada, fazlası listede
   ([ayrıntı](#dal-haritası-ve-belgeler-arayüz)).
@@ -94,6 +117,18 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Düzeltmeler:** eski sohbetler yeniden açılıyor; "izin yok" hatasında sayfa kendini yeniler; kurulumdaki
   "Arboris'in oluşturmadığı dosya" uyarısı kalktı.
 
+**Hazır paket ve yayın**
+* **Hazır paketler çalışıyor:** sürüm sayfasındaki `Arboris-Windows.exe` ve `Arboris-Linux` artık sayfayı açıyor.
+  Önceden pakete Arboris'in sayfası girmiyordu ve tarayıcı "bu sayfa çalışmıyor" diyordu
+  (yukarıdaki “İndir ve dene”).
+* **Her paket yayından önce sınanıyor:** GitHub'daki derleme paketi açıp sayfayı istiyor; sayfa gelmezse paket
+  yayınlanmıyor.
+* **Windows'ta Türkçe harf:** çıktı bir dosyaya yönlendirilince "Hafıza" yazarken `ı` yüzünden kapanmıyor.
+* **Haftalık yayın betiği:** `paket` klasörü artık GitHub'a gidiyor; haftanın etiketi temiz başlangıçta (T) da
+  oluşuyor, oluşmazsa betik açıkça söylüyor.
+* **macOS paketi:** derleme bizim kodumuzdan değil, GitHub'ın macOS makinelerindeki kapasite sıkıntısından ötürü
+  zaman zaman başlamıyor; Actions sayfasında **Re-run failed jobs** ile yeniden denenebilir.
+
 ## Kurulum (kaynak koddan)
 
 Yalnızca denemek istiyorsan yukarıdaki hazır paket yeter. Geliştirmek ya da model eğitmek için:
@@ -102,7 +137,7 @@ Komutla:
 
 ```bash
 pip install -e ".[dev]"
-python -m dal.arayuz        # sohbet ekranı tarayıcıda açılır (yalnızca bu bilgisayar)
+python -m dal.arayuz        # sohbet ekranı kendi penceresinde açılır (yalnızca bu bilgisayar)
 python -m dal.denetim       # sağlık kontrolü: testler, hafıza, kurallar
 ```
 
@@ -111,7 +146,7 @@ python -m dal.denetim       # sağlık kontrolü: testler, hafıza, kurallar
 Bu projenin kodunun bir kısmı yapay zekâ araçlarının yardımıyla yazılmıştır; bütün kod geliştirici
 tarafından incelenip kontrol edilir ve projede geliştiricinin kendi yazdığı kodlar da bulunur.
 Arboris'in *bilgisi* ise bundan ayrıdır: o, yukarıda yazdığı gibi yalnızca insan yazımı kaynaklardan
-ve kendi doğrulamalarından gelir. Kurallar: [AGENTS.md](AGENTS.md).
+ve kendi doğrulamalarından gelir.
 
 ## Lisans
 
@@ -902,6 +937,12 @@ kutudur ("1081 dal ▸ sağda listele"); tıklayınca dalları sağ sütunda aş
 sağ tıkla silme listede de çalışır. Python belgesi gibi öbür gruplarda ilk 30 dal haritada kalır, fazlası için
 "+15 dal daha ▸ sağda listele" kutusu çıkar. Liste 300'er 300'er açılır.
 
+* **Düzenle:** belgeden öğrenilen bir formül ya da sabit yanlış okunduysa (PDF'te alt indisler, üsler, türev
+  noktaları sık kaybolur) dalın ayrıntısındaki **Düzenle** ile doğrusunu yazarsın (`t1 = t0 + 2*qc`); çarpım için `*`
+  ya da `·`. Arboris düzeltilmiş hâli kitabın aynı yerindeki örneklerle yeniden sınar; dalda senin düzeltmen olduğu
+  ve kitaptan nasıl okunduğu görünür. Formül sabite, sabit formüle çevrilebilir; **Kitaptan okunan hâline dön** geri
+  alır. Düzeltmeler belge yeniden öğrenilince de kalır ve katkı olarak paylaşılmaz (kitaptan değil, senden gelir).
+  Silinen bir formül ya da sabit de yeniden öğrenmede geri gelmez.
 * **Sağ tık → Sil:** dal arşive kalkar, Arboris onu artık kullanmaz; ona dayanan dallar şüpheli
   işaretlenir (önce kaç tanesinin etkileneceği söylenir). Aynı bilgi yeniden öğretilirse geri gelir.
   Tohum dalları (temel kurallar) silinmez; nedeni söylenir.
@@ -1209,8 +1250,8 @@ olduğu için 41 yeni şablon ailesi eklendi:
 
 Yeni aileler ilk elle yazılmış setin hatalarına bakılarak yazıldı. Bu yüzden o setteki iyileşme
 şişkin olur. Bunu önlemek için ailelerden **önce** ikinci bir set yazıldı
-(`veri/degerlendirme/el_yazisi_2.jsonl`, 79 cümle). Asıl ölçüt bu settir. İki seti de aynı kişi
-(claude) yazdı; tamamen bağımsız bir ölçüt için kullanıcının kendi cümleleri gerekir.
+(`veri/degerlendirme/el_yazisi_2.jsonl`, 79 cümle). Asıl ölçüt bu settir. İki set de proje
+içinde yazıldı; tamamen bağımsız bir ölçüt için kullanıcının kendi cümleleri gerekir.
 
 Bu çalışma sırasında kurallarda iki sessiz sayı okuma hatası bulunup düzeltildi:
 
@@ -1599,7 +1640,7 @@ olmayanlar girmez. `--kendi-kodum`: lisans dosyası olmayan kod senindir, girer.
 - Günlükte başka bir programın yazdığı satırlar silinmez; `hafiza.jsonl.karantina.jsonl` dosyasına
   ayrılır ve Arboris bunu söyler. Okunamayan (gerçekten bozuk) satır ise gizlenmez, hata verir.
 - `python -m dal.denetim`: testler, hafızanın okunabildiği (kopya üzerinde), `~/.dal` içindeki yabancı
-  dosyalar ve deney betiklerinin hafızaya yazıp yazmadığı. Kurallar: `AGENTS.md`; sıradaki işler:
+  dosyalar ve deney betiklerinin hafızaya yazıp yazmadığı. Sıradaki işler:
   `YOL_HARITASI.md`.
 
 ## P3: Arboris'in kendi kod modeli

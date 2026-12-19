@@ -1,3 +1,5 @@
+![Arboris: a local AI that shows its evidence](docs/gorseller/afis-en.png)
+
 # Arboris
 
 [Türkçe](README.md) · **English**
@@ -14,7 +16,7 @@ Its focus is software, mathematics and science. It speaks Turkish best and is le
 ### Download and try
 
 **[Latest release page →](https://github.com/Sojo-JustHuman/Arboris/releases/latest)**: download the file for your system and double-click it. You don't need to
-install Python or anything else; Arboris opens in your browser and runs only on your computer.
+install Python or anything else; Arboris opens in its own window and runs only on your computer.
 
 | System | File | First launch |
 |---|---|---|
@@ -42,7 +44,13 @@ know" instead of guessing, and learns from the person using it.
 * **Its own knowledge.** Arboris learns only from human-written, license-compatible sources and from
   discoveries it has verified itself. It is never trained on text produced by another AI.
 
+![Branch map: what Arboris knows on the left; where the selected branch came from and how often it was tested on the right](docs/gorseller/harita-en.png)
+
+*The branch map shows where every piece of knowledge came from and how often it was tested.*
+
 ## What it can do today (honestly)
+
+![Chat: answers to "what is 47 times 36" and "how did you find it"](docs/gorseller/sohbet-en.png)
 
 * Computes and explains how it got the result; infers the rule of a new operation you teach it from examples.
 * Builds a working Python function from input → output examples, and explains Python code by actually running it.
@@ -100,6 +108,21 @@ know" instead of guessing, and learns from the person using it.
   buffer model; what it can't do, it says "no" to.
 
 **Interface and reliability**
+* **Its own window (v82.68):** Arboris now opens in a separate window with its own icon and no address bar instead of a
+  browser tab; closing the window closes Arboris. Nothing new is
+  downloaded: the Edge, Chrome, Brave or Chromium already on the computer is used, otherwise it opens in the browser as
+  before. Old view: `python -m dal.arayuz --tarayici`.
+* **Everyone starts clean (v82.69):** a fresh Arboris contains nobody's branches, conversations or documents; those live
+  only in each user's own folder (`~/.dal`). Built-in knowledge that is the same on every computer (times tables, basic
+  rules) is now hidden on the branch map; show it with “Filters > Built into Arboris”.
+* **Live "branches forming" panel:** a panel on the right shows each new branch as Arboris learns it (a result it
+  computed, a program it learned, an effect it discovered), with a small animation. Answers given from memory don't
+  count as new; only what truly forms right then streams in. Toggle it from the branch icon in the header; click a
+  branch to open it on the map. So you watch branches form one by one rather than appearing all at once.
+* **Editing what was learned from a document:** fix a formula or constant misread from a PDF with **Edit** in the
+  branch details (`t1 = t0 + 2*qc`). Arboris re-checks it against worked examples at the same place in the book; the
+  branch shows the correction is yours and how it had been read; **Back to how it was read** undoes it. Corrections
+  and deletions survive re-learning the document.
 * **Crowded groups on the branch map:** calculation results (addition, subtraction…) no longer stretch the map;
   clicking the group opens a searchable list in the right column. Groups like the Python documentation keep
   their first 30 branches on the map and the rest in the list.
@@ -108,6 +131,17 @@ know" instead of guessing, and learns from the person using it.
 * **Says what it can't read:** it doesn't guess a value it can't read (it used to read "2.5" silently as "2").
 * **Fixes:** old conversations open again; on an "access denied" error the page reloads itself; the setup
   warning about "files Arboris didn't create" is gone.
+
+**Ready-made packages and releases**
+* **The packages work:** `Arboris-Windows.exe` and `Arboris-Linux` on the release page now open the page. Before,
+  Arboris's page wasn't included and the browser said "this page isn't working".
+* **Every package is tested before release:** the GitHub build starts the package and requests the page; if the
+  page doesn't come back, the package isn't published.
+* **Turkish letters on Windows:** with output redirected to a file, Arboris no longer quits on the `ı` in "Hafıza".
+* **Weekly release script:** the `paket` folder now reaches GitHub; the week's tag is created after a clean start
+  (T) too, and the script says so clearly if it can't be.
+* **macOS package:** its build sometimes doesn't start because of capacity limits on GitHub's macOS machines, not
+  because of our code; **Re-run failed jobs** on the Actions page retries it.
 
 ## Decimals, true division and correcting a program
 
@@ -305,6 +339,11 @@ menus and help text: in chat, Arboris replies to each message in the language it
   formulas (`E = h·f`) and constants are extracted, and every formula is checked against the book's own
   worked examples (Arboris recomputes the result and checks the units). They appear under "Learned from
   documents" as verified, not verified, or failed the check; only verified ones are trusted.
+* **Editing:** if a formula or constant was misread from a document (PDFs often lose subscripts, exponents and
+  derivative dots), **Edit** in the branch details lets you write the correct form (`t1 = t0 + 2*qc`; use `*` or `·`
+  for multiplication). Arboris re-checks it against worked examples at the same place in the book; the branch shows
+  that the correction is yours and how it had been read. **Back to how it was read** undoes it. Corrections survive
+  re-learning and are never shared as contributions; deleted formulas don't come back either.
 * **Documents and copyright:** when adding a document, Arboris asks where it came from (openly
   licensed / a legal copy / not sure). The document itself is never sent anywhere. What can be shared is
   verified facts with their source, never the book's text; facts from "not sure" documents stay local.
@@ -335,7 +374,7 @@ technical log in [README.md](README.md) are in Turkish.
 Part of this project's code was written with the help of AI tools; all code is reviewed and checked by
 the developer, and the project also contains code written by the developer himself. Arboris's
 *knowledge* is separate from this: as described above, it comes only from human-written sources and
-from its own verification. Project rules: [AGENTS.md](AGENTS.md) (in Turkish).
+from its own verification.
 
 ## License
 

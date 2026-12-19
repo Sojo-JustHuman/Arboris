@@ -535,3 +535,80 @@ def ozet(ogrenilenler: list[Ogrenilen]) -> dict[str, int]:
         if o.tur == "formul":
             s[o.durum] += 1
     return s
+
+
+# ------------------------------------------------------------------------------- kullanıcının düzeltmesi
+class DuzeltmeHatasi(ValueError):
+    """Kullanıcının yazdığı düzeltme okunamadı; mesajı kullanıcıya gösterilir."""
+
+
+def _kullanici_ifadesi(sag: str) -> str:
+    """Kullanıcının yazdığı sağ tarafı Python ifadesine çevirir. Kitaptan okurken yapılan tahminler (``hf`` → h·f)
+    burada yapılmaz: kullanıcı ``qc`` yazdıysa o tek bir semboldür; çarpım için ``*`` ya da ``·`` yazılır."""
+    s = (sag.strip().rstrip(".").replace("×", "*").replace("·", "*").replace("⋅", "*").replace("−", "-")
+         .replace("–", "-").replace("²", "**2").replace("³", "**3").replace("½", "(1/2)").replace("π", "pi")
+         .replace("^", "**"))
+    s = re.sub(r"√\s*\(", "sqrt(", s)
+    s = re.sub(r"√\s*([^\W\d]\w*|\d+(?:\.\d+)?)", r"sqrt(\1)", s)
+    s = re.sub(r"(\d),(\d)", r"\1.\2", s)  # Türkçe ondalık virgül
+    try:
+        agac = ast.parse(s, mode="eval")
+    except SyntaxError as e:
+        raise DuzeltmeHatasi(f"“{sag}” ifadesini okuyamadım; çarpım için * ya da · kullan (ör. 2*q_c)") from e
+    izinli = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Name, ast.Constant, ast.Call, ast.Load, ast.Add, ast.Sub,
+              ast.Mult, ast.Div, ast.Pow, ast.USub, ast.UAdd)
+    for n in ast.walk(agac):
+        if not isinstance(n, izinli) or (isinstance(n, ast.Constant) and not isinstance(n.value, (int, float))):
+            raise DuzeltmeHatasi(f"“{sag}” içinde formülde kullanılamayacak bir şey var")
+        if isinstance(n, ast.Call) and not (isinstance(n.func, ast.Name) and n.func.id in _IZINLI):
+            adlar = ", ".join(sorted(k for k in _IZINLI if k not in ("pi", "e")))
+            raise DuzeltmeHatasi(f"“{sag}” içinde bilmediğim bir işlev var; kullanabileceklerim: {adlar}")
+    return ast.unparse(agac)
+
+
+def elle_ogren(paragraflar: list[tuple[int, str]], sira: int, tur: str, metin: str) -> Ogrenilen:
+    """Kullanıcının düzelttiği bir formülü ya da sabiti, belgenin aynı yerindeki örneklerle yeniden sınar.
+
+    ``tur``: ``formul`` ("t1 = t0 + 2*q_c") ya da ``sabit`` ("h = 6,626 × 10^-34 J·s"). Formül, kitaptan okunan
+    formüller gibi sınanır: formülün paragrafı ve ardından gelen paragraflarda çözümlü bir örnek aranır."""
+    metin = metin.strip()
+    if tur == "sabit":
+        ds = atamalar(metin)
+        if len(ds) != 1:
+            raise DuzeltmeHatasi("sabiti “sembol = değer birim” biçiminde yaz (ör. h = 6,626 × 10^-34 J·s)")
+        d = ds[0]
+        return Ogrenilen("sabit", d.metin, sira, {"sembol": d.sembol, "si": d.si, "boyut": list(d.boyut or BOS)},
+                         "kaynakta")
+    m = re.fullmatch(r"\s*([^\W\d][\w]*)\s*=\s*(.+)", metin)
+    if not m:
+        raise DuzeltmeHatasi("formülü “sol = sağ” biçiminde yaz (ör. t1 = t0 + 2*q_c)")
+    sol, ifade = m.group(1), _kullanici_ifadesi(m.group(2))
+    sag_semboller = semboller(ifade)
+    if not sag_semboller:
+        raise DuzeltmeHatasi("sağ tarafta hiç sembol yok; bu bir formül değil, sabit gibi görünüyor")
+    if sol in sag_semboller:
+        raise DuzeltmeHatasi(f"{sol} iki tarafta da geçiyor; formül “{sol} = …” biçiminde, {sol} yalnızca solda olmalı")
+    o = Ogrenilen("formul", f"{sol} = {guzel(ifade)}", sira, {"sol": sol, "sag": ifade, "kitapta": metin[:120]})
+    degerler = _degerler(paragraflar)
+    sabitler: dict[str, Deger] = {}
+    birimler: dict[str, Boyut] = {}
+    for s_, p in paragraflar:
+        for d in degerler[s_]:
+            cumle = next((c for c in re.split(r"(?<=[.!?])\s+", p) if d.metin in c), p)
+            if _SABIT_SOZ.search(cumle) and d.boyut is not None:
+                sabitler.setdefault(d.sembol, d)
+            if d.boyut is not None:
+                birimler.setdefault(d.sembol, d.boyut)
+    idx = next((i for i, (s_, _) in enumerate(paragraflar) if s_ == sira), 0)
+    pencereler: list[tuple[dict[str, Deger], set[str]]] = []
+    birikmis: dict[str, Deger] = {}
+    for k in range(idx, min(len(paragraflar), idx + YAKIN + 1)):
+        for d in degerler[paragraflar[k][0]]:
+            birikmis[d.sembol] = d
+        pencereler.append((dict(birikmis), {d.sembol for d in degerler[paragraflar[k][0]]}))
+    _sina(o, sol, ifade, sag_semboller, pencereler, sabitler, birimler)
+    from dal.bilgi.formul_cevap import anlamlari_cikar
+
+    anlamlar = anlamlari_cikar((p for _, p in paragraflar), {sol, *sag_semboller})
+    o.veri["anlamlar"] = {s: anlamlar[s] for s in [sol, *sag_semboller] if s in anlamlar}
+    return o

@@ -54,7 +54,8 @@ def _sayisal(f: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
 def _bol(a: Any, b: Any) -> float:
     """Gerçek bölme: sonuç her zaman ondalıklı sayıdır (6 / 2 = 3.0, 7 / 2 = 3.5). Sıfıra bölünmez."""
     _sayi(a, b)
-    return a / b
+    sonuc: float = a / b
+    return sonuc
 
 
 def _islem(f: Callable[[int, int], Any]) -> Callable[[Any, Any], Any]:

@@ -148,6 +148,9 @@ class Belgeler:
                                                                  tokenize="unicode61 remove_diacritics 2");
             CREATE TABLE IF NOT EXISTS ogrenilen(id TEXT, belge TEXT, tur TEXT, durum TEXT, metin TEXT,
                                                  sira INTEGER, veri TEXT, PRIMARY KEY(id, belge));
+            -- kullanıcının düzeltmeleri: belge yeniden öğrenilse de (ogrenilen tablosu baştan dolar) kalır.
+            -- yeni NULL ise "bunu öğrenme" (silindi); değilse düzeltilmiş hâli (JSON: tur, metin, durum, veri)
+            CREATE TABLE IF NOT EXISTS duzeltme(id TEXT PRIMARY KEY, yeni TEXT, eski_metin TEXT, tarih REAL);
         """)
         sutunlar = {r[1] for r in self.db.execute("PRAGMA table_info(belge)")}
         if "kaynak_turu" not in sutunlar:  # eski kütüphaneler
@@ -227,16 +230,62 @@ class Belgeler:
             rows = self.db.execute(
                 "SELECT o.id, o.belge, b.ad, b.kaynak_turu, o.tur, o.durum, o.metin, o.sira, o.veri "
                 "FROM ogrenilen o JOIN belge b ON b.id = o.belge ORDER BY b.ad, o.sira").fetchall()
+            duz = {r[0]: r[1:] for r in self.db.execute("SELECT id, yeni, eski_metin FROM duzeltme")}
         out = []
         for oid, belge, ad, kt, tur, durum, metin, sira, veri in rows:
-            out.append({"id": oid, "belge": belge, "belge_ad": ad, "kaynak_turu": kt, "tur": tur, "durum": durum,
-                        "metin": metin, "sira": sira, "veri": json.loads(veri),
-                        "paylasilir": kt in ("acik", "yasal") and durum in ("dogrulandi", "kaynakta")})
+            d: dict[str, Any] = {"id": oid, "belge": belge, "belge_ad": ad, "kaynak_turu": kt, "tur": tur,
+                                 "durum": durum, "metin": metin, "sira": sira, "veri": json.loads(veri)}
+            if oid in duz:
+                yeni, _ = duz[oid]
+                if yeni is None:
+                    continue  # kullanıcı sildi: yeniden öğrenmede de geri gelmez
+                y = json.loads(yeni)
+                d.update(tur=y["tur"], durum=y["durum"], metin=y["metin"], veri=y["veri"], duzeltildi=True,
+                         kitaptan=metin)
+            # kullanıcının düzeltmesi paylaşılmaz: kitaptan değil, kullanıcıdan gelir
+            d["paylasilir"] = kt in ("acik", "yasal") and d["durum"] in ("dogrulandi", "kaynakta") \
+                and not d.get("duzeltildi")
+            out.append(d)
         return out
 
     def ogrenilen_sil(self, oid: str) -> bool:
+        """Silinen bilgi kayıtlıdır: belge yeniden öğrenilince geri gelmez."""
         with self.kilit:
-            n = self.db.execute("DELETE FROM ogrenilen WHERE id=?", (oid,)).rowcount
+            var = self.db.execute("SELECT metin FROM ogrenilen WHERE id=?", (oid,)).fetchone()
+            if var is None:
+                return False
+            self.db.execute("INSERT OR REPLACE INTO duzeltme VALUES (?,?,?,?)", (oid, None, var[0], time.time()))
+            self.db.commit()
+        return True
+
+    def duzenle(self, oid: str, tur: str, metin: str) -> dict[str, Any]:
+        """Kullanıcının düzeltmesi: formülü ya da sabiti yeniden yazar (ya da türünü değiştirir). Düzeltilen hâl
+        kitabın aynı yerindeki örneklerle yeniden sınanır. Dönüş: ``tamam``, ``durum``, ``metin`` ya da ``hata``."""
+        from dal.bilgi.ogren import DuzeltmeHatasi, elle_ogren
+
+        if tur not in ("formul", "sabit"):
+            return {"tamam": False, "hata": "tür formül ya da sabit olmalı"}
+        with self.kilit:
+            var = self.db.execute("SELECT belge, sira, metin FROM ogrenilen WHERE id=?", (oid,)).fetchone()
+            if var is None:
+                return {"tamam": False, "hata": "bu dalı bulamadım (belge silinmiş olabilir)"}
+            belge, sira, eski = var
+            rows = self.db.execute("SELECT sira, metin FROM parca WHERE belge=? ORDER BY sira", (belge,)).fetchall()
+        try:
+            o = elle_ogren([(int(s_), m) for s_, m in rows], int(sira), tur, metin)
+        except DuzeltmeHatasi as e:
+            return {"tamam": False, "hata": str(e)}
+        yeni = json.dumps({"tur": o.tur, "metin": o.metin, "durum": o.durum, "veri": o.veri}, ensure_ascii=False)
+        with self.kilit:
+            self.db.execute("INSERT OR REPLACE INTO duzeltme VALUES (?,?,?,?)", (oid, yeni, eski, time.time()))
+            self.db.commit()
+        return {"tamam": True, "tur": o.tur, "durum": o.durum, "metin": o.metin, "kitaptan": eski,
+                "ornek": o.veri.get("ornek")}
+
+    def duzeltme_geri_al(self, oid: str) -> bool:
+        """Düzeltmeyi kaldırır: dal kitaptan okunduğu hâline döner."""
+        with self.kilit:
+            n = self.db.execute("DELETE FROM duzeltme WHERE id=?", (oid,)).rowcount
             self.db.commit()
         return n > 0
 

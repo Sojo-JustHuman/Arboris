@@ -101,7 +101,11 @@ def test_durma_isareti_isin_kaydedip_cikmasini_bekler(
         "sys.exit(DURDU_KODU)\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("PYTHONPATH", str(paket) + os.pathsep + os.environ.get("PYTHONPATH", ""))
+    import dal
+
+    # alt süreç dal'ı bulabilsin: paket kurulu olmasa da (yalnızca pytest'in pythonpath ayarıyla çalışılırken)
+    kaynak = str(Path(dal.__file__).resolve().parents[1])
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(paket), kaynak, os.environ.get("PYTHONPATH", "")]))
     k = Kuyruk(tmp_path / "dongu")
     k.ekle([Is("uzun", "uzun iş", ["dongu_test_uzun"], "gpu", devam="--devam")])
     c = Calistirici(k, Path.cwd(), lambda s: None, bekleme=0.05)

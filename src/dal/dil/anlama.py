@@ -16,10 +16,10 @@ Hesap soruları üç biçimde anlaşılır:
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dil.metin, math.expression
-    Kullananlar: arayuz.sunucu, dil.anlama_karsilastir, dil.anlayicilar, dil.degerlendir,
-        dil.ingilizce, dil.llm, dil.model.anlayici, dil.model.onisleme, dil.roller, dil.sema,
-        dil.sohbet, internet.yardimci, onegitim.anlama, onegitim.deney, onegitim.soz,
-        tampon.katman
+    Kullananlar: arayuz.sunucu, dil.a4_sinavi, dil.anlama_karsilastir, dil.anlayicilar,
+        dil.degerlendir, dil.ingilizce, dil.llm, dil.model.anlayici, dil.model.onisleme,
+        dil.roller, dil.sema, dil.sohbet, internet.yardimci, onegitim.anlama, onegitim.deney,
+        onegitim.soz, tampon.katman
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Kod modeli sınavı: 100 görev. **Yalnızca ölçüm içindir; hiçbir eğitimde kullanılmaz.**
+"""Kod modeli sınavı: 109 görev. **Yalnızca ölçüm içindir; hiçbir eğitimde kullanılmaz.**
 
 Her görev: fonksiyon imzası, İngilizce açıklama (model İngilizce yorumlu açık kaynak kodla eğitildi),
 Türkçe açıklama (P4'te Türkçe istekler için), görünür örnekler (modele açıklamada gösterilir; Arboris

@@ -63,3 +63,28 @@ def test_orneksiz_cumlede_kavramlar_birlesir_k0() -> None:
     assert sonuc["listede kaç eleman var"]  # "kaç X" = "X sayısı"
     assert not sonuc["listeden 5'ten büyük sayıları süz"]  # bugün beklenmeyen
     assert len(sonuc) == len(SORULAR)
+
+
+def test_mastarla_ogretilen_kavram_cumlede_taninir() -> None:
+    og = _ogretim()
+    og.ogret("sıralamak", [(([3, 1, 2],), [1, 2, 3]), (([9, 4, 6],), [4, 6, 9]), (([],), [])])
+    og.ogret("ters çevirmek", [(([1, 2, 3],), [3, 2, 1]), (([5, 7],), [7, 5]), (([],), [])])
+    c = og.cevapla("listeyi sırala")
+    assert c is not None and "return sorted(x)" in c.kod
+    c = og.cevapla("listeyi sırala sonra ters çevir")
+    assert c is not None and "ters_cevirmek(siralamak(x))" in c.kod
+
+
+def test_bilinmeyen_adim_sessizce_atlanmaz() -> None:
+    og = _ogretim()
+    og.ogret("sırala", [(([3, 1, 2],), [1, 2, 3]), (([9, 4, 6],), [4, 6, 9]), (([],), [])])
+    for cumle, bilinmeyen in (("listeyi sırala sonra ters çevir", "ters çevir"),
+                              ("listeyi sırala ve tekrarları kaldır", "tekrarları kaldır"),
+                              ("listeyi sıralayıp ilk elemanını ver", "ilk elemanını")):
+        c = og.cevapla(cumle)
+        assert c is not None and not c.kod, cumle
+        assert "henüz bilmiyorum" in c.metin and f"“{bilinmeyen}”" in c.metin, c.metin
+    # tek adımlı istekte eskisi gibi programı verir
+    for cumle in ("listeyi sırala", "listeyi sıralar mısın", "bana sırala yap"):
+        c = og.cevapla(cumle)
+        assert c is not None and "return sorted(x)" in c.kod, cumle

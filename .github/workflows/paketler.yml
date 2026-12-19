@@ -40,8 +40,9 @@ jobs:
       - name: Arboris'i kur (sayfa ve öbür veri dosyaları pakete girsin)
         run: python -m pip install . --no-deps
       - name: Paketle
+        shell: bash
         run: >
-          pyinstaller --onefile --name Arboris --collect-data dal --collect-submodules dal
+          pyinstaller --onefile --name Arboris --collect-data dal --collect-submodules dal $EK_PARCALAR
           paket/arboris.py
       - name: Sına (kum havuzu paketin içindeki Python'la çalışıyor mu)
         shell: bash

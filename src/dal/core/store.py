@@ -31,6 +31,7 @@ import bisect
 import gc
 import json
 import os
+from collections import deque
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -104,6 +105,10 @@ class BranchStore:
         # Şüpheli dallar: yeniden güvenilmeden önce gereken kesin doğrulama sayısı
         self._suspect: dict[str, int] = {}
         self._regions_sorted: list[str] = []
+        # Canlı dal akışı: yeni bir dal oluştukça (yalnızca ``put`` ile, açılıştaki _replay değil)
+        # buraya (sıra, kimlik) eklenir. Arayüz panelinin "dallar canlı oluşuyor" göstergesi bunu yoklar.
+        self._akis: deque[tuple[int, str]] = deque(maxlen=512)
+        self._akis_seq = 0
         self._fact: dict[FactKey, str] = {}
         self._axis: dict[AxisKey, list[tuple[float, str]]] = {}
         self._fh: BinaryIO | None = None
@@ -197,10 +202,22 @@ class BranchStore:
         if branch.id in self._deleted:
             raise StoreError(f"silinmiş (kara listedeki) dal yeniden eklenemez: {branch.id}")
         branch.validate()
+        yeni = branch.id not in self._tier  # yeni dal mı, yoksa var olanın yeni sürümü mü
         offset = self._append({"op": "put", "b": branch.to_dict(), "t": tier.value})
         self._unindex(branch.id)
         self._index(branch, tier, offset)
+        if yeni:
+            self._akis_seq += 1
+            self._akis.append((self._akis_seq, branch.id))
         return branch
+
+    def akis_basi(self) -> int:
+        """Canlı dal akışının şu anki sıra numarası; panel bundan sonrasını yoklar."""
+        return self._akis_seq
+
+    def akis_sonra(self, seq: int, limit: int = 60) -> list[tuple[int, str]]:
+        """``seq``'ten sonra oluşmuş (sıra, kimlik) çiftleri, artan sırada, en çok ``limit`` tane."""
+        return [(s, i) for s, i in self._akis if s > seq][:limit]
 
     def get(self, bid: str) -> Branch:
         """Dalı döndürür. Soğuk dal diskten okunur ama sıcak katmana taşınmaz."""
