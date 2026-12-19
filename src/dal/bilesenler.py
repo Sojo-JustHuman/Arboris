@@ -8,8 +8,6 @@ kullanıcı isterse "Ek bileşenler" bölümünden kurar:
 * **egitim**: kendi modellerini eğitmek ve kullanmak için ekran kartına uygun PyTorch. ~3 GB.
   Kaynak koddan kurulumda o Python'a kurulur. Hazır pakette ayrı bir Python ortamı (``uv`` ile) ve tam
   Arboris kurulur; paket bir sonraki açılışta o tam sürümü başlatır (``paket/arboris.py``).
-* **ble**, **kart**: Bluetooth (``bleak``) ve USB kart (``pyserial``) için birkaç MB'lık parçalar. Donanım
-  penceresindeki "Kur" düğmesi kurar; her işletim sisteminde aynı yoldur. Hazır paketin içinde gelirler.
 
 Kurallar: hiçbir şey sorulmadan kurulmaz; kurulumdan önce nereye bağlanılacağı ve ne kadar indirileceği
 yazılır; kurulum günlüğü canlı gösterilir. Ana sohbet penceresi yine internete çıkmaz.
@@ -41,8 +39,11 @@ from typing import Any
 PROJE = "https://github.com/Sojo-JustHuman/Arboris"
 UV_SURUM = "latest"
 
-#: donanım parçaları: (pip adı, Debian/Ubuntu paketi); sürümler pyproject.toml ile aynıdır
+# yalniz-yerel >>>
+#: donanım parçaları (Donanım penceresindeki "Kur" düğmesi kurar; hazır pakette içindedir):
+#: (pip adı, Debian/Ubuntu paketi); sürümler pyproject.toml ile aynıdır
 DONANIM_PARCALARI = {"ble": ("bleak>=0.22", "python3-bleak"), "kart": ("pyserial>=3.5", "python3-serial")}
+# <<< yalniz-yerel
 
 
 def paketli_mi() -> bool:
@@ -235,6 +236,7 @@ def tampon_kur(k: Kurulum, ayar_yolu: Path | None, ayarla: Callable[[], None]) -
     k.yaz("Tampon açıldı. Kapatmak için üstteki “tampon” düğmesi.")
 
 
+# yalniz-yerel >>>
 def _sistem_yonetiyor() -> bool:
     """Bu Python'un paketlerini işletim sistemi mi yönetiyor (PEP 668; Debian, Ubuntu, Homebrew)?"""
     isaret = Path(sysconfig.get_path("stdlib")) / "EXTERNALLY-MANAGED"
@@ -257,6 +259,7 @@ def donanim_parcasi_kur(k: Kurulum, ad: str) -> None:
     importlib.invalidate_caches()
 
 
+# <<< yalniz-yerel
 def _uv_indir(k: Kurulum, hedef: Path) -> Path:
     """``uv`` (Python ve paket kurucusu; Astral, MIT/Apache) tek dosyası: GitHub yayınından."""
     sistem, makine = platform.system(), platform.machine().lower()

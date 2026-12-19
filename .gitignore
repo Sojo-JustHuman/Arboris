@@ -12,7 +12,9 @@
 !/tools/
 !/paket/
 !/kisayollar/
+# yalniz-yerel >>>
 !/kartlar/
+# <<< yalniz-yerel
 !/experiments/
 !/veri/
 !/README.md

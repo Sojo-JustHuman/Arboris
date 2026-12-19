@@ -69,6 +69,7 @@ def test_uygun_tarayici_yoksa_sekmede_acilir(dal: _Dal, acilan: list[str], tmp_p
     assert acilan == ["adres", "adres2"]
 
 
+# yalniz-yerel >>>
 def test_pencere_kapaninca_once_kesif_biter_sonra_sunucu_kapanir(
         dal: _Dal, acilan: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     p, s = _Surec(), _Sahte()
@@ -89,6 +90,7 @@ def test_pencere_kapaninca_once_kesif_biter_sonra_sunucu_kapanir(
     assert s.kapandi.wait(5) and acilan == []
 
 
+# <<< yalniz-yerel
 @pytest.mark.parametrize("sayfa_acildi", [False, True])
 def test_pencere_hemen_kapanirsa_arboris_acik_kalir(sayfa_acildi: bool, dal: _Dal, acilan: list[str],
                                                     tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

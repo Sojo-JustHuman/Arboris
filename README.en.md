@@ -100,6 +100,7 @@ know" instead of guessing, and learns from the person using it.
   buffer model; what it can't do, it says "no" to.
 
 **Interface and reliability**
+<!-- yalniz-yerel >>> -->
 * **First step of hardware discovery (foundation):** the core for Arboris to work out an unknown device by
   experiment. The device is reached through one abstraction (a channel: a bridge-board pin, a Bluetooth value or a
   USB command, all the same to the mind). A simulated device with hidden wiring lets the mind be built and tested
@@ -161,10 +162,12 @@ know" instead of guessing, and learns from the person using it.
   parts switch on/off; those that go up and down, such as brightness, open a slider when pressed. Arboris reads back each
   press and says so if the device did not take it. Untried, irreversible or lifeline channels never become buttons, and
   buttons are off in read-only mode.
+<!-- <<< yalniz-yerel -->
 * **Its own window (v82.68):** Arboris now opens in a separate window with its own icon and no address bar instead of a
-  browser tab; closing the window closes Arboris. If a discovery is running, the device is put back first. Nothing new is
+  browser tab; closing the window closes Arboris. Nothing new is
   downloaded: the Edge, Chrome, Brave or Chromium already on the computer is used, otherwise it opens in the browser as
   before. Old view: `python -m dal.arayuz --tarayici`.
+<!-- yalniz-yerel >>> -->
 * **Android over Wi-Fi (v82.67):** any Android connects after plugging in once; Android 11 and later can pair with a
   wireless debugging code. Only local network addresses are accepted; if the device cannot be reached, the port that was
   opened is closed again, and there is a "Close Wi-Fi connection" button. While on Wi-Fi, settings that could affect the
@@ -219,6 +222,10 @@ know" instead of guessing, and learns from the person using it.
   well-known folders too (such as `C:\platform-tools`; no need to edit PATH). If the phone doesn’t show up, the
   panel says why and what to do: no ADB, no device visible (driver / cable / USB debugging), this computer not
   yet allowed, or offline. `kisayollar/17-ADB-Kontrol.cmd` runs the same check with one click.
+<!-- <<< yalniz-yerel -->
+* **Everyone starts clean (v82.69):** a fresh Arboris contains nobody's branches, conversations or documents; those live
+  only in each user's own folder (`~/.dal`). Built-in knowledge that is the same on every computer (times tables, basic
+  rules) is now hidden on the branch map; show it with “Filters > Built into Arboris”.
 * **Live "branches forming" panel:** a panel on the right shows each new branch as Arboris learns it (a result it
   computed, a program it learned, an effect it discovered), with a small animation. Answers given from memory don't
   count as new; only what truly forms right then streams in. Toggle it from the branch icon in the header; click a

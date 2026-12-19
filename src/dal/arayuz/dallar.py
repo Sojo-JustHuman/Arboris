@@ -89,7 +89,9 @@ DURUM_METNI = {
 
 # ---- İngilizce arayüz için aynı anlatımlar
 KATEGORI_EN = {
+    # yalniz-yerel >>>
     "Donanımda keşfettikleri": "Discovered in hardware",
+    # <<< yalniz-yerel
     "Gelen katkılar": "Incoming contributions",
     "Senin öğrettiklerin": "What you taught",
     "Keşfettikleri": "Its discoveries",
@@ -174,8 +176,10 @@ def anlam(store: BranchStore, b: Branch, dil: str = "tr") -> dict[str, str]:
     if dil == "en":
         return _anlam_en(store, b)
     k = b.knowledge
+    # yalniz-yerel >>>
     if k.get("tur") in DONANIM_TURLERI:
         return _donanim_anlam(b, "tr")
+    # <<< yalniz-yerel
     op = str(k.get("op", ""))
     baslik, cumle = etiket(b), ""
     if b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k) and len(k["args"]) == 2:
@@ -253,6 +257,7 @@ def anlam(store: BranchStore, b: Branch, dil: str = "tr") -> dict[str, str]:
     }
 
 
+# yalniz-yerel >>>
 DONANIM_TURLERI = ("donanim_etki", "donanim_cihaz")
 _DONANIM_ILISKI = {"ikili": "açık/kapalı", "oranli": "oranlı", "ters": "ters", "olcekli": "kendi ölçeğinde orantılı",
                    "esik": "eşikte değişiyor", "artan": "artırıyor", "azalan": "azaltıyor",
@@ -277,12 +282,15 @@ def _kanit_cumlesi(k: dict[str, Any], en: bool) -> str:
             + (f" Değişim {esik[0]} ile {esik[1]} arasında başlıyor." if esik else ""))
 
 
+# <<< yalniz-yerel
 def etiket(b: Branch) -> str:
     k = b.knowledge
+    # yalniz-yerel >>>
     if k.get("tur") == "donanim_cihaz":
         return f"{k.get('cihaz', 'cihaz')}: kimlik kartı ({len(k.get('kanallar', []))} kanal)"
     if k.get("tur") == "donanim_etki":
         return f"{k['kaynak']} → {k['hedef']} ({_DONANIM_ILISKI.get(str(k.get('iliski')), k.get('iliski'))})"
+    # <<< yalniz-yerel
     if b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k):
         args = [str(a) for a in k["args"]]
         op = str(k["op"])
@@ -295,6 +303,7 @@ def etiket(b: Branch) -> str:
     return s[:80] + ("…" if len(s) > 80 else "")
 
 
+# yalniz-yerel >>>
 def _cihaz_karti_anlam(b: Branch, dil: str) -> dict[str, str]:
     """Cihazın kimlik kartı: neyi tanıttı, neyi çözdü, neyi güvenle sürebildi, neye dokunmamalı."""
     k = b.knowledge
@@ -354,16 +363,17 @@ def _donanim_anlam(b: Branch, dil: str) -> dict[str, str]:
             "bag": "başka dallarla bağı yok"}
 
 
+# <<< yalniz-yerel
 def _anlam_en(store: BranchStore, b: Branch) -> dict[str, str]:
     from dal.dil.ingilizce import ISARET as ISARET_EN
     from dal.dil.ingilizce import sayi_yaz
 
+    # yalniz-yerel >>>
     if b.knowledge.get("tur") in DONANIM_TURLERI:
         return _donanim_anlam(b, "en")
+    # <<< yalniz-yerel
 
     k = b.knowledge
-    if k.get("tur") in DONANIM_TURLERI:
-        return _donanim_anlam(b, "tr")
     op = str(k.get("op", ""))
     baslik, cumle = etiket(b), ""
     if b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k) and len(k["args"]) == 2:
@@ -439,8 +449,10 @@ def _anlam_en(store: BranchStore, b: Branch) -> dict[str, str]:
 
 def kategori(b: Branch) -> tuple[str, str]:
     """(kategori, alt grup): haritada dalların ağaç gibi dizildiği iki düzey."""
+    # yalniz-yerel >>>
     if b.knowledge.get("tur") in DONANIM_TURLERI:
         return "Donanımda keşfettikleri", str(b.knowledge.get("cihaz", "cihaz"))
+    # <<< yalniz-yerel
     if b.region.startswith("katki/") or b.provenance is Provenance.PAKET:
         kat = "Gelen katkılar"
     elif b.provenance is Provenance.KULLANICI:
@@ -470,12 +482,15 @@ def _dugum(store: BranchStore, b: Branch, dil: str = "tr") -> dict[str, Any]:
     if dil == "en":
         kat = KATEGORI_EN.get(kat, kat)
         o = str(b.knowledge.get("op", ""))
-        if b.knowledge.get("tur") not in DONANIM_TURLERI:  # donanımda grup cihaz adıdır, dil ne olursa olsun
-            alt = (
-                (ISLEM_ADI_EN.get(o) or f"your operation “{o}”")
-                if b.kind is BranchKind.OLGU and o
-                else TUR_ADI_EN.get(b.kind, str(b.kind))
-            )
+        alt = (
+            (ISLEM_ADI_EN.get(o) or f"your operation “{o}”")
+            if b.kind is BranchKind.OLGU and o
+            else TUR_ADI_EN.get(b.kind, str(b.kind))
+        )
+        # yalniz-yerel >>>
+        if b.knowledge.get("tur") in DONANIM_TURLERI:  # donanımda grup cihaz adıdır, dil ne olursa olsun
+            alt = kategori(b)[1]
+        # <<< yalniz-yerel
         tur = TUR_ADI_EN.get(b.kind, str(b.kind))
     return {
         "id": b.id,

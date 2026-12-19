@@ -84,6 +84,7 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   Arboris cevaplar; yapamadığını "hayır" diye söyler.
 
 **Arayüz ve güvenilirlik**
+<!-- yalniz-yerel >>> -->
 * **Donanım keşfinin ilk adımı (temel):** Dal'ın bilmediği bir cihazı deneyerek çözmesi için ilk çekirdek.
   Cihaza tek bir soyutlamadan erişilir (kanal: köprü kart bacağı, Bluetooth değeri ya da USB komutu, akıl için
   hepsi aynı). Gerçek donanım gelmeden aklı kurup sınamak için gizli kablolamalı bir taklit cihaz var; en basit
@@ -141,10 +142,12 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Kumanda (v82.60):** keşifte çalıştığı görülen her parça kendiliğinden düğme olur; ad vermek gerekmez. İki değerliler
   aç/kapat, parlaklık gibi artıp azalanlar basınca kaydırma çubuğu açar. Arboris her basışı okuyup doğrular, cihaz almadıysa
   söyler. Denenmemiş, geri alınamaz ya da can damarı kanal düğme olmaz; salt-okur modda düğmeler kapalıdır.
+<!-- <<< yalniz-yerel -->
 * **Kendi penceresi (v82.68):** Arboris artık tarayıcı sekmesinde değil, adres çubuğu olmayan ve kendi simgesi olan ayrı
-  bir pencerede açılır; pencereyi kapatınca Arboris de kapanır. Süren keşif varsa önce cihaz eski hâline konur. Yeni bir
+  bir pencerede açılır; pencereyi kapatınca Arboris de kapanır. Yeni bir
   şey indirilmez: bilgisayardaki Edge, Chrome, Brave ya da Chromium kullanılır, yoksa eskisi gibi tarayıcıda açılır.
   Eski görünüm: `python -m dal.arayuz --tarayici`.
+<!-- yalniz-yerel >>> -->
 * **Android'e Wi-Fi'dan bağlanma (v82.67):** her Android bir kez kabloyla, Android 11 ve sonrası kablosuz hata ayıklama
   koduyla bağlanır. Yalnızca yerel ağ adresi kabul edilir; cihaza ulaşılamazsa açılan ağ kapısı geri kapatılır,
   "Wi-Fi bağlantısını kapat" düğmesi vardır. Wi-Fi'dan bağlıyken ağı etkileyebilecek ayarlara yazılmaz. Yedek, dallar ve
@@ -196,6 +199,10 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   klasörlerde de arar (`C:\platform-tools` gibi; PATH’e eklemek gerekmez). Telefon görünmezse panel nedenini ve
   ne yapılacağını söyler: ADB yok, cihaz görünmüyor (sürücü / kablo / USB hata ayıklama), bu bilgisayara izin
   verilmemiş ya da çevrimdışı. `kisayollar/17-ADB-Kontrol.cmd` aynı kontrolü tek tıkla yapar.
+<!-- <<< yalniz-yerel -->
+* **Herkes temiz başlar (v82.69):** yeni kurulan Arboris'te kimsenin dalı, konuşması ya da belgesi yoktur; bunlar yalnızca
+  her kullanıcının kendi klasöründe (`~/.dal`) durur. Her bilgisayarda aynı olan hazır bilgi (çarpım tablosu, temel
+  kurallar) artık dal haritasında gizli gelir; “Filtreler > Arboris'le hazır gelenler” ile açılır.
 * **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
   öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
   dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca

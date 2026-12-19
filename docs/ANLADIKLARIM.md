@@ -929,3 +929,24 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 2. **Yol:** kurulu tarayıcının uygulama penceresi, kendi profiliyle (`~/.dal/pencere`, ~40 MB). Ayrı bir uygulama
    çatısı indirmek gerekmedi. Windows ve Edge ile gerçekten açılıp kapatıldı; Mac ve Linux'ta denenmedi.
 3. **Kapanış:** pencere kapanınca süren keşif durdurulur, cihaz eski hâline konur, sonra Arboris kapanır.
+
+## 33. Oturum günlüğü: 2026-12-19 (yerel oturum, v82.69) (TR)
+
+* İstek: donanım bu yayına girmesin, yalnız bu bilgisayarda kalsın; her kullanıcı temiz başlasın.
+* Ölçüm: depoda hiç kullanıcı dalı, konuşması ya da belgesi yok. Boş bilgisayarda görünen 376 dal, çekirdeğin her
+  açılışta kurduğu hazır bilgidir (360 sonuç, 12 kural, 4 sınır). Artık haritada gizli gelir ve ayrı işaretlidir.
+* `tools/yayin.py`: yayın ayrı bir kopyadan yapılır; `tools/yerel_kalanlar.txt` dosyaları ve `yalniz-yerel` işaretli
+  bölümler çıkar, yerel geçmiş gitmez. Donanım doğrulanınca liste silinir, hepsi yayına girer.
+* Denenmeyen: GitHub'a gerçek gönderim ve yayın kopyasından üretilen hazır paket (exe).
+
+---
+
+## 33. Session log: 2026-12-19 (local session, v82.69) (ENG)
+
+* Request: keep hardware out of this release, on this computer only; every user starts clean.
+* Measured: the repository holds no user branches, conversations or documents. The 376 branches seen on an empty computer
+  are built-in knowledge created at every start (360 results, 12 rules, 4 limits). They are now hidden on the map and
+  marked separately.
+* `tools/yayin.py`: a release is made from a separate copy; files in `tools/yerel_kalanlar.txt` and sections marked
+  `yalniz-yerel` are left out and local history is not sent. Once hardware is verified, deleting the list releases it.
+* Not tried: an actual push to GitHub and the ready-made package (exe) built from the release copy.

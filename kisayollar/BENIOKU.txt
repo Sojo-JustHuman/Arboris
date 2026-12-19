@@ -14,8 +14,9 @@ Arboris kısayolları: çift tıkla, çalışsın.
 9-Romanlari-Indir.cmd       Telifi düşmüş Türkçe romanları ve hikâyeleri Vikikaynak'tan
                             D:\dal\veri\romanlar klasörüne indirir (kaynaklarıyla).
 10-Haftalik-Yayin.cmd       Haftanın sonunda: o haftanın paketlerini (82.1, 82.2 …) GitHub'a
-                            gönderir ve "v82" diye etiketler. Önce geçmişi ve gizli bilgileri
-                            denetler. 6-Guncelle GitHub'a göndermez, yalnızca kurar ve yerelde
+                            gönderir ve "v82" diye etiketler. Giden şey ayrı kurulan bir yayın
+                            kopyasıdır: kişisel veri ya da anahtar varsa durur, yerel geçmiş gitmez,
+                            göndermeden önce sorar. 6-Guncelle GitHub'a göndermez, yalnızca kurar ve yerelde
                             kaydeder. (Eski 10-GitHuba-Gonder.cmd de aynı işi yapar.)
 11-Ingilizce-Derlem.cmd     İngilizce derlemi (Vikipedi Mart 2022 + Project Gutenberg) döngüye
                             ekler ve başlatır. ~45 GB indirir, saatler sürer; pencere açık kalsın.
@@ -34,6 +35,7 @@ Arboris kısayolları: çift tıkla, çalışsın.
                             Rust'la (aramalar 2 kat ve üstü hızlı). Hazır tekerlekleri GitHub yayın
                             sayfasından indirir; Rust kurmak gerekmez. Kurulmazsa her şey Python'la
                             aynı sonucu, daha yavaş verir.
+# yalniz-yerel >>>
 16-Donanim-Kesfi.cmd        Donanım keşfi gösterimi: Dal bilmediği bir taklit cihazı çoklu şemayla,
                             deneyerek ve kanıtla çözer; bulduğu etkileri türüyle ve doğruluğu yazar.
                             Sonunda birikimi ölçer: benzer cihazlar önceki keşfin
@@ -47,6 +49,7 @@ KART-BAGLAMA.txt            Kendi yaptığın kartı (ESP32, Arduino) bağlaman�
                             yoksa panelde "Sahte kart" ile dene.
 18-Kart-Destegi-Kur.cmd     Karta USB'den bağlanmak için gereken küçük parçayı (pyserial) kurar.
 19-Bluetooth-Destegi-Kur.cmd  Bluetooth (BLE) cihazlara bağlanmak için gereken küçük parçayı (bleak) kurar.
+# <<< yalniz-yerel
 13-Arka-Plani-Durdur.cmd    Bilgisayarı kapatmadan önce: eğitimler durumlarını kaydeder ve durur.
                             Çalıştırmadan kapatırsan da çoğu kurtulur: eğitim 20-30 dakikada bir
                             kendiliğinden kaydedilir.

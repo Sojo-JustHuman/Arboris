@@ -166,7 +166,12 @@ class _Dal:
             self._gecici_topluluk = tempfile.TemporaryDirectory(prefix="arboris-topluluk-")
             self.topluluk = ToplulukModelleri(Path(self._gecici_topluluk.name))
         self.dal = self.kur()
+        # Her kurulumda aynı olan hazır dallar (çarpım tablosu, temel kurallar): haritada kullanıcının kendi
+        # dallarıyla karışmasın diye bilinir. Boş hafızayla kurulan bir Arboris'in dallarıdır.
+        self.hazir_dallar = frozenset(Dal().store.ids())
         self.dongu_klasoru = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "dongu"
+        self.sayfa_acildi = False  # pencere gerçekten açıldı mı? (``_pencerede_ac``)
+        # yalniz-yerel >>>
         self.donanim_yedek = (Path(hafiza).parent if hafiza else Path.home() / ".dal") / "donanim"
         self._sahte_kart: Any = None
         self._sahte_ble: Any = None
@@ -174,8 +179,8 @@ class _Dal:
         self._soz_mod = "salt_okur"
         self._kumanda_son: dict[str, int] = {}  # bağlı cihazda düğmelerin son görülen değerleri
         self._gercek: Any = None  # bağlı gerçek cihaz (GercekCihaz); yoksa None
-        self.sayfa_acildi = False  # pencere gerçekten açıldı mı? (``_pencerede_ac``)
         self._gercek_kimlik = ""  # bağlanırken seçilen kimlik (Wi-Fi'da ağ adresi)
+        # <<< yalniz-yerel
         from dal.tampon.kurallar import Kurallar
 
         self.kurallar = Kurallar(Path(hafiza).parent / "tampon_kurallari.json" if hafiza else None)
@@ -203,9 +208,11 @@ class _Dal:
             self.durum.insert(0, self.dal.karantina_notu)
             print(self.dal.karantina_notu)
         self.kilit = threading.Lock()
+        # yalniz-yerel >>>
         # gerçek cihazla aynı anda tek iş; keşif dakikalar sürebilir, o sırada sohbet (``kilit``) beklemez
         self.donanim_kilit = threading.Lock()
         self._donanim_is: dict[str, Any] = {"calisiyor": False}
+        # <<< yalniz-yerel
         self._topluluk_yukle()
         if self._topluluk_etkin:
             self.dal = self.kur()
@@ -278,16 +285,17 @@ class _Dal:
         finally:
             self.dal.kayit = kayit
 
+    # yalniz-yerel >>>
     def _donanim_soz(self, metin: str, kid: str | None, mod: str | None) -> tuple[str | None, str]:
         """Mesaj bağlı cihaza yönelikse yapılanın cevabı; değilse ``None`` (ve sohbet de anlamazsa söylenecek
         ipucu). ``kilit`` tutulmadan çağrılır: telefonda bir iş saniyeler sürebilir, kumanda da onu ister."""
+        g = self._gercek
+        if g is None:
+            return None, ""
         from dal.donanim.dal import kumanda_kanallari
         from dal.donanim.gercek import MODLAR
         from dal.donanim.soz import DonanimSozu, Parca
 
-        g = self._gercek
-        if g is None:
-            return None, ""
         mod = mod if mod in MODLAR else g.mod
         durum = self._donanim_sozu
         if durum is None or durum[0] is not g or (kid is not None and kid != durum[1]):
@@ -319,10 +327,18 @@ class _Dal:
                     "(Discovery is still running.)" if ilgili else None), ""
         return durum[2].yanitla(metin, parcalar, mod != "salt_okur")
 
+    # <<< yalniz-yerel
     def soyle(self, metin: str, kid: str | None = None, mod: str | None = None) -> dict[str, Any]:
+        ipucu = ""
+        # yalniz-yerel >>>
         donanim, ipucu = self._donanim_soz(metin, kid, mod)
-        if donanim is None:
-            return self._sohbet(metin, kid, ipucu)
+        if donanim is not None:
+            return self._cihaz_cevabi(metin, kid, donanim)
+        # <<< yalniz-yerel
+        return self._sohbet(metin, kid, ipucu)
+
+    # yalniz-yerel >>>
+    def _cihaz_cevabi(self, metin: str, kid: str | None, donanim: str) -> dict[str, Any]:
         with self.kilit:
             if self.acik is None or (kid is not None and self.acik["id"] != kid):
                 self._ac(kid)
@@ -334,6 +350,7 @@ class _Dal:
             c["kumanda"] = self._kumanda_listesi(dict(self._kumanda_son))
         return c
 
+    # <<< yalniz-yerel
     def _kaydet(self, metin: str, cevap: dict[str, Any], internetli: bool) -> dict[str, Any]:
         if self.acik is None:
             baslik = " ".join(metin.split())
@@ -430,7 +447,9 @@ class _Dal:
             self.dal = self.kur()
             self.acik = None
             self._internet_yeni = internet
+            # yalniz-yerel >>>
             self._donanim_sozu = None  # yeni konuşmada eski sorunun "evet"i geçmez
+            # <<< yalniz-yerel
 
     def getir(self, kid: str) -> dict[str, Any] | None:
         """Kilitsiz: Arboris bir mesajı işlerken (tampon modeli saniyeler sürebilir) eski bir konuşmayı açmak
@@ -670,6 +689,7 @@ class _Dal:
             return {"tamam": False, "hata": "başka bir kurulum sürüyor"}
         return {"tamam": True, **self.bilesenler()}
 
+    # yalniz-yerel >>>
     def donanim_parca_kur(self, ad: str) -> dict[str, Any]:
         """Bluetooth ya da kart desteğini kurar (yalnızca "Kur"a basıp onaylayınca). Arka planda sürer."""
         from dal.bilesenler import DONANIM_PARCALARI, donanim_parcasi_kur
@@ -680,6 +700,7 @@ class _Dal:
             return {"tamam": False, "hata": "başka bir kurulum sürüyor"}
         return {"tamam": True}
 
+    # <<< yalniz-yerel
     # ---- katkı paketleri (dal.katki)
     def katki_adaylar(self, dil: str = "tr") -> dict[str, Any]:
         from dal.katki import adaylar
@@ -723,8 +744,11 @@ class _Dal:
         from dal.arayuz.dallar import grafik
 
         with self.kilit:
-            return grafik(self.dal.store, filtre=filtre, ara=ara, belgeler=self.belgeler.liste(), dil=dil,
-                          ogrenilenler=self.belgeler.ogrenilenler(), kurallar=self.kurallar.liste(), web=self.web.liste())
+            g = grafik(self.dal.store, filtre=filtre, ara=ara, belgeler=self.belgeler.liste(), dil=dil,
+                       ogrenilenler=self.belgeler.ogrenilenler(), kurallar=self.kurallar.liste(), web=self.web.liste())
+        for d in g["dugumler"]:
+            d["hazir"] = d["id"] in self.hazir_dallar
+        return g
 
     def dal_akis(self, sonra: int | None, dil: str = "tr") -> dict[str, Any]:
         """Canlı dal akışı: ``sonra`` verilmezse yalnızca şu anki sıra başı döner (panel boş başlar,
@@ -853,6 +877,7 @@ class _Dal:
                 return {"tamam": self.belgeler.duzeltme_geri_al(oid)}
             return self.belgeler.duzenle(oid, tur, metin[:300])
 
+    # yalniz-yerel >>>
     DONANIM_CIHAZLARI: ClassVar[dict[str, str]] = {  # panelde seçilebilen taklit cihazlar: (görünen ad, üretici)
         "ornek": "örnek cihaz", "oda": "Oda cihazı, gerçeğe yakın", "A": "Kutu A", "A2": "Kutu A, ikinci birim", "B": "Kutu B, benzer model",
     }
@@ -1151,18 +1176,24 @@ class _Dal:
                 out.append({**k, "deger": deger, "etiket": list(adlar.get(str(k["ad"]), ()))})
         return out
 
+    # <<< yalniz-yerel
     def kapanmaya_hazirla(self) -> None:
         """Pencere kapandı: süren keşif durdurulup cihaz eski hâline konur, süren kurulum yarım bırakılmaz."""
+        # yalniz-yerel >>>
         if self._donanim_is["calisiyor"]:
             print("Keşif durduruluyor; cihazdaki değerler yerine konuyor…")
             self.donanim_durdur()
-        if self.kurulum.durum == "calisiyor":
-            print("Kurulum sürüyor; bitince kapanacağım…")
-        while self._donanim_is["calisiyor"] or self.kurulum.durum == "calisiyor":
+        while self._donanim_is["calisiyor"]:
             time.sleep(0.2)
         with self.donanim_kilit:  # süren bir kumanda yazması da bitsin
             pass
+        # <<< yalniz-yerel
+        if self.kurulum.durum == "calisiyor":
+            print("Kurulum sürüyor; bitince kapanacağım…")
+        while self.kurulum.durum == "calisiyor":
+            time.sleep(0.2)
 
+    # yalniz-yerel >>>
     def donanim_kumanda(self, kanal: str, deger: int, mod: str) -> dict[str, Any]:
         """Kumanda düğmesi: yalnızca keşifte çalıştığı görülen kanala yazar, okuyup doğrular, öyle bırakır."""
         from dal.donanim.dal import kumanda_kanallari
@@ -1207,6 +1238,7 @@ class _Dal:
         return {"tamam": True, "geri": sorted(geri), "kumanda": self._kumanda_listesi(), "degisenler": {k: list(v) for k, v in
                                                                     self._gercek.yerinde_olmayanlar().items()}}
 
+    # <<< yalniz-yerel
     def belge_ekle(self, ad: str, veri: bytes, kaynak_turu: str = "bilinmiyor") -> dict[str, Any]:
         """Belgeyi kütüphaneye ekler ve ondan öğrenir (formül, sabit; kitabın örnekleriyle sınanmış)."""
         from dal.bilgi.belgeler import BelgeHatasi
@@ -1230,11 +1262,13 @@ class _Dal:
                 continue
 
 
+# yalniz-yerel >>>
 def _dosya_adi(s: str) -> str:
     """Bir cihaz kimliğini güvenli bir dosya adına çevirir (yedek dosyası için)."""
     return re.sub(r"[^\w-]+", "_", s)[:64] or "cihaz"
 
 
+# <<< yalniz-yerel
 def depo_adresi() -> str:
     """GitHub deposunun https adresi: önce ``dal.PROJE_ADRESI``, yoksa projenin ``.git/config`` ayarı."""
     from dal import PROJE_ADRESI
@@ -1485,6 +1519,7 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                                                           str(veri.get("metin", "")), bool(veri.get("geri_al"))))
             elif self.path == "/dal-sil":
                 self._json(HTTPStatus.OK, dal.dal_sil(str(veri.get("id", "")), bool(veri.get("onay"))))
+            # yalniz-yerel >>>
             elif self.path == "/donanim-kesfet":
                 self._json(HTTPStatus.OK, dal.donanim_kesfet(str(veri.get("cihaz", "ornek"))))
             elif self.path == "/donanim-olc":
@@ -1522,6 +1557,7 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                                                               str(veri.get("mod", "salt_okur"))))
             elif self.path == "/donanim-geri-yukle":
                 self._json(HTTPStatus.OK, dal.donanim_geri_yukle())
+            # <<< yalniz-yerel
             elif self.path == "/belge":
                 import base64
                 import binascii

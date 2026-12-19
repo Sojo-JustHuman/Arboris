@@ -1,0 +1,18 @@
+# GitHub yayınına girmeyen, yalnız bu bilgisayarda kalan parçalar (tools/yayin.py okur).
+# Donanım keşfi gerçek cihazlarda doğrulanınca bu dosya silinir; o zaman hepsi yayına girer.
+# Dosya içindeki bölümler "yalniz-yerel" işaretleriyle ayrılır.
+# "!" ile başlayan satır: yayında hiçbir dosyada geçmemesi gereken söz (düzenli ifade).
+tools/yerel_kalanlar.txt
+src/dal/donanim/*
+kartlar/*
+tests/test_donanim*
+tests/kart_sahte/*
+docs/olcumler/*donanim*
+docs/ANLADIKLARIM.md
+kisayollar/16-Donanim-Kesfi.cmd
+kisayollar/17-ADB-Kontrol.cmd
+kisayollar/18-Kart-Destegi-Kur.cmd
+kisayollar/19-Bluetooth-Destegi-Kur.cmd
+kisayollar/DONANIM-GERCEK-CIHAZ.txt
+kisayollar/KART-BAGLAMA.txt
+!donanim|[Dd]onanım (keşfi|paneli|penceresi)|[Hh]ardware (discovery|panel)|bleak|pyserial|yalniz-yerel >>>
