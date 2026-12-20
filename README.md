@@ -13,6 +13,8 @@
 **Yerel çalışan, kanıtını gösteren, "%100 eminim" demeyen bir yapay zekâ.**
 Ana alanları yazılım, matematik ve bilim; Türkçe konuşur.
 
+**Kendi yapay zekânı bir fikrin üstüne kurmak istersen:** [Arboris'in içi, tek sayfalık rehber](docs/REHBER.md)
+
 ### İndir ve dene
 
 **[Son sürümün sayfası →](https://github.com/Sojo-JustHuman/Arboris/releases/latest)**: işletim sistemine uygun dosyayı indir, çift tıkla. Python ya da başka
@@ -217,6 +219,9 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   klasörüne bakmaz: herkeste aynı, boş kullanıcı klasöründe koşar.
 * **Tek dosyayla yeni özellik (v82.72):** `src/dal/ozellikler` klasörüne konan bir dosya sohbete ve sol menüye
   kendiliğinden bağlanır ([nasıl](#kendi-özelliğini-ekle)). İlk örnek saat hesabı: "22:30'dan 5 saat sonra saat kaç?".
+* **Tek sayfalık rehber (v82.73):** bir mesajın yolu, neyi değiştirmek için nereye bakılacağı ve hangi testin
+  çalıştırılacağı, iki dilde: [docs/REHBER.md](docs/REHBER.md).
+* **Temiz kapanış (v82.73):** Arboris arka planda bir program denerken kapatılırsa o deneme de durur, hata yazısı çıkmaz.
 * **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
   öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
   dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca
@@ -1798,7 +1803,8 @@ raporlanır. Aynı yasa yeniden bulunursa yeni kayıt açılmaz. Çıktılar yal
 
 ## Sistem haritası
 
-`SISTEM_HARITASI.md`: sistemin nasıl çalıştığı, bir mesajın yolculuğu, hafıza, öğrenme, modeller,
+Kısa giriş: [docs/REHBER.md](docs/REHBER.md). Ayrıntısı
+[SISTEM_HARITASI.md](SISTEM_HARITASI.md) belgesinde: sistemin nasıl çalıştığı, bir mesajın yolculuğu, hafıza, öğrenme, modeller,
 komutlar ve "yeni bir şey eklemek istersen nereye dokunursun" tarifleri. Her `.py` dosyasının en
 üstündeki açıklamada da o dosyanın neyi kullandığı ve kimlerin onu kullandığı yazar; bu bölümler koddan
 çıkarılır ve `python -m dal.harita` ile güncellenir.

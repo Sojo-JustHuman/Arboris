@@ -13,6 +13,8 @@
 **A local AI that shows its evidence and never claims to be "100% sure".**
 Its focus is software, mathematics and science. It speaks Turkish best and is learning English.
 
+**If you'd like to build your own AI on top of an idea:** [Inside Arboris, a one-page guide](docs/REHBER.md#inside-arboris-a-one-page-guide)
+
 ### Download and try
 
 **[Latest release page →](https://github.com/Sojo-JustHuman/Arboris/releases/latest)**: download the file for your system and double-click it. You don't need to
@@ -240,6 +242,10 @@ know" instead of guessing, and learns from the person using it.
   developer's own folder either: everywhere they run in an empty user folder.
 * **A new feature in one file (v82.72):** a file placed in `src/dal/ozellikler` connects itself to the chat and the side
   menu ([how](#add-your-own-feature)). The first example is clock arithmetic: "5 hours after 22:30".
+* **A one-page guide (v82.73):** the path of a message, where to look to change something and which test to run, in both
+  languages: [docs/REHBER.md](docs/REHBER.md#inside-arboris-a-one-page-guide).
+* **Closes cleanly (v82.73):** if Arboris is closed while trying out a program in the background, that trial stops too and
+  no error text appears.
 * **Live "branches forming" panel:** a panel on the right shows each new branch as Arboris learns it (a result it
   computed, a program it learned, an effect it discovered), with a small animation. Answers given from memory don't
   count as new; only what truly forms right then streams in. Toggle it from the branch icon in the header; click a
@@ -492,7 +498,8 @@ python -m dal.denetim       # health check: tests, memory, project rules
 ```
 
 The internal package name is `dal` (Turkish for "branch"). Most of the code, comments and the
-technical log in [README.md](README.md) are in Turkish.
+technical log in [README.md](README.md) are in Turkish; the [one-page guide](docs/REHBER.md#inside-arboris-a-one-page-guide)
+has a small dictionary.
 
 ### Add your own feature
 

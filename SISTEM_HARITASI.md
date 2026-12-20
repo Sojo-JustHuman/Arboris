@@ -1,7 +1,7 @@
 # Arboris sistem haritası
 
 Bu belge sistemin nasıl çalıştığını, hangi dosyanın ne yaptığını ve yeni bir şey eklemek istediğinde
-nereye dokunacağını anlatır. Python biliyorsan, bu belgeyle kodu okuyup değiştirebilmelisin.
+nereye dokunacağını anlatır. Tek sayfalık, iki dilli kısa hâli: [docs/REHBER.md](docs/REHBER.md). Python biliyorsan, bu belgeyle kodu okuyup değiştirebilmelisin.
 
 Her `.py` dosyasının en üstündeki açıklamanın sonunda bir **Bağlantılar** bölümü var: o dosyanın hangi
 Arboris dosyalarını kullandığı ve kimlerin onu kullandığı. Bu bölümler elle yazılmadı, koddan çıkarıldı.
@@ -60,7 +60,8 @@ Arayüze **"12 artı 7 kaç"** yazdığında sırasıyla şunlar olur:
      sonra kuruluysa öğrenilmiş anlama modeli (**`onegitim/anlama.py`** ya da **`dil/model/anlayici.py`**).
      Sonuç bir **niyet**tir: `Hesap(op="+", a=12, b=7)`. Niyet türlerinin hepsi `dil/anlama.py` içinde
      (`Hesap`, `Iddia`, `Acikla`, `BilgiSor`, `KodIste`, `KodAcikla`, `Anlamadim`…).
-   - Kimse anlamazsa: bilgi sorusu mu (**`bilgi/soru.py`**), kod isteği mi diye bakılır; değilse "anlamadım".
+   - Kimse anlamazsa: bilgi sorusu mu (**`bilgi/soru.py`**), kod isteği mi diye bakılır; o da değilse eklenen
+     özelliklere (`ozellikler/`) sorulur; hiçbiri cevaplamazsa "anlamadım".
 4. **`Dal._isle(niyet)`**: Niyet türüne göre dallanır. `Hesap` → `Dal._hesap()`.
 5. **`pipeline/pipeline.py`** → `Pipeline.solve(Question)`: **Yedi adımlı çözüm hattı.** Soru, cevabı
    bulan ilk ucuz adımda hattan çıkar:
@@ -142,7 +143,7 @@ Hepsi sıfırdan, bu bilgisayarda eğitilir; başka birinin modeli kullanılmaz.
 
 | Komut | Ne yapar |
 |---|---|
-| `python -m dal.arayuz` | Tarayıcıda sohbet ekranı |
+| `python -m dal.arayuz` | Sohbet ekranı, kendi penceresinde |
 | `python -m dal.dil` | Terminalde sohbet |
 | `python -m dal.denetim` | Sağlık kontrolü (iş bitmeden önce mutlaka) |
 | `python -m dal.harita` | Bu haritayı ve dosyalardaki "Bağlantılar" bölümlerini günceller |
@@ -163,6 +164,10 @@ Hepsi sıfırdan, bu bilgisayarda eğitilir; başka birinin modeli kullanılmaz.
 ---
 
 ## 7. Nereye ne eklenir (tarifler)
+
+**Yeni bir özellik eklemek (en kolayı)**
+`ozellikler/` klasörüne tek dosya: sohbet cevabı, panel ve sol menü düğmesi. `ozellikler/_sablon.py` çalışan bir
+örnektir. Özelliğe yalnızca çekirdek anlamayınca sorulur; çekirdeğin kendisini değiştirmek için aşağıdakiler.
 
 **Yeni bir soru türü (niyet) eklemek**
 1. `dil/anlama.py`: yeni bir `@dataclass` niyet (ör. `class Birim: ...`) ve `Niyet = (...)` birleşimine ekle.

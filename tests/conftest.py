@@ -38,5 +38,8 @@ def _anlama_kurulumu_yalitilmis(tmp_path_factory: pytest.TempPathFactory,
     """Testler bilgisayarda kurulu anlama modellerini (~/.dal/anlama) asla görmesin."""
     k = tmp_path_factory.mktemp("anlama")
     monkeypatch.setenv("DAL_ANLAMA", str(k))
+    # model ve derlem yerleri de: testler gerçek klasörlere (Windows'ta D:/dal) deneme dosyası yazmasın
+    monkeypatch.setattr("dal.ayarlar.varsayilan_depolama",
+                        lambda: {a: str(TEST_EVI / "depo" / a) for a in ("veri", "hizli", "modeller")})
     monkeypatch.setenv("DAL_SOZ", str(tmp_path_factory.mktemp("soz")))
     return k

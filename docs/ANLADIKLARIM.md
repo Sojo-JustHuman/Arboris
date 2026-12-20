@@ -984,3 +984,22 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
   the core did not understand; its answer is labelled and is not a branch. The folder is inside the project; no code is
   downloaded.
 - Hardware and the other panels stay where they were; they were not moved.
+
+## 36. Oturum günlüğü: 2026-12-20 (yerel oturum, v82.73) (TR)
+
+- `docs/REHBER.md`: kodu kurcalamak isteyenler için iki dilli tek sayfa. Görev listesi değildir (Akif'in isteği).
+- `SISTEM_HARITASI.md` zaten vardı ama yalnızca Türkçeydi ve README'nin sonunda kalmıştı; rehber ona kapıdır, yerine geçmez.
+- `tests/test_rehber.py`: rehberde anılan dosyalar var mı, örnek yazdığı sonucu veriyor mu, iki dil aynı mı.
+- v82.71'in arka plan hazırlığı sürerken kapatılınca hata dökümü çıkıyordu (`RecursionError`, Windows'ta meşgul klasör).
+  Kum havuzu artık kapanışta süreci durdurur; yük altında 160 koşuda hata yok (2'sinde boş bir geçici klasör kaldı).
+
+---
+
+## 36. Session log: 2026-12-20 (local session, v82.73) (ENG)
+
+- `docs/REHBER.md`: one bilingual page for people who want to take the code apart. Not a task list (Akif's request).
+- `SISTEM_HARITASI.md` already existed, but only in Turkish and near the end of the README; the guide leads to it.
+- `tests/test_rehber.py`: the files named in the guide exist, its example gives the printed result, both languages match.
+- Closing during v82.71's background preparation printed a traceback (`RecursionError`, busy folder on Windows). The
+  sandbox now stops its process on exit; no error in 160 runs under load (an empty
+  temporary folder was left in 2 of them).
