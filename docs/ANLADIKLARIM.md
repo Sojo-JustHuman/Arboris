@@ -1086,3 +1086,26 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
   definition first clearly improved the descriptions.
 - Keeping descriptions is optional (`tampon_tarifleri.json`) and off by default.
 - Not yet: state that changes step by step ("longest increasing run"), English sentences.
+
+## 40. Oturum günlüğü: 2026-12-20 (yerel oturum, v82.78) (TR)
+
+- `dal/kod/adim.py`: tek bir genel biçim arar (durum, koşul, güncelleme, bitiş). İşlerin adı kodda yazmaz.
+- Ölçüm: 109 görevde 26 → 28 (hedef 30'du, ulaşılmadı). 22 ezber, 4'ünde uyarmadı. K0 25/30. Kendi 17 denememizin 11'i.
+- Cümleden: 109 görev açıklamasının 5'i (önce 4). 40 cümlede 37 doğru, 1 yanlış: "en uzun artan seriyi bul" deyince
+  seriyi veriyor, sınav uzunluğunu bekliyordu; cümle iki anlama da gelir. Sınav değiştirilmedi.
+- Bulunan hatalar: kafadaki yorumlayıcı `and`i Python gibi kısa kesmiyordu. Süre sınırı sonucu bilgisayar hızına
+  bağlıyordu; sınır artık deneme sayısı. Atlas kurulmamış bilgisayarda en büyüğü bulma adımı atlanıyordu.
+- Henüz yok: iç içe döngü, özyineleme, sözlük, ne zaman duracağı baştan bilinmeyen döngü.
+
+---
+
+## 40. Session log: 2026-12-20 (local session, v82.78) (ENG)
+
+- `dal/kod/adim.py` searches one general shape (state, condition, update, finish). No task is named in the code.
+- Measured: 26 → 28 of the 109 tasks (the target was 30 and was not reached). 22 fit the examples but are wrong, 4 of
+  them without a warning. K0 25/30. 11 of our own 17 trials.
+- From sentences: 5 of the 109 descriptions (4 before). Of the 40 sentences 37 right, 1 wrong: asked to "find the longest
+  increasing run" it returns the run while the test expected its length; the sentence allows both. Test unchanged.
+- Bugs found: the interpreter did not short-circuit `and` the way Python does. The time limit made results depend on
+  the speed of the computer; the limit is now the number of tries. Without an atlas the "largest" finish was skipped.
+- Not yet: nested loops, recursion, dictionaries, loops whose end is not known in advance.

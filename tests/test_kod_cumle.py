@@ -51,7 +51,7 @@ def test_cumleden_program(cumle: str, f: Any, girdiler: list[Any]) -> None:
 
 
 @pytest.mark.parametrize(("cumle", "sozcuk"), [
-    ("listedeki en uzun artan seriyi bulan program yaz", "seriyi"),
+    ("listedeki en uzun zikzak seriyi bulan program yaz", "zikzak"),
     ("bir kitabı özetleyen program yaz", "kitabı"),
     ("listedeki çift sayıların medyanını bulan program yaz", "medyanını"),
 ])

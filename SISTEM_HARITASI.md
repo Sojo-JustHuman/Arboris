@@ -262,7 +262,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `bolucu.hat` | Derlemden sözcük bölücü: say → eğit → ölç → kaydet. Tek komut: | 4 | 1 |
 | `bolucu.on_bolme` | Ön bölme: metni BPE'nin üzerinde çalışacağı ön parçalara ayırır. **Kayıpsızdır.** | 0 | 2 |
 | `core` | Dal çekirdeği: veri modeli, sınır dili, kanıt, yaşam döngüsü ve depo. | 0 | 0 |
-| `core.birikim` | Birikim: her alanda ortak parça kütüphanesi. Çözülen iş, sonraki işin yapı taşı olur. | 3 | 12 |
+| `core.birikim` | Birikim: her alanda ortak parça kütüphanesi. Çözülen iş, sonraki işin yapı taşı olur. | 3 | 13 |
 | `core.boundary` | Sınırlar ve istisnalar (tasarım belgesi, bölüm 6). | 2 | 2 |
 | `core.branch` | Dal: sistemin tek bilgi birimi (tasarım belgesi, bölüm 5). | 4 | 20 |
 | `core.evidence` | Kanıt sayaçları ve onlardan türetilen güven (tasarım belgesi, bölüm 5, 10, 13). | 0 | 16 |
@@ -357,15 +357,16 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `kod.__main__` | python -m dal.kod [görev adı]  —  Dal Python'u keşfeder, görevleri çözer ve açıklar. | 14 | 0 |
 | `kod.acikla` | Kod açıklama: verilen Python kodunu satır satır, atlastaki kendi gözlemlerine dayanarak açıklar. | 4 | 10 |
 | `kod.acikla_sinavi` | P1 sınavı: kod açıklama. **Yalnızca ölçüm içindir; hiçbir eğitimde kullanılmaz.** | 0 | 1 |
+| `kod.adim` | Adım adım arama: listede (ya da 0'dan n'e) gezerken bir durumu güncelleyen programları arar. | 4 | 1 |
 | `kod.atlas` | Python atlası: Arboris'in Python'un yapı taşlarını **kendisi deneyerek** öğrendiği bilgi. | 1 | 5 |
 | `kod.cekirdek` | Ortak çekirdek: dilden bağımsız kavramlar ve Dal'ın onlar hakkındaki kendi bilgisi. | 0 | 4 |
-| `kod.cozucu` | Görev çözücü: Dal programı örneklerden kurar, gerçek dilde doğrular ve ne yaptığını ayrıntılı açıklar. | 10 | 8 |
+| `kod.cozucu` | Görev çözücü: Dal programı örneklerden kurar, gerçek dilde doğrular ve ne yaptığını ayrıntılı açıklar. | 11 | 8 |
 | `kod.cumle` | Cümleden program: örnek istemeden, cümlenin sözcüklerini yapı taşlarına bağlayarak program kurmak. | 8 | 3 |
 | `kod.cumle_cevap` | Cümleden kurulan programı sohbette anlatmak, sormak ve onaylanınca saklamak (programı ``dal.kod.cumle`` kurar). | 6 | 1 |
 | `kod.cumle_sinavi` | Cümleden program sınavı: örnek verilmeden, yalnızca cümleyle istenen programların kaçı doğru yazılıyor? | 3 | 1 |
-| `kod.derin` | Genel arama: küçük ifadelerden büyüklerini kurar, aynı işi görenlerden yalnızca en kısasını tutar. | 5 | 1 |
+| `kod.derin` | Genel arama: küçük ifadelerden büyüklerini kurar, aynı işi görenlerden yalnızca en kısasını tutar. | 5 | 2 |
 | `kod.diller` | Dillerin eylem katalogları. Dal eylemleri isimsiz kutular olarak görür. | 3 | 5 |
-| `kod.gorev` | Kod görevleri: açıklamayla değil örnekle verilir ("bu girdiye bu çıktı"). | 0 | 7 |
+| `kod.gorev` | Kod görevleri: açıklamayla değil örnekle verilir ("bu girdiye bu çıktı"). | 0 | 8 |
 | `kod.istek` | Sohbetten gelen kod istekleri: "python'da şunu yaz: 3 -> 9, 5 -> 25". | 6 | 5 |
 | `kod.k0` | K0 sınavı: Arboris örneksiz bir Türkçe cümleden kaç programı doğru yazabiliyor? | 3 | 1 |
 | `kod.kapsama` | Atlasın gerçek kodu ne kadar kapsadığı: kod derlemindeki çağrılar sayılır. | 1 | 1 |
@@ -375,7 +376,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `kod.ogretim` | Örnekle öğretmek: bir programı adıyla öğretmek, sonra adıyla istemek ve genişletmek. | 9 | 3 |
 | `kod.olcum` | Kod yazma ölçümü: çözücü, 109 görevlik kod sınavını **modelsiz** ne kadar çözüyor? | 8 | 4 |
 | `kod.taslar` | Yapı taşları: Arboris'in Python'da kendi denemeleriyle öğrendiği hazır yapılar, çözücünün parçası olur. | 4 | 9 |
-| `kod.yapilar` | Yapılar: çözücünün genel arama (``dal.kod.derin``) için kullandığı küçük dil yapıları. | 0 | 5 |
+| `kod.yapilar` | Yapılar: çözücünün genel arama (``dal.kod.derin``) için kullandığı küçük dil yapıları. | 0 | 6 |
 | `kodderlem` | Kod derlemi: Arboris'in kod modeli için yalnızca insan yazımı, açık lisanslı Python. | 0 | 0 |
 | `kodderlem.__main__` | python -m dal.kodderlem {indir,kur,hepsi}  —  Arboris'in kod modeli için kod derlemi. | 2 | 0 |
 | `kodderlem.derle` | Kod derlemini kurar: kaynakları okur, süzer, tekrarları atar, parçalara yazar ve rapor çıkarır. | 1 | 1 |

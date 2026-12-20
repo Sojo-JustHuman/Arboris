@@ -5,8 +5,8 @@ Açıklama metni yalnızca insan içindir; Dal programı örneklerden kurar. Gö
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
-    Kullananlar: kod.__main__, kod.cozucu, kod.derin, kod.istek, kod.kollu, kod.ogretim,
-        kod.olcum
+    Kullananlar: kod.__main__, kod.adim, kod.cozucu, kod.derin, kod.istek, kod.kollu,
+        kod.ogretim, kod.olcum
 """
 
 from __future__ import annotations

@@ -10,7 +10,7 @@ Bulunan her program yine gerçek Python'da doğrulanır; burada bir yanlış ols
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
-    Kullananlar: kod.cozucu, kod.cumle, kod.derin, kod.kesif, kod.taslar
+    Kullananlar: kod.adim, kod.cozucu, kod.cumle, kod.derin, kod.kesif, kod.taslar
 """
 
 from __future__ import annotations
@@ -107,6 +107,12 @@ def _sayiya(x: Any) -> int:
     return int(x)
 
 
+def _ekle(x: Any, a: Any) -> list[Any]:
+    if not isinstance(x, list):
+        raise TypeError("liste gerekir")
+    return [*x, a]
+
+
 #: ad → (yazılış, hesap, açıklama)
 YAPILAR: dict[str, tuple[str, Callable[..., Any], str]] = {
     "aralik": ("list(range({0}))", _aralik, "0'dan başlayıp sayıya kadar (o hariç) giden dizi"),
@@ -120,6 +126,7 @@ YAPILAR: dict[str, tuple[str, Callable[..., Any], str]] = {
     "ve": ("({0} and {1})", _ve, "ikisi de doğru mu"),
     "veya": ("({0} or {1})", _veya, "en az biri doğru mu"),
     "bitistir": ("{0}.join({1})", _bitistir, "metinleri araya ayraç koyup birleştirir"),
+    "ekle": ("({0} + [{1}])", _ekle, "listenin sonuna bir eleman ekler"),
     "sayiya": ("int({0})", _sayiya, "metindeki tam sayıyı okur"),
 }
 #: değişken bağlayan yapılar: (değişken, ifade ya da koşul, liste)
@@ -158,6 +165,11 @@ def yapi_anlat(tas: str) -> tuple[str, str]:
 def yapi_calistir(tas: str, args: list[Any], ifade: Callable[[Any], Any], ortam: dict[str, Any]) -> Any:
     """Yapıyı kafada çalıştırır. ``args`` değerlendirilmemiş ağaçlardır; ``ifade`` onları ``ortam``da değerlendirir."""
     ad = _kisa(tas)
+    if ad in ("ve", "veya"):  # Python gibi: birincisi sonucu belirliyorsa ikincisine bakılmaz
+        a = ifade(args[0])
+        _mantik_mi(a)
+        if a is (ad == "veya"):
+            return a
     if ad not in BAGLAYAN:
         return YAPILAR[ad][1](*(ifade(a) for a in args))
     degisken, ic, liste = args[0][1], args[1], ifade(args[2])

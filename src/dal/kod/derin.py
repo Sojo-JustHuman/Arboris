@@ -17,7 +17,7 @@ uyan **başka** kısa programlar da toplanır; yeni girdilerde farklı davranıy
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, kod.cekirdek, kod.gorev, kod.taslar, kod.yapilar
-    Kullananlar: kod.cozucu
+    Kullananlar: kod.adim, kod.cozucu
 """
 
 from __future__ import annotations

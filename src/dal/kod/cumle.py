@@ -138,6 +138,64 @@ def _us() -> Parca:
     return Parca("kod", "kuvvet", ("x", "n"), g, ("sayi", "sayi"), "sayi", "x'in n. kuvveti", "cümle")
 
 
+def _gezen(ad: str, bas: list[Any], ic: list[Any], son: Dugum, donus: str, anlat: str) -> Parca:
+    """Listeyi baştan sona gezip bir durumu güncelleyen yardımcı."""
+    e = _eylemler()
+    return Parca("kod", ad, ("x",), [*bas, [e["dongu"], AD("i"), K("uzunluk", AD("x")), ic], [e["dondur"], son]],
+                 ("liste",), donus, anlat, "cümle")
+
+
+def _oncekiyle(yon: str) -> Dugum:
+    """Eleman bir öncekine göre artan/azalan/aynı/farklı mı (ilk elemanın öncesi yoktur: yanlış)."""
+    v, u = K("indeks", AD("x"), AD("i")), K("indeks", AD("x"), K("cikar", AD("i"), S(1)))
+    k = {"artan": K("kucuk", u, v), "azalan": K("kucuk", v, u), "ayni": K("esit", u, v),
+         "farkli": Y("degil", K("esit", u, v))}[yon]
+    return Y("ve", K("kucuk", S(0), AD("i")), k)
+
+
+def _en_uzun_seri(yon: str, metin: bool) -> Parca:
+    e = _eylemler()
+    t, m, s, i = AD("t"), AD("m"), AD("s"), AD("i")
+    return _gezen(f"en_uzun_{yon}_seri", [[e["ata"], t, S(0)], [e["ata"], m, M("") if metin else ("liste", [])]],
+                  [[e["ata"], s, S(1)], [e["eger"], _oncekiyle(yon), [[e["ata"], s, K("topla", t, S(1))]]], [e["ata"], t, s],
+                   [e["eger"], K("kucuk", K("uzunluk", m), t),
+                    [[e["ata"], m, Y("ilk", Y("sonrasi", AD("x"), K("cikar", K("topla", i, S(1)), t)), t)]]]],
+                  m, "metin" if metin else "liste", f"art arda gelen en uzun {yon} bölüm")
+
+
+def _birikimli() -> Parca:
+    e = _eylemler()
+    return _gezen("birikimli_toplam", [[e["ata"], AD("t"), S(0)], [e["ata"], AD("y"), ("liste", [])]],
+                  [[e["ata"], AD("t"), K("topla", AD("t"), K("indeks", AD("x"), AD("i")))],
+                   [e["ata"], AD("y"), Y("ekle", AD("y"), AD("t"))]], AD("y"), "liste", "her elemana kadarki toplam")
+
+
+def _oncekine_gore(yon: str) -> Parca:
+    """Bir öncekinden büyük/küçük/farklı elemanlar ("tekrarsız": ilk eleman da kalır)."""
+    e = _eylemler()
+    kosul = Y("degil", _oncekiyle("ayni")) if yon == "tekrarsiz" else _oncekiyle(yon)
+    return _gezen({"tekrarsiz": "komsu_tekrarsiz"}.get(yon, f"oncekinden_{yon}"), [[e["ata"], AD("y"), ("liste", [])]],
+                  [[e["eger"], kosul, [[e["ata"], AD("y"), Y("ekle", AD("y"), K("indeks", AD("x"), AD("i")))]]]],
+                  AD("y"), "liste", "bir öncekine göre seçilen elemanlar")
+
+
+def _en_buyuk_ardisik() -> Parca:
+    e = _eylemler()
+    v, t, s, y = K("indeks", AD("x"), AD("i")), AD("t"), AD("s"), AD("y")
+    return _gezen("en_buyuk_ardisik_toplam", [[e["ata"], t, S(0)], [e["ata"], y, ("liste", [])]],
+                  [[e["ata"], s, v], [e["eger"], K("kucuk", S(0), t), [[e["ata"], s, K("topla", t, v)]]], [e["ata"], t, s],
+                   [e["ata"], y, Y("ekle", y, t)]], T("max", "liste", y), "sayi", "art arda gelen elemanların en büyük toplamı")
+
+
+def _fib() -> Parca:
+    e = _eylemler()
+    t, w, s = AD("t"), AD("w"), AD("s")
+    return Parca("kod", "fibonacci", ("n",),
+                 [[e["ata"], t, S(0)], [e["ata"], w, S(1)],
+                  [e["dongu"], AD("i"), AD("n"), [[e["ata"], s, K("topla", t, w)], [e["ata"], w, t], [e["ata"], t, s]]],
+                  [e["dondur"], t]], ("sayi",), "sayi", "her biri önceki ikisinin toplamı olan dizinin n. sayısı", "cümle")
+
+
 def _sec() -> Parca:
     """"eğer … ise … değilse …" bir değer olarak."""
     e = _eylemler()
@@ -562,6 +620,8 @@ _DEGER_BASI = _c(r"(?:en (?:buyu|kucu)|ilk|son|toplam|carpim|ortalama|eleman say
 # ---------------------------------------------------------------- sözlük: işler
 
 def _liste(o: _Okur, m: re.Match[str]) -> None:
+    if o.cur is not None and o.cur[0][0] != "ad" and o.cur[1] in TOPLULUK and re.search(r"(?:liste|dizi)si", m.group(0)):
+        return  # "birikimli toplam listesi": yeni bir girdi değil, az önce çıkan listenin kendisi
     if m.group("iki"):
         o.yigin.append((o.girdi("sayilar"), "sayilar"))
         o.cur = (o.girdi("sayilar"), "sayilar")
@@ -984,6 +1044,62 @@ def _kuvvet(o: _Okur, m: re.Match[str]) -> None:
     o.ver(("parca", "kuvvet", taban, us), "sayi", f"{o.yaz(us)}. kuvvetini al")
 
 
+def _dizili(o: _Okur) -> tuple[Dugum, str]:
+    """Sırası önemli topluluk; metin metin olarak kalır."""
+    if o.cur is not None and o.cur[1] == "metin" and not o.suzgec:
+        return o.cur
+    return o.topluluk()
+
+
+def _parca_uygula(o: _Okur, p: Parca, d: Dugum, t: str, anlat: str) -> None:
+    o.parcalar[p.ad] = p
+    o.ver(("parca", p.ad, d), t, anlat)
+
+
+def _seri(o: _Okur, m: re.Match[str]) -> None:
+    yon = "ayni" if m.group("yon").startswith("ayni") else m.group("yon")
+    d, t = _dizili(o)
+    _parca_uygula(o, _en_uzun_seri(yon, t == "metin"), d, t,
+                  f"art arda gelen en uzun {'aynı' if yon == 'ayni' else yon} bölümü bul")
+    if m.group("uzunluk"):
+        assert o.cur is not None
+        o.ver(K("uzunluk", o.cur[0]), "sayi", "uzunluğunu say")
+
+
+def _sayilarla(o: _Okur) -> Dugum:
+    d, t = o.topluluk()
+    if t != "sayilar":
+        raise Olmaz("bu iş için sayılar gerekir")
+    return d
+
+
+def _birikimli_is(o: _Okur, m: re.Match[str]) -> None:
+    _parca_uygula(o, _birikimli(), _sayilarla(o), "sayilar", "her elemana kadarki toplamı yaz")
+
+
+def _ardisik_toplam(o: _Okur, m: re.Match[str]) -> None:
+    _parca_uygula(o, _en_buyuk_ardisik(), _sayilarla(o), "sayi", "art arda gelen elemanların en büyük toplamını bul")
+
+
+def _onceki(o: _Okur, m: re.Match[str]) -> None:
+    yon = {"buyuk": "artan", "kucuk": "azalan", "farkli": "farkli"}[m.group(1)]
+    d, t = o.topluluk()
+    if t != "sayilar" and yon != "farkli":
+        raise Olmaz("bu iş için sayılar gerekir")
+    _parca_uygula(o, _oncekine_gore(yon), d, t, f"bir öncekinden {m.group(1).replace('u', 'ü')} olanları al"
+                  if yon != "farkli" else "bir öncekinden farklı olanları al")
+
+
+def _komsu_tekrar(o: _Okur, m: re.Match[str]) -> None:
+    d, t = o.topluluk()
+    _parca_uygula(o, _oncekine_gore("tekrarsiz"), d, t, "art arda gelen tekrarları bire indir")
+
+
+def _fibonacci(o: _Okur, m: re.Match[str]) -> None:
+    d = o.sayi_degeri(m.group(1)) if m.group(1) else o.tekil()[0]
+    _parca_uygula(o, _fib(), d, "sayi", "Fibonacci dizisindeki yerini bul")
+
+
 def _ortak(o: _Okur, m: re.Match[str]) -> None:
     if len(o.grup) != 2:
         raise Olmaz("ortak bölen için iki sayı gerekir")
@@ -1057,6 +1173,16 @@ def _soru_eki(o: _Okur, m: re.Match[str]) -> bool | None:
 _FIIL = r"(?:y?[ae]n|y?[iu]p|[ae]?r|s[iu]n|)" + _SON
 _ISLER: list[tuple[re.Pattern[str], Callable[[_Okur, re.Match[str]], bool | None]]] = [
     (_c(r"(?:en buyuk ortak bolen|en kucuk ortak kat|ebob|obeb|okek|ekok)" + _EK), _ortak),
+    (_c(r"(?:art arda (?:gelen )?)?en uzun (?:ardisik )?(?P<yon>artan|azalan|ayni)(?: (?:sayi|eleman|harf|deger)\w*)? "
+        r"(?:seri(?:si)?|ardisik (?:dizi|bolum)|ardisik alt dizi)(?P<uzunluk>(?:nin|sinin)? uzunlu[gk]\w*)?" + _EK), _seri),
+    (_c(r"(?:birikimli|kumulatif|yuruyen) toplam" + _EK), _birikimli_is),
+    (_c(r"(?:en buyuk ardisik (?:alt dizi |dizi )?toplam|ardisik (?:alt dizi|eleman|sayi)\w* en buyuk toplam)" + _EK),
+     _ardisik_toplam),
+    (_c(r"(?:bir )?onceki(?:nden|sinden| sayidan| elemandan| harften| kelimeden) (?:daha )?(buyuk|kucuk|farkli)"
+        r"(?: olan)?" + _SON), _onceki),
+    (_c(r"(?:art arda|yan yana|ardisik)(?: gelen)? (?:tekrar|ayni)\w*(?: (?:sayi|eleman|harf|deger)\w*)? "
+        r"(?:sil|cikar|at|kaldir|temizle|bire indir|teke indir)" + _EK), _komsu_tekrar),
+    (_c(r"(?:([a-np-z]|\d+)(?:\.|['’]?(?:nc)?[iu]?n?c?[iu]?) )?fibonacci (?:sayi|terim|dizi\w* eleman)" + _EK), _fibonacci),
     (_c(r"kac (?:kez|defa|kere) (?:gec\w+|bulun\w+|var)(?: oldug\w+)?" + _SON), _kac_kez),
     (_c(r"(?:" + _NN + r"['’]?(?:nc[iu]|\.)? )?(?:kuvvet|uss)\w+" + _SON + r"(?: al" + _EK + r")?"), _kuvvet),
     (_c(r"bosluk(?:lari|larini|lar)? ?(sil|at|kaldir|cikar|temizle|say)" + _EK), _bosluk_sil),
@@ -1383,7 +1509,7 @@ def _kosullu(o: _Okur) -> tuple[list[Any], str]:
 _ORNEK_SAYI = (6, 7, 10, 1, 0, 3, -4, 12)
 _ORNEK: dict[str, tuple[Any, ...]] = {
     "sayilar": ([1, 2, 4, 7], [8, 3, 3, -5, 10], [6], [12, 5, 9, 2, 15], []),
-    "metin": ("merhaba", "kazak", "Bugün hava güzel", "a"),
+    "metin": ("merhaba", "aabbbc", "kazak", "Bugün hava güzel", "a"),
     "metinler": (["elma", "kiraz", "nar"], ["bir", "iki", "üç", "dört"], ["kalem"]),
     "isaret": ("+", "-"),
 }
@@ -1439,6 +1565,8 @@ def _tamamla(o: _Okur, govde: list[Any], donus: str) -> CumleSonucu:
     bos = [a for a in o.girdiler if a not in _adlar(govde)]
     if bos:
         raise Olmaz(f"{', '.join(bos)} girdisini ne yapacağımı anlayamadım")
+    if len(govde) == 1 and govde[0][1][0] == "ad":
+        raise Olmaz("girdiyi olduğu gibi vermekten başka bir iş bulamadım")
     p = Program(govde, tuple(o.girdiler), tuple(o.girdiler.values()), donus, dict(o.parcalar), list(o.adimlar),
                 list(o.sabitler))
     dil, _ = _python()

@@ -227,13 +227,18 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
   "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
   sessizce atlamaz.
+* **Adım adım değişen durum (v82.78):** listede gezerken "o ana kadar ne oldu" bilgisini tutan programları da arar:
+  en uzun artan seri, en büyük ardışık toplam, Fibonacci, art arda gelen tekrarları silmek. Cümleden de olur:
+  "listedeki en uzun artan seriyi bulan program yaz". 109 görevlik kod sınavında model kullanmadan 26'dan 28'e çıktı.
+  22 görevde örneklere uyan ama yanlış bir program buluyor; bunların 18'inde emin olmadığını söylüyor, 4'ünde söylemiyor.
+  Az örnekle yanılabilir, zor aramalar 15-30 saniye sürebilir. İç içe döngü ve özyineleme henüz yok.
 * **Örnek vermeden program yazma (v82.77):** "listedeki çift sayıların çarpımını bulan program yaz" deyince programı
   cümleden kurar, gerçek Python'da dener, denemelerini gösterip "doğru mu" diye sorar. Anlamını bilmediği bir sözcük
   varsa uydurmaz, onu söyler. "Hesap makinesi yap" gibi ne olduğunu bilmediği bir şeyde tampon model açıksa ona
   yalnızca **tarif** ettirir; programı yine kendisi kurar. Sen "doğru" demeden hiçbir şey saklanmaz; onaylarsan bir
   dahaki sefere tampon gerekmez. Küçük tampon model bazen yanlış tarif eder, denemelere bakmadan onaylama. Kendi
-  yazdığımız 40 cümlenin 37'sini doğru yazıyor, yanlışı yok; başkalarının yazdığı daha zor 109 görev açıklamasında ise
-  yalnızca 4 (`python -m dal.kod cumle`). Tarifleri saklamak istersen tampon penceresinde bir seçenek var, kapalı gelir.
+  yazdığımız 40 cümlenin 37'sini doğru yazıyor, 1'ini yanlış anlıyor; başkalarının yazdığı daha zor 109 görev açıklamasında ise
+  yalnızca 5 (`python -m dal.kod cumle`). Tarifleri saklamak istersen tampon penceresinde bir seçenek var, kapalı gelir.
   Şimdilik yalnızca Türkçe cümleler.
 * **Bütün konuşmaların hafızası (v82.75):** "kedimin adı neydi", "sana plakamı söylemiş miydim" diye sorunca eski
   konuşmalarda arar ve söylediğini tarihiyle, alıntıyla gösterir. 100.000 sahte konuşmada dört bilgiyi de birkaç

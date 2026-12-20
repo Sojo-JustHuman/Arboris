@@ -18,8 +18,8 @@ Bulamazsa da açıklar: kaç aday denediğini, en yakın adayın nerede yanıld�
 sonraki adımı ("yapamam" son cevap değildir).
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.birikim, kod.acikla, kod.cekirdek, kod.derin, kod.diller, kod.gorev,
-        kod.kesif, kod.kum_havuzu, kod.taslar, kod.yapilar
+    Kullandıkları: core.birikim, kod.acikla, kod.adim, kod.cekirdek, kod.derin, kod.diller,
+        kod.gorev, kod.kesif, kod.kum_havuzu, kod.taslar, kod.yapilar
     Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap, kod.istek, kod.k0, kod.kollu,
         kod.ogretim, kod.olcum
 """
@@ -352,6 +352,7 @@ def _genel_ara(c: Cozum, dil: Dil, anlam: dict[str, str], birikim: Birikim | Non
     """Bilinen program biçimleri yetmeyince genel arama (``dal.kod.derin``). Bulamazsa ``c`` olduğu gibi döner
     (yakın adayları açıklamada işe yarar). Rakip programlar yeni girdilerde karşılaştırılır; farklı
     davranıyorlarsa örnekler yetmiyor demektir ve bu söylenir."""
+    from dal.kod.adim import adim_ara
     from dal.kod.derin import derin_ara
 
     g = c.gorev
@@ -376,12 +377,24 @@ def _genel_ara(c: Cozum, dil: Dil, anlam: dict[str, str], birikim: Birikim | Non
         return json.loads(deger)
 
     s = derin_ara(g, _Kurucu(anlam).ters, list(parcalar.values()), calistir)
+    aile = "genel arama"
+    if not s.bulunan or s.zayif or len(s.bulunan[0].govde) > 1:
+        # elemanlara tek tek bakmak yetmedi, kanıtı zayıf ya da örnekleri ayrı ayrı kurallara böldü: durumu adım adım izle
+        a = adim_ara(g, _Kurucu(anlam).ters)
+        a.deneme += s.deneme
+        bolunmus = bool(s.bulunan) and len(s.bulunan[0].govde) > 1
+        if a.bulunan and (not s.bulunan or (a.bulunan[0].boy <= s.bulunan[0].boy if bolunmus else
+                                            not a.zayif or a.bulunan[0].boy + 2 <= s.bulunan[0].boy)):
+            # (tek ifadelik bir program varken döngünün gizli yükü de sayılır: iki düğüm)
+            s, aile = a, "adım adım"
+        else:
+            s.deneme = a.deneme
     c.deneme += s.deneme
     c.saniye += time.perf_counter() - t0
     if not s.bulunan:
         return c
     en = s.bulunan[0]
-    y = Cozum(g, True, govde=en.govde, aile="genel arama", deneme=c.deneme, yakinlar=c.yakinlar, aile_ilk=c.aile_ilk)
+    y = Cozum(g, True, govde=en.govde, aile=aile, deneme=c.deneme, yakinlar=c.yakinlar, aile_ilk=c.aile_ilk)
     y.parcalar = parcalar
     y.kod = dil.yaz(en.govde, g.parametreler, parcalar=parcalar)
     girdiler = [*_uc_girdiler(g), *yeni_girdiler([x for x, _ in g.ornekler], 30, g.ad)]
@@ -950,6 +963,9 @@ def aciklama(c: Cozum, dil: Dil, anlam: dict[str, str], aile_ilk: dict[str, int]
              + (f"Her dalı ayrı aradım; hepsi için toplam {c.deneme:,} aday denedim." if c.aile == "seçerek"
                 else f"Bilinen biçimler yetmeyince küçük ifadelerden büyüklerini kurarak genel arama yaptım; toplam "
                 f"{c.deneme:,} birleşim denedim, bütün örnekleri tutan en kısasını seçtim." if c.aile == "genel arama"
+                else "Elemanlara tek tek bakmak yetmedi; gezerken bir durumu adım adım güncelleyen programları aradım. "
+                f"Toplam {c.deneme:,} birleşim denedim, bütün örnekleri tutan en kısasını seçtim."
+                if c.aile == "adım adım"
                 else f"Bu çözüm {c.deneme:,}. adaydı ({c.aile} ailesinden).")]
     if c.yakinlar:
         neden.append("Daha basit çözümler neden yetmedi:")
@@ -1017,6 +1033,9 @@ def _yontem(c: Cozum, anlam: dict[str, str]) -> str:
             not_ += (f" Başlangıç değerinin {bas_metin} olması rastgele değil: `{_girdi_metni(g, bos[0][0])}` örneğinde döngü "
                      f"hiç dönmüyor ve sonuç doğrudan başlangıç değeri oluyor; beklenen de {bos[0][1]!r}.")
         return not_
+    if c.aile == "adım adım":
+        return ("Baştan sona bir kez geziyorum ve o ana kadar ne olduğunu bir değişkende tutuyorum; her adımda "
+                "güncelliyorum, sonuç onun gezerken aldığı değerlerden çıkıyor.")
     if c.aile == "genel arama" and len(govde) > 1:
         return ("Durumlara ayırdım: koşul doğruysa ilk `return`, değilse sonraki satırlar çalışıyor. Her durum için en az "
                 "iki örnek vardı; tek örnekten kural çıkarmam.")
