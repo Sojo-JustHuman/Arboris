@@ -12,11 +12,12 @@ Hafıza bir dosyadaysa (``hafiza=...``) öğrenilen her şey oturumlar arasında
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), bilgi.cevap, bilgi.formul_cevap, bilgi.soru, core.birikim,
-        core.branch, core.evidence, core.lifecycle, core.store, dil.aciklama, dil.anlama,
-        dil.ayrinti, dil.ingilizce, dil.istek_analizi, dil.konusma, dil.metin, dil.ozet,
-        dil.roller, dil.sema, dil.zincir, interfaces, invent, kod.acikla, kod.cozucu, kod.cumle,
-        kod.cumle_cevap, kod.istek, kod.kesif, kod.ogretim, kullanici, learn.synthesis, math,
-        math.expression, math.verifier, ozellikler, pipeline, pipeline.pipeline, tampon.katman
+        core.branch, core.evidence, core.lifecycle, core.store, dil.aciklama, dil.anlam,
+        dil.anlama, dil.ayrinti, dil.hatira, dil.ingilizce, dil.istek_analizi, dil.konusma,
+        dil.metin, dil.ozet, dil.roller, dil.sema, dil.zincir, interfaces, invent, kod.acikla,
+        kod.cozucu, kod.cumle, kod.cumle_cevap, kod.istek, kod.kesif, kod.ogretim, kullanici,
+        learn.synthesis, math, math.expression, math.verifier, ozellikler, pipeline,
+        pipeline.pipeline, tampon.katman
     Kullananlar: arayuz.sunucu, bilgi.__main__, dil.__main__, dil.a4_sinavi,
         dil.anlama_karsilastir, dil.anlayicilar, dil.ogret, onegitim.soz
 """
@@ -246,14 +247,14 @@ class Dal:
             y = self._duz_yanit(metin, koken(oz, self.dil), "özelliğin kökeni")
             self.konusma.ekle(metin, y.metin, None)
             return y
-        hazir = self.kullanici.cevapla(metin)
+        hazir, hatirlanan = self.kullanici.cevapla(metin), None
         if hazir is None:
             hazir = cevapla(metin, self.konusma)
             if self.hatiralar is not None and (hazir is None or gecmiyor_mu(hazir)):
                 from dal.dil.ingilizce import dil_tahmini  # bu konuşmada yok: bütün konuşmalarda
 
-                eski = self.hatiralar.cevapla(metin, dil_tahmini(metin) == "en", self.kullanici.acik)
-                hazir = eski if eski is not None else hazir
+                hatirlanan = self.hatiralar.yanit(metin, dil_tahmini(metin) == "en", self.kullanici.acik)
+                hazir = hatirlanan.metin if hatirlanan is not None else hazir
         if hazir is None:  # örnekle öğretme: "hesap makinesi şu demek: …", "bana hesap makinesi yap"
             og = self.ogretim.cevapla(metin)
             if og is None or not og.kod:  # örnek yok, öğretilmiş kavram da yetmiyor: cümleden kurmayı dene
@@ -270,6 +271,8 @@ class Dal:
             hazir = gonderme
         if hazir is not None:
             y = self._duz_yanit(metin, hazir, "konuşma hafızası")
+            if hatirlanan is not None and hatirlanan.anlamlar:
+                y.bilgi = {"anlamlar": hatirlanan.anlamlar, "kanit": hatirlanan.kanit}
             self.konusma.ekle(metin, y.metin, {"tur": "hafiza"})
             return y
         calistir, not_ = metin, ""
@@ -339,12 +342,15 @@ class Dal:
         ``sessiz``: kurulamazsa da None (öğretim katmanının daha iyi bir cevabı var)."""
         from dal.dil.ingilizce import dil_tahmini
         from dal.kod.cumle import cumleden
-        from dal.kod.cumle_cevap import anlamadim, anlat, konu
+        from dal.kod.cumle_cevap import anlamadim, anlat, buyuk_is, konu
         from dal.kod.istek import acikla_istegi, kod_istegi
 
+        ki = kod_istegi(metin)
+        buyuk = buyuk_is(metin) if not sessiz and "```" not in metin and not (ki is not None and ki.ornekler) else None
+        if buyuk is not None:
+            return self._duz_yanit(metin, buyuk, "henüz yazamadığım program")
         if "```" in metin or dil_tahmini(metin, "tr") == "en":  # cümle okuyucu yalnızca Türkçe bilir
             return None
-        ki = kod_istegi(metin)
         if ki is None or ki.ornekler or ki.sorun or ki.dil not in ("", "Python") or acikla_istegi(metin) is not None:
             return None
         c = cumleden(metin, self.ogretim.programlar())
@@ -721,6 +727,9 @@ class Dal:
         dil = dil_tahmini(metin)
         if uzun_istek_mi(metin, dil):
             return {"niyet": "uzun_istek", **cozumle(metin, dil).json()}
+        ilk = self._ilk_okuma(metin)
+        if ilk is not None:
+            return ilk
         if dil == "en":
             n_en = en_niyet(metin)
             if n_en is None:
@@ -757,7 +766,32 @@ class Dal:
             bs = bilgi_sorusu(metin)
             if bs is not None:
                 niyet = BilgiSor(bs.tur, bs.konu, bs.alternatifler)
+        if isinstance(niyet, Anlamadim):
+            from dal.dil.hatira import bildirim_mi
+            from dal.kod.cumle_cevap import buyuk_is
+
+            if buyuk_is(metin) is not None:
+                return {"niyet": "buyuk_program"}
+            if bildirim_mi(metin):
+                return {"niyet": "kendinden"}
         return self._kayit_sozluk(niyet)
+
+    def _ilk_okuma(self, metin: str) -> dict[str, Any] | None:
+        """``_soyle``nin asıl anlamadan önce baktıkları (kullanıcının kendisi, konuşmanın kendisi, öğretilmiş programlar,
+        eski konuşmalar); hiçbir şey kaydetmeden. Biri değilse None."""
+        from dal.dil.anlam import soru_oku
+        from dal.dil.hatira import konu
+        from dal.dil.konusma import KonusmaKaydi, cevapla
+        from dal.kullanici import konusu
+
+        k = konusu(metin)
+        if k is not None:
+            return {"niyet": "kendinden" if k == "bildirim" else "gecmis"}
+        q = soru_oku(metin)
+        if cevapla(metin, KonusmaKaydi()) is not None or konu(metin) or (q is not None and q.tur != "fiil"):
+            return {"niyet": "gecmis"}
+        o = self.ogretim.oku(metin)
+        return {"niyet": o[0], "ad": o[1], "ornek": o[2]} if o is not None else None
 
     def _kayit_sozluk(self, niyet: Any) -> dict[str, Any]:
         k = self._niyet_kaydi(niyet)

@@ -1490,6 +1490,7 @@ const S = {
              "Keep the buffer's descriptions on this computer (if off, it is asked again each time; programs are still kept only with your approval)"],
   tp_tarif_sil: ["Saklanan {0} tarifi sil", "Delete {0} stored descriptions"],
   tp_tarifledi: ["“{0}” tarifi: tampon · program: Arboris", "“{0}” described by the buffer · program by Arboris"],
+  tp_giydirdi: ["Anlamı Arboris çıkardı, cümleyi tampon model kurdu", "Arboris worked out the meaning, the temporary model wrote the sentences"],
   tp_yazdi: ["tampon model yazdı", "written by the buffer model"],
   tp_anladi: ["tampon şöyle anladı: “{0}”", "buffer model understood: “{0}”"],
   tp_hata: ["tampon modele ulaşılamadı", "buffer model unreachable"],
@@ -2585,6 +2586,7 @@ function tamponEtiketi(c) {
   if (c.yazan === "tampon") return yanlis + `<span class="etiket tampon">${t("tp_yazdi")}</span>`;
   if (c.kural) return yanlis + `<span class="etiket tampon" title="${kur(c.kural.kurallar)}">${t("tp_kural", kacis(c.kural.anlama))}</span>`;
   if (c.tampon && c.tampon.tarif) return yanlis + `<span class="etiket tampon">${t("tp_tarifledi", kacis(c.tampon.tarif))}</span>`;
+  if (c.tampon && c.tampon.giydirdi) return yanlis + `<span class="etiket tampon">${t("tp_giydirdi")}</span>`;
   if (c.tampon && c.tampon.anlama) {
     const o = c.tampon.ogrenilen && c.tampon.ogrenilen.length ? t("tp_ogrendi") + kur(c.tampon.ogrenilen) : "";
     return yanlis + `<span class="etiket tampon">${t("tp_anladi", kacis(c.tampon.anlama))}${o}</span>`;

@@ -67,6 +67,29 @@ def anlat(y: CumleSonucu, kavram: str = "", tarif: dict[str, Any] | None = None)
             f"{son} Yanlışsa doğrusunu söyle: “yanlış, {_girdi(y.denemeler[0][0])} -> …”.")
 
 
+#: kullanıcıyla konuşan, kendi ekranı olan işler: henüz yazılamıyor, ama ne istendiği bellidir
+_BUYUK_IS = re.compile(r"\b(?P<is>oyun|uygulama|site|web sitesi|arayuz|bot|sohbet botu)(?:u|un|unu|yu|i|ini|si|sini|sitesi|sitesini)?"
+                       r"(?: bana)?(?: (?:icin )?(?:program\w*|kod\w*))?(?: bana)? (?:yap|yaz|olustur|kodla|gelistir)"
+                       r"(?:ar misin|abilir misin|sana|alim|iver)?$|^(?:make|write|create|build|code) (?:me )?(?:a |an |the )?.*\b"
+                       r"(?P<en>game|app|website|bot)$")
+
+
+def buyuk_is(metin: str) -> str | None:
+    """"sayı tahmini oyunu yap": küçük bir fonksiyon değil, kullanıcıyla konuşan bir program. Neden yazamadığımı söyler."""
+    m = _BUYUK_IS.search(" ".join(re.findall(r"\w+", fold(tr_lower(metin)))))
+    if m is None:
+        return None
+    if m.group("en"):
+        return ("I understand you want a whole program, but I can't write that yet. A program like this has to ask the user things, "
+                "keep going until something happens, and sometimes pick random numbers. For now I write small functions: they "
+                "take input and return a result.\n\nGive me examples of one part and I can write that: "
+                "“write this in python: 3 -> 9, 5 -> 25”.")
+    return ("Bir program istediğini anladım ama bunu henüz yazamıyorum. Böyle bir programın kullanıcıya soru sorması, bir şey "
+            "olana kadar sürmesi, bazen de rastgele sayı tutması gerekir. Ben şimdilik girdiyi alıp sonucu veren küçük "
+            "fonksiyonlar yazıyorum.\n\nİçindeki küçük işleri tek tek yazabilirim. Örneğin sayı tahmin oyununun karar kısmı:\n"
+            "“a b'den büyükse \"daha küçük söyle\", a b'den küçükse \"daha büyük söyle\", değilse \"bildin\" yazan program yaz”")
+
+
 def anlamadim(y: CumleSonucu, kavram: str) -> str:
     """Program yazılamadıysa neyi bilmediğimi söyleyen cevap."""
     ad = "kare alma" if y.adim or not kavram else kavram

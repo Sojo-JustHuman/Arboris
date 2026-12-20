@@ -7,6 +7,8 @@
    dosyasındaki (``kisilik.txt``; düzenlenebilir) kurallarla kısa ve doğal karşılık verir. Bilgi vermez:
    cevabında kullanıcının söylemediği bir sayı varsa bir kez daha denenir, yine varsa dürüst bir
    "bilmiyorum" cevabı verilir.
+3. **Giydirme:** çekirdeğin konuşmadan çıkardığı anlamları akıcı cümlelere döker. Çekirdeğin vermediği bir ad, sayı, gün
+   ya da yeni bir söz eklerse, bir anlamı atlarsa ya da tersine çevirirse yazdığı atılır; çekirdeğin cevabı kalır.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dil.anlama, dil.ingilizce, dil.metin, tampon.istemci
@@ -17,7 +19,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +61,29 @@ işaretle karşılaştırma → {"tanim": "iki sayıyı, seçilen karşılaştı
 suyun hali → {"tanim": "sıcaklığa göre suyun buz, su ya da buhar olduğunu söyler", "girdiler": {"a": "sayı"}, "kurallar": [["a <= 0", "\"buz\""], ["a < 100", "\"su\""], ["değilse", "\"buhar\""]]}
 listedeki uzun kelimeleri say → {"tanim": "bir kelime listesinde kaç uzun kelime olduğunu sayar", "girdiler": {"x": "liste"}, "kurallar": [["", "x listesindeki 5 harften uzun kelimelerin sayısı"]]}"""
 
+GIYDIRME_ISTEMI = """Sana kullanıcının sorusu ve onun hakkında bilinen cümleler verilecek. Bu cümleleri kullanıcıya "sen" diye
+seslenerek, birbirine bağlı, doğal bir paragraf hâlinde söyle.
+- Cümlelerin hepsini kullan; anlamlarını ve sözcüklerini koru.
+- Hiçbir şey ekleme: ad, sayı, tarih, sıfat, yorum, tahmin, övgü, soru, öneri yok.
+- Yeni bir fiil ya da sıfat kullanma; cümleleri yalnızca "ve", "ayrıca", "bir de" gibi sözlerle bağla. Yalnızca paragrafı yaz.
+Örnek:
+Soru: bisikletim hakkında ne biliyorsun
+Cümleler:
+- bisikletinin rengi sarı.
+- bisikletin 2 yaşında.
+- bisikletin frensiz değil.
+Cevap: Bisikletinin rengi sarı ve bisikletin 2 yaşında. Ayrıca frensiz değil."""
+GIYDIRME_ISTEMI_EN = """You get the user's question and the sentences known about it. Say these sentences to the user as one natural,
+connected paragraph in English, addressing the user as "you".
+- Use every sentence; keep the meaning and the words.
+- Add nothing: no names, numbers, dates, adjectives, comments, guesses or questions. Write only the paragraph.
+Example:
+Question: what do you know about my bike
+Sentences:
+- your bike is yellow.
+- your bike is 2 years old.
+Answer: Your bike is yellow and it is 2 years old."""
+
 _SAYI = re.compile(r"\d+(?:[.,]\d+)?")
 #: Tampon kendi adına bilgi ya da yetenek iddia edemez, kaynak gösteremez: bunlar yalnızca çekirdeğin işi.
 #: (Bir sohbette "diferansiyel denklemleri çözebilirim" dedi ve uydurma bir Vikipedi maddesi gösterdi.)
@@ -89,6 +114,40 @@ def _dayanakli(istek: str, metin: str) -> bool:
         if not any(w.startswith(s[:4]) or s.startswith(w[:4]) for w in yazilan if len(w) >= 3):
             return False
     return True
+
+
+#: giydirirken serbest olan bağlayıcı sözcükler (katlanmış, ilk beş harfi); bunların dışında yeni söz eklenemez
+_BAG_SOZ = frozenset("""ayni zaman ayrica bunun yani sira ustel bir bu su da de ve ile ise icin hem olarak olan oldug olup
+ senin seni sana sen onun onu ona ayrı bunla diger yandan simdi artik var vardir isim adinda adli kendi daha once sonra
+ yazdi gore soyle belir biliy bahse ettig karar verdi verdig almis aldin demis gibi yas yasin
+ and also is are has have your you the a an it its he she they his her that which who with as well in addition while too
+ named called to of for at on""".split())  # noqa: SIM905
+_DEGILLEME = re.compile(r"\b(?:degil\w*|yok\w*|hic|asla|not|no|never|\w+n't)\b|\w+m[iu]yor|\w+m[ae]d[iu]|\w+m[ae]z")
+
+
+def giydirme_uygun(yazi: str, anlamlar: Sequence[str], soru: str = "") -> bool:
+    """Tamponun yazdığı, çekirdeğin verdiği anlamlardan başka bir şey söylemiyor mu ve hepsini söylüyor mu?"""
+    from dal.dil.metin import fold
+
+    def sozler(s: str) -> list[str]:
+        return re.findall(r"\w+", fold(s))
+
+    def ayni(a: str, b: str) -> bool:
+        n = min(5, max(3, min(len(a), len(b)) - 1))
+        return a == b or (not a.isdigit() and not b.isdigit() and min(len(a), len(b)) >= 3 and a[:n] == b[:n])
+
+    kaynak, yeni = sozler(" ".join(anlamlar)), sozler(yazi)
+    izinli = kaynak + sozler(soru)
+    if not yeni or len(yeni) > 2 * len(kaynak) + 25 or "?" in yazi:
+        return False
+    if any(w not in _BAG_SOZ and w[:5] not in _BAG_SOZ and not any(ayni(w, k) for k in izinli) for w in yeni):
+        return False
+    if any(len(w) > 3 and w.endswith("m") and w not in kaynak for w in yeni):
+        return False  # "seviyorsun" yerine "seviyorum": sözü kendi ağzından söylemiş
+    if len(_DEGILLEME.findall(fold(yazi))) != len(_DEGILLEME.findall(fold(" ".join(anlamlar)))):
+        return False
+    # içerik sözlerinin hepsi yerinde mi ("adı" → "adında" gibi ekler serbest)
+    return all(any(ayni(w, k) for k in yeni) for w in kaynak if (len(w) > 3 or w.isdigit()) and w[:5] not in _BAG_SOZ)
 
 
 def kisilik() -> str:
@@ -168,6 +227,19 @@ class Tampon:
             return None
         return {"tanim": " ".join(str(v.get("tanim", "")).split())[:300], "girdiler": v["girdiler"],
                 "kurallar": v["kurallar"]}
+
+    def giydir(self, soru: str, anlamlar: Sequence[str], dil: str = "tr") -> str | None:
+        """Çekirdeğin çıkardığı anlamları akıcı cümlelere döker; bir şey ekler ya da atlarsa None."""
+        cumleler = "\n".join(f"- {a}." for a in anlamlar)
+        en = dil == "en"
+        istek = f"Question: {soru}\nSentences:\n{cumleler}\nAnswer:" if en else f"Soru: {soru}\nCümleler:\n{cumleler}\nCevap:"
+        for sicaklik in (0.0, 0.5):
+            yazi = self.istemci.sohbet([{"role": "system", "content": GIYDIRME_ISTEMI_EN if en else GIYDIRME_ISTEMI},
+                                        {"role": "user", "content": istek}],
+                                       sicaklik=sicaklik, en_cok=60 + 40 * len(anlamlar)).strip()
+            if giydirme_uygun(yazi, anlamlar, soru):
+                return yazi
+        return None
 
     def sohbet(self, metin: str, gecmis: list[dict[str, Any]], dil: str = "tr") -> str:
         izinli = set(_SAYI.findall(metin)) | {

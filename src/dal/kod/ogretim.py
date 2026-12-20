@@ -275,6 +275,23 @@ class Ogretim:
             f"{_TUR_ADI.get(tur, tur)} veriyor, “{p.aciklama}” ise bir "
             f"{_TUR_ADI.get(p.girdi_turleri[0], p.girdi_turleri[0])} istiyor. Sırayı ya da kavramları kontrol eder misin?")
 
+    def oku(self, metin: str) -> tuple[str, str, int] | None:
+        """``cevapla`` bu mesajı nasıl okurdu: ("ogretme" | "ogretilmis", programın adı, örnek sayısı). Öğrenmez,
+        kaydetmez; öğretimle ilgisi yoksa None."""
+        if "```" in metin:
+            return None
+        m, ornekler = _OGRET.match(tr_lower(metin)), ornekleri_oku(metin)
+        if m and ornekler:
+            return "ogretme", re.sub(r"^(bana\s+|sana\s+)", "", m.group("ad").strip(" '\"“”")), len(ornekler)
+        if ornekler:
+            p = self.bul(metin)
+            return ("ogretme", p.aciklama, len(ornekler)) if p is not None and _EKLE.search(fold(tr_lower(metin))) else None
+        c = self.cevapla(metin)  # örneksiz yol yalnızca okur
+        if c is None or not c.kod:
+            return None
+        adlar = [p.aciklama for p in self.adlari_bul(metin)] or [c.program]
+        return "ogretilmis", " + ".join(dict.fromkeys(a for a in adlar if a)), 0
+
     def cevapla(self, metin: str) -> OgretimCevabi | None:
         """Öğretme, isteme ya da genişletme isteğiyse cevabı; değilse None."""
         if "```" in metin:

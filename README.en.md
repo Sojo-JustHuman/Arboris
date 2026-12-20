@@ -251,6 +251,12 @@ know" instead of guessing, and learns from the person using it.
   109-task coding test it went from 9 to 26 without any model (`python -m dal.kod olcum`). When the examples are not
   enough to pick a program it says it is not sure, asks for the example that would help and does not count the program
   as learned. An example it cannot read is no longer skipped silently.
+* **Working out meaning from conversations (v82.79):** it no longer only quotes an old sentence, it works out what it says:
+  "what is my cat's name", "where do I live", "what do you know about my cat", "what did we decide last week". The quote
+  and date stay underneath. No model is needed; if the buffer model is on, it joins several facts into natural sentences,
+  and its text is thrown away if it adds anything the core did not supply. On 25 sentences it had not seen, 22 were
+  right; in 3 it repeated your words correctly but they did not answer the question. If a sentence is uncertain ("maybe",
+  "I think") or it cannot parse it, it only quotes. It does not know synonyms. English covers fewer question forms.
 * **State that changes step by step (v82.78):** it now also searches for programs that remember what has happened so far
   while walking through a list: longest increasing run, largest consecutive sum, Fibonacci, dropping repeats in a row.
   On the 109-task coding test it went from 26 to 28 without any model. In 22 tasks it finds a program that fits the

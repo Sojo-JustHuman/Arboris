@@ -227,6 +227,12 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
   "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
   sessizce atlamaz.
+* **Konuşmadan anlam çıkarma (v82.79):** eski konuşmadan yalnızca cümleyi getirmez, ne dediğini de çıkarır: "kedimin adı
+  ne", "nerede yaşıyorum", "kedim hakkında ne biliyorsun", "geçen hafta neye karar vermiştik". Alıntı ve tarih altta durur.
+  Model gerekmez; tampon açıksa birkaç anlamı akıcı cümlelere döker, çekirdeğin vermediği bir söz eklerse yazısı atılır.
+  Önceden görmediği 25 cümlenin 22'sini doğru yanıtladı; 3'ünde sözünü aynen söyledi ama sorulanı karşılamadı.
+  "Sanırım", "keşke" geçen ya da çözemediği cümlede anlam söylemez, yalnızca alıntılar.
+  Eş anlamlıları bilmez: "kedim" diye yazdığını "evcil hayvanım" diye sorunca bulamaz.
 * **Adım adım değişen durum (v82.78):** listede gezerken "o ana kadar ne oldu" bilgisini tutan programları da arar:
   en uzun artan seri, en büyük ardışık toplam, Fibonacci, art arda gelen tekrarları silmek. Cümleden de olur:
   "listedeki en uzun artan seriyi bulan program yaz". 109 görevlik kod sınavında model kullanmadan 26'dan 28'e çıktı.

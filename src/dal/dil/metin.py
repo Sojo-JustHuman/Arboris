@@ -13,7 +13,7 @@ işlenenlerin rolünü bu eklerden okur.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
-    Kullananlar: arayuz.dallar, dil.aciklama, dil.anlama, dil.ayrinti, dil.hatira,
+    Kullananlar: arayuz.dallar, dil.aciklama, dil.anlam, dil.anlama, dil.ayrinti, dil.hatira,
         dil.istek_analizi, dil.konusma, dil.model.onisleme, dil.roller, dil.sohbet, dil.uretec,
         dil.zincir, internet.kavram, kod.cumle, kod.cumle_cevap, kod.istek, kod.ogretim,
         kullanici, onegitim.anlama, tampon.katman

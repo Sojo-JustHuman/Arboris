@@ -10,10 +10,11 @@ artınca da okunacak yer birkaç mesajdır.
   bir şey yazıldıysa en yenisi önce gelir, eskisi de gösterilir.
 * Aynı sözcüklerle arar: "kedim" diye yazılanı "evcil hayvanım" diye sorunca bulamaz ve bunu söyler.
 * Silinen konuşma dizinden de silinir.
+* Cümlenin **ne dediğini** ``dal.dil.anlam`` çıkarır; çıkarabildiyse önce o söylenir, alıntı altında dayanak olarak kalır.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: dil.metin
-    Kullananlar: arayuz.sunucu
+    Kullandıkları: dil.anlam, dil.metin
+    Kullananlar: arayuz.sunucu, dil.anlam, dil.sohbet
 """
 
 from __future__ import annotations
@@ -57,11 +58,11 @@ _ZAYIF = frozenset("""adi ad ismi isim sayi sayisi tarihi tarih yeri gunu rengi 
 #: tek başına bir şeyi göstermeyenler: "en sevdiğim RENK" sorulunca en sevdiğin yemek gösterilmez
 _NITELEYEN = frozenset("sevdigim begendigim favori favorim favorite favourite favorit new old yeni eski".split())  # noqa: SIM905
 _IYELIK = re.compile(r"^(\w{2,}?)(?:[iu]?m)(?:[iu]n|[iu]|[ea]|[dt][ea]n?)?$")
-_FIIL = re.compile(r"(?:yor|[aeiu]r|m[iu]s|ac[ae]g|ec[ae]g|s[ae]|[dt][iu]|m[ae]l[iu])(?:[iu])?m$")
+_FIIL = re.compile(r"(?:yor|[aeiu]r|m[iu]s|ac[ae]g|ec[ae]g|s[ae]|(?<=[fstkchp])t[iu]|d[iu]|m[ae]l[iu])(?:[iu])?m$")
 _FIIL_DEGIL = frozenset("kedim adim yurdum kadim esim evim".split())  # noqa: SIM905
 _SORU = re.compile(r"\b(ne|neler|nedir|neydi|kim|kimdi|kac|kacti|nerede|neredeydi|nereye|nereden|hangi\w*|nasil|neden|niye|"
                    r"m[iu](?:y?d[iu])?(?:s[iu]n|y[iu]m|m)?)\b|^(what|who|where|when|which|how|why|do|does|did|is|are|can)\b")
-_SORU_SONU = re.compile(r"\b(ne|neydi|nedir|kim|kimdi|kac|kacti|nerede|neredeydi|hangisi|hangisiydi|ne zaman|ne zamandi)$")
+_SORU_SONU = re.compile(r"\b(ne|neydi|nedir|kim|kimdi|kac|kacti|nerede|neredeydi|hangisi|hangisiydi|ne zaman|ne zamandi|neler|nelerdi)$")
 
 
 _IYELIK_DEGIL = frozenset("""toplam islem program egitim resim isim bolum donem problem sistem uretim cozum islem olum adam tamam
@@ -122,7 +123,9 @@ def bildirim_mi(metin: str) -> bool:
     s = sozcukler(metin)
     if len(s) < 3 or len(s) > 40 or soru_mu(metin):
         return False
-    return any(iyelik_mi(x) for x in s[:-1]) or (s[0] == "my" or " my " in " ".join(s))
+    from dal.dil.anlam import benim_mi
+
+    return any(benim_mi(x) for x in s[:-1]) or (s[0] == "my" or " my " in " ".join(s))
 
 
 # ------------------------------------------------------------------------------------------- soru kalıpları
@@ -168,6 +171,15 @@ class Bulunan:
     zaman: float
     kim: str  # "ben" (kullanıcı) | "o" (Arboris)
     metin: str
+
+
+@dataclass(frozen=True, slots=True)
+class Hatirlanan:
+    """Geçmişi soran cümlenin cevabı. ``anlamlar``: cümlelerden çıkarılanlar (boşsa yalnızca alıntı verilmiştir)."""
+
+    metin: str
+    anlamlar: tuple[str, ...] = ()
+    kanit: str = ""
 
 
 class Hatiralar:
@@ -357,6 +369,77 @@ class Hatiralar:
         return sorted(daginik, key=lambda b: -b.zaman)
 
     # ------------------------------------------------------------------------------------ cevap
+    def yanit(self, metin: str, en: bool = False, kendiliginden: bool = True) -> Hatirlanan | None:
+        """Önce cümlelerden çıkarılan anlam, altında alıntı ve tarih; anlam çıkarılamıyorsa yalnızca alıntı."""
+        a = self._anlamca(metin, en, kendiliginden)
+        if a is not None:
+            return a
+        c = self.cevapla(metin, en, kendiliginden)
+        return Hatirlanan(c) if c is not None else None
+
+    def _kararlar(self, aralik: tuple[float, float] | None, desen: tuple[str, ...]) -> list[Bulunan]:
+        a, b = aralik or (0.0, float("inf"))
+        kosul = " OR ".join("metin LIKE ?" for _ in desen)
+        with self.kilit:
+            return [Bulunan(*s) for s in self.db.execute(
+                "SELECT konusma, zaman, kim, metin FROM tur WHERE kim='ben' AND soru=0 AND zaman >= ? AND zaman < ? "
+                f"AND ({kosul}) ORDER BY zaman DESC LIMIT {EN_COK_ADAY}", (a, b, *desen))]
+
+    def _anlamca(self, metin: str, en: bool, kendiliginden: bool) -> Hatirlanan | None:
+        from dal.dil import anlam
+
+        q = anlam.soru_oku(metin)
+        if q is None or (q.tur in ("ozellik", "fiil") and not kendiliginden):
+            return None
+        if q.tur == "karar":
+            return self._karar_yaniti(q, en)
+        soru = " ".join([*q.obek, q.fiil])
+        bulunan = self.bul(soru)
+        kayitlar = [(b.zaman, b.metin) for b in bulunan]
+        liste = anlam.cikar(q, kayitlar)
+        if not liste:
+            return None
+        if q.tur == "konu":
+            return _maddeler(liste, f"What you wrote about {anlam._you(' '.join(q.obek))}:" if en else
+                             "Yazdıklarından çıkardıklarım:", en)
+        ilk = liste[0]
+        if q.tur == "fiil" and q.soz in ("ne", "neyi", "neleri", "what") and len(liste) > 1:
+            return _maddeler(liste, "From what you wrote:" if en else "Yazdıklarına göre:", en)
+        if q.tur == "ozellik" and anlam.eskimis_mi(ilk, kayitlar):
+            return None
+        if anlam.gunune_bagli_mi(ilk.metin):  # "toplantın yarın": hangi güne göre yarın?
+            bas = (f"From what you wrote on {_tarih(ilk.zaman, en)}, {ilk.metin}." if en else
+                   f"{_tarih(ilk.zaman)} tarihinde yazdığına göre {ilk.metin}.")
+        else:
+            bas = f"From what you wrote, {ilk.metin}." if en else f"Yazdığına göre {ilk.metin}."
+        if len(liste) > 1:
+            onceki = liste[1]
+            eski = onceki.deger or onceki.metin
+            bas += (f" (Earlier, on {_tarih(onceki.zaman, en)}, it was “{eski}”.)" if en else
+                    f" (Daha önce, {_tarih(onceki.zaman)} tarihinde “{eski}” demiştin.)")
+        # dayanak olan mesaj önce gelsin
+        bulunan = sorted(bulunan, key=lambda b: ilk.cumle not in b.metin)
+        kanit = anlat(bulunan, soru, en)
+        return Hatirlanan(f"{bas}\n\n{kanit}", tuple(a.metin for a in liste[:1]), kanit)
+
+    def _karar_yaniti(self, q: Any, en: bool) -> Hatirlanan:
+        from dal.dil import anlam
+
+        kayitlar = [(b.zaman, b.metin) for b in self._kararlar(q.aralik, ("%karar%", "%decided%"))]
+        liste = anlam.cikar(q, kayitlar)
+        if liste:
+            return _maddeler(liste, "Decisions you wrote down:" if en else "Karar olarak yazdıkların:", en)
+        ne = f" ({q.aralik_adi})" if q.aralik_adi else ""
+        yok = (f"I couldn't find a decision in our conversations{ne}. I look for sentences like “we decided …”." if en else
+               f"Konuşmalarımızda karar diye yazdığın bir şey bulamadım{ne}. “… karar verdik” ya da “… karar verdim” diye "
+               "biten cümlelere bakıyorum.")
+        if not en:
+            oneri = [(b.zaman, b.metin) for b in self._kararlar(q.aralik, ("%alım%", "%elim%", "%alim%"))]
+            liste = anlam.cikar(anlam.Soru("oneri", q.obek), oneri)
+            if liste:
+                return _maddeler(liste, f"{yok}\nAma şunları önermişsin:", en)
+        return Hatirlanan(yok)
+
     def cevapla(self, metin: str, en: bool = False, kendiliginden: bool = True) -> str | None:
         """Geçmişi soran cümlenin cevabı (alıntı ve tarihle). Kullanıcının kendisine dair sorusunda kayıt yoksa ``None``
         döner (başka yoldan anlaşılabilir); geçmiş açıkça sorulduysa bulunamadığı söylenir."""
@@ -380,6 +463,27 @@ class Hatiralar:
 def dosya_damgasi(p: Path) -> str:
     s = p.stat()
     return f"{s.st_mtime_ns}-{s.st_size}"
+
+
+def _tarih(zaman: float, en: bool = False) -> str:
+    return time.strftime("%d.%m.%Y", time.localtime(zaman)) if zaman else ("unknown date" if en else "tarihi bilinmiyor")
+
+
+def _maddeler(liste: list[Any], baslik: str, en: bool) -> Hatirlanan:
+    """Birkaç anlam: her biri kendi tarihi ve alıntısıyla (çevrilecek bir şey yoksa yalnızca alıntı)."""
+    from dal.dil.anlam import EN_COK_MADDE, buyut, gunune_bagli_mi
+
+    secilen = liste[:EN_COK_MADDE]
+    kanit = "\n".join(f"• {_tarih(a.zaman, en)}: “{_alinti(a.cumle, a.metin, 160)}”" for a in secilen)
+    kalan = len(liste) - len(secilen)
+    satirlar = [baslik, *(f"• {_tarih(a.zaman, en)}: “{_alinti(a.cumle, a.metin, 160)}”"
+                          if fold(a.metin).strip("“”") == fold(a.cumle).strip(" .,") else
+                          f"• {buyut(a.metin)}. ({_tarih(a.zaman, en)}: “{_alinti(a.cumle, a.metin, 160)}”)" for a in secilen)]
+    if kalan:
+        satirlar.append(f"…and {kalan} more." if en else f"…ve {kalan} tane daha.")
+    # tarihine bağlı bir söz varsa tarihli liste olarak kalır; akıcı paragrafta tarih kaybolurdu
+    akici = not any(gunune_bagli_mi(a.metin) for a in secilen)
+    return Hatirlanan("\n".join(satirlar), tuple(a.metin for a in secilen) if akici else (), kanit)
 
 
 def _alinti(metin: str, soru: str, n: int = 240) -> str:
@@ -406,7 +510,7 @@ def anlat(bulunan: list[Bulunan], soru: str, en: bool = False) -> str:
     secilen = list(farkli.values())
 
     def tarih(b: Bulunan) -> str:
-        return time.strftime("%d.%m.%Y", time.localtime(b.zaman)) if b.zaman else ("unknown date" if en else "tarihi bilinmiyor")
+        return _tarih(b.zaman, en)
 
     b = secilen[0]
     a = _alinti(b.metin, soru)

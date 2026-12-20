@@ -84,6 +84,17 @@ def _ad_bicimi(s: str) -> str:
     return " ".join(bas(w[:1]) + w[1:] for w in s.split())
 
 
+def konusu(metin: str) -> str | None:
+    """Kullanıcının kendisiyle mi ilgili: "soru", "bildirim" ya da None. Hiçbir şey kaydetmez."""
+    d = _duz(metin)
+    if "adım adım" in d:
+        return None
+    if any(kalip.search(d) for _, kalip in _SORU):
+        return "soru"
+    m = next((m for _, kalip in _BILDIRIM if (m := kalip.match(d)) is not None), None)
+    return "bildirim" if m is not None and not _YASAK_DEGER.search(m.group(1).strip()) else None
+
+
 class KullaniciBilgisi:
     def __init__(self, yol: Path | None) -> None:
         self.yol = yol

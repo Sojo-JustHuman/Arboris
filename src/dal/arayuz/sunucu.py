@@ -211,12 +211,13 @@ class _Dal:
             self.sinav = Sinav(self._gecici_anlama.name)
         else:
             self.sinav = Sinav(Path(hafiza).parent / "anlama" if hafiza else None)
-        self._anlayan: Any = None  # anlama sınavı için ayrı, hafızasız Dal (yalnızca anlar, yapmaz)
+        self._anlayan: Any = None  # anlama sınavı için ayrı Dal (yalnızca anlar, yapmaz; öğretilen programları görür)
         def anlayan_kur() -> Dal:
             return Dal(None, anlayicilar=anlayicilar)
 
         self._anlayan_kur = anlayan_kur
         self._anlama_onbellek: dict[str, dict[str, Any]] = {}
+        self._anlama_adlar: tuple[Any, ...] = ()
         self.anlama_kilit = threading.Lock()
         from dal.ozellikler import hatalar
 
@@ -499,6 +500,14 @@ class _Dal:
                         cevap = self._tarifle_yaz(metin, kavram, tampon) or {**cevap, "metin": f"{cevap['metin']}{yok}"}
                     except TamponHatasi as e:
                         cevap["tampon_hata"] = str(e)
+                elif y.bilgi is not None and len(y.bilgi.get("anlamlar", ())) > 1 and "internet" not in cevap:
+                    try:
+                        yazi = tampon.giydir(metin, y.bilgi["anlamlar"], dil_tahmini(metin))
+                        if yazi:
+                            bas = "Your own words:" if dil_tahmini(metin) == "en" else "Dayanağı, kendi cümlelerin:"
+                            cevap = {**cevap, "metin": f"{yazi}\n\n{bas}\n{y.bilgi['kanit']}", "tampon": {"giydirdi": True}}
+                    except TamponHatasi as e:
+                        cevap["tampon_hata"] = str(e)
                 elif (anlamadi or sohbet_mi(y)) and "internet" not in cevap:
                     gecmis = (self.acik or {}).get("mesajlar", [])
                     try:
@@ -559,11 +568,17 @@ class _Dal:
 
     # ---- anlama sınavı
     def _anlama_kaydi(self, metin: str) -> dict[str, Any]:
+        ogretim = self.dal.ogretim  # öğretilen programlar da anlamanın parçası; buradan yalnızca okunur
+        adlar = tuple((p.ad, p.tarih) for p in ogretim.programlar())
+        if adlar != self._anlama_adlar:  # yeni bir program öğretildi ya da silindi: mesajlar yeniden okunur
+            self._anlama_adlar = adlar
+            self._anlama_onbellek.clear()
         if metin not in self._anlama_onbellek:
             if self._anlayan is None:
                 self._anlayan = self._anlayan_kur()
             d = self._anlayan
             d.son, d.bekleyen, d.gecmis = None, None, []
+            d._ogretim = ogretim
             self._anlama_onbellek[metin] = d.anla_yalniz(metin)
         return self._anlama_onbellek[metin]
 

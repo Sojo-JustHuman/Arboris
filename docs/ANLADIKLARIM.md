@@ -1109,3 +1109,35 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 - Bugs found: the interpreter did not short-circuit `and` the way Python does. The time limit made results depend on
   the speed of the computer; the limit is now the number of tries. Without an atlas the "largest" finish was skipped.
 - Not yet: nested loops, recursion, dictionaries, loops whose end is not known in advance.
+
+## 41. Oturum günlüğü: 2026-12-20 (yerel oturum, v82.79) (TR)
+
+- `dal/dil/anlam.py`: sorudaki söz öbeği kullanıcının cümlesinin başında aranır, kalanı değerdir; kişi ekleri çevrilir.
+  Cümle baştan sona çözülemezse anlam verilmez, yalnızca alıntı gösterilir.
+- "Yarın", "25 yaşındayım" gibi sözler yazıldığı tarihle birlikte söylenir; yoksa sonradan yanıltırdı.
+- Tampona üçüncü görev: giydirme. Yeni ad, sayı, söz, eksik ya da ters anlam varsa yazısı atılır. Denemede model "en sevdiği
+  şey balık" diye uydurdu, bekçi attı.
+- Ölçüm: üzerinde çalışılan 41 cümlede 41; ilk kez görülen 25 cümlede 22. Üç yanlışta söylenen söz kullanıcınındır ama
+  sorulanı karşılamaz ("babamın mesleği zor").
+- Anlama sınavı ayrı, hafızasız bir okuyucu kullanıyordu: sohbette "bunu bana öğretmiştin" denen "hesap makinesi yap"a
+  sınavda "anlamadım" deniyordu. Artık öğretilen programları, örnekle öğretmeyi, geçmişi sormayı ve kendinden söz etmeyi
+  sohbetle aynı sırayla okur; hiçbir şey kaydetmez. Program öğretilince sınavdaki mesajlar yeniden okunur.
+- "… oyunu yap" artık program isteği olarak tanınır ve neden yazılamadığı söylenir. Soru soran, rastgele sayı tutan,
+  bilene kadar süren programlar henüz yok.
+
+---
+
+## 41. Session log: 2026-12-20 (local session, v82.79) (ENG)
+
+- `dal/dil/anlam.py`: the phrase in the question is looked for at the start of the user's sentence and the rest is the
+  value; person endings are turned around. If the sentence cannot be parsed from start to end, only the quote is shown.
+- Words like "tomorrow" or "I am 25" are given with the date they were written; otherwise they would mislead later.
+- A third task for the buffer: wording. Its text is thrown away if it has a new name, number or word, or a missing or
+  reversed fact. In a trial the model made up "its favourite thing is fish" and the guard rejected it.
+- Measured: 41 of the 41 sentences it was tuned on; 22 of 25 seen for the first time. In the three misses the words are
+  the user's own but do not answer the question ("my father's job is hard").
+- The understanding test used a separate reader with no memory: "make a calculator", which the chat answered with "you
+  taught me this", was "not understood" in the test. It now reads taught programs, teaching by example, questions about
+  the past and statements about yourself in the same order as the chat, and saves nothing.
+- "Make a … game" is now recognised as a request for a program, with the reason it cannot be written yet. Programs that
+  ask questions, pick random numbers and run until something happens do not exist yet.

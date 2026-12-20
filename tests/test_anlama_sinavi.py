@@ -86,3 +86,25 @@ def test_sunucu_anlama_uclari(tmp_path: Path):
         assert (tmp_path / "anlama" / "sinav.json").exists()
     finally:
         s.shutdown()
+
+
+def test_ogretilen_program_sinavda_da_anlasilir(tmp_path: Path) -> None:
+    """Sohbette "bunu bana öğretmiştin" denen şeye sınavda "anlamadım" denmez; sınav hiçbir şey kaydetmez."""
+    from argparse import Namespace
+
+    from dal.arayuz.sunucu import _Dal
+
+    d = _Dal(Namespace(anlama_modeli="yok", soz_modeli="yok", soz_cihaz=None, bilgi="yok", gecici=False,
+                       hafiza=str(tmp_path / "h.jsonl"), konusmalar=str(tmp_path / "k"),
+                       belgeler=str(tmp_path / "b.sqlite")))
+    ogret = "üç katı şu demek: 3 -> 9, 5 -> 15, 4 -> 12"
+    assert d._anla("bana üç katı yap") == "anlamadım"
+    assert d._anla(ogret) == "bana örnekle bir program öğretiyorsun: “üç katı” (3 örnek)"
+    assert d.dal.ogretim.programlar() == []  # sınav öğrenmez
+    d.soyle(ogret)
+    boy = (tmp_path / "h.jsonl").read_bytes()
+    assert d._anla("bana üç katı yap") == "bana öğrettiğin programı istiyorsun: “üç katı”"
+    assert d._anla("kedimin adı neydi") == "daha önce yazdığın bir şeyi soruyorsun"
+    assert d._anla("en sevdiğim renk yeşil") == "kendinle ilgili bir şey anlatıyorsun"
+    assert d._anla("sayı tahmini oyunu yap").startswith("kullanıcıyla konuşan bir program")
+    assert (tmp_path / "h.jsonl").read_bytes() == boy
