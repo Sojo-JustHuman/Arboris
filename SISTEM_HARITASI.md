@@ -244,7 +244,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `arayuz.__main__` | ``python -m dal.arayuz``: yerel sohbet ekranını başlatır (asıl iş ``arayuz.sunucu``). | 1 | 0 |
 | `arayuz.dallar` | Dal haritası: hafızadaki dalları ve aralarındaki bağları arayüze vermek, istenen dalı silmek. | 6 | 3 |
 | `arayuz.pencere` | Arboris'i ayrı bir uygulama penceresinde açar: adres çubuğu ve sekme yoktur, kendi simgesi vardır. | 0 | 1 |
-| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 40 | 1 |
+| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 41 | 1 |
 | `ayarlar` | Kullanıcı ayarları (``~/.dal/ayarlar.json``): arayüz dili ve depolama yerleri. | 0 | 3 |
 | `bilesenler` | Ek bileşenler: Arboris'in çekirdeğine gerekmeyen, isteyenin uygulamanın içinden kurduğu parçalar. | 3 | 1 |
 | `bilgi` | Bilgi: Dal bilgi sorularını ezberinden değil, Vikipedi derleminde arayarak ve kaynağını göstererek cevaplar. | 0 | 0 |
@@ -296,11 +296,12 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `dil.ayrinti` | “Daha detaylı açıkla”: yeteneklerin ayrıntısı, bölüm bölüm. | 1 | 1 |
 | `dil.degerlendir` | Anlayıcıları ölçmek: aynı veri, aynı ölçüt, her anlayıcı için. | 2 | 3 |
 | `dil.etiketle` | Kaydedilmiş cümleleri etiketlemek: her cümlenin anlamını kullanıcı yazar. | 1 | 0 |
+| `dil.hatira` | Konuşma hafızası, bütün konuşmalar: "kedimin adı ne" → "bunu bana 12.12.2026 tarihinde söylemiştin: …". | 1 | 1 |
 | `dil.ingilizce` | İngilizce konuşma: dili tanımak, İngilizce isteği niyete çevirmek, sonucu İngilizce söylemek. | 1 | 4 |
 | `dil.istek_analizi` | Uzun bir isteği maddelere ayırmak: "anladıklarım şunlar, doğru mu?" | 1 | 1 |
 | `dil.konusma` | Konuşma hafızası: konuşmanın tamamında aramak ve önceki sonuçları yeniden kullanmak. | 1 | 1 |
 | `dil.llm` | İsteğe bağlı yerel dil modeli: yalnızca *niyet* çıkarır, cevabı asla vermez. | 2 | 1 |
-| `dil.metin` | Türkçe metin katmanı: küçük harf, sayıların yazımı ve okunuşu, ekler. | 0 | 17 |
+| `dil.metin` | Türkçe metin katmanı: küçük harf, sayıların yazımı ve okunuşu, ekler. | 0 | 18 |
 | `dil.model` | Öğrenilmiş anlayıcı: harf düzeyinde küçük model ve onun dosya biçimi, eğitimi, girdi dili. | 0 | 0 |
 | `dil.model.ag` | Anlama modeli: harf düzeyinde kodlayıcı–çözücü dönüştürücü. | 0 | 2 |
 | `dil.model.anlayici` | Öğrenilmiş anlayıcı: eğitilmiş anlama modeliyle cümleden niyet. | 5 | 2 |

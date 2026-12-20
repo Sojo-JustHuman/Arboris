@@ -1997,7 +1997,7 @@ function karsilamaKur() {
 }
 function listeCiz() {
   const q = ara.value.trim().toLocaleLowerCase("tr");
-  const gor = konusmalar.filter(k => !q || (k.baslik + " " + k.ozet).toLocaleLowerCase("tr").includes(q));
+  const gor = konusmalar.filter(k => !q || bulunan.has(k.id) || (k.baslik + " " + k.ozet).toLocaleLowerCase("tr").includes(q));
   liste.innerHTML = gor.length ? "" : `<div class="bos-liste">${q ? t("eslesen_yok") : t("konusma_yok")}</div>`;
   for (const k of gor) {
     const o = document.createElement("div"); o.className = "oge" + (k.id === acikId ? " secili" : "");
@@ -2019,6 +2019,22 @@ function listeCiz() {
 }
 function menuleriKapat() { document.querySelectorAll(".menu").forEach(m => m.remove()); }
 document.addEventListener("click", menuleriKapat);
+// yazılan sözcük eski konuşmaların içinde de aranır (dizinden; liste yalnızca en yenileri tutar)
+let bulunan = new Set(), araSira = 0;
+async function listedeAra() {
+  const q = ara.value.trim(), sira = ++araSira;
+  listeCiz();
+  if (q.length < 2) { if (bulunan.size) { bulunan = new Set(); listeyiYenile(); } return; }
+  await new Promise(f => setTimeout(f, 200));
+  if (sira !== araSira) return;
+  let gelen = [];
+  try { gelen = (await al("/konusmalar?ara=" + encodeURIComponent(q))).konusmalar; } catch (e) {}
+  if (sira !== araSira) return;
+  const var_ = new Set(konusmalar.map(k => k.id));
+  bulunan = new Set(gelen.map(k => k.id));
+  konusmalar = konusmalar.concat(gelen.filter(k => !var_.has(k.id)));
+  listeCiz();
+}
 async function listeyiYenile() { try { konusmalar = (await al("/konusmalar")).konusmalar; } catch (e) { konusmalar = []; } listeCiz(); }
 async function konusmaAc(id) {
   if (mesgul) return;
@@ -2041,9 +2057,9 @@ document.getElementById("yeni").onclick = async () => {
 };
 document.getElementById("ara-dugme").onclick = () => {
   if (document.body.classList.contains("kapali")) { document.body.classList.remove("kapali"); ayar("dal-panel", "acik"); }
-  araKutu.classList.toggle("acik"); if (araKutu.classList.contains("acik")) ara.focus(); else { ara.value = ""; listeCiz(); }
+  araKutu.classList.toggle("acik"); if (araKutu.classList.contains("acik")) ara.focus(); else { ara.value = ""; listedeAra(); }
 };
-ara.addEventListener("input", listeCiz);
+ara.addEventListener("input", listedeAra);
 document.getElementById("panel").onclick = () => {
   document.body.classList.toggle("kapali"); ayar("dal-panel", document.body.classList.contains("kapali") ? "kapali" : "acik");
 };

@@ -36,7 +36,7 @@ BILINEN = {"hafiza.jsonl", "atlas.json", "konusmalar", "anlasilmayan.jsonl", "an
            "donanim",  # gerçek cihazın yazmadan önce alınan yedekleri
            # <<< yalniz-yerel
            "pencere"}  # uygulama penceresinin kendi tarayıcı profili
-_BILINEN_DESEN = re.compile(r"^hafiza\.jsonl\.(yedek\d+|karantina\.jsonl)$")
+_BILINEN_DESEN = re.compile(r"^hafiza\.jsonl\.(yedek\d+|karantina\.jsonl|bozuk-[\d-]+)$")
 _DAL_YAZAN = re.compile(r"""Path\.home\(\)\s*/\s*["']\.dal["']|["']~[/\\]\.dal|\\\.dal\\|dal_hafiza""")
 
 

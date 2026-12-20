@@ -1031,3 +1031,29 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 - A weakly supported program is not counted as learned. "Learned" is said only if the program was really stored.
 - Unreadable examples are now reported; a one-word result without quotes (`-> hata`) and text lists are read.
 - Cannot do yet: nested loops, state that changes step by step (e.g. longest run), recursion, dictionaries.
+
+## 38. Oturum günlüğü: 2026-12-20 (yerel oturum, v82.75) (TR)
+
+- Fikir Akif'in: konuşma eksiksiz yazılı dursun, anahtar sözcükle ilgili yer bulunsun. `dal/dil/hatira.py`, SQLite FTS5.
+  Sözcük seçilmez, hepsi dizine girer; asıl kayıt konuşma dosyasıdır, dizin ondan yeniden kurulabilir.
+- Ölçüm: 100.000 sahte konuşma (600.000 mesaj, 241 MB), içine gizlenmiş 4 bilginin 4'ü ilk sırada, 10 ms'nin altında.
+  İlk sürüm sözcüklerin dağınık geçtiği cümleyi öne alıyordu; sözün aynen ya da yan yana geçtiği yer öne alındı.
+- Bulunan şey doğru diye değil, "şu tarihte yazmıştın" diye gösterilir. Eş anlamlıyla aramaz.
+- Hafıza dosyası: sonu sıfırla dolunca 2 dal kayboluyor ve üç açılışta üç yedek de bozuluyordu. Artık diske kesin yazılır,
+  yedekten tamamlanır, değişmeyen hafıza eski yedekleri silmez.
+- Söylenebilecek söz: "Öğrendiğini unutmaz; konuştuklarını saklar, sorunca tarihiyle gösterir." "Hiçbir durumda kaybolmaz"
+  denmez (disk arızası).
+
+---
+
+## 38. Session log: 2026-12-20 (local session, v82.75) (ENG)
+
+- Akif's idea: keep conversations in full and find the right place by keyword. `dal/dil/hatira.py`, SQLite FTS5. No
+  keyword picking, every word is indexed; the conversation file is the record and the index can be rebuilt from it.
+- Measured: 100,000 made-up conversations (600,000 messages, 241 MB) with 4 planted facts; all 4 came first in under
+  10 ms. The first version preferred sentences where the words were scattered; exact or adjacent wording now wins.
+- What it finds is shown as "you wrote this on that date", not as truth. It does not search synonyms.
+- Memory file: a zero-filled end lost 2 branches, and three starts overwrote all three backups. Writes now reach the
+  disk, gaps are filled from the backup, and an unchanged memory no longer pushes out older backups.
+- What may be claimed: "It does not forget what it learned; it keeps what you said and shows it with its date." Not
+  "nothing can ever be lost" (disk failure).

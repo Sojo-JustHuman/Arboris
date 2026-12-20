@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from dal.core.branch import Branch
 from dal.core.store import BranchStore, CorruptLogError
 
 
@@ -52,7 +53,13 @@ def test_gercek_bozulma_gizlenmez(tmp_path: Path) -> None:
 def test_yedek_dondurme(tmp_path: Path) -> None:
     p = tmp_path / "hafiza.jsonl"
     _gunluk(p)
-    for _ in range(5):
-        BranchStore(p, yedekle=True)._fh.close()  # type: ignore[union-attr]
+    for i in range(5):
+        s = BranchStore(p, yedekle=True)
+        s.put(Branch.create("deneme", "olgu", {"op": "+", "args": [i, 1], "result": i + 1}))
+        s.close()
+    onceki = (tmp_path / "hafiza.jsonl.yedek2").read_bytes()
+    for _ in range(4):  # hafıza değişmediyse aynı kopya eski yedeklerin yerini almaz
+        BranchStore(p, yedekle=True).close()
+    assert (tmp_path / "hafiza.jsonl.yedek3").read_bytes() == onceki
     beklenen = [f"hafiza.jsonl.yedek{i}" for i in (1, 2, 3)]
     assert sorted(x.name for x in tmp_path.glob("*.yedek*")) == beklenen

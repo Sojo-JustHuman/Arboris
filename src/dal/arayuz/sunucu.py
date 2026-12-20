@@ -12,12 +12,12 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), arayuz.dallar, arayuz.pencere, ayarlar, bilesenler,
         bilgi.belgeler, bilgi.dizin, dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi,
-        dil.anlayicilar, dil.ingilizce, dil.sohbet, donanim.bekleme, donanim.ble, donanim.dal,
-        donanim.gercek, donanim.kablosuz, donanim.kanal, donanim.kart, donanim.olcum,
-        donanim.sema, donanim.soz, donanim.taklit, donanim.taklit_zor, donanim.tasiyici,
-        dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir, internet.yardimci, katki,
-        kod.acikla, kullanici, ozellikler, tampon, tampon.istemci, tampon.katman,
-        tampon.kurallar, topluluk
+        dil.anlayicilar, dil.hatira, dil.ingilizce, dil.sohbet, donanim.bekleme, donanim.ble,
+        donanim.dal, donanim.gercek, donanim.kablosuz, donanim.kanal, donanim.kart,
+        donanim.olcum, donanim.sema, donanim.soz, donanim.taklit, donanim.taklit_zor,
+        donanim.tasiyici, dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir,
+        internet.yardimci, katki, kod.acikla, kullanici, ozellikler, tampon, tampon.istemci,
+        tampon.katman, tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import re
 import secrets
 import sys
@@ -48,10 +49,25 @@ class Konusmalar:
     """Konuşma geçmişi: her konuşma bir JSON dosyası. ``klasor`` None ise yalnızca bellekte (geçici)."""
 
     def __init__(self, klasor: Path | None) -> None:
+        from dal.dil.hatira import Hatiralar
+
         self.klasor = klasor
         self.bellek: dict[str, dict[str, Any]] = {}
         if klasor is not None:
             klasor.mkdir(parents=True, exist_ok=True)
+        self.hatira = Hatiralar(klasor / "dizin.sqlite" if klasor is not None else None)
+        if klasor is not None:
+            if self.hatira.sayi() or sum(1 for _ in klasor.glob("*.json")) > 300:  # arka planda: açılış beklemez
+                threading.Thread(target=self._esitle, daemon=True).start()
+            else:
+                self._esitle()
+
+    def _esitle(self) -> None:
+        import sqlite3
+
+        assert self.klasor is not None
+        with contextlib.suppress(sqlite3.Error):  # kapanışta yarıda kalabilir; sonraki açılışta sürer
+            self.hatira.esitle(self.klasor)
 
     def _yol(self, kid: str) -> Path | None:
         if self.klasor is None or not _KIMLIK.match(kid):
@@ -83,33 +99,30 @@ class Konusmalar:
         yol = self._yol(k["id"])
         if yol is None:
             self.bellek[k["id"]] = k
+            self.hatira.ekle(k)
             return
         gecici = yol.with_suffix(".yaziliyor")
-        gecici.write_text(json.dumps(k, ensure_ascii=False, indent=1), encoding="utf-8")
+        with gecici.open("w", encoding="utf-8") as f:
+            f.write(json.dumps(k, ensure_ascii=False))
+            f.flush()
+            os.fsync(f.fileno())  # elektrik kesilirse yerine geçen dosya boş kalmasın
         gecici.replace(yol)
+        from dal.dil.hatira import dosya_damgasi
 
-    def liste(self) -> list[dict[str, Any]]:
-        if self.klasor is None:
-            kler = list(self.bellek.values())
-        else:
-            kler = []
-            for p in self.klasor.glob("*.json"):
-                try:
-                    kler.append(json.loads(p.read_text(encoding="utf-8")))
-                except (OSError, json.JSONDecodeError):
-                    continue
-        kler.sort(key=lambda k: k.get("guncel", 0), reverse=True)
-        return [{"id": k["id"], "baslik": k.get("baslik", ""), "guncel": k.get("guncel", 0),
-                 "internet": bool(k.get("internet")),
-                 "ozet": " ".join(m["metin"] for m in k.get("mesajlar", []))[:4000]} for k in kler]
+        self.hatira.ekle(k, dosya_damgasi(yol))
+
+    def liste(self, ara: str = "") -> list[dict[str, Any]]:
+        """En yeni 300 konuşma; ``ara`` verilirse bütün konuşmalarda aranır. Dosyalar tek tek açılmaz: dizinden gelir."""
+        return self.hatira.liste(ara)
 
     def sil(self, kid: str) -> bool:
         self.bellek.pop(kid, None)
         yol = self._yol(kid)
-        if yol is not None and yol.exists():
+        var = yol is not None and yol.exists()
+        if yol is not None and var:
             yol.unlink()
-            return True
-        return False
+        self.hatira.sil(kid)
+        return var
 
 
 class _Dal:
@@ -144,7 +157,7 @@ class _Dal:
 
         def kur() -> Dal:
             return Dal(hafiza, anlayicilar=self._anlayicilar, soz=self._soz, bilgi=bilgi, belgeler=self.belgeler,
-                       kullanici=self.kullanici)
+                       kullanici=self.kullanici, hatiralar=self.konusmalar.hatira)
 
         self.kur = kur
         klasor = None if args.gecici else Path(getattr(args, "konusmalar", "") or Path.home() / ".dal" / "konusmalar")
@@ -210,6 +223,10 @@ class _Dal:
         if self.dal.karantina_notu:
             self.durum.insert(0, self.dal.karantina_notu)
             print(self.dal.karantina_notu)
+        if self.dal.onarim_notu:
+            self.durum.insert(0, self.dal.onarim_notu)
+            print(self.dal.onarim_notu)
+        self.onarim_notu = self.dal.onarim_notu  # ilk cevabın başında da söylenir: durum satırına kimse bakmayabilir
         self.kilit = threading.Lock()
         # yalniz-yerel >>>
         # gerçek cihazla aynı anda tek iş; keşif dakikalar sürebilir, o sırada sohbet (``kilit``) beklemez
@@ -359,8 +376,12 @@ class _Dal:
             baslik = " ".join(metin.split())
             self.acik = {"id": self.konusmalar.yeni_kimlik(), "baslik": baslik[:48] + ("…" if len(baslik) > 48 else ""),
                          "olusturma": time.time(), "mesajlar": [], "internet": internetli}
-        self.acik["mesajlar"] += [{"rol": "ben", "metin": metin}, {"rol": "o", **cevap}]
-        self.acik["guncel"] = time.time()
+        simdi = time.time()
+        if self.onarim_notu:
+            cevap = {**cevap, "metin": f"({self.onarim_notu})\n\n{cevap['metin']}"}
+            self.onarim_notu = ""
+        self.acik["mesajlar"] += [{"rol": "ben", "metin": metin, "zaman": simdi}, {"rol": "o", **cevap}]
+        self.acik["guncel"] = simdi
         self.konusmalar.yaz(self.acik)
         return {**cevap, "konusma": self.acik["id"], "baslik": self.acik["baslik"]}
 
@@ -370,6 +391,8 @@ class _Dal:
             y = self.dal.soyle(metin)
             cevap = {"metin": y.metin, "yazan": y.yazan if self.dal.soz is not None else "",
                      "kaynakli": bool(y.bilgi and y.bilgi.get("bulundu")), "bitti": y.bitti}
+            if getattr(y.niyet, "neden", "") == "konuşma hafızası":
+                cevap["hafiza"] = True
             if y.anlayan == "ozellik":
                 cevap["ozellik"] = list(y.bilgi["ozellik"].baslik)
             tm = self._topluluk_etiketi(y)
@@ -445,6 +468,15 @@ class _Dal:
                             cevap = {"metin": t["metin"], "yazan": YAZAN, "kaynakli": False, "bitti": True}
                     except TamponHatasi as e:
                         cevap["tampon_hata"] = str(e)
+            if anlamadi and cevap.get("yazan") != "tampon" and "tampon" not in cevap:
+                from dal.dil.hatira import bildirim_mi
+                from dal.dil.ingilizce import dil_tahmini
+
+                if bildirim_mi(metin):  # "en sevdiğim renk yeşil": anlamını çözmedim ama yazılı duruyor, sorunca bulurum
+                    cevap = {"metin": "I saved that in our conversation. If you ask, I'll show it with its date."
+                             if dil_tahmini(metin) == "en" else
+                             "Bunu konuşmamıza yazdım; sorarsan tarihiyle gösteririm.",
+                             "yazan": "", "kaynakli": False, "bitti": True, "hafiza": True}
             return self._kaydet(metin, cevap, internetli)
 
     def ozellik_calistir(self, veri: dict[str, Any]) -> dict[str, Any]:
@@ -1428,8 +1460,10 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                     self._json(HTTPStatus.OK, {"hata": f"{type(e).__name__}: {e}"})
             elif self.path == "/durum":
                 self._json(HTTPStatus.OK, {"satirlar": dal.durum})
-            elif self.path == "/konusmalar":
-                self._json(HTTPStatus.OK, {"konusmalar": dal.konusmalar.liste(),
+            elif self.path.split("?")[0] == "/konusmalar":
+                from urllib.parse import parse_qs as _pq
+
+                self._json(HTTPStatus.OK, {"konusmalar": dal.konusmalar.liste((_pq(sorgu).get("ara") or [""])[0]),
                                            "acik": dal.acik["id"] if dal.acik else None})
             elif self.path.startswith("/konusma/"):
                 k = dal.getir(self.path.removeprefix("/konusma/"))

@@ -143,6 +143,14 @@ def cevapla(metin: str, kayit: KonusmaKaydi) -> str | None:
     return None
 
 
+_GECMIYOR = " geçmiyor."
+
+
+def gecmiyor_mu(cevap: str) -> bool:
+    """Cevap "bu konuşmada geçmiyor" mu? O zaman eski konuşmalara bakılır (``dal.dil.hatira``)."""
+    return cevap.startswith("Bu konuşmada “") and cevap.endswith(_GECMIYOR)
+
+
 def konu_ara(konu: str, kayit: KonusmaKaydi) -> str:
     """Konunun geçtiği turları bulur. Tek yerdeyse alıntılar; birkaç yerdeyse adayları gösterir."""
     sozler = [s for s in re.findall(r"\w+", fold(tr_lower(konu))) if len(s) >= 3 or s.isdigit()]
@@ -157,7 +165,7 @@ def konu_ara(konu: str, kayit: KonusmaKaydi) -> str:
     # hafıza sorularının kendisi (ve alıntılayan cevapları) aranmaz: yoksa kendi alıntılarını yeniden bulur
     bulunan = [t for t in kayit.turlar if not (t.olay and t.olay.get("tur") == "hafiza") and gecer(t)]
     if not bulunan:
-        return f"Bu konuşmada “{konu}” geçmiyor."
+        return f"Bu konuşmada “{konu}”{_GECMIYOR}"
     if len(bulunan) == 1:
         t = bulunan[0]
         return f"{_gecis(t)}\nCevabım: “{_kisa(t.cevap)}”"

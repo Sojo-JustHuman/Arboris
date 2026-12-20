@@ -137,7 +137,7 @@ class Dal:
 
     def __init__(self, hafiza: str | Path | None = None, *, anlayicilar: Sequence[Anlayici] | None = None,
                  hesap: bool = True, kayit: str | Path | None = None, soz: SozYazici | None = None,
-                 bilgi: Any = None, belgeler: Any = None, kullanici: Any = None) -> None:
+                 bilgi: Any = None, belgeler: Any = None, kullanici: Any = None, hatiralar: Any = None) -> None:
         """``kayit`` verilirse anlaşılamayan (ya da dil modeliyle anlaşılan) cümleler bu yerel dosyaya
         yazılır; sonra ``python -m dal.dil.etiketle`` ile etiketlenip veri setine eklenebilir.
         Varsayılan kapalıdır; dosya yalnızca kullanıcının bilgisayarında durur."""
@@ -146,6 +146,7 @@ class Dal:
         self.karantina_notu = (f"Hafıza dosyasında {self.store.karantina} yabancı satır vardı (başka bir programın "
                                f"yazdıkları); silmedim, {self.store.karantina_yolu} dosyasına ayırdım."
                                if self.store.karantina else "")
+        self.onarim_notu = self.store.onarim  # hafıza dosyası bozulmuştu ve onarıldı: kullanıcıya söylenir
         self.verifier = MathVerifier()
         self.pipeline = Pipeline(self.store, self.verifier, TableRouter(dict.fromkeys(OPS, REGION)),
                                  cfg=PipelineConfig(cool_every=0, allow_compute=hesap))
@@ -164,6 +165,7 @@ class Dal:
         from dal.kullanici import KullaniciBilgisi
 
         self.konusma = KonusmaKaydi()  # konuşmanın tamamı (pencere yok; gerektiğinde içinde aranır)
+        self.hatiralar = hatiralar  # bütün konuşmaların dizini (dal.dil.hatira.Hatiralar); yoksa None
         self.son_olay: dict[str, Any] | None = None  # son turun yapılandırılmış sonucu (hesap)
         self.kullanici = kullanici if kullanici is not None else KullaniciBilgisi(None)
         self.bekleyen: tuple[str, Any, Any] | None = None  # sorduğum kullanıcı işlemi sorusu
@@ -189,6 +191,7 @@ class Dal:
         if not any(True for _ in self.store.of_kind(REGION, BranchKind.SINIR)):
             self._ilk_kurulum()
         self.durum.kullanici_islemleri = self._user_ops()
+        self.store.kalici_kil()
 
     # ------------------------------------------------------------ kurulum
     def _ilk_kurulum(self) -> None:
@@ -214,10 +217,18 @@ class Dal:
 
     # ------------------------------------------------------------ giriş
     def soyle(self, metin: str) -> Yanit:
-        """Bir mesaja cevap. Önce: kullanıcı kendisi hakkında mı konuşuyor, konuşmanın kendisini mi soruyor,
+        """Bir mesaja cevap. Bu mesajdan öğrenilenler cevap verilmeden önce diske iner: "Öğrendim" denen şey, hemen
+        ardından elektrik kesilse de durur."""
+        try:
+            return self._soyle(metin)
+        finally:
+            self.store.kalici_kil()
+
+    def _soyle(self, metin: str) -> Yanit:
+        """Cevabın sırası. Önce: kullanıcı kendisi hakkında mı konuşuyor, konuşmanın kendisini mi soruyor,
         önceki bir sonuca mı gönderme yapıyor ("ilk sonucu 2 ile çarp")? Sonra asıl anlama. Her tur, varsa
         hesap sonucuyla birlikte konuşma kaydına yazılır."""
-        from dal.dil.konusma import cevapla, deger_yaz, sonuc_gondermesi
+        from dal.dil.konusma import cevapla, deger_yaz, gecmiyor_mu, sonuc_gondermesi
 
         onceki = self.son
         self.son_olay = None
@@ -238,6 +249,11 @@ class Dal:
         hazir = self.kullanici.cevapla(metin)
         if hazir is None:
             hazir = cevapla(metin, self.konusma)
+            if self.hatiralar is not None and (hazir is None or gecmiyor_mu(hazir)):
+                from dal.dil.ingilizce import dil_tahmini  # bu konuşmada yok: bütün konuşmalarda
+
+                eski = self.hatiralar.cevapla(metin, dil_tahmini(metin) == "en", self.kullanici.acik)
+                hazir = eski if eski is not None else hazir
         if hazir is None:  # örnekle öğretme: "hesap makinesi şu demek: …", "bana hesap makinesi yap"
             og = self.ogretim.cevapla(metin)
             if og is not None:

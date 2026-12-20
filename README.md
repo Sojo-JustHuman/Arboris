@@ -227,6 +227,13 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
   "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
   sessizce atlamaz.
+* **Bütün konuşmaların hafızası (v82.75):** "kedimin adı neydi", "sana plakamı söylemiş miydim" diye sorunca eski
+  konuşmalarda arar ve söylediğini tarihiyle, alıntıyla gösterir. 100.000 sahte konuşmada dört bilgiyi de birkaç
+  milisaniyede buldu. Aynı sözcüklerle arar: "kedim" yazdıysan "evcil hayvanım" diye sorunca bulamaz. Her şey
+  bilgisayarında kalır; sildiğin konuşma hafızadan da silinir. Yan listedeki arama da artık konuşmaların içine bakar.
+* **Kesintiye dayanıklı hafıza (v82.75):** öğrendiği her şey cevap verilmeden önce diske iner. Hafıza dosyası bozulursa
+  okunabilen kısım ve yedek birleştirilir, ne olduğu sana söylenir, bozuk dosya sağlam yedeğin yerini almaz. Diskin
+  kendisi bozulursa kurtaramaz; önemliyse `~/.dal` klasörünü başka bir yere de kopyala.
 * **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
   öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
   dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca
