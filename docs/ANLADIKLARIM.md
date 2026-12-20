@@ -1057,3 +1057,32 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
   disk, gaps are filled from the backup, and an unchanged memory no longer pushes out older backups.
 - What may be claimed: "It does not forget what it learned; it keeps what you said and shows it with its date." Not
   "nothing can ever be lost" (disk failure).
+
+## 39. Oturum günlüğü: 2026-12-20 (yerel oturum, v82.77) (TR)
+
+- Fikir Akif'in: Arboris hesap makinesini yapabiliyor, yalnızca ne olduğunu bilmiyor; onu tampon anlatsın. Tampon kod
+  yazmaz, kısa bir tarif verir; programı Arboris kurar, dener, kullanıcıya sorar.
+- `dal/kod/cumle.py` cümleyi soldan sağa okur. Bilinmeyen tek sözcük kalırsa program vermez.
+  `dal/kod/cumle_cevap.py` anlatır, onayı bekler, saklar.
+- Ölçüm: kendi yazdığımız 40 cümle 37 doğru, 0 yanlış, 3 "bilmiyorum". 109 görev açıklaması 4 doğru, 0 yanlış, 105
+  "bilmiyorum". İkincisi asıl ölçüdür: sözcük dağarcığı dar.
+- Tampon (4B): ayarda bakılmayan 12 kavramda 12 program, 8'i tam doğru. "İki sayının ortalaması" için `a + b / 2` dedi. Bu
+  yüzden tarif kanıt sayılmaz, program onaysız saklanmaz. Önce tek cümlelik tanım istemek tarifleri belirgin düzeltti.
+- Tarifi saklamak seçime bağlı (`tampon_tarifleri.json`), kapalı gelir.
+- Henüz yok: adım adım değişen durum ("en uzun artan seri"), İngilizce cümleler.
+
+---
+
+## 39. Session log: 2026-12-20 (local session, v82.77) (ENG)
+
+- Akif's idea: Arboris can build a calculator, it just does not know what one is; let the buffer tell it. The buffer
+  writes no code, only a short description; Arboris builds the program, tries it and asks the user.
+- `dal/kod/cumle.py` reads the sentence left to right. One unknown word left over means no program.
+  `dal/kod/cumle_cevap.py` explains, waits for approval and stores.
+- Measured: of 40 sentences we wrote, 37 right, 0 wrong, 3 "I don't know". Of the 109 task descriptions, 4 right, 0
+  wrong, 105 "I don't know". The second is the real measure: the vocabulary is small.
+- Buffer (4B): 12 programs for 12 concepts not looked at while tuning, 8 fully right. For "average of two numbers" it said
+  `a + b / 2`. So a description is not evidence and nothing is stored without approval. Asking for a one-sentence
+  definition first clearly improved the descriptions.
+- Keeping descriptions is optional (`tampon_tarifleri.json`) and off by default.
+- Not yet: state that changes step by step ("longest increasing run"), English sentences.

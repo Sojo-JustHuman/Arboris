@@ -14,9 +14,9 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), bilgi.cevap, bilgi.formul_cevap, bilgi.soru, core.birikim,
         core.branch, core.evidence, core.lifecycle, core.store, dil.aciklama, dil.anlama,
         dil.ayrinti, dil.ingilizce, dil.istek_analizi, dil.konusma, dil.metin, dil.ozet,
-        dil.roller, dil.sema, dil.zincir, interfaces, invent, kod.acikla, kod.cozucu, kod.istek,
-        kod.kesif, kod.ogretim, kullanici, learn.synthesis, math, math.expression,
-        math.verifier, ozellikler, pipeline, pipeline.pipeline, tampon.katman
+        dil.roller, dil.sema, dil.zincir, interfaces, invent, kod.acikla, kod.cozucu, kod.cumle,
+        kod.cumle_cevap, kod.istek, kod.kesif, kod.ogretim, kullanici, learn.synthesis, math,
+        math.expression, math.verifier, ozellikler, pipeline, pipeline.pipeline, tampon.katman
     Kullananlar: arayuz.sunucu, bilgi.__main__, dil.__main__, dil.a4_sinavi,
         dil.anlama_karsilastir, dil.anlayicilar, dil.ogret, onegitim.soz
 """
@@ -256,6 +256,11 @@ class Dal:
                 hazir = eski if eski is not None else hazir
         if hazir is None:  # örnekle öğretme: "hesap makinesi şu demek: …", "bana hesap makinesi yap"
             og = self.ogretim.cevapla(metin)
+            if og is None or not og.kod:  # örnek yok, öğretilmiş kavram da yetmiyor: cümleden kurmayı dene
+                cy = self._cumleden(metin, sessiz=og is not None)
+                if cy is not None:
+                    self.konusma.ekle(metin, cy.metin, {"tur": "ogretim"})
+                    return cy
             if og is not None:
                 y = self._ogretim_yanit(metin, og)
                 self.konusma.ekle(metin, y.metin, {"tur": "ogretim"})
@@ -329,11 +334,100 @@ class Dal:
             self._ogretim = Ogretim(Birikim(self.store))
         return self._ogretim
 
+    def _cumleden(self, metin: str, sessiz: bool = False) -> Yanit | None:
+        """Örneksiz kod isteği: program cümlenin kendisinden kurulur (``dal.kod.cumle``). Kod isteği değilse None.
+        ``sessiz``: kurulamazsa da None (öğretim katmanının daha iyi bir cevabı var)."""
+        from dal.dil.ingilizce import dil_tahmini
+        from dal.kod.cumle import cumleden
+        from dal.kod.cumle_cevap import anlamadim, anlat, konu
+        from dal.kod.istek import acikla_istegi, kod_istegi
+
+        if "```" in metin or dil_tahmini(metin, "tr") == "en":  # cümle okuyucu yalnızca Türkçe bilir
+            return None
+        ki = kod_istegi(metin)
+        if ki is None or ki.ornekler or ki.sorun or ki.dil not in ("", "Python") or acikla_istegi(metin) is not None:
+            return None
+        c = cumleden(metin, self.ogretim.programlar())
+        kavram = konu(metin)
+        if c.program is None and (sessiz or not kavram):
+            return None
+        if c.program is None:
+            y = self._kod_sonucu(metin, anlamadim(c, kavram), "")
+            assert y.bilgi is not None
+            y.bilgi["tarif_konu"] = kavram
+            return y
+        self.son_program = {"tur": "cumle", "sonuc": c, "ad": "", "ornekler": [], "kaynak": "cümle"}
+        return self._kod_sonucu(metin, anlat(c), c.kod)
+
+    def tariften(self, metin: str, kavram: str, tarif: dict[str, Any]) -> Yanit | None:
+        """Kavramın tarifinden (tampon anlattı) program; kurulamazsa None. Onaylanana kadar saklanmaz."""
+        from dal.kod.cumle import tariften
+        from dal.kod.cumle_cevap import anlat
+
+        c = tariften(tarif, self.ogretim.programlar())
+        if c.program is None:
+            return None
+        self.son_program = {"tur": "cumle", "sonuc": c, "ad": kavram, "ornekler": [], "kaynak": "tarif"}
+        y = self._kod_sonucu(metin, anlat(c, kavram, tarif), c.kod)
+        self.konusma.ekle(metin, y.metin, {"tur": "ogretim"})
+        return y
+
+    def _kod_sonucu(self, metin: str, cevap: str, kod: str) -> Yanit:
+        from dal.kod.ogretim import OgretimCevabi
+
+        return self._ogretim_yanit(metin, OgretimCevabi(cevap, kod))
+
+    def _cumle_takibi(self, metin: str, prog: dict[str, Any]) -> Yanit | None:
+        """Cümleden kurduğum programın hemen ardından gelen söz: onay, ad verme ya da düzeltme."""
+        from dal.dil.metin import fold, tr_lower
+        from dal.kod.cumle_cevap import ADLA, ONAY, sakla, uymayanlar
+        from dal.kod.ogretim import ornekleri_oku
+
+        f, c = fold(tr_lower(metin.strip())), prog["sonuc"]
+        m = ADLA.match(f)
+        ad = (tr_lower(metin.strip())[m.start(1):m.end(1)] if len(tr_lower(metin.strip())) == len(f) else m.group(1)
+              ).strip(" \"'“”") if m else prog["ad"]
+        if m or ONAY.match(f):
+            if not ad:
+                self.son_program = prog
+                return self._duz_yanit(metin, "Güzel. Saklamamı istersen adını söyle: “adı … olsun”. Söylemezsen "
+                                       "saklamam; aynı cümleyi yazınca yeniden kurarım.", "cümleden program")
+            p = sakla(self.ogretim.birikim, ad, c, prog["kaynak"])
+            nereden = "tampon modelin tarifinden kurulduğu" if prog["kaynak"] == "tarif" else "cümlenden kurulduğu"
+            return self._duz_yanit(metin, f"Sakladım: “{p.aciklama}” artık bildiğim bir program. Senin onayınla, "
+                                   f"{nereden} yazılı. “bana {p.aciklama} yap” deyince yazarım; başka cümlelerde de "
+                                   "kullanabilirim. Yanlış çıkarsa örnekle düzeltebilirsin.",
+                                   "cümleden program")
+        yeni = ornekleri_oku(metin)
+        itiraz = bool(_PROGRAM_ITIRAZ.match(f))
+        if not itiraz and not (prog.get("bekliyor") and yeni):
+            return None
+        if yeni and any(len(x) != len(c.program.parametreler) for x, _ in yeni):
+            self.son_program = {**prog, "bekliyor": True}
+            return self._duz_yanit(metin, f"Programım {len(c.program.parametreler)} girdi alıyor; örneğinde sayı farklı. "
+                                   "Aynı biçimde yazar mısın?", "program düzeltmesi")
+        ornekler = [*prog["ornekler"], *(o for o in yeni if o not in prog["ornekler"])]
+        kotu = uymayanlar(c.program, ornekler)
+        if yeni and not kotu:
+            self.son_program = prog
+            return self._duz_yanit(metin, "Programım bu girdilerde zaten senin dediğini veriyor. Başka bir girdide mi "
+                                   "yanlış?", "program düzeltmesi")
+        if len(ornekler) < 3:
+            self.son_program = {**prog, "ornekler": ornekler, "bekliyor": True}
+            bas = f"Haklısın: {'; '.join(kotu)}. " if kotu else ""
+            return self._duz_yanit(metin, f"{bas}Cümleni yanlış anlamışım. Programı bu kez örneklerinden kurayım: "
+                                   f"{3 - len(ornekler)} örnek daha yazar mısın? Ör. “[3, 1, 2] -> 6”.",
+                                   "program düzeltmesi")
+        return self._kod_yanit(metin, KodIste("Python", tuple(ornekler)))
+
     def _program_duzeltme(self, metin: str, prog: dict[str, Any]) -> Yanit | None:
         """Bir önceki cevapta yazdığım programa düzeltme mi? ("yanlış, [1, 2, 3, 4] -> 2.5", "hayır, 3 -> 9 olmalı")
         Değilse None: mesaj olağan yoldan anlaşılır."""
         from dal.dil.metin import fold
         from dal.kod.istek import okunamayan_degerler, okunamayan_sorunu
+
+        if prog["tur"] == "cumle" and not okunamayan_degerler(metin):
+            return self._cumle_takibi(metin, prog)
         from dal.kod.ogretim import ornekleri_oku
 
         f = fold(metin.lower())
@@ -1022,12 +1116,12 @@ class Dal:
             return Yanit(f"Örneklerini okudum ama kullanamadım: {n.sorun}.", n)
         if not n.ornekler:
             return Yanit(
-                "Bunu kod isteği olarak anladım ama cümlende bana öğrettiğin bir kavram yok; öğretilmemiş bir "
-                "şeyi cümleden yazamam, o yüzden uydurmayacağım.\n\n"
-                "**Şu an yapabildiğim:** verdiğin girdi → çıktı örneklerinden küçük bir Python fonksiyonu "
+                "Bunu kod isteği olarak anladım ama cümlende ne yapılacağını bulamadım, o yüzden uydurmayacağım.\n\n"
+                "**Şu an yapabildiğim:** “listedeki çift sayıların toplamını bulan program yaz” gibi bildiğim "
+                "sözcüklerle kurulmuş cümlelerden program yazmak; verdiğin girdi → çıktı örneklerinden küçük bir Python fonksiyonu "
                 "kurmak, gerçek Python'da çalıştırarak doğrulamak ve nasıl bulduğumu satır satır açıklamak.\n\n"
                 "**Henüz yapamadığım:** kullanıcıdan girdi okuyan, menüsü ve ekranı olan tam bir program; "
-                "öğretmediğin kavramları cümleden yazmak.\n\n"
+                "anlamını bilmediğim bir sözcük geçen cümleden program yazmak.\n\n"
                 "**Bana örnekle öğretebilirsin:** bir programı adıyla ve örnekleriyle anlatırsan onu kurar, "
                 "doğrular ve adıyla hatırlarım. Ör.\n"
                 "```\nhesap makinesi şu demek: (3, +, 4) -> 7, (10, +, 5) -> 15, (9, -, 5) -> 4, (10, -, 3) -> 7, "

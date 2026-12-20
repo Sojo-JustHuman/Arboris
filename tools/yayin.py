@@ -33,7 +33,7 @@ BILINEN = re.compile(
 #: Arboris'in kullanıcı klasörüne (~/.dal) yazdıkları: hiçbiri depoya giremez
 KISISEL = re.compile(
     r"(^|/)(\.dal|konusmalar|anlama|belgeler|pencere)/|(^|/)(hafiza[^/]*\.jsonl|kullanici\.json|ayarlar\.json"
-    r"|tampon_kurallari\.json|internet_ogrenilenler\.json)$|\.sqlite(-\w+)?$", re.I)
+    r"|tampon_kurallari\.json|tampon_tarifleri\.json|internet_ogrenilenler\.json)$|\.sqlite(-\w+)?$", re.I)
 ANAHTAR = re.compile(
     r"hf_[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{30,}"
     r"|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY-----\s+[A-Za-z0-9+/=]{40,}")

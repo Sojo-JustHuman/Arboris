@@ -12,7 +12,7 @@ Bu görevlere bakılarak çözücüye yapı eklenmez; geliştirme için ayrı al
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, kod.acikla, kod.cozucu, kod.gorev, kod.istek, kod.kum_havuzu,
         kod.taslar, kodmodel.gorevler
-    Kullananlar: kod.__main__
+    Kullananlar: kod.__main__, kod.cumle, kod.cumle_cevap, kod.cumle_sinavi
 """
 
 from __future__ import annotations

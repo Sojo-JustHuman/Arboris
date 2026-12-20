@@ -9,7 +9,7 @@ Başvuru çözümleri de sınav verisidir; derleme ve eğitime girmez.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
-    Kullananlar: kod.olcum, kodmodel.__main__, kodmodel.sinav
+    Kullananlar: kod.cumle_sinavi, kod.olcum, kodmodel.__main__, kodmodel.sinav
 """
 
 from __future__ import annotations

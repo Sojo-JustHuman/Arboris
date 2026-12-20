@@ -198,6 +198,8 @@ class _Dal:
         from dal.tampon.kurallar import Kurallar
 
         self.kurallar = Kurallar(Path(hafiza).parent / "tampon_kurallari.json" if hafiza else None)
+        # yalnızca kullanıcı ayarlardan açarsa kullanılır (dal.tampon, 2. sınır)
+        self.tarif_yolu = Path(hafiza).parent / "tampon_tarifleri.json" if hafiza else None
         self._son_kurallar: list[str] = []  # son cevabı anlamaya yarayan kurallar ("yanlış" denirse hata yazılır)
         from dal.internet.bilgi import WebBilgisi
 
@@ -274,7 +276,40 @@ class _Dal:
         t = self.ayar_oku().get("tampon") or {}
         model = model_sec(t.get("model"))
         return {"acik": bool(t.get("acik")), "model": model, "kural_sayisi": len(self.kurallar.liste()),
+                "tarif_sakla": bool(t.get("tarif_sakla")), "tarif_sayisi": len(self._tarifler()),
                 **OllamaIstemci(model=model).durum()}
+
+    def _tarifler(self) -> dict[str, Any]:
+        """Saklanmış tampon tarifleri: kavram → tarif (kullanıcı saklamayı açtıysa dolar)."""
+        try:
+            v = json.loads(self.tarif_yolu.read_text(encoding="utf-8")) if self.tarif_yolu else {}
+        except (OSError, ValueError):
+            return {}
+        return v if isinstance(v, dict) else {}
+
+    def _tarif_yaz(self, tarifler: dict[str, Any]) -> None:
+        if self.tarif_yolu is not None:
+            gecici = self.tarif_yolu.with_suffix(".gecici")
+            gecici.write_text(json.dumps(tarifler, ensure_ascii=False, indent=1), encoding="utf-8")
+            os.replace(gecici, self.tarif_yolu)
+
+    def _tarifle_yaz(self, metin: str, kavram: str, tampon: Any) -> dict[str, Any] | None:
+        """Arboris'in bilmediği bir şey istendi: ne olduğunu tampon tarif eder, programı Arboris kurar."""
+        saklansin = bool(((self.ayar_oku().get("tampon") or {}) if self.ayar_yolu is not None else {}).get("tarif_sakla"))
+        anahtar = " ".join(kavram.casefold().split())
+        tarif = self._tarifler().get(anahtar) if saklansin else None
+        sakli = isinstance(tarif, dict)
+        if not sakli:
+            tarif = tampon.tarif(kavram)
+        if not tarif:
+            return None
+        yt = self.dal.tariften(metin, kavram, tarif)
+        if yt is None:
+            return None
+        if saklansin and not sakli:
+            self._tarif_yaz({**self._tarifler(), anahtar: {**tarif, "model": tampon.istemci.model}})
+        return {"metin": yt.metin, "yazan": "", "bitti": yt.bitti, "kaynakli": False,
+                "tampon": {"tarif": kavram, "sakli": sakli}}
 
     def tampon_ayarla(self, degisen: dict[str, Any]) -> dict[str, Any]:
         from dal.ayarlar import oku, yaz
@@ -284,10 +319,17 @@ class _Dal:
                 silinen = self.kurallar.hepsini_sil()
                 self._son_kurallar = []
             return {"tamam": True, "silinen": silinen, **self.tampon_durum()}
+        if degisen.get("tarifleri_sil"):
+            with self.kilit:
+                silinen = len(self._tarifler())
+                self._tarif_yaz({})
+            return {"tamam": True, "silinen": silinen, **self.tampon_durum()}
         if self.ayar_yolu is None:
             return {"tamam": False, "hata": "geçici oturumda ayar kaydedilmez"}
         ayar = oku(self.ayar_yolu)
         t = dict(ayar.get("tampon") or {})
+        if "tarif_sakla" in degisen:
+            t["tarif_sakla"] = bool(degisen["tarif_sakla"])
         if "acik" in degisen:
             t["acik"] = bool(degisen["acik"])
         if isinstance(degisen.get("model"), str) and re.fullmatch(r"[\w.:/-]{1,80}", degisen["model"]):
@@ -450,7 +492,14 @@ class _Dal:
                 from dal.tampon import YAZAN
                 from dal.tampon.istemci import TamponHatasi
 
-                if (anlamadi or sohbet_mi(y)) and "internet" not in cevap:
+                kavram = str((y.bilgi or {}).get("tarif_konu", ""))
+                if kavram and "internet" not in cevap:
+                    try:
+                        yok = "\n\n(Tampon modele de sordum; kullanabileceğim bir tarif veremedi.)"
+                        cevap = self._tarifle_yaz(metin, kavram, tampon) or {**cevap, "metin": f"{cevap['metin']}{yok}"}
+                    except TamponHatasi as e:
+                        cevap["tampon_hata"] = str(e)
+                elif (anlamadi or sohbet_mi(y)) and "internet" not in cevap:
                     gecmis = (self.acik or {}).get("mesajlar", [])
                     try:
                         if sohbet_mi(y):

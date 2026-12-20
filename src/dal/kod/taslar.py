@@ -18,8 +18,8 @@ Taş adı ``py|<sarma>|<yapı>|<türler>`` biçimindedir; kod yazıcı ve yoruml
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, kod.acikla, kod.atlas, kod.yapilar
-    Kullananlar: internet.yardimci, kod.__main__, kod.cozucu, kod.derin, kod.diller, kod.kesif,
-        kod.ogretim, kod.olcum
+    Kullananlar: internet.yardimci, kod.__main__, kod.cozucu, kod.cumle, kod.derin, kod.diller,
+        kod.kesif, kod.ogretim, kod.olcum
 """
 
 from __future__ import annotations

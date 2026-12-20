@@ -251,6 +251,14 @@ know" instead of guessing, and learns from the person using it.
   109-task coding test it went from 9 to 26 without any model (`python -m dal.kod olcum`). When the examples are not
   enough to pick a program it says it is not sure, asks for the example that would help and does not count the program
   as learned. An example it cannot read is no longer skipped silently.
+* **Writing programs without examples (v82.77, Turkish sentences only for now):** ask for "the product of the even
+  numbers in the list" and it builds the program from the sentence, tries it in real Python, shows its trials and asks
+  whether they are right. If it does not know a word it says which one instead of guessing. For something it has never
+  heard of, like a calculator, it asks the buffer model (if you turned it on) only to **describe** it and still builds
+  the program itself. Nothing is kept until you say it is right; after that the buffer is not needed again. The small
+  buffer model sometimes describes things wrongly, so look at the trials before you approve. It gets 37 of 40 sentences
+  we wrote ourselves right, none wrong, but only 4 of the 109 harder task descriptions (`python -m dal.kod cumle`).
+  Keeping the descriptions is an option in the buffer window, off by default.
 * **Memory across all conversations (v82.75):** ask "what is my cat's name" or "did I tell you my plate number" and it
   searches your old conversations and shows what you wrote, quoted and dated. Among 100,000 made-up conversations it
   found all four planted facts within a few milliseconds. It searches for the same words: if you wrote "my cat", asking

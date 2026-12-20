@@ -37,4 +37,4 @@ def test_iki_dil_ayni_yollari_anlatir() -> None:
     def tablo(s: str) -> list[list[str]]:
         return [re.findall(r"`([^`]+)`", x) for x in s.splitlines() if "`tests/" in x and "|" in x]
 
-    assert tablo(TR) == tablo(EN) and len(tablo(TR)) == 10
+    assert tablo(TR) == tablo(EN) and len(tablo(TR)) == 11

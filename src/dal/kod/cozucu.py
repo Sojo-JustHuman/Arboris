@@ -20,7 +20,8 @@ sonraki adımı ("yapamam" son cevap değildir).
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, kod.acikla, kod.cekirdek, kod.derin, kod.diller, kod.gorev,
         kod.kesif, kod.kum_havuzu, kod.taslar, kod.yapilar
-    Kullananlar: dil.sohbet, kod.__main__, kod.istek, kod.k0, kod.kollu, kod.ogretim, kod.olcum
+    Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap, kod.istek, kod.k0, kod.kollu,
+        kod.ogretim, kod.olcum
 """
 
 from __future__ import annotations

@@ -12,7 +12,7 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, dil.metin, internet.kavram, kod.acikla, kod.cozucu, kod.gorev,
         kod.istek, kod.kesif, kod.taslar
-    Kullananlar: dil.sohbet, kod.__main__
+    Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap
 """
 
 from __future__ import annotations
@@ -423,6 +423,8 @@ class Ogretim:
             return OgretimCevabi(f"“{p.aciklama}” programım bu girdilerde zaten senin dediğini veriyor; düzeltecek "
                                  "bir şey bulamadım. Başka bir girdide mi yanlış? Örnekle söyler misin?",
                                  program=p.aciklama)
+        if p.kaynak in ("tarif", "cümle"):
+            eski = []  # bu örnekler kullanıcının değil, yanlış çıkan programın kendi denemeleri: kanıt sayılmaz
         anahtar = {json.dumps(list(x)) for x, _ in yeni}
         cikan = [o for o in eski if json.dumps(list(o[0])) in anahtar]
         hepsi = ondalik_esitle([o for o in eski if json.dumps(list(o[0])) not in anahtar] + list(yeni))
@@ -445,12 +447,15 @@ class Ogretim:
         kod = self._adla(dil.yaz(p.govde, p.parametreler, parcalar=self.birikim.alan_parcalari(ALAN)), None, p.ad)
         tarih = time.strftime("%d.%m.%Y", time.localtime(p.tarih)) if p.tarih else "daha önce"
         ornek = ", ".join(f"{tuple(x) if len(x) > 1 else x[0]!r} -> {y!r}" for x, y in p.ornekler[:6])
-        nereden = (f"Python belgesinden bulup {tarih} tarihinde senin onayınla öğrenmiştim; örnekleri kendi "
+        nereden = (f"{tarih} tarihinde senin onayınla saklamıştım ("
+                   + ("ne olduğunu tampon model tarif etmişti, " if p.kaynak == "tarif" else "cümlenden kurmuştum, ")
+                   + "kanıtı senin onayın); örnekleri kendi denemelerim" if p.kaynak in ("tarif", "cümle")
+                   else f"Python belgesinden bulup {tarih} tarihinde senin onayınla öğrenmiştim; örnekleri kendi "
                    "denemelerim" if p.kaynak in ("belge", "onay")
                    else f"{tarih} tarihinde senin {len(p.ornekler)} örneğinle öğrenmiştim; gerçek Python'da "
                    "doğrulanmıştı")
         return OgretimCevabi(
-            f"“{p.aciklama}” programını {nereden}.\n```python\n{kod}```\nÖğrendiğim örnekler: {ornek}"
+            f"“{p.aciklama}” programını {nereden}.\n```python\n{kod}```\n{'Denemelerim' if p.kaynak in ('tarif', 'cümle') else 'Öğrendiğim örnekler'}: {ornek}"
             + (" …" if len(p.ornekler) > 6 else "")
             + f"\n\nYeni bir işlem eklemek için: “{p.aciklama} programına … ekle: örnekler”.", kod,
             govde=p.govde, parametreler=p.parametreler, program=p.aciklama)

@@ -227,6 +227,14 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
   "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
   sessizce atlamaz.
+* **Örnek vermeden program yazma (v82.77):** "listedeki çift sayıların çarpımını bulan program yaz" deyince programı
+  cümleden kurar, gerçek Python'da dener, denemelerini gösterip "doğru mu" diye sorar. Anlamını bilmediği bir sözcük
+  varsa uydurmaz, onu söyler. "Hesap makinesi yap" gibi ne olduğunu bilmediği bir şeyde tampon model açıksa ona
+  yalnızca **tarif** ettirir; programı yine kendisi kurar. Sen "doğru" demeden hiçbir şey saklanmaz; onaylarsan bir
+  dahaki sefere tampon gerekmez. Küçük tampon model bazen yanlış tarif eder, denemelere bakmadan onaylama. Kendi
+  yazdığımız 40 cümlenin 37'sini doğru yazıyor, yanlışı yok; başkalarının yazdığı daha zor 109 görev açıklamasında ise
+  yalnızca 4 (`python -m dal.kod cumle`). Tarifleri saklamak istersen tampon penceresinde bir seçenek var, kapalı gelir.
+  Şimdilik yalnızca Türkçe cümleler.
 * **Bütün konuşmaların hafızası (v82.75):** "kedimin adı neydi", "sana plakamı söylemiş miydim" diye sorunca eski
   konuşmalarda arar ve söylediğini tarihiyle, alıntıyla gösterir. 100.000 sahte konuşmada dört bilgiyi de birkaç
   milisaniyede buldu. Aynı sözcüklerle arar: "kedim" yazdıysan "evcil hayvanım" diye sorunca bulamaz. Her şey
@@ -1735,10 +1743,9 @@ Sohbette kod istenince Arboris programı cümleden değil örneklerden kurar (`d
     python'da şunu yaz: (3, 4) -> 7; (10, 5) -> 15; (0, 2) -> 2
 
 Programı bulur, gerçek Python'da (kum havuzunda) doğrular ve nasıl bulduğunu açıklar. Bulamazsa
-en yakın adayı ve nerede yanıldığını söyler. Örnek verilmezse ("python'da hesap makinesi yap")
-program uydurmaz: neyi yapabildiğini, neyin eksik olduğunu ve nasıl ilerlenebileceğini söyler.
-Eksik yapı taşları (metin, kullanıcıdan girdi okuma, işlem seçme) kod dünyasının sıradaki işidir;
-tam bir hesap makinesi bu yapı taşları keşfedildiğinde ölçüt görevi olacak.
+en yakın adayı ve nerede yanıldığını söyler. Örnek verilmezse programı cümleden kurmayı dener (v82.77);
+bilmediği bir sözcük varsa uydurmaz, hangisi olduğunu söyler. Kullanıcıdan girdi okuyan, menülü tam bir
+program hâlâ yapamadığı şeydir.
 
 ## Kod derlemi (kod modeli için)
 

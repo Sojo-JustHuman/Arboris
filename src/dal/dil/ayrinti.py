@@ -112,16 +112,16 @@ BOLUMLER: tuple[Bolum, ...] = (
         "python",
         "Python",
         ("python", "kod", "program", "fonksiyon"),
-        "**Python.** Girdi → çıktı örneklerinden fonksiyon kurar, gerçek Python'da çalıştırarak sınarım. Cümleden "
-        "program yazabiliyorum ama yalnızca bana önce örnekle öğrettiğin kavramlarla (“listeyi sırala sonra ters "
-        "çevir” gibi); öğretmediğin bir şeyi cümleden yazamam.",
+        "**Python.** Girdi → çıktı örneklerinden fonksiyon kurar, gerçek Python'da çalıştırarak sınarım. Örnek "
+        "vermeden de olur: “listedeki çift sayıların toplamını bulan program yaz”. Anlamını bilmediğim bir sözcük "
+        "varsa program uydurmam, o sözcüğü söylerim.",
         "**Python, içeriden.** “3 -> 9, 5 -> 25” gibi örnekler verirsen, onları açıklayan küçük programları "
         "dener, her birini ayrı ve korumalı bir Python sürecinde çalıştırırım; bütün örnekleri tutan ilk "
         "program cevaptır. “split ne yapar” dersen ezberden anlatmam: kendi denemelerimi çalıştırıp çıktısını "
         "gösteririm. Kodu ``` içinde verip “açıkla” dersen satır satır anlatırım. Bir programı adıyla ve "
         "örnekleriyle öğretirsen (“hesap makinesi şu demek: …”) onu kurar, doğrular, adıyla hatırlarım; sonra "
-        "“bana hesap makinesi yap” ya da öğrettiğin kavramları birleştiren bir cümle yeterli. Öğretmediğin bir şeyi "
-        "cümleden yazamam ve yapamadığımı söylerim.\n\nDene: "
+        "“bana hesap makinesi yap” ya da öğrettiğin kavramları birleştiren bir cümle yeterli. Örneksiz cümleden de program "
+        "kurarım ama yalnızca her sözcüğünü biliyorsam; kendi denemelerimi gösterip doğru mu diye sorarım.\n\nDene: "
         "“python'da şunu yaz: 3 -> 9, 5 -> 25”, “split ne yapar”.",
     ),
     Bolum(

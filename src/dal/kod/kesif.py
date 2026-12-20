@@ -15,7 +15,7 @@ Bulguları öğrenen katman yazar (``kaydet``): her biri, kaç denemeyle doğrul
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.branch, core.evidence, core.lifecycle, kod.cekirdek, kod.diller,
         kod.kum_havuzu, kod.taslar, kod.yapilar
-    Kullananlar: dil.sohbet, kod.__main__, kod.cozucu, kod.istek, kod.ogretim
+    Kullananlar: dil.sohbet, kod.__main__, kod.cozucu, kod.cumle, kod.istek, kod.ogretim
 """
 
 from __future__ import annotations

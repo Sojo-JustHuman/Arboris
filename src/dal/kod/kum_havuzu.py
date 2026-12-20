@@ -9,8 +9,8 @@ Gözlem: çıktı (stdout), döndürülen değer (``repr``), hata türü. Dal d�
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
-    Kullananlar: internet.pybelge, kod.acikla, kod.atlas, kod.cozucu, kod.k0, kod.kesif,
-        kod.olcum, kodmodel.sinav
+    Kullananlar: internet.pybelge, kod.acikla, kod.atlas, kod.cozucu, kod.cumle, kod.k0,
+        kod.kesif, kod.olcum, kodmodel.sinav
 """
 
 from __future__ import annotations

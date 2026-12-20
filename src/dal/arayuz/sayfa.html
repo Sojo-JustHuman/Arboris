@@ -837,8 +837,10 @@
     <h3 data-t="tp_baslik">Tampon model (geçici)</h3>
     <div class="tf-metin" data-t-html="tp_metin"></div>
     <p class="tp-durum" id="tp-durum"></p>
+    <p class="tp-durum"><label><input type="checkbox" id="tp-tarif"> <span data-t="tp_tarif"></span></label></p>
     <p class="tp-durum" id="tp-kural"></p>
-    <div class="tf-alt"><button class="h-dugme" id="tp-kural-sil" style="display:none"></button>
+    <div class="tf-alt"><button class="h-dugme" id="tp-tarif-sil" style="display:none"></button>
+      <button class="h-dugme" id="tp-kural-sil" style="display:none"></button>
       <button class="h-dugme" id="tp-kapat" data-t="kapat">kapat</button>
       <button class="h-dugme etkin" id="tp-ac"></button></div>
   </div>
@@ -1457,6 +1459,8 @@ const S = {
     değiştirmiyor, “anlat” burada “nedir” demek) ve yalnızca kendi çekirdeğiyle sınayıp tutanları alır. Böylece hiç
     görmediği cümleleri de anlar. Bilgi ve sohbet cümleleri öğrenilmez. Hemen ardından “yanlış” dersen o kurallara
     hata yazılır. Kurallar “tampon önerisi” etiketiyle ayrı durur ve buradan silinebilir.</p>
+    <p><b>Program tarifi:</b> “hesap makinesi yap” dediğinde Arboris onun ne olduğunu bilmiyorsa tampon tarif eder,
+    programı Arboris kurar ve denemelerini sana gösterir. Tarif yanlış olabilir; sen “doğru” demeden hiçbir şey saklanmaz.</p>
     <p>Arboris'in kendi modeli anlama ve doğal yazı eşiklerini (1.0 hedefindeki A1 ve B2) geçtiğinde tampon kaldırılacak.</p>`,
     `<p>Until Arboris's own language model can understand everyday messages, an openly licensed model serves
     <b>temporarily</b> as the conversation layer. It runs on this computer only; no message leaves it.</p>
@@ -1470,6 +1474,9 @@ const S = {
     own core confirms. So it also understands sentences it has never seen. Facts and conversational sentences are never
     learned. Say “wrong” right after and those rules get an error mark. Rules are kept apart with the label “buffer
     model suggestion” and can be deleted here.</p>
+    <p><b>Describing a program:</b> if you say “make a calculator” in Turkish and Arboris doesn't know what that is, the
+    buffer describes it, Arboris builds the program and shows you its own trials. The description may be wrong; nothing
+    is kept until you say it is right.</p>
     <p>It will be removed once Arboris's own model passes the understanding and natural-writing thresholds (A1 and B2
     in the 1.0 goal).</p>`],
   tp_ac: ["Aç", "Turn on"], tp_kapa: ["Kapat (yalnızca Arboris)", "Turn off (Arboris only)"],
@@ -1479,6 +1486,10 @@ const S = {
                     "Ollama isn't running or installed on this computer. To install: <code>kisayollar\\14-Tampon-Kur.cmd</code>"],
   tp_model_yok: ["Ollama çalışıyor ama {0} modeli indirilmemiş. İndirmek için: <code>kisayollar\\14-Tampon-Kur.cmd</code>",
                  "Ollama is running but model {0} isn't downloaded. To get it: <code>kisayollar\\14-Tampon-Kur.cmd</code>"],
+  tp_tarif: ["Tampon tariflerini bu bilgisayarda sakla (kapalıysa her seferinde yeniden sorulur; program yine ancak onayınla saklanır)",
+             "Keep the buffer's descriptions on this computer (if off, it is asked again each time; programs are still kept only with your approval)"],
+  tp_tarif_sil: ["Saklanan {0} tarifi sil", "Delete {0} stored descriptions"],
+  tp_tarifledi: ["“{0}” tarifi: tampon · program: Arboris", "“{0}” described by the buffer · program by Arboris"],
   tp_yazdi: ["tampon model yazdı", "written by the buffer model"],
   tp_anladi: ["tampon şöyle anladı: “{0}”", "buffer model understood: “{0}”"],
   tp_hata: ["tampon modele ulaşılamadı", "buffer model unreachable"],
@@ -2573,6 +2584,7 @@ function tamponEtiketi(c) {
   const yanlis = c.kural_yanlis ? `<span class="etiket tampon">${t("tp_yanlis")}</span>` : "";
   if (c.yazan === "tampon") return yanlis + `<span class="etiket tampon">${t("tp_yazdi")}</span>`;
   if (c.kural) return yanlis + `<span class="etiket tampon" title="${kur(c.kural.kurallar)}">${t("tp_kural", kacis(c.kural.anlama))}</span>`;
+  if (c.tampon && c.tampon.tarif) return yanlis + `<span class="etiket tampon">${t("tp_tarifledi", kacis(c.tampon.tarif))}</span>`;
   if (c.tampon && c.tampon.anlama) {
     const o = c.tampon.ogrenilen && c.tampon.ogrenilen.length ? t("tp_ogrendi") + kur(c.tampon.ogrenilen) : "";
     return yanlis + `<span class="etiket tampon">${t("tp_anladi", kacis(c.tampon.anlama))}${o}</span>`;
@@ -2590,6 +2602,11 @@ async function tpYukle() {
   b.style.display = v.calisiyor && v.model_var || v.acik ? "" : "none";
   b.textContent = v.acik ? t("tp_kapa") : t("tp_ac");
   b.onclick = async () => { b.disabled = true; await istek("/tampon", { acik: !v.acik }); b.disabled = false; tpYukle(); };
+  const tk = document.getElementById("tp-tarif"), ts = document.getElementById("tp-tarif-sil"), tn = v.tarif_sayisi || 0;
+  tk.checked = !!v.tarif_sakla;
+  tk.onchange = async () => { tk.disabled = true; await istek("/tampon", { tarif_sakla: tk.checked }); tk.disabled = false; tpYukle(); };
+  ts.style.display = tn ? "" : "none"; ts.textContent = t("tp_tarif_sil", tn);
+  ts.onclick = async () => { ts.disabled = true; await istek("/tampon", { tarifleri_sil: true }); ts.disabled = false; tpYukle(); };
   const n = v.kural_sayisi || 0, ks = document.getElementById("tp-kural-sil");
   document.getElementById("tp-kural").innerHTML = t("tp_kural_durum", n);
   ks.style.display = n ? "" : "none";

@@ -79,6 +79,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Türkçe karakterler bilerek kullanı
 "src/dal/derlem/*" = ["E501"]
 "src/dal/simulasyon/*" = ["E501"]
 "src/dal/kod/*" = ["E501"]
+"src/dal/tampon/*" = ["E501"]
 "src/dal/kodderlem/*" = ["E501"]
 "src/dal/kodmodel/*" = ["E501"]
 "src/dal/deney/*" = ["E501"]

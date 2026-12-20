@@ -31,7 +31,7 @@ from pathlib import Path
 
 #: Arboris'in kendi oluşturduğu ~/.dal içerikleri
 BILINEN = {"hafiza.jsonl", "atlas.json", "konusmalar", "anlasilmayan.jsonl", "anlama", "bilgi", "sohbet", "soz", "dongu",
-           "belgeler", "ayarlar.json", "tampon_kurallari.json", "internet_ogrenilenler.json", "kullanici.json",
+           "belgeler", "ayarlar.json", "tampon_kurallari.json", "tampon_tarifleri.json", "internet_ogrenilenler.json", "kullanici.json",
            # yalniz-yerel >>>
            "donanim",  # gerçek cihazın yazmadan önce alınan yedekleri
            # <<< yalniz-yerel

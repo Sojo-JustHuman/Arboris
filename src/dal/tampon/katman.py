@@ -40,6 +40,25 @@ Kullanıcının son mesajı bunlardan birine karşılık geliyorsa onu o kalıpl
 Karşılık gelmiyorsa (selamlaşma, duygu, sohbet, Arboris'in yapamadığı bir istek) "sohbet" de.
 Yalnızca JSON döndür: {"tur": "arboris", "istek": "<kalıba uygun istek>"} ya da {"tur": "sohbet"}"""
 
+TARIF_ISTEMI = """Görevin bir işin NE OLDUĞUNU tarif etmek. Kod yazma, örnek verme, açıklama ekleme.
+Programı Arboris senin tarifinden kendisi kuracak. Yalnızca JSON döndür:
+{"tanim": "ne olduğu, ne alıp ne verdiği", "girdiler": {"a": "sayı"}, "kurallar": [["koşul", "sonuç"], ["değilse", "sonuç"]]}
+Kurallar:
+- önce tanim alanına işin ne olduğunu bir cümleyle yaz; girdiler ve kurallar o cümleye uysun.
+- girdi adları tek harf (a, b, c); türleri "sayı", "metin" (adı s) ya da "liste" (adı x). Bir işlem işareti gerekiyorsa adı
+  "islem", türü "işaret".
+- koşul yoksa koşula "" yaz. Koşullar sırayla denenir.
+- sonuç ya bir formül ("a * b / 2"), ya bir sayı, ya tırnaklı bir metin ("\"geçti\""), ya doğru/yanlış, ya da kısa bir Türkçe
+  iş cümlesi ("listedeki çift sayıların toplamı", "metnin tersi").
+- koşul bir karşılaştırma ("a > 3 ve a < 9 veya a == 20"), "islem +" ya da kısa bir Türkçe koşul ("sayı çift").
+- tanımın bütün durumlarını yaz; "geçersiz giriş" gibi kurallar ekleme. Aynı sonucu veren koşulları "veya" ile birleştir.
+- döngü, değişken, virgül kullanma. İşi böyle tarif edemiyorsan {"girdiler": {}, "kurallar": []} döndür.
+Örnekler:
+daire alanı → {"tanim": "yarıçapı verilen dairenin alanını verir", "girdiler": {"a": "sayı"}, "kurallar": [["", "3.14159 * a * a"]]}
+işaretle karşılaştırma → {"tanim": "iki sayıyı, seçilen karşılaştırma işaretine göre karşılaştırır", "girdiler": {"a": "sayı", "b": "sayı", "islem": "işaret"}, "kurallar": [["islem >", "a > b"], ["islem <", "a < b"]]}
+suyun hali → {"tanim": "sıcaklığa göre suyun buz, su ya da buhar olduğunu söyler", "girdiler": {"a": "sayı"}, "kurallar": [["a <= 0", "\"buz\""], ["a < 100", "\"su\""], ["değilse", "\"buhar\""]]}
+listedeki uzun kelimeleri say → {"tanim": "bir kelime listesinde kaç uzun kelime olduğunu sayar", "girdiler": {"x": "liste"}, "kurallar": [["", "x listesindeki 5 harften uzun kelimelerin sayısı"]]}"""
+
 _SAYI = re.compile(r"\d+(?:[.,]\d+)?")
 #: Tampon kendi adına bilgi ya da yetenek iddia edemez, kaynak gösteremez: bunlar yalnızca çekirdeğin işi.
 #: (Bir sohbette "diferansiyel denklemleri çözebilirim" dedi ve uydurma bir Vikipedi maddesi gösterdi.)
@@ -139,6 +158,16 @@ class Tampon:
             return []
         return [s.strip().lower() for s in sozcukler[:3]
                 if isinstance(s, str) and re.fullmatch(r"[A-Za-z][A-Za-z ]{1,24}", s.strip())]
+
+    def tarif(self, konu: str) -> dict[str, Any] | None:
+        """Bir işin ne olduğunun tarifi; programı ``dal.kod.cumle.tariften`` ile Arboris kurar. Tarif kanıt değildir:
+        çıkan program kendi denemeleriyle gösterilir, kullanıcı onaylamadan öğrenilmez."""
+        v = _json(self.istemci.sohbet([{"role": "system", "content": TARIF_ISTEMI}, {"role": "user", "content": konu}],
+                                      json_bicim=True, sicaklik=0.0, en_cok=300))
+        if not isinstance(v.get("girdiler"), dict) or not isinstance(v.get("kurallar"), list) or not v["kurallar"]:
+            return None
+        return {"tanim": " ".join(str(v.get("tanim", "")).split())[:300], "girdiler": v["girdiler"],
+                "kurallar": v["kurallar"]}
 
     def sohbet(self, metin: str, gecmis: list[dict[str, Any]], dil: str = "tr") -> str:
         izinli = set(_SAYI.findall(metin)) | {

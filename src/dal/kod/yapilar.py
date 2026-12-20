@@ -10,7 +10,7 @@ Bulunan her program yine gerçek Python'da doğrulanır; burada bir yanlış ols
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
-    Kullananlar: kod.cozucu, kod.derin, kod.kesif, kod.taslar
+    Kullananlar: kod.cozucu, kod.cumle, kod.derin, kod.kesif, kod.taslar
 """
 
 from __future__ import annotations
