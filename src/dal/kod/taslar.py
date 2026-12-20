@@ -164,12 +164,11 @@ def taslar(atlas: dict[str, Any]) -> list[Parca]:
 def taslari_ekle(birikim: Birikim, atlas: dict[str, Any] | None = None) -> int:
     """Atlastaki taşları birikime ekler (kalıcı yazmadan). Eklenen taş sayısını döner."""
     if atlas is None:
-        # yalnızca kurulu atlası oku: kurmak dakikalar sürer, sohbetin ilk mesajını bekletmemeli
-        # (atlas, kod açıklamada ya da "python -m dal.kod atlas" ile bir kez kurulur)
-        from dal.kod.acikla import ATLAS_YOLU
-        from dal.kod.atlas import yukle
+        # yalnızca kurulu atlası oku: kurmak saniyeler sürer, sohbetin ilk mesajını bekletmemeli
+        # (atlas, Arboris ilk açıldığında arka planda bir kez kurulur: ``acikla.arka_planda_hazirla``)
+        from dal.kod.acikla import hazir_atlas
 
-        atlas = yukle(ATLAS_YOLU)
+        atlas = hazir_atlas()
         if atlas is None:
             return 0
     n = 0

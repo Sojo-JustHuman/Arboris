@@ -46,7 +46,7 @@ def test_ortalama_ornekten_bulunur() -> None:
     assert y.dogrulandi and "(x / 2)" in y.kod
 
 
-def test_sohbette_ortalama_ogrenilir(tmp_path: Path) -> None:
+def test_sohbette_ortalama_ogrenilir(tmp_path: Path, kurulu_atlas: Path) -> None:
     d = Dal(tmp_path / "h.jsonl")
     y = d.soyle(ORT).metin
     assert "Öğrendim" in y and "sum(x) / len(x)" in y
@@ -66,7 +66,7 @@ def test_ayni_ornekle_genisletildi_denmez(tmp_path: Path) -> None:
     assert "zaten vardı" in y and "Genişlettim" not in y
 
 
-def test_programdan_sonra_yanlis_duzeltmedir(tmp_path: Path) -> None:
+def test_programdan_sonra_yanlis_duzeltmedir(tmp_path: Path, kurulu_atlas: Path) -> None:
     d = Dal(tmp_path / "h.jsonl")
     d.soyle("ortalama şu demek: [2, 4] -> 3, [10, 20, 30] -> 20, [1, 3] -> 2")  # tam sayılarla: // bulunur
     y = d.soyle("yanlış, [1, 2, 3, 4] -> 2.5").metin

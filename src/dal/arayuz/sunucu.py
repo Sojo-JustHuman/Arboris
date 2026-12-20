@@ -16,7 +16,7 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
         donanim.gercek, donanim.kablosuz, donanim.kanal, donanim.kart, donanim.olcum,
         donanim.sema, donanim.soz, donanim.taklit, donanim.taklit_zor, donanim.tasiyici,
         dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir, internet.yardimci, katki,
-        kullanici, tampon, tampon.istemci, tampon.katman, tampon.kurallar, topluluk
+        kod.acikla, kullanici, tampon, tampon.istemci, tampon.katman, tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -1635,6 +1635,9 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     print(f"{URUN_ADI} hazırlanıyor…")
     dal = _Dal(a)
+    from dal.kod.acikla import arka_planda_hazirla
+
+    arka_planda_hazirla(sakla=not a.gecici)
     for s in dal.durum:
         print(s)
     anahtar = secrets.token_urlsafe(24)

@@ -950,3 +950,19 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 * `tools/yayin.py`: a release is made from a separate copy; files in `tools/yerel_kalanlar.txt` and sections marked
   `yalniz-yerel` are left out and local history is not sent. Once hardware is verified, deleting the list releases it.
 * Not tried: an actual push to GitHub and the ready-made package (exe) built from the release copy.
+
+## 34. Oturum günlüğü: 2026-12-20 (yerel oturum, v82.71) (TR)
+
+- Boş bir kullanıcı klasöründe iki test kalıyordu; Akif'in bilgisayarında `~/.dal/atlas.json` olduğu için görünmüyordu.
+  Altında gerçek bir hata vardı: atlas hiçbir yerde kendiliğinden kurulmuyordu, yeni kullanıcı tam sayılı örneklerle
+  ortalamayı öğretemiyordu. Artık ilk açılışta arka planda kurulur; o sırada öğretilen program en çok 30 sn bekler.
+- `tests/conftest.py` her koşuda boş bir kullanıcı klasörü kurar: testler gerçek `~/.dal`'ı ne okur ne yazar.
+
+---
+
+## 34. Session log: 2026-12-20 (local session, v82.71) (ENG)
+
+- Two tests failed in an empty user folder; Akif's own `~/.dal/atlas.json` had been hiding it. The cause was a real bug:
+  nothing built the atlas, so a new user could not teach an average with whole numbers. It is now built in the
+  background on first launch; a program taught meanwhile waits for it, 30 s at most.
+- `tests/conftest.py` sets up an empty user folder for every run: tests neither read nor write the real `~/.dal`.

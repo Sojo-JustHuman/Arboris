@@ -234,6 +234,10 @@ know" instead of guessing, and learns from the person using it.
 * **Everyone starts clean (v82.69):** a fresh Arboris contains nobody's branches, conversations or documents; those live
   only in each user's own folder (`~/.dal`). Built-in knowledge that is the same on every computer (times tables, basic
   rules) is now hidden on the branch map; show it with “Filters > Built into Arboris”.
+* **Prepares itself on first launch (v82.71):** Arboris tries out Python's built-ins (`sum`, `len`, `sorted`…) by itself
+  in the background the first time it opens (about 10 seconds on a desktop). This did not start on its own before, so a
+  fresh install could not learn some programs (e.g. an average taught with whole numbers). Tests no longer look at the
+  developer's own folder either: everywhere they run in an empty user folder.
 * **Live "branches forming" panel:** a panel on the right shows each new branch as Arboris learns it (a result it
   computed, a program it learned, an effect it discovered), with a small animation. Answers given from memory don't
   count as new; only what truly forms right then streams in. Toggle it from the branch icon in the header; click a
@@ -481,7 +485,7 @@ From the command line:
 
 ```bash
 pip install -e ".[dev]"
-python -m dal.arayuz        # opens the chat screen in your browser (this computer only)
+python -m dal.arayuz        # opens Arboris in its own window (this computer only)
 python -m dal.denetim       # health check: tests, memory, project rules
 ```
 

@@ -211,6 +211,10 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Herkes temiz başlar (v82.69):** yeni kurulan Arboris'te kimsenin dalı, konuşması ya da belgesi yoktur; bunlar yalnızca
   her kullanıcının kendi klasöründe (`~/.dal`) durur. Her bilgisayarda aynı olan hazır bilgi (çarpım tablosu, temel
   kurallar) artık dal haritasında gizli gelir; “Filtreler > Arboris'le hazır gelenler” ile açılır.
+* **İlk açılışta kendi hazırlığını yapar (v82.71):** Python'un hazır yapılarını (`sum`, `len`, `sorted`…) ilk açılışta
+  arka planda kendisi dener (masaüstünde yaklaşık 10 saniye). Önceden bu kendiliğinden başlamıyordu; yeni kuran birinin
+  Arboris'i bazı programları (ör. tam sayılı örneklerle ortalamayı) öğrenemiyordu. Testler de artık geliştiricinin
+  klasörüne bakmaz: herkeste aynı, boş kullanıcı klasöründe koşar.
 * **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
   öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
   dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca
