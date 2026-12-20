@@ -35,7 +35,8 @@ _OGRET = re.compile(r"^\s*(?P<ad>[^:]+?)\s*(?:şu\s+demek|şudur|şöyle\s+çal�
 _ISLEM_SOZ = (("toplam", "topla", "toplamı"), ("fark", "cikar", "farkı"), ("carpim", "carp", "çarpımı"),
               ("bolum", "bol", "bölümü"))
 _ISLEM_ISARETI = {"topla": "+", "cikar": "−", "carp": "×", "bol": "÷"}
-_TUR_ADI = {"liste": "liste", "sayi": "sayı", "ondalik": "ondalıklı sayı", "metin": "metin", "mantik": "doğru/yanlış"}
+_TUR_ADI = {"liste": "liste", "sayi": "sayı", "ondalik": "ondalıklı sayı", "metin": "metin", "mantik": "doğru/yanlış",
+            "karisik": "duruma göre değişen türde sonuç"}
 _YAP = re.compile(r"\b(yap|yaz|olustur|kur|hazirla|ver|goster|lazim|ister)\w*")
 _EKLE = re.compile(r"\bekle\w*")
 # birden çok adım isteyen cümlelerin bağlaçları (katlanmış yazım) ve ulaç ekleri ("sıralayıp", "toplayıp")
@@ -71,7 +72,7 @@ def ornekleri_oku(metin: str) -> list[tuple[tuple[Any, ...], Any]]:
     """Okunabilen örnekler; okunamayan değer varsa (ör. "2.5") hiçbiri — yarım okunmuş örnekle öğrenilmez."""
     if okunamayan_degerler(metin):
         return []
-    return _ornekleri_ayikla(fold(metin))
+    return _ornekleri_ayikla(metin)
 
 
 def _parametre_adlari(ornekler: list[tuple[tuple[Any, ...], Any]]) -> tuple[str, ...]:
@@ -340,8 +341,16 @@ class Ogretim:
         c = self._coz(ad, ornekler)
         if isinstance(c, str):
             return OgretimCevabi(f"“{ad}” için örneklerini okudum ama kullanamadım: {c}.")
-        if not (c.bulundu and c.dogrulandi):
+        if c.zayif is not None and c.dogrulandi:
+            return OgretimCevabi(f"“{ad}” için örneklerine uyan bir program buldum ama **öğrendim demiyorum**; örnekler onu "
+                                 f"seçmeye yetmiyor. Kaydetmedim.\n\n{self._adla(c.aciklama, c)}", self._adla(c.kod, c), c)
+        if not c.saglam:
             return OgretimCevabi(f"“{ad}” programını henüz öğrenemedim; kaydetmedim.\n\n{c.aciklama}", cozum=c)
+        p = self.birikim.bul(ALAN, ad_kimligi(ad))
+        if p is None or p.govde != c.govde:  # "öğrendim" yalnızca gerçekten saklandıysa denir
+            return OgretimCevabi(f"“{ad}” için bir program yazdım ama örneklerindeki değerlerin türü karışık olduğu için "
+                                 f"saklayamadım; yeniden sorarsan hatırlamam.\n\n{self._adla(c.aciklama, c)}",
+                                 self._adla(c.kod, c), c)
         bas = (f"“{ad}” programını yeniden öğrendim; eskisinin yerine bunu kullanacağım (eskisi arşivde)."
                if eski is not None else f"Öğrendim: “{ad}” artık bildiğim bir program.")
         return OgretimCevabi(f"{bas} İstediğinde “bana {ad} yap” demen yeter; yeni bir işlem eklemek için "
@@ -376,7 +385,7 @@ class Ogretim:
         c = self._coz(p.aciklama, hepsi, p.parametreler)
         if isinstance(c, str):
             return OgretimCevabi(f"Yeni örnekleri okudum ama kullanamadım: {c}.")
-        if not (c.bulundu and c.dogrulandi):
+        if not c.saglam:
             return OgretimCevabi(f"“{p.aciklama}” programını genişletemedim; eskisi olduğu gibi duruyor.\n\n"
                                  f"{c.aciklama}", cozum=c)
         return OgretimCevabi(f"Genişlettim: “{p.aciklama}” artık {len(hepsi)} örneğin hepsini tutturuyor; eski "
@@ -424,7 +433,7 @@ class Ogretim:
         if isinstance(c, str):
             return OgretimCevabi(f"{bas} Ama örneklerle program kuramadım: {c}. Eski program olduğu gibi duruyor.",
                                  program=p.aciklama)
-        if not (c.bulundu and c.dogrulandi):
+        if not c.saglam:
             return OgretimCevabi(f"{bas} Ama düzeltmeye uyan bir program bulamadım; “{p.aciklama}” eskisi gibi "
                                  f"duruyor.\n\n{c.aciklama}", cozum=c, program=p.aciklama)
         return OgretimCevabi(f"{bas} Düzelttim: “{p.aciklama}” artık {len(hepsi)} örneğin hepsini tutturuyor. Eski "

@@ -4,14 +4,15 @@ Arboris programı cümleden değil **örneklerden** kurar (``dal.kod.cozucu``). 
 
 1. Cümlenin bir kod isteği olup olmadığını tanır (dil adı ya da "kod/program/fonksiyon" + "yaz/yap…").
 2. Cümledeki girdi → çıktı örneklerini ayıklar: ``3 -> 9``, ``(3, 8) -> 11``, ``[1, 2] → 3``,
-   ``f(3) = 9``. Değerler: tam sayı, sayı listesi, doğru/yanlış.
+   ``f(3) = 9``. Değerler: tam sayı, ondalıklı sayı, sayı ya da metin listesi, doğru/yanlış, tırnaklı metin;
+   sonuçta tek kelime tırnaksız da okunur: ``(5, /, 0) -> hata``. Okunamayan örnek atlanmaz, söylenir.
 
 Örnek yoksa istek yine tanınır; sohbet katmanı neyi yapamadığını ve nasıl ilerlenebileceğini söyler
 ("yapamam" son cevap değildir). Keşif sonucu süreç boyunca bir kez hesaplanıp saklanır.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dil.metin, kod.atlas, kod.cozucu, kod.diller, kod.gorev, kod.kesif
-    Kullananlar: dil.sohbet, kod.k0, kod.ogretim
+    Kullananlar: dil.sohbet, kod.k0, kod.ogretim, kod.olcum
 """
 
 from __future__ import annotations
@@ -36,10 +37,11 @@ _DIL = re.compile(r"(?<![\w+#])(?:(python|pyton|rust|javascript|typescript|golan
                   r"|(js|go|c\+\+|c#|c)(?=['’]|\s|$)(?!\s*(?:->|→)))")
 
 # değerler: liste, tam sayı, doğru/yanlış, tırnaklı metin ya da tek başına bir işlem işareti ("+", "×"…)
-_DEGER = r"(?:\[[^\[\]]*\]|-?\d+(?:\.\d+)?|dogru|yanlis|true|false|\"[^\"]*\"|'[^']*'|[+*/×÷^%−]|-(?!\d))"
+_DEGER = r"(?:\[[^\[\]]*\]|-?\d+(?:\.\d+)?|dogru|yanlis|true|false|\"[^\"]*\"|'[^']*'|“[^”]*”|[+*/×÷^%−]|-(?!\d))"
 _SOL = rf"(?:\((?:\s*{_DEGER}\s*,?)+\)|{_DEGER})"
 # sonuçta Türkçe ondalık virgülü de okunur ("-> 2,5"); "9,5 -> 25" gibi bir sonraki örneğin başı değilse
-_SAG = rf"(?:-?\d+,\d+(?!\d|\s*(?:->|→|=>|⇒))|{_DEGER})"
+_SAG = rf"(?:-?\d+,\d+(?!\d|\s*(?:->|→|=>|⇒))|{_DEGER}|[^\W\d_]+(?=\s*(?:[,;.\n]|$)))"
+_OK = re.compile(r"->|→|=>|⇒")
 _ORNEK = re.compile(rf"(?<![\w\].])({_SOL})\s*(?:->|→|=>|⇒)\s*({_SAG})")
 _FONK = re.compile(rf"\b[a-z_]\w*\s*(\((?:\s*{_DEGER}\s*,?)*\))\s*={{1,2}}\s*({_SAG})")
 
@@ -54,18 +56,31 @@ class KodIstegi:
 
 def _deger(s: str) -> Any:
     s = s.strip()
-    if s in ("dogru", "true"):
+    if fold(s) in ("dogru", "true"):
         return True
-    if s in ("yanlis", "false"):
+    if fold(s) in ("yanlis", "false"):
         return False
     if s.startswith("["):
         ic = s[1:-1].strip()
-        return [_sayi(x) for x in ic.split(",")] if ic else []
-    if len(s) >= 2 and s[0] == s[-1] and s[0] in "\"'":
-        return s[1:-1]
+        return [_tirnakli(x) if x.strip()[:1] in _TIRNAK else _sayi(x) for x in _ELEMAN.findall(ic)] if ic else []
+    if len(s) >= 2 and s[0] in _TIRNAK:
+        return _tirnakli(s)
+    if s.isalpha():
+        return s  # sonuçta tırnaksız tek kelime: "-> hata"
     if s in ("+", "-", "*", "/", "×", "÷", "^", "%", "−"):
         return s  # işlem işareti: metin olarak (programda "eğer işlem '+' ise" diye seçilir)
     return _sayi(s)
+
+
+_TIRNAK = ("\"", "'", "“")
+_ELEMAN = re.compile(r"\s*(?:\"[^\"]*\"|'[^']*'|“[^”]*”)\s*(?=,|$)|[^,]+")
+
+
+def _tirnakli(s: str) -> str:
+    s = s.strip()
+    if len(s) < 2 or s[-1] != ("”" if s[0] == "“" else s[0]):
+        raise ValueError(s)
+    return s[1:-1]
 
 
 def _sayi(s: str) -> int | float:
@@ -81,20 +96,36 @@ def _sayi(s: str) -> int | float:
 def _girdi(s: str) -> tuple[Any, ...]:
     s = s.strip()
     if s.startswith("("):
-        return tuple(_deger(m) for m in re.findall(_DEGER, s[1:-1]))
+        return tuple(_deger(m) for m in re.findall(_DEGER, s[1:-1], re.IGNORECASE))
     return (_deger(s),)
 
 
 def okunamayan_degerler(metin: str) -> list[str]:
     """Örneklerde Arboris'in okuyamadığı değerler ("[a, b]" gibi); hepsi okunabiliyorsa boş liste."""
-    f = fold(metin)
     out: list[str] = []
-    for m in list(_FONK.finditer(f)) + list(_ORNEK.finditer(f)):
+    alanlar: list[tuple[int, int]] = []
+    for bas, son, sol, sag in _eslesmeler(metin):
+        alanlar.append((bas, son))
         try:
-            _girdi(m.group(1)), _deger(m.group(2))
+            _girdi(sol), _deger(sag)
         except ValueError:
-            out.append(m.group(0).strip())
+            out.append(metin[bas:son].strip())
+    # okuduklarımın arasında okuyamadığım bir "… -> …" varsa atlanmaz: eksik örnekle kurulan program yanıltır
+    for ok in _OK.finditer(metin) if alanlar else ():
+        if not any(b <= ok.start() < s for b, s in alanlar):
+            once = max([s for _, s in alanlar if s <= ok.start()] + [metin.rfind("\n", 0, ok.start()) + 1, ok.start() - 30])
+            devam = re.split(r"[,;\n]", metin[ok.end():ok.end() + 30])[0]
+            out.append((metin[once:ok.end()] + devam).strip(" ,;"))
     return list(dict.fromkeys(out))
+
+
+def _eslesmeler(metin: str) -> list[tuple[int, int, str, str]]:
+    """Cümledeki "girdi -> sonuç" yazımları: (baş, son, girdi, sonuç). Aranan sadeleştirilmiş metindir ama değerler
+    yazıldığı gibi alınır: "Ali" küçülmez, "artı" "arti" olmaz."""
+    f = fold(metin)
+    asil = metin if len(metin) == len(f) else f
+    return [(*m.span(), asil[m.start(1):m.end(1)], asil[m.start(2):m.end(2)])
+            for m in (*_FONK.finditer(f), *_ORNEK.finditer(f))]
 
 
 def okunamayan_sorunu(kotu: list[str]) -> str:
@@ -102,15 +133,15 @@ def okunamayan_sorunu(kotu: list[str]) -> str:
     if not kotu:
         return ""
     goster = ", ".join(f"`{d}`" for d in kotu[:4]) + (" …" if len(kotu) > 4 else "")
-    return (f"şu örnekleri okuyamadım: {goster}. Tam sayı, ondalıklı sayı (2.5), sayı listesi, doğru/yanlış ya da "
-            "tırnaklı metin kullan")
+    return (f"şu örnekleri okuyamadım: {goster}. Tam sayı, ondalıklı sayı (2.5), sayı ya da tırnaklı metin listesi, "
+            "doğru/yanlış ya da tırnaklı metin kullan")
 
 
-def _ornekleri_ayikla(f: str) -> list[tuple[tuple[Any, ...], Any]]:
+def _ornekleri_ayikla(metin: str) -> list[tuple[tuple[Any, ...], Any]]:
     out: list[tuple[tuple[Any, ...], Any]] = []
-    for m in list(_FONK.finditer(f)) + list(_ORNEK.finditer(f)):
+    for _, _, sol, sag in _eslesmeler(metin):
         try:
-            out.append((_girdi(m.group(1)), _deger(m.group(2))))
+            out.append((_girdi(sol), _deger(sag)))
         except ValueError:
             continue
     return ondalik_esitle(out)
@@ -127,7 +158,7 @@ def kod_istegi(metin: str) -> KodIstegi | None:
     f = fold(metin)
     dil_m = _DIL.search(f)
     kotu = okunamayan_degerler(metin)
-    ornekler = _ornekleri_ayikla(f)
+    ornekler = _ornekleri_ayikla(metin)
     kod_sozu = bool(_KOD_SOZ.search(f))
     if not (dil_m or kod_sozu or "hesap makinesi" in f or "calculator" in f):
         return None

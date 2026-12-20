@@ -148,6 +148,9 @@ def _python(hedef: Path, *a: str) -> subprocess.CompletedProcess[str]:
                           encoding="utf-8", errors="replace")
 
 
+KUNYE = {"NAME": "Akif", "EMAIL": "akif@yerel"}
+
+
 def kaydet(kok: Path, hedef: Path, mesaj: str) -> str:
     """Kopyayı ``origin/main`` üstüne tek kayıt yapar; dalları, çalışma ağacını ve dizini değiştirmez."""
     with tempfile.TemporaryDirectory() as d:
@@ -159,7 +162,9 @@ def kaydet(kok: Path, hedef: Path, mesaj: str) -> str:
         ust = ["-p", _git(kok, "rev-parse", "--verify", "-q", "refs/remotes/origin/main")]
     except YayinHatasi:
         ust = []
-    return _git(kok, "commit-tree", agac, *ust, "-m", mesaj)
+    # künye sabittir: bilgisayarın genel Git ayarındaki ad ve e-posta yayına çıkmasın
+    kunye = {f"GIT_{kim}_{ne}": v for kim in ("AUTHOR", "COMMITTER") for ne, v in KUNYE.items()}
+    return _git(kok, "commit-tree", agac, *ust, "-m", mesaj, **kunye)
 
 
 def main() -> int:

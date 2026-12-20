@@ -8,7 +8,7 @@ yerinde değiştirip değiştirmediği ve **hangi hatayı verebileceği** yazıl
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: kod.acikla_sinavi, kod.atlas, kod.kum_havuzu, kodmodel.sinav
     Kullananlar: arayuz.sunucu, dil.__main__, dil.sohbet, internet.yardimci, kod.__main__,
-        kod.ogretim, kod.taslar, onegitim.soz
+        kod.cozucu, kod.ogretim, kod.olcum, kod.taslar, onegitim.soz
 """
 
 from __future__ import annotations

@@ -246,6 +246,11 @@ know" instead of guessing, and learns from the person using it.
   languages: [docs/REHBER.md](docs/REHBER.md#inside-arboris-a-one-page-guide).
 * **Closes cleanly (v82.73):** if Arboris is closed while trying out a program in the background, that trial stops too and
   no error text appears.
+* **Stronger programs without a model (v82.74):** from your examples it now also builds true division, "in this case do
+  that" rules (dividing by zero gives "hata") and filtering or transforming lists (`[v for v in x if n < v]`). On the
+  109-task coding test it went from 9 to 26 without any model (`python -m dal.kod olcum`). When the examples are not
+  enough to pick a program it says it is not sure, asks for the example that would help and does not count the program
+  as learned. An example it cannot read is no longer skipped silently.
 * **Live "branches forming" panel:** a panel on the right shows each new branch as Arboris learns it (a result it
   computed, a program it learned, an effect it discovered), with a small animation. Answers given from memory don't
   count as new; only what truly forms right then streams in. Toggle it from the branch icon in the header; click a

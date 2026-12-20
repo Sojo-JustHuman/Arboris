@@ -59,6 +59,7 @@ def test_kopyada_yerel_kalan_yok_proje_degismez(y: ModuleType, proje: Path, tmp_
     assert _git(proje, "ls-tree", "-r", "--name-only", kayit).split() == ["README.md", "src/a.py"]
     assert _git(proje, "show", f"{kayit}:src/a.py") == "bir = 1\nuc = 3"
     assert _git(proje, "log", "--format=%s", kayit) == "dal-proje-v1.2"  # yerel kayıtlar yok
+    assert _git(proje, "log", "-1", "--format=%an %ae %cn %ce", kayit) == "Akif akif@yerel Akif akif@yerel"
     assert _git(proje, "status", "--porcelain") == "" and (proje / "src/alet/b.py").is_file()
 
 

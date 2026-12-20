@@ -1003,3 +1003,31 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 - Closing during v82.71's background preparation printed a traceback (`RecursionError`, busy folder on Windows). The
   sandbox now stops its process on exit; no error in 160 runs under load (an empty
   temporary folder was left in 2 of them).
+
+## 37. Oturum günlüğü: 2026-12-20 (yerel oturum, v82.74) (TR)
+
+- Karar (Akif): önce çekirdek modelsiz güçlenir. Üç paket üst üste puan artmazsa model o zaman konuşulur.
+- `dal/kod/derin.py`: genel arama. Küçük ifadelerden büyüğünü kurar, aynı davrananı eler, listenin elemanlarına iner,
+  örnekleri koşulla ayırır. Göreve özel kural yoktur; sınava bakılmadan 24 ayrı alıştırmayla geliştirildi.
+- Sınav (`python -m dal.kod olcum`): 109 görevde 9 → 26 çözdü. 18 görevde örneklere uyan yanlış program buldu; 14'ünde
+  kendisi uyardı, 4'ünde uyarmadı. Uyarı kuralı yazılırken sınavdaki yanlış programlar görülmüştü; ayrı 18 zor görevde
+  yanlış 8 programın 5'inde uyardı.
+- Kanıtı zayıf program öğrenilmiş sayılmaz. "Öğrendim" yalnızca program gerçekten saklandıysa denir.
+- Okunamayan örnek artık söylenir; tırnaksız tek kelimelik sonuç (`-> hata`) ve metin listeleri okunur.
+- Yapamadığı: iç içe döngü, adım adım değişen durum (ör. en uzun seri), kendini çağıran program, sözlük.
+
+---
+
+## 37. Session log: 2026-12-20 (local session, v82.74) (ENG)
+
+- Decision (Akif): the core gets stronger without a model first. If the score stalls for three packages, a model is
+  discussed then.
+- `dal/kod/derin.py`: a general search. It builds larger expressions from small ones, drops those that behave the same,
+  goes into list elements and splits the examples by a condition. No task-specific rules; developed on 24 separate
+  exercises, not on the test.
+- Test (`python -m dal.kod olcum`): 9 → 26 of 109 solved. On 18 tasks it found a wrong program that fits the examples; it
+  warned on 14 and did not on 4. The wrong programs from the test had been seen before the warning rule was written; on
+  18 separate hard tasks it warned on 5 of 8 wrong programs.
+- A weakly supported program is not counted as learned. "Learned" is said only if the program was really stored.
+- Unreadable examples are now reported; a one-word result without quotes (`-> hata`) and text lists are read.
+- Cannot do yet: nested loops, state that changes step by step (e.g. longest run), recursion, dictionaries.

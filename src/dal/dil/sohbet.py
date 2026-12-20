@@ -381,7 +381,11 @@ class Dal:
         bas = " ".join(x for x in ("Haklısın:" if verdigi else "Peki.", verdigi, degisti) if x)
         n = KodIste("Python", tuple(hepsi))
         y = self._kod_yanit(metin, n)
-        if (y.bilgi or {}).get("bulundu"):
+        if (y.bilgi or {}).get("zayif"):
+            y.metin = (f"{bas} Düzeltmeni örneklere ekledim. {len(hepsi)} örneğin hepsine uyan bir program var ama ona "
+                       "güvenmiyorum. Diğer örneklerden biri de yanlışsa onu da aynı şekilde düzeltebilirsin."
+                       f"\n\n{y.metin}")
+        elif (y.bilgi or {}).get("bulundu"):
             y.metin = f"{bas} Düzeltmeni örneklere ekleyip programı yeniden kurdum.\n\n{y.metin}"
         else:
             y.metin = (f"{bas} Düzeltmeni örneklere ekledim ama {len(hepsi)} örneğin hepsine "
@@ -1022,7 +1026,7 @@ class Dal:
         c = coz_istek(n.ornekler)
         self.son_program = {"tur": "istek", "ornekler": list(n.ornekler), "cozum": c}
         y = Yanit(c.aciklama, n)
-        y.bilgi = {"kod": c.kod, "bulundu": bool(c.bulundu and c.dogrulandi)}
+        y.bilgi = {"kod": c.kod, "bulundu": bool(c.bulundu and c.dogrulandi), "zayif": c.zayif is not None}
         return y
 
     def _kod_acikla(self, n: KodAcikla) -> Yanit:

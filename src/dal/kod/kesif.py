@@ -14,7 +14,7 @@ Bulguları öğrenen katman yazar (``kaydet``): her biri, kaç denemeyle doğrul
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.branch, core.evidence, core.lifecycle, kod.cekirdek, kod.diller,
-        kod.kum_havuzu, kod.taslar
+        kod.kum_havuzu, kod.taslar, kod.yapilar
     Kullananlar: dil.sohbet, kod.__main__, kod.cozucu, kod.istek, kod.ogretim
 """
 
@@ -62,6 +62,10 @@ def yorumla(govde: list[Any], anlam: dict[str, str], girdiler: dict[str, Any] | 
             return list(x[1])
         if x[0] == "ad":
             return ortam[x[1]]
+        if x[0] == "parca" and x[1].startswith("py|-|:"):  # genel yapı (süzme, dönüştürme…)
+            from dal.kod.yapilar import yapi_calistir
+
+            return yapi_calistir(x[1], list(x[2:]), ifade, ortam)
         if x[0] == "parca" and x[1].startswith("py|"):  # Python'un hazır yapısı (atlastan öğrenilmiş taş)
             from dal.kod.taslar import tas_calistir
 

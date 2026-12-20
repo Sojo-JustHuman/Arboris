@@ -5,11 +5,13 @@ Açıklama metni yalnızca insan içindir; Dal programı örneklerden kurar. Gö
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
-    Kullananlar: kod.__main__, kod.cozucu, kod.istek, kod.kollu, kod.ogretim
+    Kullananlar: kod.__main__, kod.cozucu, kod.derin, kod.istek, kod.kollu, kod.ogretim,
+        kod.olcum
 """
 
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -24,6 +26,46 @@ class Gorev:
     ornekler: tuple[tuple[tuple[Any, ...], Any], ...]  # ((girdiler), beklenen)
     zorluk: int = 1
     etiketler: tuple[str, ...] = field(default=())
+    #: görevi isteyenin andığı değerler ("5'ten büyükler" → 5): genel arama bunları sabit olarak dener
+    sabitler: tuple[Any, ...] = ()
+
+
+def degistir(v: Any, r: random.Random) -> Any:
+    """Bir girdinin aynı türden, biraz farklı hâli (programı görmediği girdilerde sınamak için)."""
+    if isinstance(v, bool) or v is None:
+        return v
+    if isinstance(v, int):
+        return r.choice((v, v + r.randint(1, 9), max(0, v - r.randint(1, 5)) if v >= 0 else v - r.randint(1, 5)))
+    if isinstance(v, float):
+        return v + r.randint(-3, 3)
+    if isinstance(v, str):
+        if len(v) < 2:
+            return v
+        i = r.randrange(len(v))
+        return r.choice((v, v[:i] + v[i + 1:], v + v[i], v[i:] + v[:i]))
+    if isinstance(v, list):
+        y = [degistir(x, r) for x in v]
+        if y and r.random() < 0.4:
+            y.pop(r.randrange(len(y)))
+        elif y and r.random() < 0.5:
+            y.insert(r.randrange(len(y) + 1), r.choice(y))
+        return y
+    return v
+
+
+def yeni_girdiler(girdiler: list[tuple[Any, ...]], adet: int, tohum: str = "") -> list[tuple[Any, ...]]:
+    """Verilen girdilere benzeyen ama onlardan farklı girdiler; aynı görev için hep aynıları."""
+    r = random.Random(tohum)
+    out: list[tuple[Any, ...]] = []
+    gorulen = {repr(x) for x in girdiler}
+    for _ in range(adet * 8):
+        x = tuple(degistir(v, r) for v in r.choice(girdiler))
+        if repr(x) not in gorulen:
+            gorulen.add(repr(x))
+            out.append(x)
+        if len(out) == adet:
+            break
+    return out
 
 
 def _g(ad: str, aciklama: str, params: str, ornekler: list[tuple[Any, Any]], zorluk: int = 1) -> Gorev:

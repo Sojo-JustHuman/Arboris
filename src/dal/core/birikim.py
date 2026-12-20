@@ -22,8 +22,8 @@ parçayla kurulan her çözüm yine alanın doğrulayıcısından geçer.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.branch, core.evidence, core.lifecycle
-    Kullananlar: dil.sohbet, invent.engine, kod.__main__, kod.cozucu, kod.diller, kod.kollu,
-        kod.ogretim, kod.taslar
+    Kullananlar: dil.sohbet, invent.engine, kod.__main__, kod.cozucu, kod.derin, kod.diller,
+        kod.kollu, kod.ogretim, kod.olcum, kod.taslar
 """
 
 from __future__ import annotations

@@ -17,8 +17,9 @@ Taşlar birikime kalıcı yazılmaz: atlas zaten saklı, her açılışta oradan
 Taş adı ``py|<sarma>|<yapı>|<türler>`` biçimindedir; kod yazıcı ve yorumlayıcı adı bu biçimden okur.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.birikim, kod.acikla, kod.atlas
-    Kullananlar: internet.yardimci, kod.__main__, kod.cozucu, kod.diller, kod.kesif, kod.ogretim
+    Kullandıkları: core.birikim, kod.acikla, kod.atlas, kod.yapilar
+    Kullananlar: internet.yardimci, kod.__main__, kod.cozucu, kod.derin, kod.diller, kod.kesif,
+        kod.ogretim, kod.olcum
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ import builtins
 from typing import Any
 
 from dal.core.birikim import Birikim, Parca
+from dal.kod.yapilar import yapi_mi, yapi_yaz
 
 ONEK = "py|"
 #: Atlas türü → çözücü türü (yalnızca çözücünün tanıdığı türler)
@@ -67,6 +69,8 @@ def _cagrilabilir(yapi: str) -> Any:
 
 def tas_calistir(ad: str, args: list[Any]) -> Any:
     """Taşı kafada çalıştırır (yalnızca güvenli yapılar taş olabilir). Çok uzun çıktı hata sayılır."""
+    if yapi_mi(ad):
+        raise ValueError("genel yapılar ağaçla çalışır")  # bkz. dal.kod.yapilar.yapi_calistir
     sar, yapi = tas_coz(ad)
     for a in args:
         if isinstance(a, (str, list)) and len(a) > EN_UZUN:
@@ -83,6 +87,8 @@ def tas_calistir(ad: str, args: list[Any]) -> Any:
 
 def tas_yaz(ad: str, args: list[str]) -> str:
     """Taş çağrısının Python yazılışı: ``sorted(x)``, ``x.upper()``, ``list(reversed(x))``."""
+    if yapi_mi(ad):
+        return yapi_yaz(ad, args)
     sar, yapi = tas_coz(ad)
     if "." in yapi:
         metot = yapi.split(".", 1)[1]

@@ -222,6 +222,11 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Tek sayfalık rehber (v82.73):** bir mesajın yolu, neyi değiştirmek için nereye bakılacağı ve hangi testin
   çalıştırılacağı, iki dilde: [docs/REHBER.md](docs/REHBER.md).
 * **Temiz kapanış (v82.73):** Arboris arka planda bir program denerken kapatılırsa o deneme de durur, hata yazısı çıkmaz.
+* **Modelsiz daha güçlü program yazma (v82.74):** örneklerinden artık kusuratlı bölmeyi, "şu durumda şunu yap" kuralını
+  (sıfıra bölünce "hata") ve listeyi süzmeyi, dönüştürmeyi de kurar (`[v for v in x if n < v]`). 109 görevlik kod
+  sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
+  "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
+  sessizce atlamaz.
 * **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
   öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
   dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca

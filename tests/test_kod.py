@@ -98,6 +98,7 @@ def test_belirsiz_ornekleri_soyler(py: tuple[Dil, dict[str, str]]) -> None:
 
 def test_bulamayinca_durust_ve_yapici(py: tuple[Dil, dict[str, str]]) -> None:
     d, anlam = py
-    ters = Gorev("ters_cevir", "listeyi ters çevir", ("x",), ((([1, 2, 3],), [3, 2, 1]), (([5],), [5]), (([],), [])))
-    c = coz(ters, d, anlam, en_cok=30_000)
+    zor = Gorev("bir_atla", "önce tek, sonra çift sıradakiler", ("x",),
+                ((([1, 2, 3, 4],), [1, 3, 2, 4]), (([5, 6, 7],), [5, 7, 6]), (([3, 1, 4, 1, 5],), [3, 4, 5, 1, 1])))
+    c = coz(zor, d, anlam, en_cok=30_000)
     assert not c.bulundu and c.aciklama.startswith("**Bulamadım.**") and "**Sonraki adım:**" in c.aciklama
