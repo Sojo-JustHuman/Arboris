@@ -10,7 +10,7 @@
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dil.anlama, dil.ingilizce, dil.metin, tampon.istemci
-    Kullananlar: arayuz.sunucu
+    Kullananlar: arayuz.sunucu, dil.sohbet
 """
 
 from __future__ import annotations

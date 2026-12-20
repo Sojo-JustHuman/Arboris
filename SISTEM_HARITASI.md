@@ -239,7 +239,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `arayuz.__main__` | ``python -m dal.arayuz``: yerel sohbet ekranını başlatır (asıl iş ``arayuz.sunucu``). | 1 | 0 |
 | `arayuz.dallar` | Dal haritası: hafızadaki dalları ve aralarındaki bağları arayüze vermek, istenen dalı silmek. | 6 | 3 |
 | `arayuz.pencere` | Arboris'i ayrı bir uygulama penceresinde açar: adres çubuğu ve sekme yoktur, kendi simgesi vardır. | 0 | 1 |
-| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 39 | 1 |
+| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 40 | 1 |
 | `ayarlar` | Kullanıcı ayarları (``~/.dal/ayarlar.json``): arayüz dili ve depolama yerleri. | 0 | 3 |
 | `bilesenler` | Ek bileşenler: Arboris'in çekirdeğine gerekmeyen, isteyenin uygulamanın içinden kurduğu parçalar. | 3 | 1 |
 | `bilgi` | Bilgi: Dal bilgi sorularını ezberinden değil, Vikipedi derleminde arayarak ve kaynağını göstererek cevaplar. | 0 | 0 |
@@ -306,7 +306,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `dil.ozet` | Çıktı bütçesi: hiçbir cevap destana dönüşmesin — nereden gelirse gelsin. | 0 | 1 |
 | `dil.roller` | Eklerden anlamak: Türkçe hesap cümlelerini sözcük sırasına değil, eklerin verdiği **rollere** bakarak çözmek. | 2 | 1 |
 | `dil.sema` | Niyet şeması: bir cümlenin anlamının tek ve kanonik JSON biçimi. | 2 | 10 |
-| `dil.sohbet` | Sohbet: anlaşılan niyeti Dal'ın dallarına, doğrulayıcısına ve kanıtına bağlar. | 34 | 8 |
+| `dil.sohbet` | Sohbet: anlaşılan niyeti Dal'ın dallarına, doğrulayıcısına ve kanıtına bağlar. | 36 | 8 |
 | `dil.uretec` | Anlama modeli için Türkçe eğitim verisi üreteci. | 2 | 2 |
 | `dil.zincir` | Çok adımlı hesap: cümleyi sıralı adımlara böler (“47'yi 36 ile çarp, sonra 12 ekle”). | 1 | 1 |
 | `donanim` | Donanım keşfi: Dal, bilmediği bir cihazı deneyerek, kanıtla ve içine girmeden çözer. | 3 | 0 |
@@ -397,6 +397,9 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `onegitim.soz` | Söz modeli: Dal'ın cevabını kalıptan seçmek yerine kendi cümleleriyle yazması. | 10 | 3 |
 | `onegitim.uret` | Eğitilmiş dil modeliyle metin üretmek (gözle denetim için). | 2 | 3 |
 | `onegitim.yokla` | Bilgi yoklaması: ön eğitimli model derlemde okuduğu bilgileri ne kadar biliyor? | 2 | 2 |
+| `ozellikler` | Özellikler: Arboris'e tek dosyayla yeni bir yetenek eklemek. | 0 | 4 |
+| `ozellikler._sablon` | Şablon: yazı tura. Çalışan bir örnek; kopyala, adını değiştir, kendininkini yap. | 1 | 0 |
+| `ozellikler.saat` | Saat hesabı: "22:30'dan 5 saat sonra saat kaç?", "90 minutes after 14:45". | 1 | 0 |
 | `pipeline` | Çözüm hattı (tasarım belgesi, bölüm 8): yönlendirici, birleştirici, öğrenici ve 7 adım. | 5 | 2 |
 | `pipeline.discovery` | Yöntem keşfi: üret → dene → kısıtla (Popper tarzı). | 6 | 1 |
 | `pipeline.learner` | Kanıtı işleyen öğrenici (bölüm 10). | 8 | 2 |
@@ -409,7 +412,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `simulasyon.dunyalar` | Simülasyon için mini dünyalar: kuralları kodla tanımlı, sayı tabanı ve işlem türü farklı. | 1 | 1 |
 | `tampon` | Tampon model: Arboris'in kendi dil modeli hazır olana kadar kullanılan **geçici** sohbet katmanı. | 0 | 1 |
 | `tampon.istemci` | Tampon modelle konuşmak: bu bilgisayardaki Ollama sunucusu (yalnızca 127.0.0.1). | 0 | 3 |
-| `tampon.katman` | Tamponun işi: Arboris'in çekirdeği bir mesajı anlamadığında devreye girmek. | 4 | 1 |
+| `tampon.katman` | Tamponun işi: Arboris'in çekirdeği bir mesajı anlamadığında devreye girmek. | 4 | 2 |
 | `tampon.kurallar` | Tampondan öğrenilen anlama kuralları: cümleyi değil, cümle ile çevirisi arasındaki **farkı** öğrenmek. | 0 | 2 |
 | `topluluk` | Topluluk modelleri: başkalarının eğittiği modelleri paylaşmak ve kullanmak; serbest, ama etiketli ve ayrı. | 1 | 1 |
 <!-- harita: otomatik bitiş -->

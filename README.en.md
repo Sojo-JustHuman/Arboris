@@ -238,6 +238,8 @@ know" instead of guessing, and learns from the person using it.
   in the background the first time it opens (about 10 seconds on a desktop). This did not start on its own before, so a
   fresh install could not learn some programs (e.g. an average taught with whole numbers). Tests no longer look at the
   developer's own folder either: everywhere they run in an empty user folder.
+* **A new feature in one file (v82.72):** a file placed in `src/dal/ozellikler` connects itself to the chat and the side
+  menu ([how](#add-your-own-feature)). The first example is clock arithmetic: "5 hours after 22:30".
 * **Live "branches forming" panel:** a panel on the right shows each new branch as Arboris learns it (a result it
   computed, a program it learned, an effect it discovered), with a small animation. Answers given from memory don't
   count as new; only what truly forms right then streams in. Toggle it from the branch icon in the header; click a
@@ -491,6 +493,18 @@ python -m dal.denetim       # health check: tests, memory, project rules
 
 The internal package name is `dal` (Turkish for "branch"). Most of the code, comments and the
 technical log in [README.md](README.md) are in Turkish.
+
+### Add your own feature
+
+A new ability is one file; you never touch the big chat and interface files.
+
+1. Copy `src/dal/ozellikler/_sablon.py` to `yazi_tura.py` in the same folder (`ozellikler` means "features").
+2. Restart Arboris. Type "flip a coin" in the chat; it also has its own button in the side menu.
+3. Change it, restart, look. Delete the file and the feature is gone.
+
+A feature only answers messages Arboris did not understand itself, so it cannot break what already works. Its name is
+shown under its answer, and the answer is never counted as proven knowledge. Ask "what features do you have?" to list them. A broken file does not stop Arboris from
+opening; the reason appears under "status". A real example: [`saat.py`](src/dal/ozellikler/saat.py) ("5 hours after 22:30").
 
 ## About development
 

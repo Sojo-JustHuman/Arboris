@@ -57,6 +57,11 @@ jobs:
           cikti=$(./dist/Arboris* --dal-kum-havuzu "import statistics; print(statistics.median([1, 3, 5]) * 14)")
           echo "$cikti"
           test "$(echo "$cikti" | tr -d '\r')" = "42"
+      # Özellikler klasörden bulunur; pakette bulunamazsa Arboris onlarsız çalışır, burada kırmızı görünür
+      - name: Sına (özellikler pakette bulunuyor mu)
+        continue-on-error: true
+        shell: bash
+        run: ./dist/Arboris* --dal-kum-havuzu "from dal.ozellikler import ozellikler; print(*ozellikler())" | grep saat
       # yalniz-yerel >>>
       # Donanım parçaları eksik kalsa da paket çalışır: yayını durdurmaz, yalnızca burada kırmızı görünür
       - name: Sına (Bluetooth ve kart parçaları pakette mi)

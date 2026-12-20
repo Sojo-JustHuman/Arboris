@@ -16,7 +16,8 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
         donanim.gercek, donanim.kablosuz, donanim.kanal, donanim.kart, donanim.olcum,
         donanim.sema, donanim.soz, donanim.taklit, donanim.taklit_zor, donanim.tasiyici,
         dongu.__main__, dongu.kuyruk, internet.bilgi, internet.getir, internet.yardimci, katki,
-        kod.acikla, kullanici, tampon, tampon.istemci, tampon.katman, tampon.kurallar, topluluk
+        kod.acikla, kullanici, ozellikler, tampon, tampon.istemci, tampon.katman,
+        tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
 """
 
@@ -202,7 +203,9 @@ class _Dal:
         self._anlayan_kur = anlayan_kur
         self._anlama_onbellek: dict[str, dict[str, Any]] = {}
         self.anlama_kilit = threading.Lock()
-        self.durum = [a, s, b, f"Hafıza: {hafiza}" if hafiza else "Hafıza: geçici (oturumla biter)",
+        from dal.ozellikler import hatalar
+
+        self.durum = [*(f"Özellik: {h}" for h in hatalar()), a, s, b, f"Hafıza: {hafiza}" if hafiza else "Hafıza: geçici (oturumla biter)",
                       f"Konuşma geçmişi: {klasor}" if klasor else "Konuşma geçmişi: tutulmuyor (geçici)"]
         if self.dal.karantina_notu:
             self.durum.insert(0, self.dal.karantina_notu)
@@ -367,6 +370,8 @@ class _Dal:
             y = self.dal.soyle(metin)
             cevap = {"metin": y.metin, "yazan": y.yazan if self.dal.soz is not None else "",
                      "kaynakli": bool(y.bilgi and y.bilgi.get("bulundu")), "bitti": y.bitti}
+            if y.anlayan == "ozellik":
+                cevap["ozellik"] = list(y.bilgi["ozellik"].baslik)
             tm = self._topluluk_etiketi(y)
             if tm:
                 cevap["topluluk_modeli"] = tm
@@ -441,6 +446,15 @@ class _Dal:
                     except TamponHatasi as e:
                         cevap["tampon_hata"] = str(e)
             return self._kaydet(metin, cevap, internetli)
+
+    def ozellik_calistir(self, veri: dict[str, Any]) -> dict[str, Any]:
+        """Bir özelliğin panelinden gelen iş (``dal.ozellikler``)."""
+        from dal.ozellikler import calistir
+
+        ic = veri.get("veri")
+        with self.kilit:
+            return calistir(str(veri.get("ad", "")), str(veri.get("islem", "")), ic if isinstance(ic, dict) else {},
+                            self.dal, "en" if veri.get("dil") == "en" else "tr")
 
     def yeni(self, internet: bool = False) -> None:
         with self.kilit:
@@ -1397,6 +1411,10 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                 self._json(HTTPStatus.OK, dal.kod_degisiklikleri())
             elif yol == "/kullanici":
                 self._json(HTTPStatus.OK, dal.kullanici_durum())
+            elif yol == "/ozellikler":
+                from dal.ozellikler import sayfa_listesi
+
+                self._json(HTTPStatus.OK, sayfa_listesi())
             elif yol == "/bilesenler":
                 self._json(HTTPStatus.OK, dal.bilesenler())
             elif yol == "/topluluk":
@@ -1467,6 +1485,8 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                     self._json(HTTPStatus.OK, {"metin": f"(Bir hata oldu: {type(e).__name__}: {e})", "yazan": ""})
             elif self.path == "/kullanici":
                 self._json(HTTPStatus.OK, dal.kullanici_ayarla(veri if isinstance(veri, dict) else {}))
+            elif self.path == "/ozellik":
+                self._json(HTTPStatus.OK, dal.ozellik_calistir(veri if isinstance(veri, dict) else {}))
             elif self.path == "/bilesenler/kur":
                 self._json(HTTPStatus.OK, dal.bilesen_kur(str(veri.get("ad", ""))))
             elif self.path == "/topluluk/al":

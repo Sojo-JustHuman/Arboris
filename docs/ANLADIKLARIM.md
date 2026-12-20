@@ -966,3 +966,21 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
   nothing built the atlas, so a new user could not teach an average with whole numbers. It is now built in the
   background on first launch; a program taught meanwhile waits for it, 30 s at most.
 - `tests/conftest.py` sets up an empty user folder for every run: tests neither read nor write the real `~/.dal`.
+
+## 35. Oturum günlüğü: 2026-12-20 (yerel oturum, v82.72) (TR)
+
+- Ölçüm: donanımın arayüze bağlanması 3 büyük dosyada ~1.480 satır tutmuştu; sohbete dışarıdan yetenek takılamıyordu.
+- `dal/ozellikler`: klasöre konan tek dosya sohbet cevabı, sunucu işi ve panel verir. Özelliğe yalnızca çekirdek
+  anlamayınca sorulur; cevabı dal değildir, etiketlidir. Klasör yalnızca projenin içindedir; dışarıdan kod indirilmez.
+- Donanım ve öbür paneller eski yerlerinde duruyor; taşınmadı.
+
+---
+
+## 35. Session log: 2026-12-20 (local session, v82.72) (ENG)
+
+- Measured: wiring hardware into the interface had taken ~1,480 lines in 3 big files; the chat had no way to plug in an
+  ability from outside.
+- `dal/ozellikler`: one file in the folder gives a chat answer, a server action and a panel. A feature is asked only when
+  the core did not understand; its answer is labelled and is not a branch. The folder is inside the project; no code is
+  downloaded.
+- Hardware and the other panels stay where they were; they were not moved.

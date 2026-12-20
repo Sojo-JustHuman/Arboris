@@ -215,6 +215,8 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   arka planda kendisi dener (masaüstünde yaklaşık 10 saniye). Önceden bu kendiliğinden başlamıyordu; yeni kuran birinin
   Arboris'i bazı programları (ör. tam sayılı örneklerle ortalamayı) öğrenemiyordu. Testler de artık geliştiricinin
   klasörüne bakmaz: herkeste aynı, boş kullanıcı klasöründe koşar.
+* **Tek dosyayla yeni özellik (v82.72):** `src/dal/ozellikler` klasörüne konan bir dosya sohbete ve sol menüye
+  kendiliğinden bağlanır ([nasıl](#kendi-özelliğini-ekle)). İlk örnek saat hesabı: "22:30'dan 5 saat sonra saat kaç?".
 * **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
   öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
   dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca
@@ -256,6 +258,18 @@ pip install -e ".[dev]"
 python -m dal.arayuz        # sohbet ekranı kendi penceresinde açılır (yalnızca bu bilgisayar)
 python -m dal.denetim       # sağlık kontrolü: testler, hafıza, kurallar
 ```
+
+### Kendi özelliğini ekle
+
+Yeni bir yetenek tek dosyadır; sohbetin ve arayüzün büyük dosyalarına dokunmazsın.
+
+1. `src/dal/ozellikler/_sablon.py` dosyasını aynı klasöre `yazi_tura.py` adıyla kopyala.
+2. Arboris'i kapatıp aç. Sohbete "yazı tura at" yaz; sol menüde kendi düğmesi de var.
+3. Değiştir, yeniden aç, bak. Dosyayı silince özellik de gider.
+
+Bir özellik yalnızca Arboris'in anlamadığı mesajlara cevap verir, bu yüzden var olanı bozamaz. Cevabının altında adı
+yazar ve kanıtlanmış bilgi sayılmaz. Ekli olanları "özelliklerin neler?" diye sorabilirsin. Bozuk bir dosya Arboris'in açılmasını engellemez; nedeni "durum"da görünür.
+Gerçek bir örnek: [`saat.py`](src/dal/ozellikler/saat.py) ("22:30'dan 5 saat sonra saat kaç?").
 
 ## Geliştirme hakkında
 
@@ -311,6 +325,7 @@ src/dal/core/lifecycle.py  Durumlar ve histerezisli geçişler
 src/dal/core/ids.py        İçerikten türetilen 128 bit kimlik
 src/dal/core/branch.py     Dal veri modeli
 src/dal/core/store.py      Depo: dizinler, katmanlar, günlük, kurtarma, sürüm geçişi
+src/dal/ozellikler/        Tek dosyayla eklenen özellikler: sohbet cevabı, panel, sol menü düğmesi
 src/dal/interfaces.py      Modül sözleşmeleri (yönlendirici, doğrulayıcı, birleştirici, öğrenici)
 src/dal/math/              Aritmetik alanı: doğrulayıcı, tohum dallar, ifade ayrıştırıcı, basamak yöntemi,
                            ayrıştırma planları (keşif uzayı)
