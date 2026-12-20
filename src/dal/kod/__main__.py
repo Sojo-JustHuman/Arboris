@@ -2,14 +2,16 @@
 
     python -m dal.kod atlas [--yeniden] [--derlem KLASÖR]   Python atlasını kurar, P1 sınavını çalıştırır;
                                                            derlem verilirse gerçek koddaki kapsamayı ölçer
+    python -m dal.kod cumle [--ayrinti]                    örnek verilmeden cümleden program yazma sınavı
     python -m dal.kod acikla DOSYA.py                      bir Python dosyasını satır satır açıklar
 
 Görev adı verilmezse bütün görevler çözülür ve bir özet yazılır; verilirse o görevin ayrıntılı
 açıklaması da yazılır.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.birikim, kod.acikla, kod.atlas, kod.cozucu, kod.diller, kod.gorev,
-        kod.k0, kod.kapsama, kod.kesif, kod.kollu, kod.ogretim, kod.taslar
+    Kullandıkları: core.birikim, kod.acikla, kod.atlas, kod.cozucu, kod.cumle_sinavi,
+        kod.diller, kod.gorev, kod.k0, kod.kapsama, kod.kesif, kod.kollu, kod.ogretim,
+        kod.olcum, kod.taslar
     Kullananlar: —
 """
 
@@ -64,6 +66,22 @@ def main(argv: list[str] | None = None) -> int:
         return _birikim()
     if args[:1] == ["k0"]:
         return _k0("--ders" in args)
+    if args[:1] == ["olcum"]:
+        from dal.kod.olcum import olc, rapor
+
+        ayrinti = "--ayrinti" in args
+        sonuclar = olc(lambda s: print(f"{s.durum:10} {s.ad}" + (f"\n{s.kod}" if s.kod else "")) if ayrinti else None)
+        print(rapor(sonuclar))
+        return 0
+    if args[:1] == ["cumle"]:
+        from dal.kod import cumle_sinavi
+
+        s = cumle_sinavi.olc()
+        for x in s if "--ayrinti" in args else ():
+            if x.durum == "yanlış":
+                print(f"✗ {x.ad}\n{x.kod}")
+        print(cumle_sinavi.rapor(s))
+        return 0
     if args[:1] == ["kollar"]:
         return _kollar(int(args[1]) if len(args) > 1 else None)
     if args[:1] == ["acikla"] and len(args) == 2:

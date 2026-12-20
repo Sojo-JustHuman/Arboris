@@ -33,7 +33,7 @@ BILINEN = re.compile(
 #: Arboris'in kullanıcı klasörüne (~/.dal) yazdıkları: hiçbiri depoya giremez
 KISISEL = re.compile(
     r"(^|/)(\.dal|konusmalar|anlama|belgeler|pencere)/|(^|/)(hafiza[^/]*\.jsonl|kullanici\.json|ayarlar\.json"
-    r"|tampon_kurallari\.json|internet_ogrenilenler\.json)$|\.sqlite(-\w+)?$", re.I)
+    r"|tampon_kurallari\.json|tampon_tarifleri\.json|internet_ogrenilenler\.json)$|\.sqlite(-\w+)?$", re.I)
 ANAHTAR = re.compile(
     r"hf_[A-Za-z0-9]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{30,}"
     r"|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY-----\s+[A-Za-z0-9+/=]{40,}")
@@ -148,6 +148,9 @@ def _python(hedef: Path, *a: str) -> subprocess.CompletedProcess[str]:
                           encoding="utf-8", errors="replace")
 
 
+KUNYE = {"NAME": "Akif", "EMAIL": "akif@yerel"}
+
+
 def kaydet(kok: Path, hedef: Path, mesaj: str) -> str:
     """Kopyayı ``origin/main`` üstüne tek kayıt yapar; dalları, çalışma ağacını ve dizini değiştirmez."""
     with tempfile.TemporaryDirectory() as d:
@@ -159,7 +162,9 @@ def kaydet(kok: Path, hedef: Path, mesaj: str) -> str:
         ust = ["-p", _git(kok, "rev-parse", "--verify", "-q", "refs/remotes/origin/main")]
     except YayinHatasi:
         ust = []
-    return _git(kok, "commit-tree", agac, *ust, "-m", mesaj)
+    # künye sabittir: bilgisayarın genel Git ayarındaki ad ve e-posta yayına çıkmasın
+    kunye = {f"GIT_{kim}_{ne}": v for kim in ("AUTHOR", "COMMITTER") for ne, v in KUNYE.items()}
+    return _git(kok, "commit-tree", agac, *ust, "-m", mesaj, **kunye)
 
 
 def main() -> int:

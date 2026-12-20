@@ -127,6 +127,38 @@ know" instead of guessing, and learns from the person using it.
   languages: [docs/REHBER.md](docs/REHBER.md#inside-arboris-a-one-page-guide).
 * **Closes cleanly (v82.73):** if Arboris is closed while trying out a program in the background, that trial stops too and
   no error text appears.
+* **Stronger programs without a model (v82.74):** from your examples it now also builds true division, "in this case do
+  that" rules (dividing by zero gives "hata") and filtering or transforming lists (`[v for v in x if n < v]`). On the
+  109-task coding test it went from 9 to 26 without any model (`python -m dal.kod olcum`). When the examples are not
+  enough to pick a program it says it is not sure, asks for the example that would help and does not count the program
+  as learned. An example it cannot read is no longer skipped silently.
+* **Working out meaning from conversations (v82.79):** it no longer only quotes an old sentence, it works out what it says:
+  "what is my cat's name", "where do I live", "what do you know about my cat", "what did we decide last week". The quote
+  and date stay underneath. No model is needed; if the buffer model is on, it joins several facts into natural sentences,
+  and its text is thrown away if it adds anything the core did not supply. On 25 sentences it had not seen, 22 were
+  right; in 3 it repeated your words correctly but they did not answer the question. If a sentence is uncertain ("maybe",
+  "I think") or it cannot parse it, it only quotes. It does not know synonyms. English covers fewer question forms.
+* **State that changes step by step (v82.78):** it now also searches for programs that remember what has happened so far
+  while walking through a list: longest increasing run, largest consecutive sum, Fibonacci, dropping repeats in a row.
+  On the 109-task coding test it went from 26 to 28 without any model. In 22 tasks it finds a program that fits the
+  examples but is wrong; it says it is not sure in 18 of them and does not in 4. With few examples it can be wrong, and
+  hard searches can take 15-30 seconds. No nested loops or recursion yet.
+* **Writing programs without examples (v82.77, Turkish sentences only for now):** ask for "the product of the even
+  numbers in the list" and it builds the program from the sentence, tries it in real Python, shows its trials and asks
+  whether they are right. If it does not know a word it says which one instead of guessing. For something it has never
+  heard of, like a calculator, it asks the buffer model (if you turned it on) only to **describe** it and still builds
+  the program itself. Nothing is kept until you say it is right; after that the buffer is not needed again. The small
+  buffer model sometimes describes things wrongly, so look at the trials before you approve. It gets 37 of 40 sentences
+  we wrote ourselves right and one wrong, but only 5 of the 109 harder task descriptions (`python -m dal.kod cumle`).
+  Keeping the descriptions is an option in the buffer window, off by default.
+* **Memory across all conversations (v82.75):** ask "what is my cat's name" or "did I tell you my plate number" and it
+  searches your old conversations and shows what you wrote, quoted and dated. Among 100,000 made-up conversations it
+  found all four planted facts within a few milliseconds. It searches for the same words: if you wrote "my cat", asking
+  about "my pet" will not find it. Everything stays on your computer; a conversation you delete is deleted from this
+  memory too. The search box in the side list now looks inside conversations as well.
+* **Memory that survives a power cut (v82.75):** whatever it learns reaches the disk before it answers. If the memory
+  file is damaged, the readable part is combined with the backup, you are told what happened, and a damaged file never
+  replaces a good backup. It cannot help if the disk itself fails; copy `~/.dal` elsewhere if it matters.
 * **Live "branches forming" panel:** a panel on the right shows each new branch as Arboris learns it (a result it
   computed, a program it learned, an effect it discovered), with a small animation. Answers given from memory don't
   count as new; only what truly forms right then streams in. Toggle it from the branch icon in the header; click a

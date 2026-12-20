@@ -12,7 +12,7 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, dil.metin, internet.kavram, kod.acikla, kod.cozucu, kod.gorev,
         kod.istek, kod.kesif, kod.taslar
-    Kullananlar: dil.sohbet, kod.__main__
+    Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap
 """
 
 from __future__ import annotations
@@ -35,7 +35,8 @@ _OGRET = re.compile(r"^\s*(?P<ad>[^:]+?)\s*(?:şu\s+demek|şudur|şöyle\s+çal�
 _ISLEM_SOZ = (("toplam", "topla", "toplamı"), ("fark", "cikar", "farkı"), ("carpim", "carp", "çarpımı"),
               ("bolum", "bol", "bölümü"))
 _ISLEM_ISARETI = {"topla": "+", "cikar": "−", "carp": "×", "bol": "÷"}
-_TUR_ADI = {"liste": "liste", "sayi": "sayı", "ondalik": "ondalıklı sayı", "metin": "metin", "mantik": "doğru/yanlış"}
+_TUR_ADI = {"liste": "liste", "sayi": "sayı", "ondalik": "ondalıklı sayı", "metin": "metin", "mantik": "doğru/yanlış",
+            "karisik": "duruma göre değişen türde sonuç"}
 _YAP = re.compile(r"\b(yap|yaz|olustur|kur|hazirla|ver|goster|lazim|ister)\w*")
 _EKLE = re.compile(r"\bekle\w*")
 # birden çok adım isteyen cümlelerin bağlaçları (katlanmış yazım) ve ulaç ekleri ("sıralayıp", "toplayıp")
@@ -71,7 +72,7 @@ def ornekleri_oku(metin: str) -> list[tuple[tuple[Any, ...], Any]]:
     """Okunabilen örnekler; okunamayan değer varsa (ör. "2.5") hiçbiri — yarım okunmuş örnekle öğrenilmez."""
     if okunamayan_degerler(metin):
         return []
-    return _ornekleri_ayikla(fold(metin))
+    return _ornekleri_ayikla(metin)
 
 
 def _parametre_adlari(ornekler: list[tuple[tuple[Any, ...], Any]]) -> tuple[str, ...]:
@@ -274,6 +275,23 @@ class Ogretim:
             f"{_TUR_ADI.get(tur, tur)} veriyor, “{p.aciklama}” ise bir "
             f"{_TUR_ADI.get(p.girdi_turleri[0], p.girdi_turleri[0])} istiyor. Sırayı ya da kavramları kontrol eder misin?")
 
+    def oku(self, metin: str) -> tuple[str, str, int] | None:
+        """``cevapla`` bu mesajı nasıl okurdu: ("ogretme" | "ogretilmis", programın adı, örnek sayısı). Öğrenmez,
+        kaydetmez; öğretimle ilgisi yoksa None."""
+        if "```" in metin:
+            return None
+        m, ornekler = _OGRET.match(tr_lower(metin)), ornekleri_oku(metin)
+        if m and ornekler:
+            return "ogretme", re.sub(r"^(bana\s+|sana\s+)", "", m.group("ad").strip(" '\"“”")), len(ornekler)
+        if ornekler:
+            p = self.bul(metin)
+            return ("ogretme", p.aciklama, len(ornekler)) if p is not None and _EKLE.search(fold(tr_lower(metin))) else None
+        c = self.cevapla(metin)  # örneksiz yol yalnızca okur
+        if c is None or not c.kod:
+            return None
+        adlar = [p.aciklama for p in self.adlari_bul(metin)] or [c.program]
+        return "ogretilmis", " + ".join(dict.fromkeys(a for a in adlar if a)), 0
+
     def cevapla(self, metin: str) -> OgretimCevabi | None:
         """Öğretme, isteme ya da genişletme isteğiyse cevabı; değilse None."""
         if "```" in metin:
@@ -340,8 +358,16 @@ class Ogretim:
         c = self._coz(ad, ornekler)
         if isinstance(c, str):
             return OgretimCevabi(f"“{ad}” için örneklerini okudum ama kullanamadım: {c}.")
-        if not (c.bulundu and c.dogrulandi):
+        if c.zayif is not None and c.dogrulandi:
+            return OgretimCevabi(f"“{ad}” için örneklerine uyan bir program buldum ama **öğrendim demiyorum**; örnekler onu "
+                                 f"seçmeye yetmiyor. Kaydetmedim.\n\n{self._adla(c.aciklama, c)}", self._adla(c.kod, c), c)
+        if not c.saglam:
             return OgretimCevabi(f"“{ad}” programını henüz öğrenemedim; kaydetmedim.\n\n{c.aciklama}", cozum=c)
+        p = self.birikim.bul(ALAN, ad_kimligi(ad))
+        if p is None or p.govde != c.govde:  # "öğrendim" yalnızca gerçekten saklandıysa denir
+            return OgretimCevabi(f"“{ad}” için bir program yazdım ama örneklerindeki değerlerin türü karışık olduğu için "
+                                 f"saklayamadım; yeniden sorarsan hatırlamam.\n\n{self._adla(c.aciklama, c)}",
+                                 self._adla(c.kod, c), c)
         bas = (f"“{ad}” programını yeniden öğrendim; eskisinin yerine bunu kullanacağım (eskisi arşivde)."
                if eski is not None else f"Öğrendim: “{ad}” artık bildiğim bir program.")
         return OgretimCevabi(f"{bas} İstediğinde “bana {ad} yap” demen yeter; yeni bir işlem eklemek için "
@@ -376,7 +402,7 @@ class Ogretim:
         c = self._coz(p.aciklama, hepsi, p.parametreler)
         if isinstance(c, str):
             return OgretimCevabi(f"Yeni örnekleri okudum ama kullanamadım: {c}.")
-        if not (c.bulundu and c.dogrulandi):
+        if not c.saglam:
             return OgretimCevabi(f"“{p.aciklama}” programını genişletemedim; eskisi olduğu gibi duruyor.\n\n"
                                  f"{c.aciklama}", cozum=c)
         return OgretimCevabi(f"Genişlettim: “{p.aciklama}” artık {len(hepsi)} örneğin hepsini tutturuyor; eski "
@@ -414,6 +440,8 @@ class Ogretim:
             return OgretimCevabi(f"“{p.aciklama}” programım bu girdilerde zaten senin dediğini veriyor; düzeltecek "
                                  "bir şey bulamadım. Başka bir girdide mi yanlış? Örnekle söyler misin?",
                                  program=p.aciklama)
+        if p.kaynak in ("tarif", "cümle"):
+            eski = []  # bu örnekler kullanıcının değil, yanlış çıkan programın kendi denemeleri: kanıt sayılmaz
         anahtar = {json.dumps(list(x)) for x, _ in yeni}
         cikan = [o for o in eski if json.dumps(list(o[0])) in anahtar]
         hepsi = ondalik_esitle([o for o in eski if json.dumps(list(o[0])) not in anahtar] + list(yeni))
@@ -424,7 +452,7 @@ class Ogretim:
         if isinstance(c, str):
             return OgretimCevabi(f"{bas} Ama örneklerle program kuramadım: {c}. Eski program olduğu gibi duruyor.",
                                  program=p.aciklama)
-        if not (c.bulundu and c.dogrulandi):
+        if not c.saglam:
             return OgretimCevabi(f"{bas} Ama düzeltmeye uyan bir program bulamadım; “{p.aciklama}” eskisi gibi "
                                  f"duruyor.\n\n{c.aciklama}", cozum=c, program=p.aciklama)
         return OgretimCevabi(f"{bas} Düzelttim: “{p.aciklama}” artık {len(hepsi)} örneğin hepsini tutturuyor. Eski "
@@ -436,12 +464,15 @@ class Ogretim:
         kod = self._adla(dil.yaz(p.govde, p.parametreler, parcalar=self.birikim.alan_parcalari(ALAN)), None, p.ad)
         tarih = time.strftime("%d.%m.%Y", time.localtime(p.tarih)) if p.tarih else "daha önce"
         ornek = ", ".join(f"{tuple(x) if len(x) > 1 else x[0]!r} -> {y!r}" for x, y in p.ornekler[:6])
-        nereden = (f"Python belgesinden bulup {tarih} tarihinde senin onayınla öğrenmiştim; örnekleri kendi "
+        nereden = (f"{tarih} tarihinde senin onayınla saklamıştım ("
+                   + ("ne olduğunu tampon model tarif etmişti, " if p.kaynak == "tarif" else "cümlenden kurmuştum, ")
+                   + "kanıtı senin onayın); örnekleri kendi denemelerim" if p.kaynak in ("tarif", "cümle")
+                   else f"Python belgesinden bulup {tarih} tarihinde senin onayınla öğrenmiştim; örnekleri kendi "
                    "denemelerim" if p.kaynak in ("belge", "onay")
                    else f"{tarih} tarihinde senin {len(p.ornekler)} örneğinle öğrenmiştim; gerçek Python'da "
                    "doğrulanmıştı")
         return OgretimCevabi(
-            f"“{p.aciklama}” programını {nereden}.\n```python\n{kod}```\nÖğrendiğim örnekler: {ornek}"
+            f"“{p.aciklama}” programını {nereden}.\n```python\n{kod}```\n{'Denemelerim' if p.kaynak in ('tarif', 'cümle') else 'Öğrendiğim örnekler'}: {ornek}"
             + (" …" if len(p.ornekler) > 6 else "")
             + f"\n\nYeni bir işlem eklemek için: “{p.aciklama} programına … ekle: örnekler”.", kod,
             govde=p.govde, parametreler=p.parametreler, program=p.aciklama)

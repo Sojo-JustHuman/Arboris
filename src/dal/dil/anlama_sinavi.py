@@ -41,6 +41,8 @@ NIYET_ADI = {
     "bilinmiyor": "anlamadım", "uzunluk": "cevapların uzunluğunu ayarlıyorsun",
     "ayrinti": "bir şeyi daha ayrıntılı anlatmamı istiyorsun",
     "yetenek_sorusu": "bir şeyi yapıp yapamadığımı soruyorsun",
+    "gecmis": "daha önce yazdığın bir şeyi soruyorsun", "kendinden": "kendinle ilgili bir şey anlatıyorsun",
+    "buyuk_program": "kullanıcıyla konuşan bir program istiyorsun (henüz yazamıyorum)",
 }
 
 
@@ -54,6 +56,8 @@ NIYET_ADI_EN = {
     "unut": "you want me to forget something", "bilinmiyor": "I didn't understand", "uzunluk": "you're setting answer length",
     "ayrinti": "you want me to explain something in more detail",
     "yetenek_sorusu": "you're asking whether I can do something",
+    "gecmis": "you're asking about something you wrote before", "kendinden": "you're telling me something about yourself",
+    "buyuk_program": "you want a program that talks to its user (I can't write that yet)",
 }
 
 
@@ -79,6 +83,10 @@ def ozet_metni(k: dict[str, Any], dil: str = "tr") -> str:
         return f"bana öğretiyorsun: {k.get('a')} {k.get('islem')} {k.get('b')} = {k.get('deger')}"
     if n == "kod":
         return f"kod yazma isteği ({k.get('dil') or 'dil belirtilmemiş'}, {k.get('ornek', 0)} örnek)"
+    if n == "ogretilmis":
+        return f"bana öğrettiğin programı istiyorsun: “{k.get('ad')}”"
+    if n == "ogretme":
+        return f"bana örnekle bir program öğretiyorsun: “{k.get('ad')}” ({k.get('ornek', 0)} örnek)"
     if n == "kod_acikla":
         return f"kod açıklama isteği ({k.get('ad') or str(k.get('satir', 0)) + ' satır kod'})"
     return ad
@@ -100,6 +108,10 @@ def _ozet_en(n: str, k: dict[str, Any]) -> str:
         return f"you're teaching me: {k.get('a')} {k.get('islem')} {k.get('b')} = {k.get('deger')}"
     if n == "kod":
         return f"request to write code ({k.get('dil') or 'no language given'}, {k.get('ornek', 0)} examples)"
+    if n == "ogretilmis":
+        return f"you want the program you taught me: “{k.get('ad')}”"
+    if n == "ogretme":
+        return f"you're teaching me a program by example: “{k.get('ad')}” ({k.get('ornek', 0)} examples)"
     if n == "kod_acikla":
         return f"request to explain code ({k.get('ad') or str(k.get('satir', 0)) + ' lines'})"
     return NIYET_ADI_EN.get(n, n)

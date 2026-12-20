@@ -10,7 +10,7 @@ Programlar çekirdekte ağaç olarak durur: ``("kavram", yuva1, yuva2, …)``. Y
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
-    Kullananlar: kod.cozucu, kod.diller, kod.kesif
+    Kullananlar: kod.cozucu, kod.derin, kod.diller, kod.kesif
 """
 
 from __future__ import annotations

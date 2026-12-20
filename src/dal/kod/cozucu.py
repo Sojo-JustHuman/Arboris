@@ -18,9 +18,10 @@ Bulamazsa da açıklar: kaç aday denediğini, en yakın adayın nerede yanıld�
 sonraki adımı ("yapamam" son cevap değildir).
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.birikim, kod.cekirdek, kod.diller, kod.gorev, kod.kesif, kod.kum_havuzu,
-        kod.taslar
-    Kullananlar: dil.sohbet, kod.__main__, kod.istek, kod.k0, kod.kollu, kod.ogretim
+    Kullandıkları: core.birikim, kod.acikla, kod.adim, kod.cekirdek, kod.derin, kod.diller,
+        kod.gorev, kod.kesif, kod.kum_havuzu, kod.taslar, kod.yapilar
+    Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap, kod.istek, kod.k0, kod.kollu,
+        kod.ogretim, kod.olcum
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ import os
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import lru_cache
 from itertools import chain, islice
 from typing import Any
 
@@ -37,13 +39,16 @@ from dal.core.birikim import CAGRI, Birikim, Islem, Parca, ortak_tur
 from dal.core.birikim import cagrilan_parcalar as kullanilan_parcalar
 from dal.kod.cekirdek import ANLAMLAR
 from dal.kod.diller import Dil
-from dal.kod.gorev import Gorev
+from dal.kod.gorev import Gorev, yeni_girdiler
 from dal.kod.kesif import yorumla
 from dal.kod.kum_havuzu import calistir_toplu
+from dal.kod.yapilar import yapi_anlat, yapi_mi
 
 EN_COK_ADAY = 400_000
 #: Çözüm bulunduktan sonra örneklere uyan başka programlar için bakılan aday sayısı (belirsizlik denetimi)
 BELIRSIZLIK_BUTCESI = 40_000
+#: genel aramada öğrenilmiş bir kavramın bir çağrıda yapabileceği en çok döngü adımı
+KAVRAM_ADIMI = 200
 
 
 @dataclass
@@ -72,6 +77,8 @@ class Cozum:
     tutarsiz: list[str] = field(default_factory=list)  # kafadaki beklenti ile gerçek dilin ayrıldığı yerler
     #: örneklere uyan ama başka girdilerde farklı davranan programlar: (kod, girdi, bizimkinin sonucu, onun sonucu)
     belirsiz: list[tuple[str, tuple[Any, ...], str, str]] = field(default_factory=list)
+    #: kanıt zayıfsa (örnekler programı seçmeye yetmiyor) sorulacak girdi ve bu programın ona verdiği sonuç
+    zayif: tuple[tuple[Any, ...], str] | None = None
     aciklama: str = ""
     #: aramada kullanılabilen kütüphane parçaları (ad → Parca) ve çözümde gerçekten kullanılanlar
     parcalar: dict[str, Parca] = field(default_factory=dict)
@@ -82,6 +89,12 @@ class Cozum:
     secici: str = ""
     dallar: list[tuple[Any, Cozum]] = field(default_factory=list)
     eksik_dallar: list[tuple[Any, str]] = field(default_factory=list)  # (değer, neden) çözülemeyen ya da az örnekli
+
+
+    @property
+    def saglam(self) -> bool:
+        """Bulundu, gerçek dilde doğrulandı ve örnekler bu programı seçmeye yetiyor: öğrenilebilir."""
+        return self.bulundu and self.dogrulandi and self.zayif is None
 
 
 def _tur(degerler: list[Any]) -> str:
@@ -264,7 +277,14 @@ def _oku_json(s: str | None) -> Any:
 def ayni_json(a: str | None, b: str | None) -> bool:
     """İki JSON metni aynı değeri mi gösteriyor? Kum havuzu Türkçe harfleri kaçışlı yazar ("\\u00fc"),
     Arboris kaçışsız; metin olarak karşılaştırmak "ü" içeren her sonucu yanlış sayardı."""
-    return a == b or (a is not None and b is not None and _oku_json(a) == _oku_json(b))
+    return a == b or (a is not None and b is not None and _es(_oku_json(a)) == _es(_oku_json(b)))
+
+
+def _es(v: Any) -> Any:
+    """Karşılaştırma biçimi: 3 ile 3.0 aynı sayıdır, doğru ile 1 aynı şey değildir."""
+    if isinstance(v, bool):
+        return ("mantik", v)
+    return [_es(x) for x in v] if isinstance(v, list) else v
 
 
 def _json(v: Any) -> str:
@@ -308,6 +328,100 @@ def _secici_adaylari(g: Gorev, yalniz_metin: bool) -> list[int]:
     return sorted(out, key=lambda j: len({repr(o[0][j]) for o in g.ornekler}))
 
 
+def _sayi_turu(ornekler: list[tuple[tuple[Any, ...], Any]]) -> list[tuple[tuple[Any, ...], Any]]:
+    """Bir dalın sonuçlarını tek sayı türüne getirir. Bölme dalında 6 / 2 = 3 ile 9 / 4 = 2.25 yan yana durur: 3 de
+    3.0'dır. Toplama dalında ise, öteki dallar yüzünden 8.0 yazılmış olan sonuç yine 8'dir."""
+    ys = [y for _, y in ornekler]
+    if any(isinstance(y, float) for y in ys):
+        tam = all(isinstance(v, int) for x, _ in ornekler for v in x) and all(
+            not isinstance(y, float) or y.is_integer() for y in ys)
+        return [(x, (int(y) if tam else float(y)) if isinstance(y, (int, float)) and not isinstance(y, bool) else y)
+                for x, y in ornekler]
+    return ornekler
+
+
+@lru_cache(maxsize=1)
+def _atlas_taslari() -> tuple[Parca, ...]:
+    from dal.kod.acikla import hazir_atlas
+    from dal.kod.taslar import taslar
+
+    return tuple(taslar(hazir_atlas() or {}))
+
+
+def _genel_ara(c: Cozum, dil: Dil, anlam: dict[str, str], birikim: Birikim | None) -> Cozum:
+    """Bilinen program biçimleri yetmeyince genel arama (``dal.kod.derin``). Bulamazsa ``c`` olduğu gibi döner
+    (yakın adayları açıklamada işe yarar). Rakip programlar yeni girdilerde karşılaştırılır; farklı
+    davranıyorlarsa örnekler yetmiyor demektir ve bu söylenir."""
+    from dal.kod.adim import adim_ara
+    from dal.kod.derin import derin_ara
+
+    g = c.gorev
+    t0 = time.perf_counter()
+    parcalar = dict(birikim.alan_parcalari(ALAN)) if birikim is not None else {}
+    parcalar.pop(g.ad, None)
+    if not any(a.startswith("py|") for a in parcalar):
+        if hazir_mi := _atlas_taslari():
+            parcalar.update({p.ad: p for p in hazir_mi})
+        else:
+            _atlas_taslari.cache_clear()  # atlas henüz kurulmamış: sonraki soruda yeniden bakılsın
+
+    bellek: dict[tuple[str, str], tuple[str | None, bool]] = {}  # öğrenilmiş kavram aynı girdide hep aynı sonucu verir
+
+    def calistir(p: Parca, args: list[Any]) -> Any:
+        k = (p.ad, repr(args))
+        if k not in bellek:
+            bellek[k] = yorumla(p.govde, anlam, dict(zip(p.parametreler, args, strict=True)), parcalar, [KAVRAM_ADIMI])[1:]
+        deger, hata = bellek[k]
+        if hata or deger is None:
+            raise ValueError(p.ad)
+        return json.loads(deger)
+
+    s = derin_ara(g, _Kurucu(anlam).ters, list(parcalar.values()), calistir)
+    aile = "genel arama"
+    if not s.bulunan or s.zayif or len(s.bulunan[0].govde) > 1:
+        # elemanlara tek tek bakmak yetmedi, kanıtı zayıf ya da örnekleri ayrı ayrı kurallara böldü: durumu adım adım izle
+        a = adim_ara(g, _Kurucu(anlam).ters)
+        a.deneme += s.deneme
+        bolunmus = bool(s.bulunan) and len(s.bulunan[0].govde) > 1
+        if a.bulunan and (not s.bulunan or (a.bulunan[0].boy <= s.bulunan[0].boy if bolunmus else
+                                            not a.zayif or a.bulunan[0].boy + 2 <= s.bulunan[0].boy)):
+            # (tek ifadelik bir program varken döngünün gizli yükü de sayılır: iki düğüm)
+            s, aile = a, "adım adım"
+        else:
+            s.deneme = a.deneme
+    c.deneme += s.deneme
+    c.saniye += time.perf_counter() - t0
+    if not s.bulunan:
+        return c
+    en = s.bulunan[0]
+    y = Cozum(g, True, govde=en.govde, aile=aile, deneme=c.deneme, yakinlar=c.yakinlar, aile_ilk=c.aile_ilk)
+    y.parcalar = parcalar
+    y.kod = dil.yaz(en.govde, g.parametreler, parcalar=parcalar)
+    girdiler = [*_uc_girdiler(g), *yeni_girdiler([x for x, _ in g.ornekler], 30, g.ad)]
+
+    def davranis(govde: list[Any]) -> list[str]:
+        izler = (yorumla(govde, anlam, dict(zip(g.parametreler, x, strict=True)), parcalar) for x in girdiler)
+        return ["hata" if hata else str(deger) for _, deger, hata in izler]
+
+    bizim = davranis(en.govde)
+    for rakip in s.bulunan[1:]:
+        if len(y.belirsiz) >= 2 or rakip.boy > en.boy + 1:
+            break
+        fark = [(x, a, b) for x, a, b in zip(girdiler, bizim, davranis(rakip.govde), strict=True)
+                if a != b and not ayni_json(a, b)]
+        fark.sort(key=lambda f: "hata" in f[1:])  # iki ayrı sonuç, bir yanın hata vermesinden daha açıklayıcıdır
+        if fark:
+            y.belirsiz.append((dil.yaz(rakip.govde, g.parametreler, parcalar=parcalar), *fark[0]))
+    if s.zayif:
+        # en çok programın bizimkinden ayrıldığı girdi: cevabı en çok şeyi eleyecek soru
+        oteki = [davranis(p) for p in [b.govde for b in s.bulunan[1:8]] + s.yakinlar[:12]]
+        ayiran = [sum(o[i] != b for o in oteki) if b != "hata" else -1 for i, b in enumerate(bizim)]
+        i = max(range(len(girdiler)), key=lambda j: ayiran[j])
+        y.zayif = (girdiler[i], bizim[i])
+    y.saniye = c.saniye
+    return y
+
+
 def secerek_coz(g: Gorev, dil: Dil, anlam: dict[str, str], *, birikim: Birikim | None = None,
                 yalniz_metin: bool = False, en_cok: int = 60_000) -> Cozum | None:
     """Böl ve çöz: örnekleri bir girdinin değerine göre gruplara ayırır (hesap makinesinde işlem işareti),
@@ -328,14 +442,20 @@ def secerek_coz(g: Gorev, dil: Dil, anlam: dict[str, str], *, birikim: Birikim |
         t0 = time.perf_counter()
         for v in degerler:
             alt_ornekler = [(tuple(x for i, x in enumerate(o[0]) if i != j), o[1]) for o in g.ornekler if o[0][j] == v]
+            alt_ornekler = _sayi_turu(alt_ornekler)
             if len(alt_ornekler) < 2:
                 c.eksik_dallar.append((v, "tek örnek var; bu dalın ne yaptığı tek örnekten belirlenemez"))
                 continue
             alt = Gorev(f"_{g.ad}_dal", f"{ad} = {v!r} olduğunda", diger, tuple(alt_ornekler))
             sirali, parcalar = parca_secimi(alt, birikim)
             ac = ara(alt, dil, anlam, en_cok, sirali, parcalar)
+            if not ac.bulundu:
+                ac = _genel_ara(ac, dil, anlam, birikim)
             c.deneme += ac.deneme
             c.parcalar.update(ac.parcalar)
+            if ac.zayif is not None and c.zayif is None:
+                x, sonuc_ = ac.zayif
+                c.zayif = (tuple([*x[:j], v, *x[j:]]), sonuc_)
             if not ac.bulundu or ac.govde is None:
                 c.eksik_dallar.append((v, f"{ac.deneme:,} aday denedim, bulamadım"))
                 continue
@@ -351,7 +471,8 @@ def secerek_coz(g: Gorev, dil: Dil, anlam: dict[str, str], *, birikim: Birikim |
         govde: list[Any] = [k.d("eger", k.i("esit", ("ad", ad), (tur_adi, v)), ac.govde) for v, ac in c.dallar[:-1]]
         govde += c.dallar[-1][1].govde or []
         ornekler = [(dict(zip(g.parametreler, x, strict=True)), _json(y)) for x, y in g.ornekler]
-        if all(yorumla(govde, anlam, girdi, c.parcalar)[1:] == (beklenen, False) for girdi, beklenen in ornekler):
+        sonuc = [(yorumla(govde, anlam, girdi, c.parcalar), beklenen) for girdi, beklenen in ornekler]
+        if all(not hata and ayni_json(deger, beklenen) for (_, deger, hata), beklenen in sonuc):
             c.bulundu, c.govde = True, govde
             c.kod = dil.yaz(govde, g.parametreler, parcalar=c.parcalar)
         c.saniye = time.perf_counter() - t0
@@ -377,6 +498,8 @@ def coz(g: Gorev, dil: Dil, anlam: dict[str, str], *, en_cok: int = EN_COK_ADAY,
             if s is not None and (s.bulundu or s.dallar):
                 s.deneme += c.deneme
                 c = s
+    if not c.bulundu:  # bilinen biçimler yetmedi: genel arama
+        c = _genel_ara(c, dil, anlam, birikim)
     dogrula(c, dil, anlam)
     kaydet(c, dil, anlam, birikim)
     return c
@@ -624,9 +747,11 @@ def kaydet(c: Cozum, dil: Dil, anlam: dict[str, str], birikim: Birikim | None) -
     yeni = False
     if c.bulundu and c.govde is not None:
         c.kullanilan_parcalar = kullanilan_parcalar(c.govde)
-        if birikim is not None and c.dogrulandi:
+        if birikim is not None and c.saglam:
             girdi_turleri, donus = _imza(g)
             birikim.ise_yaradi(ALAN, c.kullanilan_parcalar, f"{','.join(girdi_turleri)}->{donus}")
+            if donus == "?" and len({type(y) for _, y in g.ornekler}) > 1:
+                donus = "karisik"  # sonucu bazen sayı bazen metin ("hata"): saklanır ama başka kavrama bağlanmaz
             if "?" not in girdi_turleri and donus != "?" and g.ad and not g.ad.startswith("_"):
                 once = birikim.surum
                 birikim.degistir(Parca(ALAN, g.ad, tuple(g.parametreler), c.govde, girdi_turleri, donus, g.aciklama,
@@ -794,6 +919,9 @@ def aciklama(c: Cozum, dil: Dil, anlam: dict[str, str], aile_ilk: dict[str, int]
                  "yapı taşı). İstersen: görevi daha küçük parçalara bölebilir, bir örnek daha verebilir ya da çözümü bana "
                  "gösterebilirsin; gösterdiğin çözümü de önce doğrularım.")
         return "\n\n".join(s)
+    if c.zayif is not None:
+        s.append("**Emin değilim:** örneklerine uyan bir program buldum ama doğru program olduğunu söylemiyorum; "
+                 "nedeni ve sana sorum aşağıda.")
     s.append(f"**Ne yaptım:** “{g.aciklama}” için şu programı yazdım:\n```python\n{c.kod}```")
     s.append("**Satır satır:**\n" + "\n".join(_satirlar(c.govde or [], dil, anlam)))
     rol = _yontem(c, anlam)
@@ -809,7 +937,10 @@ def aciklama(c: Cozum, dil: Dil, anlam: dict[str, str], aile_ilk: dict[str, int]
         satirlar = []
         for a in c.kullanilan_parcalar:
             p = c.parcalar.get(a)
-            if a.startswith("py|"):
+            if yapi_mi(a):
+                yazilis, ne = yapi_anlat(a)
+                satirlar.append(f"- `{yazilis}`: {ne}")
+            elif a.startswith("py|"):
                 from dal.kod.taslar import tas_coz
 
                 ornek = ""
@@ -830,6 +961,11 @@ def aciklama(c: Cozum, dil: Dil, anlam: dict[str, str], aile_ilk: dict[str, int]
               "koşullu, sonra döngülü programlar. " if c.parcalar else
               "Aradığım sırayla: önce tek satırlık çözümler, sonra koşullu, sonra döngülü programlar. ")
              + (f"Her dalı ayrı aradım; hepsi için toplam {c.deneme:,} aday denedim." if c.aile == "seçerek"
+                else f"Bilinen biçimler yetmeyince küçük ifadelerden büyüklerini kurarak genel arama yaptım; toplam "
+                f"{c.deneme:,} birleşim denedim, bütün örnekleri tutan en kısasını seçtim." if c.aile == "genel arama"
+                else "Elemanlara tek tek bakmak yetmedi; gezerken bir durumu adım adım güncelleyen programları aradım. "
+                f"Toplam {c.deneme:,} birleşim denedim, bütün örnekleri tutan en kısasını seçtim."
+                if c.aile == "adım adım"
                 else f"Bu çözüm {c.deneme:,}. adaydı ({c.aile} ailesinden).")]
     if c.yakinlar:
         neden.append("Daha basit çözümler neden yetmedi:")
@@ -844,6 +980,10 @@ def aciklama(c: Cozum, dil: Dil, anlam: dict[str, str], aile_ilk: dict[str, int]
     if c.tutarsiz:
         dog += "\n\n**Dikkat:** bazı girdilerde kendi beklentimle Python farklı davrandı:\n" + "\n".join(f"- {t}" for t in c.tutarsiz)
     s.append("**Nasıl doğruladım:** " + dog)
+    if c.zayif is not None:
+        s.append("**Kanıtım zayıf:** örneklerin çoğu için, o örnek olmasaydı başka programlar da yeterdi. Bu program "
+                 "örneklere rastlantıyla uyuyor olabilir; bu yüzden onu bildiğim bir şey saymıyorum.\n**Sana sorum:** "
+                 f"`{_girdi_metni(g, c.zayif[0])}` için doğru sonuç ne olmalı? Benim programım {c.zayif[1]} veriyor.")
     if c.belirsiz:
         sat = ["**Dikkat: örnekler tek bir programı belirlemiyor.** Örneklerin hepsine uyan ama başka girdilerde "
                "benimkinden farklı sonuç veren program(lar) da buldum:"]
@@ -893,6 +1033,12 @@ def _yontem(c: Cozum, anlam: dict[str, str]) -> str:
             not_ += (f" Başlangıç değerinin {bas_metin} olması rastgele değil: `{_girdi_metni(g, bos[0][0])}` örneğinde döngü "
                      f"hiç dönmüyor ve sonuç doğrudan başlangıç değeri oluyor; beklenen de {bos[0][1]!r}.")
         return not_
+    if c.aile == "adım adım":
+        return ("Baştan sona bir kez geziyorum ve o ana kadar ne olduğunu bir değişkende tutuyorum; her adımda "
+                "güncelliyorum, sonuç onun gezerken aldığı değerlerden çıkıyor.")
+    if c.aile == "genel arama" and len(govde) > 1:
+        return ("Durumlara ayırdım: koşul doğruysa ilk `return`, değilse sonraki satırlar çalışıyor. Her durum için en az "
+                "iki örnek vardı; tek örnekten kural çıkarmam.")
     if c.aile == "koşul":
         return "İki durumu ayırıyorum: koşul doğruysa ilk `return`, değilse ikinci `return` çalışıyor."
     return ""

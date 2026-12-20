@@ -24,8 +24,9 @@ def test_parcalar_sonraki_gorevi_kolaylastirir() -> None:
         "cift_sayisi",
     }
 
-    # parçasız: aranan biçimlerin hiçbirine sığmaz
-    assert not coz(gorev["ortalama"], dil, anlam).bulundu
+    # parçasız: bilinen biçimlere sığmaz, ancak genel aramayla ve çok daha fazla denemeyle bulunur
+    parcasiz = coz(gorev["ortalama"], dil, anlam)
+    assert parcasiz.aile == "genel arama" and parcasiz.deneme > 50_000
     # parçalarla: kısa program, gerçek Python'da doğrulanmış; parçalar kodun başında kendi fonksiyonları
     c = coz(gorev["ortalama"], dil, anlam, birikim=kp)
     assert c.dogrulandi and c.deneme < 1000

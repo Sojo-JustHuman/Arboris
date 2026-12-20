@@ -110,6 +110,37 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Tek sayfalık rehber (v82.73):** bir mesajın yolu, neyi değiştirmek için nereye bakılacağı ve hangi testin
   çalıştırılacağı, iki dilde: [docs/REHBER.md](docs/REHBER.md).
 * **Temiz kapanış (v82.73):** Arboris arka planda bir program denerken kapatılırsa o deneme de durur, hata yazısı çıkmaz.
+* **Modelsiz daha güçlü program yazma (v82.74):** örneklerinden artık kusuratlı bölmeyi, "şu durumda şunu yap" kuralını
+  (sıfıra bölünce "hata") ve listeyi süzmeyi, dönüştürmeyi de kurar (`[v for v in x if n < v]`). 109 görevlik kod
+  sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
+  "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
+  sessizce atlamaz.
+* **Konuşmadan anlam çıkarma (v82.79):** eski konuşmadan yalnızca cümleyi getirmez, ne dediğini de çıkarır: "kedimin adı
+  ne", "nerede yaşıyorum", "kedim hakkında ne biliyorsun", "geçen hafta neye karar vermiştik". Alıntı ve tarih altta durur.
+  Model gerekmez; tampon açıksa birkaç anlamı akıcı cümlelere döker, çekirdeğin vermediği bir söz eklerse yazısı atılır.
+  Önceden görmediği 25 cümlenin 22'sini doğru yanıtladı; 3'ünde sözünü aynen söyledi ama sorulanı karşılamadı.
+  "Sanırım", "keşke" geçen ya da çözemediği cümlede anlam söylemez, yalnızca alıntılar.
+  Eş anlamlıları bilmez: "kedim" diye yazdığını "evcil hayvanım" diye sorunca bulamaz.
+* **Adım adım değişen durum (v82.78):** listede gezerken "o ana kadar ne oldu" bilgisini tutan programları da arar:
+  en uzun artan seri, en büyük ardışık toplam, Fibonacci, art arda gelen tekrarları silmek. Cümleden de olur:
+  "listedeki en uzun artan seriyi bulan program yaz". 109 görevlik kod sınavında model kullanmadan 26'dan 28'e çıktı.
+  22 görevde örneklere uyan ama yanlış bir program buluyor; bunların 18'inde emin olmadığını söylüyor, 4'ünde söylemiyor.
+  Az örnekle yanılabilir, zor aramalar 15-30 saniye sürebilir. İç içe döngü ve özyineleme henüz yok.
+* **Örnek vermeden program yazma (v82.77):** "listedeki çift sayıların çarpımını bulan program yaz" deyince programı
+  cümleden kurar, gerçek Python'da dener, denemelerini gösterip "doğru mu" diye sorar. Anlamını bilmediği bir sözcük
+  varsa uydurmaz, onu söyler. "Hesap makinesi yap" gibi ne olduğunu bilmediği bir şeyde tampon model açıksa ona
+  yalnızca **tarif** ettirir; programı yine kendisi kurar. Sen "doğru" demeden hiçbir şey saklanmaz; onaylarsan bir
+  dahaki sefere tampon gerekmez. Küçük tampon model bazen yanlış tarif eder, denemelere bakmadan onaylama. Kendi
+  yazdığımız 40 cümlenin 37'sini doğru yazıyor, 1'ini yanlış anlıyor; başkalarının yazdığı daha zor 109 görev açıklamasında ise
+  yalnızca 5 (`python -m dal.kod cumle`). Tarifleri saklamak istersen tampon penceresinde bir seçenek var, kapalı gelir.
+  Şimdilik yalnızca Türkçe cümleler.
+* **Bütün konuşmaların hafızası (v82.75):** "kedimin adı neydi", "sana plakamı söylemiş miydim" diye sorunca eski
+  konuşmalarda arar ve söylediğini tarihiyle, alıntıyla gösterir. 100.000 sahte konuşmada dört bilgiyi de birkaç
+  milisaniyede buldu. Aynı sözcüklerle arar: "kedim" yazdıysan "evcil hayvanım" diye sorunca bulamaz. Her şey
+  bilgisayarında kalır; sildiğin konuşma hafızadan da silinir. Yan listedeki arama da artık konuşmaların içine bakar.
+* **Kesintiye dayanıklı hafıza (v82.75):** öğrendiği her şey cevap verilmeden önce diske iner. Hafıza dosyası bozulursa
+  okunabilen kısım ve yedek birleştirilir, ne olduğu sana söylenir, bozuk dosya sağlam yedeğin yerini almaz. Diskin
+  kendisi bozulursa kurtaramaz; önemliyse `~/.dal` klasörünü başka bir yere de kopyala.
 * **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
   öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
   dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca
@@ -1611,10 +1642,9 @@ Sohbette kod istenince Arboris programı cümleden değil örneklerden kurar (`d
     python'da şunu yaz: (3, 4) -> 7; (10, 5) -> 15; (0, 2) -> 2
 
 Programı bulur, gerçek Python'da (kum havuzunda) doğrular ve nasıl bulduğunu açıklar. Bulamazsa
-en yakın adayı ve nerede yanıldığını söyler. Örnek verilmezse ("python'da hesap makinesi yap")
-program uydurmaz: neyi yapabildiğini, neyin eksik olduğunu ve nasıl ilerlenebileceğini söyler.
-Eksik yapı taşları (metin, kullanıcıdan girdi okuma, işlem seçme) kod dünyasının sıradaki işidir;
-tam bir hesap makinesi bu yapı taşları keşfedildiğinde ölçüt görevi olacak.
+en yakın adayı ve nerede yanıldığını söyler. Örnek verilmezse programı cümleden kurmayı dener (v82.77);
+bilmediği bir sözcük varsa uydurmaz, hangisi olduğunu söyler. Kullanıcıdan girdi okuyan, menülü tam bir
+program hâlâ yapamadığı şeydir.
 
 ## Kod derlemi (kod modeli için)
 

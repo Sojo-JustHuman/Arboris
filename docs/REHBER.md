@@ -70,7 +70,8 @@ Yollar `src/dal/` içindedir. Tablodaki testlerin her biri bir dizüstünde 1-15
 | Bir soruyu çözme sırasını değiştirmek | `pipeline/pipeline.py` | `tests/test_pipeline.py` |
 | Türkçeyi daha iyi anlamasını sağlamak | `dil/anlama.py` | `tests/test_dil_anlama.py` |
 | İngilizceyi geliştirmek | `dil/ingilizce.py` | `tests/test_ingilizce.py` |
-| Örnekten program yazmasını geliştirmek | `kod/cozucu.py`, `kod/ogretim.py` | `tests/test_ogretim.py` |
+| Örnekten program yazmasını geliştirmek | `kod/cozucu.py`, `kod/derin.py`, `kod/ogretim.py` | `tests/test_kod_derin.py` |
+| Cümleden program yazmasını geliştirmek (yeni sözcük öğretmek) | `kod/cumle.py` | `tests/test_kod_cumle.py` |
 | Yeni yapı taşı icat etmesini geliştirmek | `invent/search.py` | `tests/test_invent.py` |
 | Ekranı değiştirmek | `arayuz/sayfa.html`, `arayuz/sunucu.py` | `tests/test_arayuz.py` |
 
@@ -171,7 +172,8 @@ Paths are inside `src/dal/`. Each test in the table takes 1-15 seconds on a lapt
 | Change the order in which a question is solved | `pipeline/pipeline.py` | `tests/test_pipeline.py` |
 | Improve how Turkish is understood | `dil/anlama.py` | `tests/test_dil_anlama.py` |
 | Improve English | `dil/ingilizce.py` | `tests/test_ingilizce.py` |
-| Improve writing programs from examples | `kod/cozucu.py`, `kod/ogretim.py` | `tests/test_ogretim.py` |
+| Improve writing programs from examples | `kod/cozucu.py`, `kod/derin.py`, `kod/ogretim.py` | `tests/test_kod_derin.py` |
+| Improve writing programs from a sentence (add words) | `kod/cumle.py` | `tests/test_kod_cumle.py` |
 | Improve inventing new building blocks | `invent/search.py` | `tests/test_invent.py` |
 | Change the screen | `arayuz/sayfa.html`, `arayuz/sunucu.py` | `tests/test_arayuz.py` |
 

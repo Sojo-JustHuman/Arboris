@@ -10,7 +10,11 @@ Sorumluluklar:
   katman (bellek eşlemeli) Rust çekirdeğinde eklenecek.
 * **Kalıcılık.** Sadece eklemeli bir günlük (JSON Lines). Her satır tek bir
   işlemdir. Yarım yazılmış son satır (çökme) açılışta atılır. Günlük düzenli
-  olarak sıkıştırılır; sıkıştırma atomik dosya değişimiyle yapılır.
+  olarak sıkıştırılır; sıkıştırma atomik dosya değişimiyle yapılır. ``kalici_kil``
+  yazılanların diske indiğini kesinleştirir (sohbette her mesajdan sonra).
+* **Onarım.** ``yedekle=True`` ile açılan günlük bozuksa (elektrik kesintisi, disk)
+  bozuk dosya saklanır, okunabilen kayıtlar alınır, eksik dallar yedeklerden tamamlanır
+  ve ne olduğu ``onarim`` notunda söylenir. Bozuk bir günlük sağlam yedeğin yerini almaz.
 * **Sürüm geçişi.** Günlük başlığı biçim sürümünü taşır; eski sürümler kayıtlar
   okunurken kayıtlı geçiş adımlarıyla güncel biçime çevrilir.
 * **Unutmama.** Dallar silinmez, soğuk katmana iner. Gerçek silme yalnızca açık
@@ -83,6 +87,23 @@ def _is_number(x: object) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
+def _kayit_mi(raw: bytes, baslik: bool = False) -> bool:
+    """Satır tam yazılmış, okunur bir günlük kaydı mı? (Başka programın okunur satırı da "bozuk" değildir.)"""
+    if not raw.endswith(b"\n"):
+        return False
+    try:
+        d = json.loads(raw)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return False
+    return isinstance(d, dict) and (not baslik or d.get("format") == LOG_FORMAT)
+
+
+def _diske(yol: Path) -> None:
+    """Dosyanın içeriği gerçekten diske insin (elektrik kesilirse sıfırlarla dolu dosya kalmasın)."""
+    with open(yol, "r+b") as fh:
+        os.fsync(fh.fileno())
+
+
 class BranchStore:
     """Dalları saklar, bulur ve kalıcı kılar."""
 
@@ -91,6 +112,8 @@ class BranchStore:
         self.path = Path(path) if path is not None else None
         self.karantina = 0  # açılışta ayrılan yabancı satır sayısı
         self.karantina_yolu: Path | None = None
+        self.onarim = ""  # açılışta günlük onarıldıysa ne olduğu (kullanıcıya gösterilir)
+        self._kirli = False  # diske indiği kesinleşmemiş kayıt var mı
         self.fsync = fsync
         self._hot: dict[str, Branch] = {}
         self._cold_mem: dict[str, Branch] = {}  # yalnızca bellek içi depoda soğuk dallar
@@ -115,7 +138,9 @@ class BranchStore:
         self.recovered_bytes = 0  # açılışta atılan yarım kaydın boyutu
         if self.path is not None:
             if self.path.exists():
-                if yedekle:
+                if yedekle and self._bozuk_mu():
+                    self._onar()
+                elif yedekle:
                     self._yedekle()
                 self._yabancilari_ayir()
                 self._replay()
@@ -131,13 +156,74 @@ class BranchStore:
         import shutil
 
         assert self.path is not None
-        if self.path.stat().st_size == 0:
-            return
+        ilk = self.path.with_name(f"{self.path.name}.yedek1")
+        if (ilk.exists() and ilk.stat().st_size == self.path.stat().st_size
+                and ilk.read_bytes() == self.path.read_bytes()):
+            return  # değişen bir şey yok: aynı kopya eski yedeklerin yerini almasın
         for i in range(self.YEDEK_SAYISI, 1, -1):
             eski = self.path.with_name(f"{self.path.name}.yedek{i - 1}")
             if eski.exists():
                 os.replace(eski, self.path.with_name(f"{self.path.name}.yedek{i}"))
-        shutil.copy2(self.path, self.path.with_name(f"{self.path.name}.yedek1"))
+        gecici = self.path.with_name(f"{self.path.name}.yedek.yaziliyor")
+        shutil.copy2(self.path, gecici)
+        _diske(gecici)
+        os.replace(gecici, ilk)
+
+    def _yedekler(self) -> list[Path]:
+        """Var olan yedekler, en yenisi önce."""
+        assert self.path is not None
+        yollar = [self.path.with_name(f"{self.path.name}.yedek{i}") for i in range(1, self.YEDEK_SAYISI + 1)]
+        return [y for y in yollar if y.exists()]
+
+    def _bozuk_mu(self) -> bool:
+        """Günlükte okunamayan bir kayıt var mı? Başlığı başka biçimde olan **okunur** bir dosya bozuk değil,
+        başka bir programındır: ona dokunulmaz (``_replay`` reddeder)."""
+        assert self.path is not None
+        with open(self.path, "rb") as fh:
+            bas = fh.readline()
+            if not bas.strip(b"\0\r\n "):
+                return bool(self._yedekler())  # boş ya da sıfırlarla dolu dosya
+            if not _kayit_mi(bas, baslik=True):
+                return False
+            return any(not _kayit_mi(raw) for raw in fh)
+
+    def _onar(self) -> None:
+        """Bozuk günlük: dosya ``.bozuk-<zaman>`` adıyla saklanır; okunabilen kayıtlar ve yedeklerde olup
+        burada olmayan dallar yeni bir günlüğe yazılır. Kaybın büyüklüğü bilinemiyorsa öyle söylenir."""
+        import shutil
+        import time
+
+        assert self.path is not None
+        saklanan = self.path.with_name(f"{self.path.name}.bozuk-{time.strftime('%Y%m%d-%H%M%S')}")
+        shutil.copy2(self.path, saklanan)
+        satirlar = self.path.read_bytes().splitlines(keepends=True)
+        saglam = [r for r in satirlar[1:] if _kayit_mi(r)]
+        bas = (satirlar[0] if satirlar and _kayit_mi(satirlar[0], baslik=True)
+               else self._encode(self._header()))
+        var = {json.loads(r)["b"]["id"] for r in saglam if r.startswith(_PUT_PREFIX)}
+        silinen = {d["id"] for r in saglam if (d := json.loads(r)).get("op") == "del"}
+        geri: dict[str, bytes] = {}
+        for yedek in self._yedekler():
+            for r in yedek.read_bytes().splitlines(keepends=True)[1:]:
+                if not _kayit_mi(r):
+                    continue
+                d = json.loads(r)
+                if d.get("op") == "del":
+                    silinen.add(d["id"])  # kullanıcının sildiği dal yedekten geri gelmez
+                elif d.get("op") == "put" and d["b"]["id"] not in var:
+                    geri[d["b"]["id"]] = r  # yedeğin kendi içinde sonraki kayıt öncekinin yerine geçer
+            var |= set(geri)
+        geri = {k: r for k, r in geri.items() if k not in silinen}
+        gecici = self.path.with_name(self.path.name + ".yaziliyor")
+        gecici.write_bytes(bas + b"".join(geri.values()) + b"".join(saglam))
+        _diske(gecici)
+        os.replace(gecici, self.path)
+        self._fsync_dir()
+        bozuk = len(satirlar) - 1 - len(saglam)
+        self.onarim = ("Hafıza dosyası bozulmuştu (elektrik kesintisi ya da disk hatası olabilir). "
+                       f"{max(bozuk, 1)} kayıt okunamadı, {len(geri)} dal yedekten geri geldi. Son "
+                       "öğrendiklerimden kaybolan olabilir; emin olmak istediğini bana sor. "
+                       f"Bozuk dosyayı silmedim: {saklanan.name}")
 
     def _yabancilari_ayir(self) -> None:
         """Günlükte dal kaydı olmayan satırlar (``op`` alanı olmayan JSON nesneleri: başka bir
@@ -431,6 +517,7 @@ class BranchStore:
 
     def close(self) -> None:
         if self._fh is not None:
+            self.kalici_kil()
             self._fh.close()
             self._fh = None
 
@@ -535,7 +622,16 @@ class BranchStore:
         self._fh.flush()
         if self.fsync:
             os.fsync(self._fh.fileno())
+        else:
+            self._kirli = True
         return offset
+
+    def kalici_kil(self) -> None:
+        """Şimdiye kadar yazılanlar diske insin. Her kayıtta değil, iş bitince bir kez çağrılır: yüzlerce
+        kaydı olan bir iş yüzlerce kez beklemez."""
+        if self._kirli and self._fh is not None:
+            os.fsync(self._fh.fileno())
+        self._kirli = False
 
     def _persist_evidence(self, b: Branch) -> None:
         self._append({"op": "ev", "id": b.id, "e": b.evidence.to_dict(), "s": b.state.value})

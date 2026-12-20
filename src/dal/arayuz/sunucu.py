@@ -12,7 +12,7 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), arayuz.dallar, arayuz.pencere, ayarlar, bilesenler,
         bilgi.belgeler, bilgi.dizin, dil.anlama, dil.anlama_karsilastir, dil.anlama_sinavi,
-        dil.anlayicilar, dil.ingilizce, dil.sohbet, dongu.__main__, dongu.kuyruk,
+        dil.anlayicilar, dil.hatira, dil.ingilizce, dil.sohbet, dongu.__main__, dongu.kuyruk,
         internet.bilgi, internet.getir, internet.yardimci, katki, kod.acikla, kullanici,
         ozellikler, tampon, tampon.istemci, tampon.katman, tampon.kurallar, topluluk
     Kullananlar: arayuz.__main__
@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import re
 import secrets
 import sys
@@ -45,10 +46,25 @@ class Konusmalar:
     """Konuşma geçmişi: her konuşma bir JSON dosyası. ``klasor`` None ise yalnızca bellekte (geçici)."""
 
     def __init__(self, klasor: Path | None) -> None:
+        from dal.dil.hatira import Hatiralar
+
         self.klasor = klasor
         self.bellek: dict[str, dict[str, Any]] = {}
         if klasor is not None:
             klasor.mkdir(parents=True, exist_ok=True)
+        self.hatira = Hatiralar(klasor / "dizin.sqlite" if klasor is not None else None)
+        if klasor is not None:
+            if self.hatira.sayi() or sum(1 for _ in klasor.glob("*.json")) > 300:  # arka planda: açılış beklemez
+                threading.Thread(target=self._esitle, daemon=True).start()
+            else:
+                self._esitle()
+
+    def _esitle(self) -> None:
+        import sqlite3
+
+        assert self.klasor is not None
+        with contextlib.suppress(sqlite3.Error):  # kapanışta yarıda kalabilir; sonraki açılışta sürer
+            self.hatira.esitle(self.klasor)
 
     def _yol(self, kid: str) -> Path | None:
         if self.klasor is None or not _KIMLIK.match(kid):
@@ -80,33 +96,30 @@ class Konusmalar:
         yol = self._yol(k["id"])
         if yol is None:
             self.bellek[k["id"]] = k
+            self.hatira.ekle(k)
             return
         gecici = yol.with_suffix(".yaziliyor")
-        gecici.write_text(json.dumps(k, ensure_ascii=False, indent=1), encoding="utf-8")
+        with gecici.open("w", encoding="utf-8") as f:
+            f.write(json.dumps(k, ensure_ascii=False))
+            f.flush()
+            os.fsync(f.fileno())  # elektrik kesilirse yerine geçen dosya boş kalmasın
         gecici.replace(yol)
+        from dal.dil.hatira import dosya_damgasi
 
-    def liste(self) -> list[dict[str, Any]]:
-        if self.klasor is None:
-            kler = list(self.bellek.values())
-        else:
-            kler = []
-            for p in self.klasor.glob("*.json"):
-                try:
-                    kler.append(json.loads(p.read_text(encoding="utf-8")))
-                except (OSError, json.JSONDecodeError):
-                    continue
-        kler.sort(key=lambda k: k.get("guncel", 0), reverse=True)
-        return [{"id": k["id"], "baslik": k.get("baslik", ""), "guncel": k.get("guncel", 0),
-                 "internet": bool(k.get("internet")),
-                 "ozet": " ".join(m["metin"] for m in k.get("mesajlar", []))[:4000]} for k in kler]
+        self.hatira.ekle(k, dosya_damgasi(yol))
+
+    def liste(self, ara: str = "") -> list[dict[str, Any]]:
+        """En yeni 300 konuşma; ``ara`` verilirse bütün konuşmalarda aranır. Dosyalar tek tek açılmaz: dizinden gelir."""
+        return self.hatira.liste(ara)
 
     def sil(self, kid: str) -> bool:
         self.bellek.pop(kid, None)
         yol = self._yol(kid)
-        if yol is not None and yol.exists():
+        var = yol is not None and yol.exists()
+        if yol is not None and var:
             yol.unlink()
-            return True
-        return False
+        self.hatira.sil(kid)
+        return var
 
 
 class _Dal:
@@ -141,7 +154,7 @@ class _Dal:
 
         def kur() -> Dal:
             return Dal(hafiza, anlayicilar=self._anlayicilar, soz=self._soz, bilgi=bilgi, belgeler=self.belgeler,
-                       kullanici=self.kullanici)
+                       kullanici=self.kullanici, hatiralar=self.konusmalar.hatira)
 
         self.kur = kur
         klasor = None if args.gecici else Path(getattr(args, "konusmalar", "") or Path.home() / ".dal" / "konusmalar")
@@ -172,6 +185,8 @@ class _Dal:
         from dal.tampon.kurallar import Kurallar
 
         self.kurallar = Kurallar(Path(hafiza).parent / "tampon_kurallari.json" if hafiza else None)
+        # yalnızca kullanıcı ayarlardan açarsa kullanılır (dal.tampon, 2. sınır)
+        self.tarif_yolu = Path(hafiza).parent / "tampon_tarifleri.json" if hafiza else None
         self._son_kurallar: list[str] = []  # son cevabı anlamaya yarayan kurallar ("yanlış" denirse hata yazılır)
         from dal.internet.bilgi import WebBilgisi
 
@@ -183,12 +198,13 @@ class _Dal:
             self.sinav = Sinav(self._gecici_anlama.name)
         else:
             self.sinav = Sinav(Path(hafiza).parent / "anlama" if hafiza else None)
-        self._anlayan: Any = None  # anlama sınavı için ayrı, hafızasız Dal (yalnızca anlar, yapmaz)
+        self._anlayan: Any = None  # anlama sınavı için ayrı Dal (yalnızca anlar, yapmaz; öğretilen programları görür)
         def anlayan_kur() -> Dal:
             return Dal(None, anlayicilar=anlayicilar)
 
         self._anlayan_kur = anlayan_kur
         self._anlama_onbellek: dict[str, dict[str, Any]] = {}
+        self._anlama_adlar: tuple[Any, ...] = ()
         self.anlama_kilit = threading.Lock()
         from dal.ozellikler import hatalar
 
@@ -197,6 +213,10 @@ class _Dal:
         if self.dal.karantina_notu:
             self.durum.insert(0, self.dal.karantina_notu)
             print(self.dal.karantina_notu)
+        if self.dal.onarim_notu:
+            self.durum.insert(0, self.dal.onarim_notu)
+            print(self.dal.onarim_notu)
+        self.onarim_notu = self.dal.onarim_notu  # ilk cevabın başında da söylenir: durum satırına kimse bakmayabilir
         self.kilit = threading.Lock()
         self._topluluk_yukle()
         if self._topluluk_etkin:
@@ -239,7 +259,40 @@ class _Dal:
         t = self.ayar_oku().get("tampon") or {}
         model = model_sec(t.get("model"))
         return {"acik": bool(t.get("acik")), "model": model, "kural_sayisi": len(self.kurallar.liste()),
+                "tarif_sakla": bool(t.get("tarif_sakla")), "tarif_sayisi": len(self._tarifler()),
                 **OllamaIstemci(model=model).durum()}
+
+    def _tarifler(self) -> dict[str, Any]:
+        """Saklanmış tampon tarifleri: kavram → tarif (kullanıcı saklamayı açtıysa dolar)."""
+        try:
+            v = json.loads(self.tarif_yolu.read_text(encoding="utf-8")) if self.tarif_yolu else {}
+        except (OSError, ValueError):
+            return {}
+        return v if isinstance(v, dict) else {}
+
+    def _tarif_yaz(self, tarifler: dict[str, Any]) -> None:
+        if self.tarif_yolu is not None:
+            gecici = self.tarif_yolu.with_suffix(".gecici")
+            gecici.write_text(json.dumps(tarifler, ensure_ascii=False, indent=1), encoding="utf-8")
+            os.replace(gecici, self.tarif_yolu)
+
+    def _tarifle_yaz(self, metin: str, kavram: str, tampon: Any) -> dict[str, Any] | None:
+        """Arboris'in bilmediği bir şey istendi: ne olduğunu tampon tarif eder, programı Arboris kurar."""
+        saklansin = bool(((self.ayar_oku().get("tampon") or {}) if self.ayar_yolu is not None else {}).get("tarif_sakla"))
+        anahtar = " ".join(kavram.casefold().split())
+        tarif = self._tarifler().get(anahtar) if saklansin else None
+        sakli = isinstance(tarif, dict)
+        if not sakli:
+            tarif = tampon.tarif(kavram)
+        if not tarif:
+            return None
+        yt = self.dal.tariften(metin, kavram, tarif)
+        if yt is None:
+            return None
+        if saklansin and not sakli:
+            self._tarif_yaz({**self._tarifler(), anahtar: {**tarif, "model": tampon.istemci.model}})
+        return {"metin": yt.metin, "yazan": "", "bitti": yt.bitti, "kaynakli": False,
+                "tampon": {"tarif": kavram, "sakli": sakli}}
 
     def tampon_ayarla(self, degisen: dict[str, Any]) -> dict[str, Any]:
         from dal.ayarlar import oku, yaz
@@ -249,10 +302,17 @@ class _Dal:
                 silinen = self.kurallar.hepsini_sil()
                 self._son_kurallar = []
             return {"tamam": True, "silinen": silinen, **self.tampon_durum()}
+        if degisen.get("tarifleri_sil"):
+            with self.kilit:
+                silinen = len(self._tarifler())
+                self._tarif_yaz({})
+            return {"tamam": True, "silinen": silinen, **self.tampon_durum()}
         if self.ayar_yolu is None:
             return {"tamam": False, "hata": "geçici oturumda ayar kaydedilmez"}
         ayar = oku(self.ayar_yolu)
         t = dict(ayar.get("tampon") or {})
+        if "tarif_sakla" in degisen:
+            t["tarif_sakla"] = bool(degisen["tarif_sakla"])
         if "acik" in degisen:
             t["acik"] = bool(degisen["acik"])
         if isinstance(degisen.get("model"), str) and re.fullmatch(r"[\w.:/-]{1,80}", degisen["model"]):
@@ -279,8 +339,12 @@ class _Dal:
             baslik = " ".join(metin.split())
             self.acik = {"id": self.konusmalar.yeni_kimlik(), "baslik": baslik[:48] + ("…" if len(baslik) > 48 else ""),
                          "olusturma": time.time(), "mesajlar": [], "internet": internetli}
-        self.acik["mesajlar"] += [{"rol": "ben", "metin": metin}, {"rol": "o", **cevap}]
-        self.acik["guncel"] = time.time()
+        simdi = time.time()
+        if self.onarim_notu:
+            cevap = {**cevap, "metin": f"({self.onarim_notu})\n\n{cevap['metin']}"}
+            self.onarim_notu = ""
+        self.acik["mesajlar"] += [{"rol": "ben", "metin": metin, "zaman": simdi}, {"rol": "o", **cevap}]
+        self.acik["guncel"] = simdi
         self.konusmalar.yaz(self.acik)
         return {**cevap, "konusma": self.acik["id"], "baslik": self.acik["baslik"]}
 
@@ -290,6 +354,8 @@ class _Dal:
             y = self.dal.soyle(metin)
             cevap = {"metin": y.metin, "yazan": y.yazan if self.dal.soz is not None else "",
                      "kaynakli": bool(y.bilgi and y.bilgi.get("bulundu")), "bitti": y.bitti}
+            if getattr(y.niyet, "neden", "") == "konuşma hafızası":
+                cevap["hafiza"] = True
             if y.anlayan == "ozellik":
                 cevap["ozellik"] = list(y.bilgi["ozellik"].baslik)
             tm = self._topluluk_etiketi(y)
@@ -347,7 +413,22 @@ class _Dal:
                 from dal.tampon import YAZAN
                 from dal.tampon.istemci import TamponHatasi
 
-                if (anlamadi or sohbet_mi(y)) and "internet" not in cevap:
+                kavram = str((y.bilgi or {}).get("tarif_konu", ""))
+                if kavram and "internet" not in cevap:
+                    try:
+                        yok = "\n\n(Tampon modele de sordum; kullanabileceğim bir tarif veremedi.)"
+                        cevap = self._tarifle_yaz(metin, kavram, tampon) or {**cevap, "metin": f"{cevap['metin']}{yok}"}
+                    except TamponHatasi as e:
+                        cevap["tampon_hata"] = str(e)
+                elif y.bilgi is not None and len(y.bilgi.get("anlamlar", ())) > 1 and "internet" not in cevap:
+                    try:
+                        yazi = tampon.giydir(metin, y.bilgi["anlamlar"], dil_tahmini(metin))
+                        if yazi:
+                            bas = "Your own words:" if dil_tahmini(metin) == "en" else "Dayanağı, kendi cümlelerin:"
+                            cevap = {**cevap, "metin": f"{yazi}\n\n{bas}\n{y.bilgi['kanit']}", "tampon": {"giydirdi": True}}
+                    except TamponHatasi as e:
+                        cevap["tampon_hata"] = str(e)
+                elif (anlamadi or sohbet_mi(y)) and "internet" not in cevap:
                     gecmis = (self.acik or {}).get("mesajlar", [])
                     try:
                         if sohbet_mi(y):
@@ -365,6 +446,15 @@ class _Dal:
                             cevap = {"metin": t["metin"], "yazan": YAZAN, "kaynakli": False, "bitti": True}
                     except TamponHatasi as e:
                         cevap["tampon_hata"] = str(e)
+            if anlamadi and cevap.get("yazan") != "tampon" and "tampon" not in cevap:
+                from dal.dil.hatira import bildirim_mi
+                from dal.dil.ingilizce import dil_tahmini
+
+                if bildirim_mi(metin):  # "en sevdiğim renk yeşil": anlamını çözmedim ama yazılı duruyor, sorunca bulurum
+                    cevap = {"metin": "I saved that in our conversation. If you ask, I'll show it with its date."
+                             if dil_tahmini(metin) == "en" else
+                             "Bunu konuşmamıza yazdım; sorarsan tarihiyle gösteririm.",
+                             "yazan": "", "kaynakli": False, "bitti": True, "hafiza": True}
             return self._kaydet(metin, cevap, internetli)
 
     def ozellik_calistir(self, veri: dict[str, Any]) -> dict[str, Any]:
@@ -395,11 +485,17 @@ class _Dal:
 
     # ---- anlama sınavı
     def _anlama_kaydi(self, metin: str) -> dict[str, Any]:
+        ogretim = self.dal.ogretim  # öğretilen programlar da anlamanın parçası; buradan yalnızca okunur
+        adlar = tuple((p.ad, p.tarih) for p in ogretim.programlar())
+        if adlar != self._anlama_adlar:  # yeni bir program öğretildi ya da silindi: mesajlar yeniden okunur
+            self._anlama_adlar = adlar
+            self._anlama_onbellek.clear()
         if metin not in self._anlama_onbellek:
             if self._anlayan is None:
                 self._anlayan = self._anlayan_kur()
             d = self._anlayan
             d.son, d.bekleyen, d.gecmis = None, None, []
+            d._ogretim = ogretim
             self._anlama_onbellek[metin] = d.anla_yalniz(metin)
         return self._anlama_onbellek[metin]
 
@@ -971,8 +1067,10 @@ def isleyici(dal: _Dal, anahtar: str, port: int) -> type[BaseHTTPRequestHandler]
                     self._json(HTTPStatus.OK, {"hata": f"{type(e).__name__}: {e}"})
             elif self.path == "/durum":
                 self._json(HTTPStatus.OK, {"satirlar": dal.durum})
-            elif self.path == "/konusmalar":
-                self._json(HTTPStatus.OK, {"konusmalar": dal.konusmalar.liste(),
+            elif self.path.split("?")[0] == "/konusmalar":
+                from urllib.parse import parse_qs as _pq
+
+                self._json(HTTPStatus.OK, {"konusmalar": dal.konusmalar.liste((_pq(sorgu).get("ara") or [""])[0]),
                                            "acik": dal.acik["id"] if dal.acik else None})
             elif self.path.startswith("/konusma/"):
                 k = dal.getir(self.path.removeprefix("/konusma/"))

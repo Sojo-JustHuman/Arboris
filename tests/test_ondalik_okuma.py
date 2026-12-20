@@ -81,7 +81,8 @@ def test_adsiz_program_duzeltilir_ve_hesap_karismaz(tmp_path: Path) -> None:
     d = Dal(tmp_path / "h.jsonl")
     assert "(x + x)" in d.soyle("python'da yaz: 2 -> 4, 3 -> 6, 5 -> 10").metin
     y = d.soyle("yanlış, 3 -> 9").metin
-    assert "`3` için 6 (sen 9 dedin)" in y and "Eski örneğimi (3 -> 6)" in y and "bulamadım" in y
+    assert "`3` için 6 (sen 9 dedin)" in y and "Eski örneğimi (3 -> 6)" in y
+    assert "Emin değilim" in y and "yeniden kurdum" not in y  # 2->4, 3->9, 5->10: uyan program rastlantı
     y2 = d.soyle("yanlış, 5 -> 25").metin
     assert "(x * x)" in y2 and "yeniden kurdum" in y2
     # program dışında "yanlış" eskisi gibi hesap düzeltmesidir

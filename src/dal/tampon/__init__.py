@@ -14,6 +14,14 @@ yazdığı mesajları anlayabilmek için, **geçici** olarak. Sınırları:
    çevirmek (cevabı yine Arboris'in kanıtlı çekirdeği verir), (b) gündelik konuşmada (selam, duygu,
    teşekkür, Arboris hakkında sorular) doğal karşılık vermek. Bilgi, sayı, tanım, hesap vermez;
    Arboris'in bilmediği bir şey sorulursa bunu dürüstçe söyler.
+   İkinci bilinçli esneme (proje sahibinin kararı, 2026-12-20): Arboris bir şeyin ne olduğunu bilmiyorsa ("hesap
+   makinesi yap") tampon onu **tarif eder**, programı tariften Arboris kurar ve kendi denemelerini gösterir.
+   Tarif kanıt sayılmaz ve saklanmaz; program ancak kullanıcı "doğru" derse, kaynağı yazılı olarak saklanır.
+   Tarifleri saklamak isteyen bunu ayarlardan kendisi için açabilir
+   (``tampon_tarifleri.json``; varsayılan kapalı).
+   Üçüncü iş, **giydirme** (proje sahibinin kararı, 2026-12-20): çekirdeğin konuşmalardan çıkardığı anlamları akıcı
+   cümlelere döker. Çekirdeğin vermediği hiçbir ad, sayı, tarih ya da söz ekleyemez; eklerse yazısı atılır. Dayanak
+   cümleler her zaman altta durur, tampon kapalıyken çekirdeğin kendi cevabı gösterilir.
 3. **Eğitim verisi olmaz.** Tamponun yazdığı her şey ``yazan: "tampon"`` diye işaretlenir. Arboris'in kendi
    modellerinin eğitim verisine hiçbir zaman girmez (``egitime_uygun``). Tamponun ürettiği ara istekler de
    (çeviriler) Arboris'in kayıtlarına yazılmaz.
