@@ -15,11 +15,17 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
 
 from __future__ import annotations
 
+import atexit
+import contextlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 SURE = 5.0  # saniye
@@ -78,21 +84,78 @@ class Gozlem:
         return (self.cikti, self.deger, self.hata)
 
 
+_SILINECEK: set[str] = set()  # silinememiş (ya da işi süren) klasörler: kapanışta bir kez daha denenir
+_CALISAN: set[subprocess.Popen[str]] = set()
+_KAPANIYOR = threading.Event()
+
+
+@atexit.register
+def _kapanis() -> None:
+    """Arboris arka planda bir şey denerken kapatılırsa (ör. ilk açılıştaki hazırlık) geride süreç kalmasın."""
+    _KAPANIYOR.set()
+    for p in list(_CALISAN):
+        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+            p.kill()
+            p.wait(2)
+    _kalanlari_sil()
+
+
+def _kalanlari_sil() -> None:
+    for k in list(_SILINECEK):
+        _sil(k)
+
+
+def _sil(klasor: str) -> None:
+    for bekle in (0.0, 0.05, 0.2):
+        time.sleep(bekle)
+        shutil.rmtree(klasor, ignore_errors=True)
+        if not os.path.exists(klasor):
+            _SILINECEK.discard(klasor)
+            break
+
+
+@contextlib.contextmanager
+def _gecici_klasor() -> Iterator[str]:
+    """Boş geçici klasör. Windows, süreci bitmiş bir klasörü bilgisayar yoğunken kısa süre bırakmayabilir; bu,
+    bulunmuş bir cevabı düşürmemeli. ``tempfile.TemporaryDirectory`` o durumda sonsuz özyinelemeye giriyordu."""
+    klasor = tempfile.mkdtemp(prefix="dal-kum-")
+    _SILINECEK.add(klasor)
+    try:
+        yield klasor
+    finally:
+        _sil(klasor)
+
+
+def _surec(kodlar: list[str], sure: float, klasor: str) -> str:
+    """Koşucuyu çalıştırır, çıktısını döner; süre aşılırsa süreci durdurup ``TimeoutExpired`` verir."""
+    if _KAPANIYOR.is_set():
+        raise RuntimeError("Arboris kapanıyor")
+    with subprocess.Popen([*_python(), _KOSUCU], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True, cwd=klasor,
+                          env={"PATH": os.environ.get("PATH", "")}) as p:
+        _CALISAN.add(p)
+        try:
+            return p.communicate(json.dumps(kodlar), timeout=sure)[0]
+        except BaseException:
+            p.kill()
+            raise
+        finally:
+            _CALISAN.discard(p)
+
+
 def calistir_toplu(kodlar: list[str], sure: float = SURE) -> list[Gozlem]:
     """Birçok kod parçası tek süreçte, her biri kendi temiz ortamında. Süre aşılırsa her parça
     tek tek yeniden çalıştırılır; böylece sonsuz döngüye giren parça yalnızca kendini düşürür."""
     if not kodlar:
         return []
-    with tempfile.TemporaryDirectory(prefix="dal-kum-") as klasor:
+    with _gecici_klasor() as klasor:
         try:
-            r = subprocess.run([*_python(), _KOSUCU], input=json.dumps(kodlar), capture_output=True,
-                               text=True, timeout=sure * max(1, len(kodlar) ** 0.5), cwd=klasor,
-                               env={"PATH": os.environ.get("PATH", "")})
+            cikti = _surec(kodlar, sure * max(1, len(kodlar) ** 0.5), klasor)
         except subprocess.TimeoutExpired:
             if len(kodlar) == 1:
                 return [Gozlem("", None, "SüreAşımı")]
             return [g for k in kodlar for g in calistir_toplu([k], sure)]
-    _, _, geri = r.stdout.rpartition("\n@@DAL@@")
+    _, _, geri = cikti.rpartition("\n@@DAL@@")
     try:
         ss = json.loads(geri)
     except json.JSONDecodeError:

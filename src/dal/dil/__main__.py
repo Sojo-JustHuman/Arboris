@@ -7,7 +7,7 @@
     python -m dal.dil --anlama-modeli yok     # kurulu anlama modellerini kullanma, yalnızca kurallar
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: bilgi.dizin, dil.anlayicilar, dil.llm, dil.sohbet
+    Kullandıkları: bilgi.dizin, dil.anlayicilar, dil.llm, dil.sohbet, kod.acikla
     Kullananlar: —
 """
 
@@ -58,6 +58,9 @@ def main(argv: list[str] | None = None) -> int:
     bilgi, bilgi_satiri = bilgi_hazirla(args.bilgi)
     dal = Dal(hafiza, anlayicilar=anlayicilar, hesap=not args.hesap_kapali, kayit=args.kaydet,
               soz=soz, bilgi=bilgi)
+    from dal.kod.acikla import arka_planda_hazirla
+
+    arka_planda_hazirla(sakla=not args.gecici)
     with contextlib.suppress(ImportError):
         import readline  # noqa: F401 — satır düzenleme ve geçmiş için
     if dal.karantina_notu:

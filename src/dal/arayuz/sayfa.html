@@ -425,6 +425,9 @@
   .eb-pay code { font-size: .85em; word-break: break-all; }
   @media (max-width: 760px) { .eb-paylas { grid-template-columns: 1fr; } .eb-agac { display: none; } .eb-bas { padding-right: 56px; } }
   /* ayarlar */
+  #ozellik { position: fixed; inset: 0; z-index: 30; display: none; background: rgba(20,20,16,.42); align-items: center; justify-content: center; }
+  #ozellik.acik { display: flex; }
+  #oz-ic { padding: 4px 24px 24px; overflow: auto; }
   #ayarlar { position: fixed; inset: 0; z-index: 30; display: none; background: rgba(20,20,16,.42); align-items: center; justify-content: center; }
   #ayarlar.acik { display: flex; }
   .ay-kutu { width: min(640px, 95vw); }
@@ -642,6 +645,15 @@
       <button class="eb-sekme" data-eb="paylas" role="tab" data-t="eb_s_paylas">Paylaş</button>
     </div>
     <div id="eb-ic"></div>
+  </div>
+</div>
+<div id="ozellik">
+  <div class="eb-kutu ay-kutu" role="dialog" aria-labelledby="oz-baslik">
+    <div class="eb-bas ay-bas">
+      <div class="eb-bas-metin"><h3 id="oz-baslik"></h3></div>
+      <button class="ikon-dugme eb-kapat" id="oz-kapat" title="Kapat" data-t-title="kapat">✕</button>
+    </div>
+    <div id="oz-ic"></div>
   </div>
 </div>
 <div id="ayarlar">
@@ -999,6 +1011,8 @@ const S = {
   a_kastettigin: ["Ne demek istediğin: {0}", "What you meant: {0}"], a_ph: ["Ne demek istemiştin? (isteğe bağlı, ama çok değerli)", "What did you mean? (optional, but very valuable)"],
   a_evet: ["✓ Doğru anlıyor", "✓ Understands"], a_hayir: ["✗ Yanlış anlıyor", "✗ Misunderstands"], a_kaydet: ["Kaydet (yanlış)", "Save (wrong)"],
   a_acilamadi: ["Anlama sınavı açılamadı: {0}", "The understanding exam couldn't open: {0}"], a_okunuyor: ["Mesajlar okunuyor…", "Reading messages…"],
+  oz_etiket: ["özellik: {0}", "feature: {0}"],
+  oz_ipucu: ["Bu cevabı bir özellik verdi; dallardan gelmedi, kanıtı sayılmaz", "A feature gave this answer; it is not from a branch and has no evidence count"],
   a_toplaniyor: ["toplanıyor…", "collecting…"], a_yeni: ["{0} yeni mesaj eklendi", "{0} new messages added"],
   // belge eklerken telif bilgisi
   tf_baslik: ["Belgeyi eklemeden önce", "Before adding the document"], tf_ekle: ["Ekle", "Add"],
@@ -1158,7 +1172,7 @@ function arayuzuCevir() {
   document.querySelectorAll("[data-t-ph]").forEach(e => e.placeholder = t(e.dataset.tPh));
   document.getElementById("dil").textContent = DIL === "en" ? "EN" : "TR";
   if (document.getElementById("karsilama")) karsilamaKur();
-  internetUygula();
+  internetUygula(); ozCiz();
 }
 async function dilAyarla(d, kaydet) {
   DIL = d === "en" ? "en" : "tr"; ayar("dal-dil", DIL);
@@ -1287,7 +1301,7 @@ async function gonder(yazi) {
     let etiket = "";
     if (c.kaynakli) etiket += `<span class="etiket">${t("kaynaktan")}</span>`;
     if (c.yazan === "model") etiket += `<span class="etiket">${t("soz_yazdi")}</span>`;
-    etiket += tamponEtiketi(c) + internetEtiketi(c) + toplulukEtiketi(c);
+    etiket += ozEtiketi(c) + tamponEtiketi(c) + internetEtiketi(c) + toplulukEtiketi(c);
     govde.innerHTML = internetIzi(c) + bicimle(c.metin || c.hata || "") + (etiket ? `<div class="etiketler">${etiket}</div>` : "");
   } catch (e) {
     govde.innerHTML = `<p>${t("baglanamadi", AD)}</p>`;
@@ -1324,6 +1338,40 @@ async function ayCiz(veri) {
   const h = document.getElementById("ay-hepsi");
   if (h) h.onclick = async () => { if (confirm(t("ay_hepsini_onay"))) ayCiz(await istek("/kullanici", { hepsini_sil: true })); };
 }
+
+// ---- özellikler: src/dal/ozellikler klasöründeki her panel kendi düğmesiyle gelir; buraya satır eklenmez ----
+const ozPencere = document.getElementById("ozellik"), ozIc = document.getElementById("oz-ic");
+let ozListe = [], ozAcik = null;
+const ozAd = o => o.baslik[DIL === "en" ? 1 : 0];
+function ozEtiketi(c) { return c.ozellik ? `<span class="etiket" title="${kacis(t("oz_ipucu"))}">${t("oz_etiket", kacis(ozAd({ baslik: c.ozellik })))}</span>` : ""; }
+function ozKapat() { ozPencere.classList.remove("acik"); ozAcik = null; ozIc.innerHTML = ""; }
+function ozAc(o) {
+  ozAcik = o; document.getElementById("oz-baslik").textContent = ozAd(o);
+  const kutu = document.createElement("div"); kutu.innerHTML = o.panel;
+  const betikler = [...kutu.querySelectorAll("script")]; betikler.forEach(b => b.remove());
+  ozIc.replaceChildren(kutu); ozPencere.classList.add("acik");
+  // innerHTML ile gelen betik çalışmaz; her betik kendi panelini, dili ve cagir'ı gören bir fonksiyon olarak eklenir
+  window.ozBaglam = [kutu, DIL, async (islem, veri) => {
+    const r = await istek("/ozellik", { ad: o.ad, islem, veri: veri || {}, dil: DIL });
+    if (r.hata) { const p = document.createElement("p"); p.className = "hata"; p.textContent = r.hata; kutu.append(p); throw new Error(r.hata); }
+    return r;
+  }];
+  for (const b of betikler) {
+    const s = document.createElement("script");
+    s.textContent = "((kutu, dil, cagir) => {\n" + b.textContent + "\n})(...window.ozBaglam);"; kutu.append(s);
+  }
+}
+function ozCiz() {
+  document.querySelectorAll(".oz-dugme").forEach(b => b.remove());
+  for (const o of ozListe.filter(o => o.panel)) {
+    const b = document.createElement("button"); b.className = "yan-eylem oz-dugme"; b.title = ozAd(o); b.dataset.oz = o.ad;
+    b.innerHTML = `<span class="daire"><svg><use href="#i-bilesen"/></svg></span><span class="gizlenir">${kacis(ozAd(o))}</span>`;
+    b.onclick = () => ozAc(o); document.getElementById("ayar-dugme").before(b);
+  }
+  if (ozAcik) ozAc(ozAcik);
+}
+document.getElementById("oz-kapat").onclick = ozKapat;
+ozPencere.addEventListener("click", e => { if (e.target === ozPencere) ozKapat(); });
 
 // ---- ek bileşenler, topluluk modelleri, paylaşım ----
 const ebPencere = document.getElementById("bilesenler"), ebIc = document.getElementById("eb-ic");
@@ -1579,7 +1627,7 @@ async function konusmaAc(id) {
     if (m.rol === "ben") { benEkle(m.metin); continue; }
     let etiket = m.kaynakli ? `<span class="etiket">${t("kaynaktan")}</span>` : "";
     if (m.yazan === "model") etiket += `<span class="etiket">${t("soz_yazdi")}</span>`;
-    etiket += tamponEtiketi(m) + internetEtiketi(m) + toplulukEtiketi(m);
+    etiket += ozEtiketi(m) + tamponEtiketi(m) + internetEtiketi(m) + toplulukEtiketi(m);
     dalEkle(internetIzi(m) + bicimle(m.metin || "") + (etiket ? `<div class="etiketler">${etiket}</div>` : ""));
   }
   listeCiz(); metin.focus();
@@ -2299,6 +2347,7 @@ document.querySelectorAll("#dil-sec [data-dil]").forEach(b => b.onclick = async 
 });
 (async () => {
   let secili = null;
+  try { ozListe = (await al("/ozellikler")).ozellikler || []; } catch (e) { ozListe = []; }
   try { secili = (await al("/ayar")).arayuz_dili || null; } catch (e) { secili = null; }
   secili = secili || ayar("dal-dil");
   if (secili) { DIL = secili; arayuzuCevir(); }

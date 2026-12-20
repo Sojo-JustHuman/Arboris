@@ -7,7 +7,8 @@ yerinde değiştirip değiştirmediği ve **hangi hatayı verebileceği** yazıl
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: kod.acikla_sinavi, kod.atlas, kod.kum_havuzu, kodmodel.sinav
-    Kullananlar: dil.sohbet, internet.yardimci, kod.__main__, kod.taslar, onegitim.soz
+    Kullananlar: arayuz.sunucu, dil.__main__, dil.sohbet, internet.yardimci, kod.__main__,
+        kod.ogretim, kod.taslar, onegitim.soz
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import itertools
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -22,6 +24,8 @@ from dal.kod.atlas import TUR_ADI, TURLER, Kavram, aciklama, ifade, katalog, kay
 
 ATLAS_YOLU = Path.home() / ".dal" / "atlas.json"
 _ATLAS: dict[str, Kavram] | None = None
+_KILIT = threading.Lock()  # atlas aynı anda iki kez kurulmasın
+_HAZIRLIK: threading.Thread | None = None
 
 _ISLEC = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/", ast.FloorDiv: "//", ast.Mod: "%", ast.Pow: "**"}
 _DEYIM = {ast.For: "döngü (`for`)", ast.While: "döngü (`while`)", ast.If: "koşul (`if`)", ast.Return: "sonuç döndürme (`return`)",
@@ -29,17 +33,55 @@ _DEYIM = {ast.For: "döngü (`for`)", ast.While: "döngü (`while`)", ast.If: "k
           ast.ClassDef: "sınıf tanımı (`class`)", ast.Import: "içe aktarma (`import`)", ast.ImportFrom: "içe aktarma (`from … import`)"}
 
 
-def atlas(yol: Path | None = None) -> dict[str, Kavram]:
+def _diskten(yol: Path) -> dict[str, Kavram] | None:
+    """Kurulu atlas; yoksa, eski sürümse ya da dosya bozuksa None (yeniden kurulabilir bir dosyadır)."""
+    try:
+        return yukle(yol)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def atlas(yol: Path | None = None, sakla: bool = True) -> dict[str, Kavram]:
     """Atlas bir kez kurulur ve saklanır; sonra diskten okunur."""
     global _ATLAS
     if _ATLAS is None:
-        yol = yol or ATLAS_YOLU
-        _ATLAS = yukle(yol)
-        if _ATLAS is None:
-            _ATLAS = kesfet(katalog())
-            with contextlib.suppress(OSError):
-                kaydet(_ATLAS, yol)
+        with _KILIT:
+            if _ATLAS is None:
+                yol = yol or ATLAS_YOLU
+                a = _diskten(yol)
+                if a is None:
+                    a = kesfet(katalog())
+                    if sakla:
+                        with contextlib.suppress(OSError):
+                            kaydet(a, yol)
+                _ATLAS = a
     return _ATLAS
+
+
+def hazir_atlas() -> dict[str, Kavram] | None:
+    """Kurulmuş atlas (diskte ya da bellekte); hazır değilse **kurmadan** None."""
+    return _diskten(ATLAS_YOLU) or _ATLAS
+
+
+def arka_planda_hazirla(sakla: bool = True) -> None:
+    """Arboris açılırken: atlas yoksa arka planda kurulur (masaüstünde ~10 sn). Yeni kurulan bir Arboris de
+    Python'un hazır yapılarını (``sum``, ``len`` …) kendi denemeleriyle böyle öğrenir."""
+    global _HAZIRLIK
+    if _HAZIRLIK is not None or hazir_atlas() is not None:
+        return
+
+    def kur() -> None:
+        with contextlib.suppress(Exception):  # kurulamazsa Arboris atlassız da çalışır
+            atlas(sakla=sakla)
+
+    _HAZIRLIK = threading.Thread(target=kur, daemon=True, name="atlas")
+    _HAZIRLIK.start()
+
+
+def hazirligi_bekle(saniye: float) -> None:
+    """Arka plandaki kurulum sürüyorsa en çok bu kadar bekler; sürmüyorsa hemen döner."""
+    if _HAZIRLIK is not None:
+        _HAZIRLIK.join(saniye)
 
 
 @dataclass

@@ -10,8 +10,8 @@
   Anladığının testi budur: kavramı yeni bir durumda kullanmak.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.birikim, dil.metin, internet.kavram, kod.cozucu, kod.gorev, kod.istek,
-        kod.kesif, kod.taslar
+    Kullandıkları: core.birikim, dil.metin, internet.kavram, kod.acikla, kod.cozucu, kod.gorev,
+        kod.istek, kod.kesif, kod.taslar
     Kullananlar: dil.sohbet, kod.__main__
 """
 
@@ -102,11 +102,21 @@ class Ogretim:
 
     def __init__(self, birikim: Birikim, taslar: bool = True) -> None:
         self.birikim = birikim
-        if taslar:  # Python'un hazır yapıları (atlastan, Arboris'in kendi denemeleri): çözücünün yapı taşları
-            from dal.kod.taslar import taslari_ekle
+        self._tas_eksik = taslar
+        self._taslari_al()
 
-            with contextlib.suppress(Exception):  # atlas kurulamazsa taşsız da çalışır
-                taslari_ekle(birikim)
+    def _taslari_al(self, bekle: float = 0.0) -> None:
+        """Python'un hazır yapıları (atlastan, Arboris'in kendi denemeleri): çözücünün yapı taşları. Atlas ilk
+        açılışta arka planda kurulur; o sırada öğretilen program için kurulumun bitmesi kısa süre beklenir."""
+        if not self._tas_eksik:
+            return
+        from dal.kod.acikla import hazirligi_bekle
+        from dal.kod.taslar import taslari_ekle
+
+        if bekle:
+            hazirligi_bekle(bekle)
+        with contextlib.suppress(Exception):  # atlas kurulamazsa taşsız da çalışır
+            self._tas_eksik = taslari_ekle(self.birikim) == 0
 
     def programlar(self) -> list[Parca]:
         """Adıyla öğretilmiş programlar (kullanıcının öğrettikleri)."""
@@ -320,6 +330,7 @@ class Ogretim:
             return "örneklerin girdi sayıları farklı (biri iki, biri üç girdili gibi); hepsi aynı biçimde olmalı"
         if len(ornekler) < 2:
             return "tek örnekten bir program çıkaramam; en az iki-üç örnek gerekir"
+        self._taslari_al(bekle=30.0)
         dil, anlam = _python()
         g = Gorev(ad_kimligi(ad), ad, parametreler or _parametre_adlari(ornekler), tuple(ornekler))
         return coz(g, dil, anlam, birikim=self.birikim)

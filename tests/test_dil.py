@@ -332,3 +332,9 @@ def test_cok_buyuk_us_cokertmez_ve_nedenini_soyler() -> None:
     assert compute("^", 10, 308) == 1e308 and compute("^", -2, 3) == -8.0
     y = Dal(None).soyle("98765 üssü 4321 kaç")
     assert "basamaklı" in y.metin and "sınırımı" in y.metin
+
+
+def test_veda_sohbeti_bitirir() -> None:
+    d = Dal()
+    assert not d.soyle("merhaba").bitti
+    assert d.soyle("görüşürüz").bitti

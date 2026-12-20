@@ -1,7 +1,7 @@
 # Arboris sistem haritası
 
 Bu belge sistemin nasıl çalıştığını, hangi dosyanın ne yaptığını ve yeni bir şey eklemek istediğinde
-nereye dokunacağını anlatır. Python biliyorsan, bu belgeyle kodu okuyup değiştirebilmelisin.
+nereye dokunacağını anlatır. Tek sayfalık, iki dilli kısa hâli: [docs/REHBER.md](docs/REHBER.md). Python biliyorsan, bu belgeyle kodu okuyup değiştirebilmelisin.
 
 Her `.py` dosyasının en üstündeki açıklamanın sonunda bir **Bağlantılar** bölümü var: o dosyanın hangi
 Arboris dosyalarını kullandığı ve kimlerin onu kullandığı. Bu bölümler elle yazılmadı, koddan çıkarıldı.
@@ -60,7 +60,8 @@ Arayüze **"12 artı 7 kaç"** yazdığında sırasıyla şunlar olur:
      sonra kuruluysa öğrenilmiş anlama modeli (**`onegitim/anlama.py`** ya da **`dil/model/anlayici.py`**).
      Sonuç bir **niyet**tir: `Hesap(op="+", a=12, b=7)`. Niyet türlerinin hepsi `dil/anlama.py` içinde
      (`Hesap`, `Iddia`, `Acikla`, `BilgiSor`, `KodIste`, `KodAcikla`, `Anlamadim`…).
-   - Kimse anlamazsa: bilgi sorusu mu (**`bilgi/soru.py`**), kod isteği mi diye bakılır; değilse "anlamadım".
+   - Kimse anlamazsa: bilgi sorusu mu (**`bilgi/soru.py`**), kod isteği mi diye bakılır; o da değilse eklenen
+     özelliklere (`ozellikler/`) sorulur; hiçbiri cevaplamazsa "anlamadım".
 4. **`Dal._isle(niyet)`**: Niyet türüne göre dallanır. `Hesap` → `Dal._hesap()`.
 5. **`pipeline/pipeline.py`** → `Pipeline.solve(Question)`: **Yedi adımlı çözüm hattı.** Soru, cevabı
    bulan ilk ucuz adımda hattan çıkar:
@@ -142,7 +143,7 @@ Hepsi sıfırdan, bu bilgisayarda eğitilir; başka birinin modeli kullanılmaz.
 
 | Komut | Ne yapar |
 |---|---|
-| `python -m dal.arayuz` | Tarayıcıda sohbet ekranı |
+| `python -m dal.arayuz` | Sohbet ekranı, kendi penceresinde |
 | `python -m dal.dil` | Terminalde sohbet |
 | `python -m dal.denetim` | Sağlık kontrolü (iş bitmeden önce mutlaka) |
 | `python -m dal.harita` | Bu haritayı ve dosyalardaki "Bağlantılar" bölümlerini günceller |
@@ -163,6 +164,10 @@ Hepsi sıfırdan, bu bilgisayarda eğitilir; başka birinin modeli kullanılmaz.
 ---
 
 ## 7. Nereye ne eklenir (tarifler)
+
+**Yeni bir özellik eklemek (en kolayı)**
+`ozellikler/` klasörüne tek dosya: sohbet cevabı, panel ve sol menü düğmesi. `ozellikler/_sablon.py` çalışan bir
+örnektir. Özelliğe yalnızca çekirdek anlamayınca sorulur; çekirdeğin kendisini değiştirmek için aşağıdakiler.
 
 **Yeni bir soru türü (niyet) eklemek**
 1. `dil/anlama.py`: yeni bir `@dataclass` niyet (ör. `class Birim: ...`) ve `Niyet = (...)` birleşimine ekle.
@@ -239,7 +244,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `arayuz.__main__` | ``python -m dal.arayuz``: yerel sohbet ekranını başlatır (asıl iş ``arayuz.sunucu``). | 1 | 0 |
 | `arayuz.dallar` | Dal haritası: hafızadaki dalları ve aralarındaki bağları arayüze vermek, istenen dalı silmek. | 6 | 3 |
 | `arayuz.pencere` | Arboris'i ayrı bir uygulama penceresinde açar: adres çubuğu ve sekme yoktur, kendi simgesi vardır. | 0 | 1 |
-| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 25 | 1 |
+| `arayuz.sunucu` | Dal'ın yerel arayüzü: tarayıcıda açılan sohbet ekranı, ama hiçbir şey bilgisayardan çıkmaz. | 27 | 1 |
 | `ayarlar` | Kullanıcı ayarları (``~/.dal/ayarlar.json``): arayüz dili ve depolama yerleri. | 0 | 3 |
 | `bilesenler` | Ek bileşenler: Arboris'in çekirdeğine gerekmeyen, isteyenin uygulamanın içinden kurduğu parçalar. | 3 | 1 |
 | `bilgi` | Bilgi: Dal bilgi sorularını ezberinden değil, Vikipedi derleminde arayarak ve kaynağını göstererek cevaplar. | 0 | 0 |
@@ -281,7 +286,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `derlem.tartisma` | Vikipedi tartışma sayfalarından konuşma derlemi. | 2 | 1 |
 | `derlem.viki` | Vikipedi işaretlemesinden (wikitext) düz Türkçe metin. | 0 | 2 |
 | `dil` | Dil katmanı: Türkçe cümleyi anlamak (niyet), cevabı kurmak, açıklamak ve sohbeti yürütmek. | 0 | 0 |
-| `dil.__main__` | Komut satırında Dal ile konuşma. | 4 | 0 |
+| `dil.__main__` | Komut satırında Dal ile konuşma. | 5 | 0 |
 | `dil.a4_sinavi` | A4 sınavı: belirsiz bir istekte Arboris tahmin mi ediyor, soru mu soruyor? **Yalnızca ölçüm içindir.** | 2 | 0 |
 | `dil.aciklama` | Açıklama planı: Dal ne zaman, ne kadar açıklayacağına içerikten karar verir. | 3 | 1 |
 | `dil.anlama` | Anlama: Türkçe cümleden niyete. | 2 | 17 |
@@ -306,7 +311,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `dil.ozet` | Çıktı bütçesi: hiçbir cevap destana dönüşmesin — nereden gelirse gelsin. | 0 | 1 |
 | `dil.roller` | Eklerden anlamak: Türkçe hesap cümlelerini sözcük sırasına değil, eklerin verdiği **rollere** bakarak çözmek. | 2 | 1 |
 | `dil.sema` | Niyet şeması: bir cümlenin anlamının tek ve kanonik JSON biçimi. | 2 | 10 |
-| `dil.sohbet` | Sohbet: anlaşılan niyeti Dal'ın dallarına, doğrulayıcısına ve kanıtına bağlar. | 34 | 8 |
+| `dil.sohbet` | Sohbet: anlaşılan niyeti Dal'ın dallarına, doğrulayıcısına ve kanıtına bağlar. | 36 | 8 |
 | `dil.uretec` | Anlama modeli için Türkçe eğitim verisi üreteci. | 2 | 2 |
 | `dil.zincir` | Çok adımlı hesap: cümleyi sıralı adımlara böler (“47'yi 36 ile çarp, sonra 12 ekle”). | 1 | 1 |
 | `dongu` | Arboris döngüsü: iş kuyruğunu sırayla, kaldığı yerden ve sen uğraşmadan yürütür. | 0 | 0 |
@@ -330,7 +335,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `katki` | Katkı paketleri: kullanıcılar Arboris'e öğrettiklerini isterlerse geliştiriciyle paylaşır. | 6 | 1 |
 | `kod` | Kod dünyası: Dal programlama dillerini ezberle değil, deneyerek öğrenir. | 0 | 0 |
 | `kod.__main__` | python -m dal.kod [görev adı]  —  Dal Python'u keşfeder, görevleri çözer ve açıklar. | 12 | 0 |
-| `kod.acikla` | Kod açıklama: verilen Python kodunu satır satır, atlastaki kendi gözlemlerine dayanarak açıklar. | 4 | 5 |
+| `kod.acikla` | Kod açıklama: verilen Python kodunu satır satır, atlastaki kendi gözlemlerine dayanarak açıklar. | 4 | 8 |
 | `kod.acikla_sinavi` | P1 sınavı: kod açıklama. **Yalnızca ölçüm içindir; hiçbir eğitimde kullanılmaz.** | 0 | 1 |
 | `kod.atlas` | Python atlası: Arboris'in Python'un yapı taşlarını **kendisi deneyerek** öğrendiği bilgi. | 1 | 5 |
 | `kod.cekirdek` | Ortak çekirdek: dilden bağımsız kavramlar ve Dal'ın onlar hakkındaki kendi bilgisi. | 0 | 3 |
@@ -343,7 +348,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `kod.kesif` | Keşif: Dal eylemlerin anlamını deneyerek bulur. | 7 | 5 |
 | `kod.kollu` | Kod görevlerini kollarla çözmek: her görev bir kol, beyin çekirdeği en umutlu kola verir. | 8 | 1 |
 | `kod.kum_havuzu` | Kum havuzu: denenen kodun çalıştığı kapalı alan. | 0 | 7 |
-| `kod.ogretim` | Örnekle öğretmek: bir programı adıyla öğretmek, sonra adıyla istemek ve genişletmek. | 8 | 2 |
+| `kod.ogretim` | Örnekle öğretmek: bir programı adıyla öğretmek, sonra adıyla istemek ve genişletmek. | 9 | 2 |
 | `kod.taslar` | Yapı taşları: Arboris'in Python'da kendi denemeleriyle öğrendiği hazır yapılar, çözücünün parçası olur. | 3 | 6 |
 | `kodderlem` | Kod derlemi: Arboris'in kod modeli için yalnızca insan yazımı, açık lisanslı Python. | 0 | 0 |
 | `kodderlem.__main__` | python -m dal.kodderlem {indir,kur,hepsi}  —  Arboris'in kod modeli için kod derlemi. | 2 | 0 |
@@ -378,6 +383,9 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `onegitim.soz` | Söz modeli: Dal'ın cevabını kalıptan seçmek yerine kendi cümleleriyle yazması. | 10 | 3 |
 | `onegitim.uret` | Eğitilmiş dil modeliyle metin üretmek (gözle denetim için). | 2 | 3 |
 | `onegitim.yokla` | Bilgi yoklaması: ön eğitimli model derlemde okuduğu bilgileri ne kadar biliyor? | 2 | 2 |
+| `ozellikler` | Özellikler: Arboris'e tek dosyayla yeni bir yetenek eklemek. | 0 | 4 |
+| `ozellikler._sablon` | Şablon: yazı tura. Çalışan bir örnek; kopyala, adını değiştir, kendininkini yap. | 1 | 0 |
+| `ozellikler.saat` | Saat hesabı: "22:30'dan 5 saat sonra saat kaç?", "90 minutes after 14:45". | 1 | 0 |
 | `pipeline` | Çözüm hattı (tasarım belgesi, bölüm 8): yönlendirici, birleştirici, öğrenici ve 7 adım. | 5 | 2 |
 | `pipeline.discovery` | Yöntem keşfi: üret → dene → kısıtla (Popper tarzı). | 6 | 1 |
 | `pipeline.learner` | Kanıtı işleyen öğrenici (bölüm 10). | 8 | 2 |
@@ -390,7 +398,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `simulasyon.dunyalar` | Simülasyon için mini dünyalar: kuralları kodla tanımlı, sayı tabanı ve işlem türü farklı. | 1 | 1 |
 | `tampon` | Tampon model: Arboris'in kendi dil modeli hazır olana kadar kullanılan **geçici** sohbet katmanı. | 0 | 1 |
 | `tampon.istemci` | Tampon modelle konuşmak: bu bilgisayardaki Ollama sunucusu (yalnızca 127.0.0.1). | 0 | 3 |
-| `tampon.katman` | Tamponun işi: Arboris'in çekirdeği bir mesajı anlamadığında devreye girmek. | 4 | 1 |
+| `tampon.katman` | Tamponun işi: Arboris'in çekirdeği bir mesajı anlamadığında devreye girmek. | 4 | 2 |
 | `tampon.kurallar` | Tampondan öğrenilen anlama kuralları: cümleyi değil, cümle ile çevirisi arasındaki **farkı** öğrenmek. | 0 | 2 |
 | `topluluk` | Topluluk modelleri: başkalarının eğittiği modelleri paylaşmak ve kullanmak; serbest, ama etiketli ve ayrı. | 1 | 1 |
 <!-- harita: otomatik bitiş -->

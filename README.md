@@ -13,6 +13,8 @@
 **Yerel çalışan, kanıtını gösteren, "%100 eminim" demeyen bir yapay zekâ.**
 Ana alanları yazılım, matematik ve bilim; Türkçe konuşur.
 
+**Kendi yapay zekânı bir fikrin üstüne kurmak istersen:** [Arboris'in içi, tek sayfalık rehber](docs/REHBER.md)
+
 ### İndir ve dene
 
 **[Son sürümün sayfası →](https://github.com/Sojo-JustHuman/Arboris/releases/latest)**: işletim sistemine uygun dosyayı indir, çift tıkla. Python ya da başka
@@ -99,6 +101,15 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Herkes temiz başlar (v82.69):** yeni kurulan Arboris'te kimsenin dalı, konuşması ya da belgesi yoktur; bunlar yalnızca
   her kullanıcının kendi klasöründe (`~/.dal`) durur. Her bilgisayarda aynı olan hazır bilgi (çarpım tablosu, temel
   kurallar) artık dal haritasında gizli gelir; “Filtreler > Arboris'le hazır gelenler” ile açılır.
+* **İlk açılışta kendi hazırlığını yapar (v82.71):** Python'un hazır yapılarını (`sum`, `len`, `sorted`…) ilk açılışta
+  arka planda kendisi dener (masaüstünde yaklaşık 10 saniye). Önceden bu kendiliğinden başlamıyordu; yeni kuran birinin
+  Arboris'i bazı programları (ör. tam sayılı örneklerle ortalamayı) öğrenemiyordu. Testler de artık geliştiricinin
+  klasörüne bakmaz: herkeste aynı, boş kullanıcı klasöründe koşar.
+* **Tek dosyayla yeni özellik (v82.72):** `src/dal/ozellikler` klasörüne konan bir dosya sohbete ve sol menüye
+  kendiliğinden bağlanır ([nasıl](#kendi-özelliğini-ekle)). İlk örnek saat hesabı: "22:30'dan 5 saat sonra saat kaç?".
+* **Tek sayfalık rehber (v82.73):** bir mesajın yolu, neyi değiştirmek için nereye bakılacağı ve hangi testin
+  çalıştırılacağı, iki dilde: [docs/REHBER.md](docs/REHBER.md).
+* **Temiz kapanış (v82.73):** Arboris arka planda bir program denerken kapatılırsa o deneme de durur, hata yazısı çıkmaz.
 * **Dallar canlı oluşuyor paneli:** sağda bir panel, Arboris yeni bir dal öğrendikçe (hesapladığı bir sonuç,
   öğrendiği bir program, keşfettiği bir etki) onu küçük bir animasyonla belirir. Hafızadan verilen cevaplar yeni
   dal saymaz; yalnızca gerçekten o an oluşanlar akar. Üstteki dal simgesiyle açılıp kapanır, bir dala tıklayınca
@@ -140,6 +151,18 @@ pip install -e ".[dev]"
 python -m dal.arayuz        # sohbet ekranı kendi penceresinde açılır (yalnızca bu bilgisayar)
 python -m dal.denetim       # sağlık kontrolü: testler, hafıza, kurallar
 ```
+
+### Kendi özelliğini ekle
+
+Yeni bir yetenek tek dosyadır; sohbetin ve arayüzün büyük dosyalarına dokunmazsın.
+
+1. `src/dal/ozellikler/_sablon.py` dosyasını aynı klasöre `yazi_tura.py` adıyla kopyala.
+2. Arboris'i kapatıp aç. Sohbete "yazı tura at" yaz; sol menüde kendi düğmesi de var.
+3. Değiştir, yeniden aç, bak. Dosyayı silince özellik de gider.
+
+Bir özellik yalnızca Arboris'in anlamadığı mesajlara cevap verir, bu yüzden var olanı bozamaz. Cevabının altında adı
+yazar ve kanıtlanmış bilgi sayılmaz. Ekli olanları "özelliklerin neler?" diye sorabilirsin. Bozuk bir dosya Arboris'in açılmasını engellemez; nedeni "durum"da görünür.
+Gerçek bir örnek: [`saat.py`](src/dal/ozellikler/saat.py) ("22:30'dan 5 saat sonra saat kaç?").
 
 ## Geliştirme hakkında
 
@@ -195,6 +218,7 @@ src/dal/core/lifecycle.py  Durumlar ve histerezisli geçişler
 src/dal/core/ids.py        İçerikten türetilen 128 bit kimlik
 src/dal/core/branch.py     Dal veri modeli
 src/dal/core/store.py      Depo: dizinler, katmanlar, günlük, kurtarma, sürüm geçişi
+src/dal/ozellikler/        Tek dosyayla eklenen özellikler: sohbet cevabı, panel, sol menü düğmesi
 src/dal/interfaces.py      Modül sözleşmeleri (yönlendirici, doğrulayıcı, birleştirici, öğrenici)
 src/dal/math/              Aritmetik alanı: doğrulayıcı, tohum dallar, ifade ayrıştırıcı, basamak yöntemi,
                            ayrıştırma planları (keşif uzayı)
@@ -1667,7 +1691,8 @@ raporlanır. Aynı yasa yeniden bulunursa yeni kayıt açılmaz. Çıktılar yal
 
 ## Sistem haritası
 
-`SISTEM_HARITASI.md`: sistemin nasıl çalıştığı, bir mesajın yolculuğu, hafıza, öğrenme, modeller,
+Kısa giriş: [docs/REHBER.md](docs/REHBER.md). Ayrıntısı
+[SISTEM_HARITASI.md](SISTEM_HARITASI.md) belgesinde: sistemin nasıl çalıştığı, bir mesajın yolculuğu, hafıza, öğrenme, modeller,
 komutlar ve "yeni bir şey eklemek istersen nereye dokunursun" tarifleri. Her `.py` dosyasının en
 üstündeki açıklamada da o dosyanın neyi kullandığı ve kimlerin onu kullandığı yazar; bu bölümler koddan
 çıkarılır ve `python -m dal.harita` ile güncellenir.

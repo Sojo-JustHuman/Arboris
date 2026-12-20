@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
@@ -302,7 +303,9 @@ def _iliskiler(atlas: dict[str, Kavram]) -> None:
 def kaydet(atlas: dict[str, Kavram], yol: Path) -> None:
     yol.parent.mkdir(parents=True, exist_ok=True)
     veri = {"surum": ATLAS_SURUMU, "kavramlar": {ad: asdict(k) for ad, k in atlas.items()}}
-    yol.write_text(json.dumps(veri, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp = yol.with_suffix(f".{os.getpid()}.yaziliyor")  # yarıda kesilirse yarım atlas kalmasın
+    tmp.write_text(json.dumps(veri, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, yol)
 
 
 def yukle(yol: Path) -> dict[str, Kavram] | None:

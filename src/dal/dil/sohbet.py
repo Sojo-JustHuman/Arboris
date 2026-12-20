@@ -16,7 +16,7 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
         dil.ayrinti, dil.ingilizce, dil.istek_analizi, dil.konusma, dil.metin, dil.ozet,
         dil.roller, dil.sema, dil.zincir, interfaces, invent, kod.acikla, kod.cozucu, kod.istek,
         kod.kesif, kod.ogretim, kullanici, learn.synthesis, math, math.expression,
-        math.verifier, pipeline, pipeline.pipeline
+        math.verifier, ozellikler, pipeline, pipeline.pipeline, tampon.katman
     Kullananlar: arayuz.sunucu, bilgi.__main__, dil.__main__, dil.a4_sinavi,
         dil.anlama_karsilastir, dil.anlayicilar, dil.ogret, onegitim.soz
 """
@@ -178,6 +178,8 @@ class Dal:
         self._istek_icinde = False
         self.dil = "tr"  # son mesajın dili ("tr" | "en"); Arboris aynı dilde cevap verir
         self.anlama_klasoru = Path(hafiza).parent / "anlama" if hafiza is not None else None
+        self.ozellik_bellegi: dict[str, dict[str, Any]] = {}  # özelliklerin bu konuşmadaki defterleri (dal.ozellikler)
+        self.son_ozellik: Any = None  # son cevabı bir özellik verdiyse o ("nereden biliyorsun" için)
         self.gecmis: list[tuple[str, str]] = []  # (kullanıcı, gösterilen cevap); söz modelinin bağlamı
         self.yazan_sayac: dict[str, int] = {"model": 0, "kalip": 0}
         self.son_soz_nedeni = ""  # söz modeli cevabı neden yazamadı (kalıba düşüldüyse)
@@ -225,6 +227,14 @@ class Dal:
             if dy is not None:
                 self.konusma.ekle(metin, dy.metin, {"tur": "ogretim"})
                 return dy
+        oz, self.son_ozellik = self.son_ozellik, None
+        if oz is not None and self._koken_sorusu(metin):
+            from dal.ozellikler import koken
+
+            self.son_ozellik = oz
+            y = self._duz_yanit(metin, koken(oz, self.dil), "özelliğin kökeni")
+            self.konusma.ekle(metin, y.metin, None)
+            return y
         hazir = self.kullanici.cevapla(metin)
         if hazir is None:
             hazir = cevapla(metin, self.konusma)
@@ -255,6 +265,8 @@ class Dal:
         adimlar = bol(calistir)
         self._zincir_ifade = ""
         y = self._zincir(adimlar) if adimlar else self._soyle_ic(calistir)
+        if gonderme is None:
+            y = self._ozelliklere_sor(metin, y)
         y.metin = not_ + y.metin
         if not adimlar and self.son is not onceki:
             self.son_zincir = None
@@ -263,6 +275,33 @@ class Dal:
                              "deger": deger_yaz(self.son.deger), "gosterim": fmt_number(self.son.deger)}
         self.konusma.ekle(metin, y.metin, self.son_olay)
         return y
+
+    def _ozelliklere_sor(self, metin: str, y: Yanit) -> Yanit:
+        """Kendim anlamadıysam ``dal/ozellikler`` klasöründeki özelliklere sorarım; hiçbiri cevaplamazsa ``y`` kalır."""
+        from dal.ozellikler import LISTE_SORUSU, liste, sor
+        from dal.tampon.katman import anlamadi_mi
+
+        if not anlamadi_mi(y):
+            return y
+        if LISTE_SORUSU.match(metin.strip()):  # "özelliklerin neler?"
+            return self._duz_yanit(metin, liste(self.dil), "özellik listesi")
+        c = sor(metin, self, self.dil)
+        if c is None:
+            return y
+        self.son_ozellik = c[0]
+        yeni = self._duz_yanit(metin, c[1], f"özellik: {c[0].ad}")
+        self.son_anlama = {"anlayan": "ozellik", "niyet": {"niyet": "ozellik", "ad": c[0].ad}}
+        yeni.anlayan, yeni.bilgi = "ozellik", {"ozellik": c[0]}
+        return yeni
+
+    def _koken_sorusu(self, metin: str) -> bool:
+        """"nereden biliyorsun", "emin misin", "nasıl buldun": son cevabın kendisi soruluyor."""
+        from dal.dil.ingilizce import niyet as en_niyet
+
+        for n in (KuralAnlayici().anla(metin, self.durum), en_niyet(metin)):
+            if isinstance(n, Koken) or (isinstance(n, Acikla | Guven) and n.soru is None):
+                return True
+        return False
 
     @property
     def ogretim(self) -> Any:
