@@ -12,7 +12,8 @@ Arboris programı cümleden değil **örneklerden** kurar (``dal.kod.cozucu``). 
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dil.metin, kod.atlas, kod.cozucu, kod.diller, kod.gorev, kod.kesif
-    Kullananlar: dil.sohbet, kod.cumle, kod.k0, kod.ogretim, kod.olcum
+    Kullananlar: dil.sohbet, kod.cumle, kod.etkilesim, kod.etkilesim_oku, kod.k0, kod.ogretim,
+        kod.olcum
 """
 
 from __future__ import annotations

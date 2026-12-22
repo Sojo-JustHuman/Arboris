@@ -13,11 +13,11 @@ Hafıza bir dosyadaysa (``hafiza=...``) öğrenilen her şey oturumlar arasında
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dal (kök), bilgi.cevap, bilgi.formul_cevap, bilgi.soru, core.birikim,
         core.branch, core.evidence, core.lifecycle, core.store, dil.aciklama, dil.anlam,
-        dil.anlama, dil.ayrinti, dil.hatira, dil.ingilizce, dil.istek_analizi, dil.konusma,
-        dil.metin, dil.ozet, dil.roller, dil.sema, dil.zincir, interfaces, invent, kod.acikla,
-        kod.cozucu, kod.cumle, kod.cumle_cevap, kod.istek, kod.kesif, kod.ogretim, kullanici,
-        learn.synthesis, math, math.expression, math.verifier, ozellikler, pipeline,
-        pipeline.pipeline, tampon.katman
+        dil.anlama, dil.ayrinti, dil.fiil, dil.hatira, dil.ingilizce, dil.istek_analizi,
+        dil.konusma, dil.metin, dil.ozet, dil.roller, dil.sema, dil.zincir, interfaces, invent,
+        kod.acikla, kod.cozucu, kod.cumle, kod.cumle_cevap, kod.etkilesim_cevap, kod.istek,
+        kod.kesif, kod.ogretim, kullanici, learn.synthesis, math, math.expression,
+        math.verifier, ozellikler, pipeline, pipeline.pipeline, tampon.katman
     Kullananlar: arayuz.sunucu, bilgi.__main__, dil.__main__, dil.a4_sinavi,
         dil.anlama_karsilastir, dil.anlayicilar, dil.ogret, onegitim.soz
 """
@@ -33,6 +33,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
+from dal.core.birikim import Parca
 from dal.core.branch import Branch, BranchKind, Provenance
 from dal.core.evidence import Evidence, Outcome
 from dal.core.lifecycle import USABLE_STATES, State
@@ -63,7 +64,7 @@ from dal.dil.anlama import (
     Veda,
     Yetenek,
 )
-from dal.dil.metin import OP_TEXT, fmt_number, fmt_question
+from dal.dil.metin import OP_TEXT, fmt_number, fmt_question, fold, tr_lower
 from dal.interfaces import Answer, Method, Question
 from dal.math import REGION, MathVerifier, seed_arithmetic
 from dal.math.expression import ExpressionError
@@ -162,6 +163,8 @@ class Dal:
         self.son_kod = ""  # son açıklanan kod (ayrıntılı açıklama için)
         # bir önceki cevapta yazılan program: "yanlış, [1, 2] -> 1.5" düzeltmesi ona gider (bir tur geçerli)
         self.son_program: dict[str, Any] | None = None
+        self.bekleyen_fiil: Any = None  # anlamını sorduğum fiil (dal.dil.fiil.Istek)
+        self.etkilesim: Any = None  # tarifi beklenen, yazılan ya da oynanan program (dal.kod.etkilesim_cevap.Durum)
         from dal.dil.konusma import KonusmaKaydi
         from dal.kullanici import KullaniciBilgisi
 
@@ -226,6 +229,75 @@ class Dal:
             self.store.kalici_kil()
 
     def _soyle(self, metin: str) -> Yanit:
+        """Anlamını sorduğum bir fiile cevap mı? Değilse olağan cevap; o da yoksa bilmediğim fiili sorarım."""
+        fy = self._fiil_cevabi(metin)
+        if fy is not None:
+            return fy
+        y = self._soyle_asil(metin)
+        soru = self._fiil_sor(metin) if y.metin.startswith("Bunu anlayamadım") else None
+        return soru or y
+
+    # ---- istek fiilleri: ekleri kural çözer, bilinmeyen kökün anlamı kullanıcıdan öğrenilir
+    def _ogrenilen_fiiller(self) -> dict[str, str]:
+        """Kullanıcının öğrettiği kökler. Dallar görünümünden silinen, sohbet açıkken de unutulur."""
+        bir = self.ogretim.birikim
+        duran = {b.id for b in bir.store.region(f"{bir.bolge}/fiil") if b.state in USABLE_STATES} if bir.store is not None else None
+        return {p.ad: str(p.govde["es"]) for p in bir.alan_parcalari("fiil").values()
+                if duran is None or p.kimlik in duran}
+
+    def _sade(self, metin: str) -> str:
+        """"hesap makinesi yapabilir misin" → "hesap makinesi yap". Program istenmiyorsa metnin kendisi."""
+        from dal.dil.fiil import istek, program_adi_mi
+        from dal.dil.ingilizce import dil_tahmini
+        from dal.dil.metin import fold, tr_lower
+        from dal.kod.istek import kod_istegi
+
+        if dil_tahmini(metin, "tr") == "en":
+            return metin
+        i = istek(metin, self._ogrenilen_fiiller())
+        if i is None:
+            return metin
+        programli = any(program_adi_mi(s) for s in fold(tr_lower(i.nesne)).split())
+        return i.sade if programli or kod_istegi(i.sade) is not None or self.ogretim.bul(i.nesne) is not None else metin
+
+    def _fiil_sor(self, metin: str) -> Yanit | None:
+        """Anlamadım ama bir program adı geçiyor: ne yapmamı istediğini sorar (tahminle iş yapmaz)."""
+        from dal.dil.fiil import istek
+        from dal.dil.ingilizce import dil_tahmini
+
+        i = istek(metin, self._ogrenilen_fiiller(), sor=True) if dil_tahmini(metin, "tr") != "en" else None
+        if i is None or i.fiil:
+            return None
+        from dal.kod.cumle_cevap import konu
+
+        nesne = konu(i.nesne)
+        if not nesne:
+            return None
+        self.bekleyen_fiil = (i, metin)
+        fiil = next((s for s in metin.split() if fold(tr_lower(s)).startswith(i.kok)), i.kok).strip(".,!?") if i.kok else ""
+        soru = (f"“{fiil}” sözünü bilmiyorum. “{nesne}” için bir program **yapmamı** mı istiyorsun? “Evet” dersen bu sözü "
+                "öğrenirim, bir daha sormam." if i.kok else f"“{nesne}” dedin. Yapmamı mı istiyorsun? (evet / hayır)")
+        return self._duz_yanit(metin, soru, "fiilin anlamı soruldu")
+
+    def _fiil_cevabi(self, metin: str) -> Yanit | None:
+        from dal.kod.cumle_cevap import ONAY
+
+        bekleyen, self.bekleyen_fiil = self.bekleyen_fiil, None
+        if bekleyen is None:
+            return None
+        i, _ = bekleyen
+        f = fold(tr_lower(metin.strip()))
+        if re.match(r"^\W*hayir\W*$", f):
+            return self._duz_yanit(metin, "Tamam, yapmıyorum. Ne demek istediğini başka sözlerle anlatabilirsin.", "fiil reddedildi")
+        if not ONAY.match(f):
+            return None
+        if i.kok:
+            self.ogretim.birikim.parcalar.pop(("fiil", i.kok), None)  # silinmiş eskisi yeniden öğrenilmeye engel olmasın
+            self.ogretim.birikim.ekle(Parca("fiil", i.kok, (), {"es": "yap", "kok": i.kok}, (), "?", f"“{i.kok}” = “yap”",
+                                                "kullanıcının onayı", tarih=time.time()))
+        return self._soyle_asil(i.sade)
+
+    def _soyle_asil(self, metin: str) -> Yanit:
         """Cevabın sırası. Önce: kullanıcı kendisi hakkında mı konuşuyor, konuşmanın kendisini mi soruyor,
         önceki bir sonuca mı gönderme yapıyor ("ilk sonucu 2 ile çarp")? Sonra asıl anlama. Her tur, varsa
         hesap sonucuyla birlikte konuşma kaydına yazılır."""
@@ -233,6 +305,11 @@ class Dal:
 
         onceki = self.son
         self.son_olay = None
+        ey = self._etkilesim(metin)
+        if ey is not None:
+            self.son_program = self.son_ozellik = None
+            self.konusma.ekle(metin, ey.metin, {"tur": "ogretim"})
+            return ey
         prog, self.son_program = self.son_program, None
         if prog is not None:  # az önce bir program yazdım: "yanlış, … -> …" ona düzeltmedir
             dy = self._program_duzeltme(metin, prog)
@@ -256,9 +333,10 @@ class Dal:
                 hatirlanan = self.hatiralar.yanit(metin, dil_tahmini(metin) == "en", self.kullanici.acik)
                 hazir = hatirlanan.metin if hatirlanan is not None else hazir
         if hazir is None:  # örnekle öğretme: "hesap makinesi şu demek: …", "bana hesap makinesi yap"
-            og = self.ogretim.cevapla(metin)
+            sade = self._sade(metin)
+            og = self.ogretim.cevapla(sade)
             if og is None or not og.kod:  # örnek yok, öğretilmiş kavram da yetmiyor: cümleden kurmayı dene
-                cy = self._cumleden(metin, sessiz=og is not None)
+                cy = self._cumleden(sade, sessiz=og is not None)
                 if cy is not None:
                     self.konusma.ekle(metin, cy.metin, {"tur": "ogretim"})
                     return cy
@@ -337,12 +415,111 @@ class Dal:
             self._ogretim = Ogretim(Birikim(self.store))
         return self._ogretim
 
+    # ---- kullanıcıyla konuşan programlar (oyun, soru-cevap)
+    def _etkilesim(self, metin: str) -> Yanit | None:
+        """Kullanıcının tarif ettiği, soru soran program: tarifini almak, yazmak, oynatmak, sözle düzeltmek, saklamak.
+        Mesajın bununla ilgisi yoksa None."""
+        from dal.kod import etkilesim_cevap as ec
+
+        d = self.etkilesim
+        if d is not None and d.calisan is not None:  # oyun sürüyor: mesaj programa verilen cevaptır
+            return self._etkilesim_yanit(metin, ec.cevap_ver(d, metin))
+        c = (self._etkilesim_takibi(metin, d) if d is not None else None) or self._etkilesim_istegi(metin)
+        if c is not None:
+            return self._etkilesim_yanit(metin, c)
+        if self.etkilesim is not None:
+            self.etkilesim.taze = False
+        return None
+
+    def _etkilesim_yanit(self, metin: str, c: Any) -> Yanit:
+        self.etkilesim = c.durum
+        if c.durum is not None:
+            c.durum.taze = True
+        y = self._kod_sonucu(metin, c.metin, c.kod)
+        y.bilgi = {"kod": c.kod, "bulundu": bool(c.kod), "etkilesim": True}
+        return y
+
+    def _etkilesim_takibi(self, metin: str, d: Any) -> Any:
+        """Tarifi beklenen ya da yazılmış programın ardından gelen söz."""
+        from dal.dil.metin import fold, tr_lower
+        from dal.kod import etkilesim_cevap as ec
+        from dal.kod.cumle_cevap import ADLA, ONAY
+
+        f = fold(tr_lower(metin.strip()))
+        if d.sonuc is None:
+            if "->" in metin or "```" in metin:
+                return None
+            if ec.VAZGEC.match(f):
+                return ec.Cevap("Tamam, bıraktım.")
+            s = ec.kur(d.ad, metin, self.ogretim.programlar())
+            assert s.sonuc is not None
+            if s.sonuc.program is not None:
+                return ec.anlat(s)
+            if s.sonuc.adim >= 1:
+                return ec.anlamadim(s.sonuc, d)
+            d.baska += 1
+            if d.baska >= 3:
+                self.etkilesim = None
+            return None
+        if ec.OYNA.match(f):
+            return ec.oynat(d)
+        if not d.taze:
+            return None
+        m = ADLA.match(f)
+        if m or ONAY.match(f):
+            if d.sakli:
+                return ec.Cevap("Zaten saklı. Oynamak için “oyna” yaz.", durum=d)
+            ad = (tr_lower(metin.strip())[m.start(1):m.end(1)] if len(tr_lower(metin.strip())) == len(f) else m.group(1)
+                  ).strip(" \"'“”") if m else d.ad
+            if not ad:
+                return ec.Cevap("Güzel. Saklamamı istersen adını söyle: “adı … olsun”.", durum=d)
+            d.ad = ad
+            ec.sakla(self.ogretim.birikim, d)
+            d.sakli = True
+            return ec.Cevap(f"Sakladım: “{ad}”. İçinde senin tarifin ve ondan kurduğum program var. “{ad} yap” deyince "
+                            f"yazarım, “{ad} oyna” deyince oynarız.", durum=d)
+        c = ec.duzelt(d, metin, self.ogretim.programlar())
+        if c is None and _PROGRAM_ITIRAZ.match(f):
+            return ec.Cevap("Neresi yanlış? Sözle söyle, tarifi değiştireyim: “şunu da ekle: …” ya da “… yerine … olsun”. "
+                            "İstersen tarifi baştan da yazabilirsin.", durum=ec.Durum(d.ad, d.tarif, d.sonuc))
+        return c
+
+    def _etkilesim_istegi(self, metin: str) -> Any:
+        """Yeni istek: adıyla saklı program, "… oyunu yap" ya da tarifin kendisi."""
+        import re
+
+        from dal.dil.ingilizce import dil_tahmini
+        from dal.dil.metin import fold, tr_lower
+        from dal.kod import etkilesim_cevap as ec
+        from dal.kod.cumle_cevap import konu, oyun_istegi
+
+        if "```" in metin or "->" in metin or dil_tahmini(metin, "tr") == "en":
+            return None
+        sade = self._sade(metin)  # yalnız istek için: tarifin kendisi kısaltılmaz ("… yaz ve oyunu bitir")
+        f = fold(tr_lower(sade.strip()))
+        if len(f.split()) <= 9 and (p := ec.bul(self.ogretim.birikim, metin)) is not None and re.search(
+                r"\b(?:yap|yaz|oyna|baslat|calistir|ac|goster|getir)\w*\W*$", f):
+            d = ec.geri_getir(p, self.ogretim.programlar())
+            return ec.oynat(d) if d is not None and re.search(r"\b(?:oyna|baslat|calistir|ac)\w*\W*$", f) else ec.sakliyi_anlat(p, d)
+        ad, _ = ec.baslik(metin)
+        acik = bool(ad) or bool(re.search(r"\b(?:program|oyun|kod)\w*", f))
+        if re.search(r"\b(?:sor(?:sun|ar|up|an)?|iste(?:sin|yip|yen)?|tut(?:sun|up|an)?|sec(?:sin|ip|en)?|tahmin ed\w+|benden (?:\w+ ){1,3}al)\b", f):
+            d = ec.kur(konu(ad) if ad else "", metin, self.ogretim.programlar())
+            assert d.sonuc is not None
+            if d.sonuc.program is not None:
+                return ec.anlat(d)
+            if acik and d.sonuc.adim >= 2:
+                return ec.anlamadim(d.sonuc, ec.Durum(ad=d.ad))
+        istenen = oyun_istegi(sade)
+        return ec.tarif_iste(istenen) if istenen else None
+
     def _cumleden(self, metin: str, sessiz: bool = False) -> Yanit | None:
         """Örneksiz kod isteği: program cümlenin kendisinden kurulur (``dal.kod.cumle``). Kod isteği değilse None.
         ``sessiz``: kurulamazsa da None (öğretim katmanının daha iyi bir cevabı var)."""
         from dal.dil.ingilizce import dil_tahmini
         from dal.kod.cumle import cumleden
         from dal.kod.cumle_cevap import anlamadim, anlat, buyuk_is, konu
+        from dal.kod.etkilesim_cevap import Durum
         from dal.kod.istek import acikla_istegi, kod_istegi
 
         ki = kod_istegi(metin)
@@ -361,6 +538,8 @@ class Dal:
             y = self._kod_sonucu(metin, anlamadim(c, kavram), "")
             assert y.bilgi is not None
             y.bilgi["tarif_konu"] = kavram
+            if not c.adim and self.etkilesim is None:  # sana soru soran bir şeyse sonraki mesajda tarif edebilirsin
+                self.etkilesim = Durum(ad=kavram)
             return y
         self.son_program = {"tur": "cumle", "sonuc": c, "ad": "", "ornekler": [], "kaynak": "cümle"}
         return self._kod_sonucu(metin, anlat(c), c.kod)
@@ -576,6 +755,13 @@ class Dal:
 
         ys = yetenek_sorusu(metin)
         if ys is not None:  # "diferansiyel denklem çözebilir misin": kendi kaydımdan, uydurmadan
+            from dal.dil.fiil import istek
+            from dal.kod.cumle_cevap import konu as ad_bul
+            from dal.kod.etkilesim_cevap import Durum
+
+            ist = istek(metin)
+            if ys.startswith("Hayır") and ist is not None and self.etkilesim is None:
+                self.etkilesim = Durum(ad=ad_bul(ist.nesne))  # sonraki mesajda tarif edebilir
             self.son_niyet = Yetenek()
             y = self._ayrinti_kaydet(metin, Yanit(ys, Yetenek()))
             self.son_anlama = {"anlayan": "kurallar", "niyet": {"niyet": "yetenek_sorusu"}}
@@ -725,6 +911,9 @@ class Dal:
         from dal.kod.istek import acikla_istegi, kod_istegi
 
         dil = dil_tahmini(metin)
+        c = self._etkilesim_istegi(metin)
+        if c is not None:
+            return {"niyet": "etkilesim" if c.kod else "buyuk_program"}
         if uzun_istek_mi(metin, dil):
             return {"niyet": "uzun_istek", **cozumle(metin, dil).json()}
         ilk = self._ilk_okuma(metin)

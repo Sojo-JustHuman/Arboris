@@ -13,7 +13,7 @@ Alıntı ve tarih her zaman altta durur.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dil.hatira, dil.metin
-    Kullananlar: dil.hatira, dil.sohbet
+    Kullananlar: dil.hatira, dil.sohbet, kod.etkilesim_oku
 """
 
 from __future__ import annotations

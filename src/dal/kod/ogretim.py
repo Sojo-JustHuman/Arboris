@@ -12,7 +12,7 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, dil.metin, internet.kavram, kod.acikla, kod.cozucu, kod.gorev,
         kod.istek, kod.kesif, kod.taslar
-    Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap
+    Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap, kod.etkilesim_cevap
 """
 
 from __future__ import annotations

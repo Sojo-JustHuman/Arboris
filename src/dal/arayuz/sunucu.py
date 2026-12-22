@@ -397,7 +397,7 @@ class _Dal:
                 if ogr is not None:
                     cevap, anlamadi = ogr, False
             # İnternetli pencere: gerekiyorsa bilinen kaynaklara ya da kullanıcının verdiği adrese bağlanır.
-            if internetli and "internet" not in cevap:
+            if internetli and "internet" not in cevap and not (y.bilgi or {}).get("etkilesim"):
                 ic = adim(metin, y, self.web, self.belge_ekle, ogretim=self.dal.ogretim, tampon_al=self._tampon)
                 if ic is not None:
                     cevap, anlamadi = ic, False

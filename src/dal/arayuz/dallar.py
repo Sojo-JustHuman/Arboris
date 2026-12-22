@@ -175,7 +175,9 @@ def anlam(store: BranchStore, b: Branch, dil: str = "tr") -> dict[str, str]:
     k = b.knowledge
     op = str(k.get("op", ""))
     baslik, cumle = etiket(b), ""
-    if b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k) and len(k["args"]) == 2:
+    if k.get("alan") == "fiil":
+        cumle = f"Sen öğrettin: “{k['name']}” dediğinde bir şey yapmamı istiyorsun. Bu sözü her ekiyle tanırım."
+    elif b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k) and len(k["args"]) == 2:
         a1, a2 = (_sayi(x) for x in k["args"])
         isaret = ISARET.get(op, op)
         baslik = f"{a1} {isaret} {a2} = {_sayi(k['result'])}"
@@ -272,7 +274,9 @@ def _anlam_en(store: BranchStore, b: Branch) -> dict[str, str]:
     k = b.knowledge
     op = str(k.get("op", ""))
     baslik, cumle = etiket(b), ""
-    if b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k) and len(k["args"]) == 2:
+    if k.get("alan") == "fiil":
+        cumle = f"You taught me: “{k['name']}” means you want me to make something. I know it with any ending."
+    elif b.kind is BranchKind.OLGU and {"op", "args", "result"} <= set(k) and len(k["args"]) == 2:
         a1, a2 = (sayi_yaz(x) for x in k["args"])
         baslik = f"{a1} {ISARET_EN.get(op, op)} {a2} = {sayi_yaz(k['result'])}"
         if b.provenance is Provenance.KULLANICI:

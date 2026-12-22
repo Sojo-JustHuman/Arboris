@@ -16,7 +16,7 @@ Uydurmaya karşı üç kural:
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, dil.metin, kod.istek, kod.kesif, kod.kum_havuzu, kod.olcum,
         kod.taslar, kod.yapilar
-    Kullananlar: dil.sohbet, kod.cumle_cevap, kod.cumle_sinavi
+    Kullananlar: dil.sohbet, kod.cumle_cevap, kod.cumle_sinavi, kod.etkilesim, kod.etkilesim_oku
 """
 
 from __future__ import annotations

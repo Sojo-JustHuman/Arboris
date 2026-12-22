@@ -4,7 +4,8 @@ Program yazılınca üç şey gösterilir: cümleden ne anlaşıldığı, kod ve
 demeden hiçbir şey saklanmaz; "yanlış, … -> …" derse örnekleri birikir ve program örneklerden yeniden aranır.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.birikim, dil.metin, kod.cozucu, kod.cumle, kod.ogretim, kod.olcum
+    Kullandıkları: core.birikim, dil.fiil, dil.metin, kod.cozucu, kod.cumle, kod.ogretim,
+        kod.olcum
     Kullananlar: dil.sohbet
 """
 
@@ -16,6 +17,7 @@ import time
 from typing import Any
 
 from dal.core.birikim import Parca
+from dal.dil.fiil import istek
 from dal.dil.metin import fold, tr_lower
 from dal.kod.cumle import _BOS, CumleSonucu, Program, calistir
 
@@ -69,14 +71,20 @@ def anlat(y: CumleSonucu, kavram: str = "", tarif: dict[str, Any] | None = None)
 
 #: kullanıcıyla konuşan, kendi ekranı olan işler: henüz yazılamıyor, ama ne istendiği bellidir
 _BUYUK_IS = re.compile(r"\b(?P<is>oyun|uygulama|site|web sitesi|arayuz|bot|sohbet botu)(?:u|un|unu|yu|i|ini|si|sini|sitesi|sitesini)?"
-                       r"(?: bana)?(?: (?:icin )?(?:program\w*|kod\w*))?(?: bana)? (?:yap|yaz|olustur|kodla|gelistir)"
-                       r"(?:ar misin|abilir misin|sana|alim|iver)?$|^(?:make|write|create|build|code) (?:me )?(?:a |an |the )?.*\b"
-                       r"(?P<en>game|app|website|bot)$")
+                       r"(?: bana)?(?: (?:icin )?(?:program\w*|kod\w*))?(?: bana)? (?:yap|yaz)$"
+                       r"|^(?:make|write|create|build|code) (?:me )?(?:a |an |the )?.*\b(?P<en>game|app|website|bot)$")
+
+
+def _buyuk(metin: str) -> tuple[re.Match[str] | None, list[str]]:
+    """Fiil ne biçimde söylenirse söylensin ("yapabilir misin", "yapsana") önce yalın isteğe indirgenir."""
+    i = istek(metin)
+    sozler = re.findall(r"\w+", tr_lower(i.sade if i is not None else metin))
+    return _BUYUK_IS.search(" ".join(fold(s) for s in sozler)), sozler
 
 
 def buyuk_is(metin: str) -> str | None:
     """"sayı tahmini oyunu yap": küçük bir fonksiyon değil, kullanıcıyla konuşan bir program. Neden yazamadığımı söyler."""
-    m = _BUYUK_IS.search(" ".join(re.findall(r"\w+", fold(tr_lower(metin)))))
+    m, _ = _buyuk(metin)
     if m is None:
         return None
     if m.group("en"):
@@ -84,10 +92,18 @@ def buyuk_is(metin: str) -> str | None:
                 "keep going until something happens, and sometimes pick random numbers. For now I write small functions: they "
                 "take input and return a result.\n\nGive me examples of one part and I can write that: "
                 "“write this in python: 3 -> 9, 5 -> 25”.")
-    return ("Bir program istediğini anladım ama bunu henüz yazamıyorum. Böyle bir programın kullanıcıya soru sorması, bir şey "
-            "olana kadar sürmesi, bazen de rastgele sayı tutması gerekir. Ben şimdilik girdiyi alıp sonucu veren küçük "
-            "fonksiyonlar yazıyorum.\n\nİçindeki küçük işleri tek tek yazabilirim. Örneğin sayı tahmin oyununun karar kısmı:\n"
-            "“a b'den büyükse \"daha küçük söyle\", a b'den küçükse \"daha büyük söyle\", değilse \"bildin\" yazan program yaz”")
+    return ("Ne istediğini anladım ama düğmesi, resmi, sayfası olan bir şeyi henüz yazamıyorum. Yazıyla konuşan programlar "
+            "yazabiliyorum: sana soru sorar, cevabına göre bir şey söyler, sen isteyene kadar sürer.\n\n"
+            "Öylesi işine yararsa kendi cümlelerinle tarif et, ör. “Adımı sor, \"Merhaba\" ve adımı söyle.”")
+
+
+def oyun_istegi(metin: str) -> str | None:
+    """"bana sayı tahmini oyunu yap" → "sayı tahmini oyunu"; kendi ekranı olan işler (site, uygulama) None."""
+    m, sozler = _buyuk(metin)
+    if m is None or m.group("en") or m.group("is") not in ("oyun", "bot", "sohbet botu"):
+        return None
+    ad = konu(" ".join(sozler[:len(m.string[:m.end("is")].split())]))  # "… oyunu yapabilir misin" → "… oyunu"
+    return re.sub(r"(?<=\boyunu)nu$|(?<=\bbot)[ui]$", "", re.sub(r"^benim için\s*", "", ad)) or m.group("is")
 
 
 def anlamadim(y: CumleSonucu, kavram: str) -> str:
@@ -101,7 +117,8 @@ def anlamadim(y: CumleSonucu, kavram: str) -> str:
         bas = f"Sözcükleri tanıyorum ama program kuramadım: {y.neden}."
     return (f"{bas} Tahminle program yazmam, uydurmayacağım.\n\n"
             "Üç yolu var:\n"
-            "- **Tarif et:** ne yapacağını bildiğim sözcüklerle anlat, ör. “sayı 10'dan büyükse \"büyük\", değilse "
+            "- **Tarif et:** sana soru soran bir şeyse başta ne yapacağını, ne soracağını, ne zaman biteceğini anlat. Tek bir "
+            "hesapsa ne yapacağını bildiğim sözcüklerle söyle, ör. “sayı 10'dan büyükse \"büyük\", değilse "
             "\"küçük\" yazan program yaz” ya da “listedeki çift sayıların toplamını bulan program yaz”.\n"
             f"- **Bana örnekle öğretebilirsin:** “{ad} şu demek: 3 -> 9, 5 -> 25, 4 -> 16”.\n"
             "- **Tampon model açıksa** ne olduğunu ona sorarım; programı yine ben yazar, sana onaylatırım.")
