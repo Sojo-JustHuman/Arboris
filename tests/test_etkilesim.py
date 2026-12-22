@@ -176,6 +176,20 @@ def test_noktasiz_yazilmis_tarif() -> None:
             assert ("kaybetti" in cikti) == (ben != sen and (ben, sen) not in yener)
 
 
+@pytest.mark.parametrize("tarif", [
+    TAS_KAGIT + SON,
+    "bir sayı tut 1 ile 20 arasında kullanıcıya tahminini sor eğer tahmin sayıdan küçükse yukarı yaz ve tekrar sor "
+    "eğer tahmin sayıdan büyükse aşağı yaz ve tekrar sor eğer eşitse kazandın yaz ve oyunu bitir",
+    "kullanıcıdan parola iste parola \"elma\" ise \"girdin\" yaz ve bitir değilse \"olmadı\" yaz ve tekrar sor",
+    "benden bir sayı al sayı 10'dan büyükse ve çiftse \"büyük çift\" yaz değilse \"başka\" yaz"])
+def test_sohbet_tarifi_kisaltmadan_okur(dal: Dal, tarif: str) -> None:
+    """Sohbete yazılan tarif, okuyucunun kurduğu programın aynısını vermeli: ilk mesajda da, istekten sonra da."""
+    kod = tariften(tarif).kod
+    assert kod and kod in dal.soyle(tarif).metin
+    dal.soyle("zar oyunu yap")
+    assert kod in dal.soyle(tarif).metin
+
+
 def test_soylenmeyen_durum_bildirilir() -> None:
     assert tariften(TAS_KAGIT).eksik == ["sen “makas”, ben “taş”"]
 

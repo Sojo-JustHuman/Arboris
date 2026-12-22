@@ -424,7 +424,7 @@ class Dal:
         d = self.etkilesim
         if d is not None and d.calisan is not None:  # oyun sürüyor: mesaj programa verilen cevaptır
             return self._etkilesim_yanit(metin, ec.cevap_ver(d, metin))
-        c = (self._etkilesim_takibi(metin, d) if d is not None else None) or self._etkilesim_istegi(self._sade(metin))
+        c = (self._etkilesim_takibi(metin, d) if d is not None else None) or self._etkilesim_istegi(metin)
         if c is not None:
             return self._etkilesim_yanit(metin, c)
         if self.etkilesim is not None:
@@ -495,21 +495,22 @@ class Dal:
 
         if "```" in metin or "->" in metin or dil_tahmini(metin, "tr") == "en":
             return None
-        f = fold(tr_lower(metin.strip()))
+        sade = self._sade(metin)  # yalnız istek için: tarifin kendisi kısaltılmaz ("… yaz ve oyunu bitir")
+        f = fold(tr_lower(sade.strip()))
         if len(f.split()) <= 9 and (p := ec.bul(self.ogretim.birikim, metin)) is not None and re.search(
                 r"\b(?:yap|yaz|oyna|baslat|calistir|ac|goster|getir)\w*\W*$", f):
             d = ec.geri_getir(p, self.ogretim.programlar())
             return ec.oynat(d) if d is not None and re.search(r"\b(?:oyna|baslat|calistir|ac)\w*\W*$", f) else ec.sakliyi_anlat(p, d)
         ad, _ = ec.baslik(metin)
         acik = bool(ad) or bool(re.search(r"\b(?:program|oyun|kod)\w*", f))
-        if re.search(r"\b(?:sor(?:sun|ar|up|an)?|iste(?:sin|yip|yen)?|tut(?:sun|up|an)?|sec(?:sin|ip|en)?|tahmin ed\w+)\b", f):
+        if re.search(r"\b(?:sor(?:sun|ar|up|an)?|iste(?:sin|yip|yen)?|tut(?:sun|up|an)?|sec(?:sin|ip|en)?|tahmin ed\w+|benden (?:\w+ ){1,3}al)\b", f):
             d = ec.kur(konu(ad) if ad else "", metin, self.ogretim.programlar())
             assert d.sonuc is not None
             if d.sonuc.program is not None:
                 return ec.anlat(d)
             if acik and d.sonuc.adim >= 2:
                 return ec.anlamadim(d.sonuc, ec.Durum(ad=d.ad))
-        istenen = oyun_istegi(metin)
+        istenen = oyun_istegi(sade)
         return ec.tarif_iste(istenen) if istenen else None
 
     def _cumleden(self, metin: str, sessiz: bool = False) -> Yanit | None:
@@ -910,7 +911,7 @@ class Dal:
         from dal.kod.istek import acikla_istegi, kod_istegi
 
         dil = dil_tahmini(metin)
-        c = self._etkilesim_istegi(self._sade(metin))
+        c = self._etkilesim_istegi(metin)
         if c is not None:
             return {"niyet": "etkilesim" if c.kod else "buyuk_program"}
         if uzun_istek_mi(metin, dil):

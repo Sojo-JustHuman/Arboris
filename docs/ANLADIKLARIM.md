@@ -1193,6 +1193,8 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 - Düzelttiği yazımı ve ne olacağı söylenmemiş durumları (iki seçimin karşılaştırıldığı programda) cevabında yazar.
 - Ölçüm: beş ayrı 12'şer tariflik set, ilk görüşte doğru / yanlış / "anlamadım": 2 / 2 / 8, 4 / 0 / 8, 3 / 0 / 9, 5 / 2 / 5,
   4 / 0 / 8. Eksikler giderildikten sonra ilk dördünde 10, 11, 11 ve 8 program kurdu; sonuncuya göre ayar yapılmadı.
+- v82.82: sohbet, noktasız tarifin son fiilinden sonrasını kesiyordu; ölçüm okuyucuda yapıldığı için görülmemişti. Artık
+  aynı tarif sohbette de sınanıyor.
 
 ---
 
@@ -1218,3 +1220,5 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 - Measured: five separate sets of 12 descriptions, right / wrong / "I don't understand" at first sight: 2 / 2 / 8, 4 / 0 / 8,
   3 / 0 / 9, 5 / 2 / 5, 4 / 0 / 8. After working on the gaps the first four build 10, 11, 11 and 8 programs; nothing was
   tuned to the last one.
+- v82.82: the chat cut off what followed the last verb of a description without full stops; it went unseen because the
+  measuring was done on the reader alone. The same descriptions are now also tested through the chat.
