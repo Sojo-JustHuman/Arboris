@@ -1,0 +1,316 @@
+"""Etkileşimli programı sohbette anlatmak, oynatmak, sözle düzeltmek ve onaylanınca saklamak.
+
+Program kullanıcının tarifinden kurulur (``dal.kod.etkilesim_oku``). Burada: ne anlaşıldığı **programın kendisinden**
+Türkçeye çevrilip gösterilir (tariften değil: yanlış anlaşılan bir söz burada görünür), kendi kendine oynanan bir
+deneme gösterilir, "oyna" denince sohbette oynanır, "şunu da ekle: …" ve "X yerine Y" ile tarif değişir.
+
+Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
+    Kullandıkları: core.birikim, dil.metin, kod.etkilesim, kod.etkilesim_oku, kod.ogretim
+    Kullananlar: dil.sohbet
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from typing import Any
+
+from dal.core.birikim import Parca
+from dal.dil.metin import fold, tr_lower
+from dal.kod.etkilesim import Calisan, Calismadi, Dugum, Etkilesim, dugumler, kucuk, ornek_oyun
+from dal.kod.etkilesim_oku import EtkilesimSonucu, baslik, tariften
+
+ALAN = "etkilesim"
+OYNA = re.compile(r"^\W*(?:hadi |simdi |tekrar |yeniden |bir daha )?(?:oyna(?:yalim|t|mak istiyorum)?|baslat|basla|calistir|dene(?:yelim)?)"
+                  r"(?: hadi| bakalim)?\W*$")
+BIRAK = re.compile(r"^\W*(?:birak|oyunu birak|oyundan cik|programi birak|programi kapat|oyunu kapat|oyunu bitir)\W*$")
+VAZGEC = re.compile(r"^\W*(?:bosver|vazgectim|vazgec|gerek yok|istemiyorum|iptal)\W*$")
+EKLE = re.compile(r"^\W*(?:(?:sunu|bunu|sunlari)(?: da)? ekle|ekle|ayrica|bir de|sunu da yap)\b\W*(?P<ek>.+)$", re.S)
+_YERINE = re.compile(r"^\W*(?:hayir\W+|yanlis\W+)?(?P<eski>.+?) yerine (?P<yeni>.+?)(?: (?:de|desin|yaz|yazsin|olsun|soyle|sor|tut|koy|yap))?\W*$")
+
+
+@dataclass
+class Durum:
+    """Sohbetteki etkileşimli program: tarifi bekleniyor, yazıldı ya da oynanıyor."""
+
+    ad: str = ""
+    tarif: str = ""  # kullanıcının cümleleri
+    sonuc: EtkilesimSonucu | None = None  # yazıldıysa
+    calisan: Calisan | None = None  # oynanıyorsa
+    sakli: bool = False
+    baska: int = 0  # tarif beklerken araya giren, tarif olmayan mesaj sayısı
+    taze: bool = True  # son cevap bu programdı: "doğru", "şunu da ekle" ona söylenmiştir
+
+
+@dataclass
+class Cevap:
+    metin: str
+    kod: str = ""
+    durum: Durum | None = field(default=None)
+
+
+# ---------------------------------------------------------------- program → Türkçe
+
+
+class _Anlatan:
+    def __init__(self, e: Etkilesim) -> None:
+        self.e = e
+        self.adlar: dict[str, str] = {}
+        for d in dugumler(e.govde):
+            if d[0] == "sor":
+                self.adlar[d[1]] = "cevabın"
+            elif d[0] == "rastgele":
+                self.adlar[d[1]] = "tuttuğum sayı" + (d[1][len("tutulan"):] and f" ({d[1][len('tutulan'):]})")
+            elif d[0] == "sec":
+                self.adlar[d[1]] = "seçtiğim"
+        sorular = [d for d in dugumler(e.govde) if d[0] == "sor"]
+        if len({d[1] for d in sorular}) > 1:
+            self.adlar |= {d[1]: f"“{self.soru(d[2])}” cevabın" for d in sorular}
+        self.adlar |= {"deneme": "deneme sayısı", "dogru": "doğru sayısı", "puan": "puan", "girilenler": "girdiklerin"}
+
+    def soru(self, s: list[Dugum]) -> str:
+        return " ".join(str(x[1]) if x[0] in ("metin", "sayi") else self.deger(x) for x in s).rstrip(":? ")
+
+    def deger(self, x: Dugum) -> str:
+        t = x[0]
+        if t == "metin":
+            return f"“{x[1]}”"
+        if t == "sayi":
+            return str(x[1])
+        if t == "ad":
+            return self.adlar.get(x[1], str(x[1]))
+        if t == "fn":
+            return f"{x[1].replace('_', ' ')}({self.deger(x[2])})"
+        if t == "yuv":
+            return self.deger(x[1])
+        if t == "liste":
+            return ", ".join(self.deger(a) for a in x[1])
+        return f"{self.deger(x[1])} {'×' if t == '*' else '÷' if t == '/' else t} {self.deger(x[2])}"
+
+    def kosul(self, k: Dugum) -> str:
+        t = k[0]
+        if t in ("ve", "veya"):
+            return f"{self.kosul(k[1])} {t} {self.kosul(k[2])}"
+        if t == "degil":
+            return f"şu doğru değilse: {self.kosul(k[1])}"
+        if t == "fn":
+            return f"{self.deger(k[2])} için “{k[1].removesuffix('_mi').replace('_', ' ')}” doğruysa"
+        if t == "yok":
+            return "bitirme sözünü yazarsan"
+        if t == "ad":
+            return f"{self.deger(k)} boş değilse"
+        return f"{self.deger(k[1])} {'>' if t == '>' else '<' if t == '<' else '=' if t == '==' else '≠'} {self.deger(k[2])} ise"
+
+    def blok(self, b: list[Dugum], g: int) -> list[str]:
+        out: list[str] = []
+        bosluk = "  " * g + "- "
+        for d in b:
+            t = d[0]
+            if t == "sor":
+                bitir = f" (bitirmek için “{d[4]}”)" if d[4] is not None else ""
+                out.append(f"{bosluk}“{self.soru(d[2])}” diye sorarım{bitir}")
+            elif t == "rastgele":
+                out.append(f"{bosluk}{d[2]} ile {d[3]} arasında rastgele bir sayı tutarım")
+            elif t == "sec":
+                out.append(f"{bosluk}rastgele birini seçerim: {', '.join(d[2])}")
+            elif t == "yaz":
+                out.append(f"{bosluk}yazarım: {' '.join(self.deger(x) for x in d[1])}")
+            elif t == "eger":
+                for k, ic in d[1]:
+                    out += [f"{bosluk}{self.kosul(k)}:", *self.blok(ic, g + 1)]
+                if d[2] is not None:
+                    out += [f"{bosluk}hiçbiri değilse:", *self.blok(d[2], g + 1)]
+            elif t == "dur":
+                out.append(f"{bosluk}tekrarlamayı bitiririm")
+            elif t == "dongu":
+                out += [f"{bosluk}bitene kadar tekrarlarım:", *self.blok(d[1], g + 1)]
+            elif t == "kez":
+                out += [f"{bosluk}en çok {d[1]} kez tekrarlarım:", *self.blok(d[3], g + 1)]
+                if d[4] is not None:
+                    out += [f"{bosluk}{d[1]} kezde bitmezse:", *self.blok(d[4], g + 1)]
+            elif t == "ata" and d[2][0] in ("+", "-"):
+                out.append(f"{bosluk}{self.adlar.get(d[1], d[1])} {d[2][2][1]} {'artar' if d[2][0] == '+' else 'azalır'}")
+            elif t == "ekle":
+                out.append(f"{bosluk}cevabını listeye eklerim")
+        return out
+
+
+def acikla(e: Etkilesim) -> str:
+    """Programın ne yaptığı, programın kendisinden okunarak."""
+    return "\n".join(_Anlatan(e).blok(e.govde, 0))
+
+
+def _deneme(s: EtkilesimSonucu) -> str:
+    assert s.sinama is not None
+    o = ornek_oyun(s.sinama)
+    satirlar = [f"{'sen' if k == 'ben' else 'program'}: {x}" for k, x in o.satirlar]
+    if len(satirlar) > 16:
+        satirlar = [*satirlar[:8], "…", *satirlar[-6:]]
+    return "\n".join(satirlar)
+
+
+# ---------------------------------------------------------------- cevaplar
+
+def anlat(d: Durum, bas: str = "") -> Cevap:
+    """Program kurulduysa: anladığım, kod, kendi denemem ve ne yapabileceğin."""
+    s = d.sonuc
+    assert s is not None and s.program is not None and s.sinama is not None
+    uyari = ""
+    if s.sinama.gorulmeyen:
+        an = _Anlatan(s.program)
+        uyari = ("\n\n**Dikkat:** " + str(len(s.sinama.oyunlar)) + " denemede şu durum hiç olmadı, sınayamadım: "
+                 + "; ".join(an.kosul(k) for k in s.sinama.gorulmeyen) + ".")
+    son = "Doğruysa “doğru” yaz, saklarım." if d.ad else "Saklamamı istersen “adı … olsun” yaz."
+    metin = (f"{bas or (f'“{d.ad}” programını' if d.ad else 'Programı') + ' senin tarifinden kurdum. Anladığım:'}\n\n{acikla(s.program)}\n\n"
+             f"```python\n{s.kod}```\n"
+             f"Kendi kendime {len(s.sinama.biten)} kez sonuna kadar oynadım, bir kısmını gerçek Python'da tekrarladım; aynı sonucu verdi. "
+             f"Biri şöyle geçti:\n```\n{_deneme(s)}\n```{uyari}\n\n"
+             f"**“oyna”** yaz, burada oynayalım. {son} Yanlış ya da eksikse sözle düzelt: “şunu da ekle: …” ya da "
+             "“… yerine … olsun”.")
+    return Cevap(metin, s.kod, d)
+
+
+def tarif_iste(ad: str) -> Cevap:
+    """"sayı tahmin oyunu yap": ne istendiği belli, nasıl olduğu değil. Uydurmam, sorarım."""
+    return Cevap(f"“{ad}” nasıl bir şey bilmiyorum, uydurmayacağım. Bana kendi cümlelerinle anlatırsan programı yazarım. "
+                 "Şunları bilmem yeter:\n\n"
+                 "- **Başta** ne yapayım? (sayı tutmak, birini seçmek)\n"
+                 "- Sana **ne sorayım**?\n"
+                 "- Cevabına göre **ne diyeyim**? (“büyükse \"…\" de, değilse \"…\" de”)\n"
+                 "- **Ne zaman biter**? (“bilene kadar”, “5 kere”, “dur yazana kadar”)\n\n"
+                 "Söyleyeceklerimi tırnak içinde yaz; anlamadığım söz olursa söylerim.", durum=Durum(ad=ad))
+
+
+def anlamadim(s: EtkilesimSonucu, d: Durum) -> Cevap:
+    if s.bilinmeyen:
+        soz = ", ".join(f"“{x}”" for x in s.bilinmeyen[:5])
+        neden = f"Şunun ne yapmamı istediğini anlayamadım: {soz}." + (f" ({s.neden})" if s.neden else "")
+    else:
+        neden = f"Programı kuramadım: {s.neden}."
+    return Cevap(f"Tarifinin bir kısmını anladım. {neden}\n\nTahminle program yazmam. O kısmı başka türlü söyleyip tarifi yeniden "
+                 "yazar mısın? Vazgeçersen “boşver” de.", durum=d)
+
+
+def kur(ad: str, tarif: str, programlar: Iterable[Parca] = ()) -> Durum:
+    return Durum(ad=ad, tarif=tarif, sonuc=tariften(tarif, programlar))
+
+
+def _satirlar(c: Calisan, yazilan: list[str]) -> str:
+    return "\n".join([*yazilan, *([f"**{c.soru[3]}**"] if c.soru is not None else [])])
+
+
+def oynat(d: Durum) -> Cevap:
+    """Programı sohbette başlatır; sonraki mesajlar programa verilen cevaplardır."""
+    assert d.sonuc is not None and d.sonuc.program is not None
+    c = Calisan(d.sonuc.program)
+    d.calisan = c
+    try:
+        yazilan = c.baslat()
+    except Calismadi as h:
+        d.calisan = None
+        return Cevap(f"Program hata verdi: {h}.", durum=d)
+    return _tur(d, c, yazilan, "(Çıkmak için “bırak” yaz.)\n\n")
+
+
+def cevap_ver(d: Durum, metin: str) -> Cevap:
+    c = d.calisan
+    assert c is not None
+    if BIRAK.match(fold(tr_lower(metin))) and not (c.soru is not None and c.soru[2] == kucuk(metin.strip())):
+        d.calisan = None
+        return Cevap("Bıraktım. Yeniden başlamak için “oyna” yaz.", durum=d)
+    try:
+        return _tur(d, c, c.devam(metin))
+    except Calismadi as h:
+        d.calisan = None
+        return Cevap(f"Program bu cevapta hata verdi ({h}). Bunu denemelerimde görmemiştim; düzeltmek için tarifi değiştirebilirsin.",
+                     durum=d)
+
+
+def _tur(d: Durum, c: Calisan, yazilan: list[str], bas: str = "") -> Cevap:
+    if not c.bitti:
+        return Cevap(bas + _satirlar(c, yazilan), durum=d)
+    d.calisan = None
+    sonra = "Bir daha için “oyna” yaz." + ("" if d.sakli else " Program doğruysa “doğru” yaz, saklarım." if d.ad else
+                                           " Saklamamı istersen “adı … olsun” yaz.")
+    return Cevap("\n".join([*yazilan, "", f"(Program bitti. {sonra})"]).strip(), durum=d)
+
+
+# ---------------------------------------------------------------- sözle düzeltme
+
+def duzelt(d: Durum, metin: str, programlar: Iterable[Parca] = ()) -> Cevap | None:
+    """"şunu da ekle: …", "100 yerine 50 olsun": tarif değişir, program yeniden kurulur. Düzeltme değilse None."""
+    f = fold(tr_lower(metin))
+    if len(f) != len(metin):
+        metin = f
+    m = EKLE.match(f)
+    if m:
+        ek = metin[m.start("ek"):].strip()
+        yeni = f"{d.tarif.rstrip().rstrip('.')}. {ek}"
+    else:
+        m = _YERINE.match(f)
+        if m is None:
+            return None
+        eski, yerine = (metin[m.start(a):m.end(a)].strip(" \"“”'") for a in ("eski", "yeni"))
+        kalip = re.compile(rf"(?<!\w){re.escape(fold(tr_lower(eski)))}(?!\w)")
+        ft = fold(tr_lower(d.tarif))
+        yerler = list(kalip.finditer(ft)) if len(ft) == len(d.tarif) else []
+        if not yerler:
+            return Cevap(f"Tarifinde “{eski}” geçmiyor, neyi değiştireceğimi bulamadım. Tarifin şöyleydi:\n\n> {d.tarif}", durum=d)
+        yeni = d.tarif
+        for y in reversed(yerler):
+            yeni = yeni[:y.start()] + yerine + yeni[y.end():]
+    s = tariften(yeni, programlar)
+    if s.program is None:
+        c = anlamadim(s, d)
+        return Cevap(c.metin.replace("Tarifinin bir kısmını anladım.", "Bunu tarife ekleyemedim, önceki program duruyor.")
+                     .replace("tarifi yeniden yazar mısın", "yeniden dener misin"), durum=d)
+    if d.sonuc is not None and s.kod == d.sonuc.kod:
+        return Cevap("Bunu ekleyince program değişmedi; demek ki istediğini anlamadım. Başka türlü söyler misin?", durum=d)
+    return anlat(Durum(d.ad, yeni, s), "Tarifini değiştirip programı yeniden kurdum. Şimdi anladığım:")
+
+
+# ---------------------------------------------------------------- saklama
+
+def sakla(birikim: Any, d: Durum) -> Parca:
+    """Onaylanan program: kullanıcının tarifi ve ondan kurulan kod. Eskisi arşive gider."""
+    from dal.kod.ogretim import ad_kimligi
+
+    assert d.sonuc is not None
+    p: Parca = birikim.degistir(Parca(ALAN, ad_kimligi(d.ad), (), {"tarif": d.tarif, "kod": d.sonuc.kod}, (), "?", d.ad,
+                                      "kullanıcının tarifi", tarih=time.time()))
+    return p
+
+
+def bul(birikim: Any, metin: str) -> Parca | None:
+    """Mesajda adı geçen saklı program (en uzun ad önce)."""
+    f = " ".join(re.findall(r"\w+", fold(tr_lower(metin))))
+    parcalar: dict[str, Parca] = birikim.alan_parcalari(ALAN)
+    for p in sorted(parcalar.values(), key=lambda p: -len(p.aciklama)):
+        ad = " ".join(re.findall(r"\w+", fold(tr_lower(p.aciklama))))
+        if ad and re.search(rf"\b{re.escape(ad)}", f):
+            return p
+    return None
+
+
+def geri_getir(p: Parca, programlar: Iterable[Parca] = ()) -> Durum | None:
+    """Saklı tariften programı yeniden kurar. Aynı kod çıkmazsa None (eski kod gösterilir, oynanmaz)."""
+    d = Durum(ad=p.aciklama, tarif=str(p.govde.get("tarif", "")), sakli=True)
+    d.sonuc = tariften(d.tarif, programlar)
+    return d if d.sonuc.program is not None and d.sonuc.kod == p.govde.get("kod") else None
+
+
+def sakliyi_anlat(p: Parca, d: Durum | None) -> Cevap:
+    tarih = time.strftime("%d.%m.%Y", time.localtime(p.tarih)) if p.tarih else "daha önce"
+    bas = (f"“{p.aciklama}” programını biliyorum: {tarih} tarihinde sen tarif etmiştin, ben kurmuştum, sen onaylamıştın.\n\n"
+           f"> {p.govde.get('tarif', '')}\n\n```python\n{p.govde.get('kod', '')}```\n")
+    if d is None:
+        return Cevap(bas + "Okuma biçimim o günden beri değişmiş: aynı tariften bugün başka bir program çıkıyor. Yukarıdaki, "
+                     "senin onayladığın. Burada oynamak için tarifini yeniden yazıp onaylaman gerekir.", str(p.govde.get("kod", "")))
+    return Cevap(bas + "**“oyna”** yaz, burada oynayalım. Değiştirmek için: “şunu da ekle: …” ya da “… yerine … olsun”.",
+                 str(p.govde.get("kod", "")), d)
+
+
+__all__ = ["ALAN", "BIRAK", "OYNA", "VAZGEC", "Cevap", "Durum", "anlamadim", "anlat", "baslik", "bul", "cevap_ver", "duzelt",
+           "geri_getir", "kur", "oynat", "sakla", "sakliyi_anlat", "tarif_iste"]

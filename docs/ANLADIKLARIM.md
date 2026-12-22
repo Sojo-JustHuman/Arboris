@@ -1141,3 +1141,35 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
   the past and statements about yourself in the same order as the chat, and saves nothing.
 - "Make a … game" is now recognised as a request for a program, with the reason it cannot be written yet. Programs that
   ask questions, pick random numbers and run until something happens do not exist yet.
+
+## 42. Oturum günlüğü: 2026-12-22 (yerel oturum, v82.80) (TR)
+
+- Yeni: kullanıcıya soru soran, rastgele sayı tutan, bir şey olana kadar süren programlar. `dal/kod/etkilesim.py` adımları,
+  yorumlayıcıyı ve Python yazıcısını, `etkilesim_oku.py` tarifi okumayı, `etkilesim_cevap.py` sohbeti tutar.
+- Hazır oyun ya da tarif yok. Ama "tut", "sor", "bilene kadar" gibi sözlerin hangi araca denk geldiği kodda yazılıdır;
+  "kendi kendine öğrendi" denemez. Doğrusu: "tarif ettim, dil modeli kullanmadan programı kurdu".
+- "Anladığım" kısmı tariften değil kurulan programdan okunur; yanlış anlaşılan söz orada görünür.
+- Ölçüm: dört ayrı tarif seti yazıldı, her biri ilk kez görüldüğünde bir kez ölçüldü, sonra eksikler giderildi.
+  İlk görüşte doğru / yanlış / "anlamadım": 24 tarifte 4 / 2 / 18; 20'şer tarifte 6 / 4 / 10, 5 / 0 / 15, 9 / 2 / 9. Tarifleri özelliği yazan el yazdı; gerçek ölçü
+  kullanıcının kendi tarifidir. Görülen sekiz yanlış düzeltildi, yenileri çıkabilir.
+- K0 25/30, 109 görevde 28, 40 cümlede 37: hiçbiri düşmedi.
+- Henüz yok: harf tahmini gibi metnin içine bakan oyunlar, yüzde hesabı, soru içinde hesap ("2026'dan çıkar"), İngilizce
+  tarif, resim ve düğme.
+
+---
+
+## 42. Session log: 2026-12-22 (local session, v82.80) (ENG)
+
+- New: programs that ask the user questions, pick random numbers and run until something happens. `dal/kod/etkilesim.py`
+  holds the steps, the interpreter and the Python writer, `etkilesim_oku.py` reads the description, `etkilesim_cevap.py`
+  handles the chat.
+- There is no built-in game or description. But which tool words like "pick", "ask" and "until I find it" map to is
+  written in the code, so "it learned by itself" would be wrong. The right claim: "I described it, and it built the
+  program without a language model".
+- The "what I understood" part is read from the program that was built, not from the description, so a misread word shows.
+- Measured: four separate sets of descriptions, each scored once when first seen and only then worked on. Right / wrong /
+  "I don't understand" at first sight: 4 / 2 / 18 out of 24; then out of 20 each 6 / 4 / 10, 5 / 0 / 15, 9 / 2 / 9. The same hand wrote the feature and the
+  descriptions; your own descriptions are the real test. The eight mistakes seen were fixed, new ones may appear.
+- K0 25/30, 28 of the 109 tasks, 37 of the 40 sentences: none went down.
+- Not yet: games that look inside a text such as guessing letters, percentages, sums inside a request ("subtract from
+  2026"), English descriptions, pictures and buttons.

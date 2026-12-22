@@ -227,6 +227,13 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
   "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
   sessizce atlamaz.
+* **Soru soran programlar (v82.80):** bir oyunu ya da soru-cevabı kendi cümlelerinle tarif et, Arboris programı dil modeli
+  kullanmadan kursun: "1 ile 100 arasında bir sayı tut. Bana tahminimi sor. Büyükse "daha küçük" de, küçükse "daha büyük"
+  de. Bilene kadar sürsün." Ne anladığını yazar, programı kendi kendine 60 kez oynar, bir kısmını gerçek Python'da
+  tekrarlar. "oyna" deyince sohbette oynarsın; "şunu da ekle: …", "100 yerine 50 olsun" diye düzeltirsin; onaylarsan
+  adıyla saklar. Hazır oyun yoktur: tarif etmeden "sayı tahmin oyunu yap" dersen nasıl oynandığını sorar. Anlamadığı
+  bir söz varsa program yazmaz. İlk kez denenen 20 tarifin 9'unu doğru kurdu, 2'sini yanlış anladı, 9'unda "anlamadım"
+  dedi. Yalnızca Türkçe ve yazıyla; resimli, düğmeli oyun yapamaz.
 * **Konuşmadan anlam çıkarma (v82.79):** eski konuşmadan yalnızca cümleyi getirmez, ne dediğini de çıkarır: "kedimin adı
   ne", "nerede yaşıyorum", "kedim hakkında ne biliyorsun", "geçen hafta neye karar vermiştik". Alıntı ve tarih altta durur.
   Model gerekmez; tampon açıksa birkaç anlamı akıcı cümlelere döker, çekirdeğin vermediği bir söz eklerse yazısı atılır.

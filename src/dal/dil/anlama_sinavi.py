@@ -42,7 +42,8 @@ NIYET_ADI = {
     "ayrinti": "bir şeyi daha ayrıntılı anlatmamı istiyorsun",
     "yetenek_sorusu": "bir şeyi yapıp yapamadığımı soruyorsun",
     "gecmis": "daha önce yazdığın bir şeyi soruyorsun", "kendinden": "kendinle ilgili bir şey anlatıyorsun",
-    "buyuk_program": "kullanıcıyla konuşan bir program istiyorsun (henüz yazamıyorum)",
+    "buyuk_program": "kullanıcıyla konuşan bir program istiyorsun; nasıl olacağını senden öğrenmem gerekiyor",
+    "etkilesim": "tarif ettiğin, kullanıcıyla konuşan programı istiyorsun",
 }
 
 
@@ -57,7 +58,8 @@ NIYET_ADI_EN = {
     "ayrinti": "you want me to explain something in more detail",
     "yetenek_sorusu": "you're asking whether I can do something",
     "gecmis": "you're asking about something you wrote before", "kendinden": "you're telling me something about yourself",
-    "buyuk_program": "you want a program that talks to its user (I can't write that yet)",
+    "buyuk_program": "you want a program that talks to its user; I need you to describe it",
+    "etkilesim": "you want the program you described, one that talks to its user",
 }
 
 

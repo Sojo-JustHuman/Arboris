@@ -23,7 +23,8 @@ parçayla kurulan her çözüm yine alanın doğrulayıcısından geçer.
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.branch, core.evidence, core.lifecycle
     Kullananlar: dil.sohbet, invent.engine, kod.__main__, kod.adim, kod.cozucu, kod.cumle,
-        kod.cumle_cevap, kod.derin, kod.diller, kod.kollu, kod.ogretim, kod.olcum, kod.taslar
+        kod.cumle_cevap, kod.derin, kod.diller, kod.etkilesim_cevap, kod.etkilesim_oku,
+        kod.kollu, kod.ogretim, kod.olcum, kod.taslar
 """
 
 from __future__ import annotations

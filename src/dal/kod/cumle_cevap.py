@@ -84,10 +84,17 @@ def buyuk_is(metin: str) -> str | None:
                 "keep going until something happens, and sometimes pick random numbers. For now I write small functions: they "
                 "take input and return a result.\n\nGive me examples of one part and I can write that: "
                 "“write this in python: 3 -> 9, 5 -> 25”.")
-    return ("Bir program istediğini anladım ama bunu henüz yazamıyorum. Böyle bir programın kullanıcıya soru sorması, bir şey "
-            "olana kadar sürmesi, bazen de rastgele sayı tutması gerekir. Ben şimdilik girdiyi alıp sonucu veren küçük "
-            "fonksiyonlar yazıyorum.\n\nİçindeki küçük işleri tek tek yazabilirim. Örneğin sayı tahmin oyununun karar kısmı:\n"
-            "“a b'den büyükse \"daha küçük söyle\", a b'den küçükse \"daha büyük söyle\", değilse \"bildin\" yazan program yaz”")
+    return ("Ne istediğini anladım ama düğmesi, resmi, sayfası olan bir şeyi henüz yazamıyorum. Yazıyla konuşan programlar "
+            "yazabiliyorum: sana soru sorar, cevabına göre bir şey söyler, sen isteyene kadar sürer.\n\n"
+            "Öylesi işine yararsa kendi cümlelerinle tarif et, ör. “Adımı sor, \"Merhaba\" ve adımı söyle.”")
+
+
+def oyun_istegi(metin: str) -> str | None:
+    """"bana sayı tahmini oyunu yap" → "sayı tahmini oyunu"; kendi ekranı olan işler (site, uygulama) None."""
+    m = _BUYUK_IS.search(" ".join(re.findall(r"\w+", fold(tr_lower(metin)))))
+    if m is None or m.group("en") or m.group("is") not in ("oyun", "bot", "sohbet botu"):
+        return None
+    return re.sub(r"(?<=\boyunu)nu$|(?<=\bbot)[ui]$", "", konu(tr_lower(metin))) or m.group("is")
 
 
 def anlamadim(y: CumleSonucu, kavram: str) -> str:
