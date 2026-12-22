@@ -251,6 +251,12 @@ know" instead of guessing, and learns from the person using it.
   109-task coding test it went from 9 to 26 without any model (`python -m dal.kod olcum`). When the examples are not
   enough to pick a program it says it is not sure, asks for the example that would help and does not count the program
   as learned. An example it cannot read is no longer skipped silently.
+* **Asking only about what it is stuck on (v82.83, Turkish):** when it does not understand part of a description it no
+  longer asks for the whole thing again; it shows that part, puts your new words in its place and keeps the rest. Approve
+  the program and it learns the phrase too (you can delete it in the branch view). What you call the program does not
+  matter: for "make a quiz" or "make a ticket app" (said in Turkish) it asks for the description as well. If you ask for something it does not
+  have at all (named values such as health or money, probability, a bag of items, menus) it says so at once. Of 12
+  descriptions tried for the first time 8 were built correctly with at most two answers, 2 wrongly and 2 not at all.
 * **Reading a request from its endings (v82.81, Turkish):** "yapabilir misin", "yapıversene", "yapmanı istiyorum" are not
   memorised one by one; the verb is split into root and endings. It does not guess an unknown verb, it asks "do you want
   me to make it?"; say yes and it learns the verb and knows it with every ending. It sorted 22 of 26 phrasings correctly

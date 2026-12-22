@@ -1222,3 +1222,50 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
   tuned to the last one.
 - v82.82: the chat cut off what followed the last verb of a description without full stops; it went unseen because the
   measuring was done on the reader alone. The same descriptions are now also tested through the chat.
+
+---
+
+## 44. Oturum günlüğü: 2026-12-23 (yerel oturum, v82.83) (TR)
+
+- Sorun: uzun bir tarifte tek bir söz anlaşılmayınca tarifin tamamı yeniden yazdırılıyordu.
+- Yeni: okuyucu her sözün tarifteki yerini bilir. Takıldığı ilk kısmı koyu gösterip yalnız onu sorar; cevabı yerine koyar
+  (`dal/kod/etkilesim_tamam.py`). Kabul ölçüsü okuyucunun kendisidir: yeni söz okunmuyorsa tarif değişmez.
+- Takıldığı kısımda bir koşul varsa ve cevapta yoksa koşul düşürülmez, yerinde kalır.
+- Program onaylanınca "bu söz şu demek" çifti saklanır. Yalnız takıldığı yerde denenir; anladığı tarifi değiştiremez.
+  Kullandığında cevapta söyler. "gelmezse = 6 değilse" gibi yalnız o tarifte doğru olan çiftler saklanmaz.
+- Karar programın adına ("oyun") değil yapısına bakılarak verilir: bir şey soruluyor, cevabına göre bir şey yazılıyorsa
+  tariftir. "bilgi yarışması yap", "bilet uygulaması yap" gibi isteklerde de tarif istenir. Site gibi sayfası olan işler
+  hâlâ yapılamaz. Tek başına anlatı ("öğretmen sorar, bilmezsem kızar") tarif sanılmaz.
+- Kullanıcının 646 sözcüklük hayatta kalma oyunu tarifi kurulamıyor: sağlık/para gibi adlandırılmış değerler, olasılık,
+  çanta ve menü yok. Eskiden tarifin tamamını iki kez geri yazıp "ne demek bilmiyorum" diyordu; şimdi eksik parçaları sayar.
+- Ölçümün yakaladığı eski yanlışlar: "≥" anlatımda "≠" diye gösteriliyordu (kod doğruydu), "öbür türlü" ekrana yazılacak
+  söz sanılıyordu. "en az 18", "0 veya altına düşerse", "18'i geçerse" de artık okunuyor.
+- Ölçüm: ilk kez denenen 12 tarif, cevapları önceden yazılmış: 8 doğru, 2 yanlış, 2 kurulamadı. Yanlışlardan biri "öbür
+  türlü" (düzeltildi), öteki sorulandan başka bir şeye verilmiş cevaptı. Tarifleri de cevapları da özelliği yazan yazdı.
+- Sırada: adlandırılmış değerler ("canım 100 olsun", "canımı 20 azalt"), sonra olasılık, listeler ve menüler.
+
+---
+
+## 44. Session log: 2026-12-23 (local session, v82.83) (ENG)
+
+- Problem: one phrase it could not read in a long description meant writing the whole description again.
+- New: the reader knows where every word stands. It shows the first part it is stuck on in bold, asks only about that and
+  puts the answer in its place (`dal/kod/etkilesim_tamam.py`). The reader itself is the test: if the new words cannot be
+  read, the description does not change.
+- If the part it is stuck on holds a condition and the answer does not, the condition is kept, not dropped.
+- When the program is approved the pair "this phrase means that" is kept. It is tried only where the reader is stuck, so it
+  cannot change a description that was already understood, and the answer says when it was used. Pairs that hold only in
+  one description ("otherwise = if not 6") are not kept.
+- What decides is not the name of the program ("game") but its shape: if something is asked and something is written
+  depending on the answer, it is a description. "Make a quiz" and "make a ticket app" now lead to a request for the
+  description too. Things with pages, such as web sites, still cannot be made. Plain storytelling ("the teacher asks, gets
+  angry if I don't know") is not taken for a description.
+- The user's 646-word survival game still cannot be built: named values (health, money), probability, a bag and menus are
+  missing. It used to print the whole description back twice and say "I don't know what this means"; now it lists what is
+  missing.
+- Old mistakes the measuring caught: "≥" was shown as "≠" in the explanation (the code was right), and "öbür türlü"
+  ("otherwise") was taken as words to print. "at least 18", "drops to 0 or below" and "goes past 18" are now read too.
+- Measured: 12 descriptions tried for the first time, with answers written beforehand: 8 right, 2 wrong, 2 not built. One
+  of the wrong ones was "öbür türlü" (fixed), the other was an answer meant for a different question. The descriptions and
+  the answers were written by the same hand as the feature.
+- Next: named values ("my health is 100", "lower my health by 20"), then probability, lists and menus.

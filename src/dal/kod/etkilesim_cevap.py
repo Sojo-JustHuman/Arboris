@@ -5,7 +5,8 @@ Türkçeye çevrilip gösterilir (tariften değil: yanlış anlaşılan bir söz
 deneme gösterilir, "oyna" denince sohbette oynanır, "şunu da ekle: …" ve "X yerine Y" ile tarif değişir.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.birikim, dil.metin, kod.etkilesim, kod.etkilesim_oku, kod.ogretim
+    Kullandıkları: core.birikim, dil.metin, kod.etkilesim, kod.etkilesim_oku,
+        kod.etkilesim_tamam, kod.ogretim
     Kullananlar: dil.sohbet
 """
 
@@ -21,12 +22,17 @@ from dal.core.birikim import Parca
 from dal.dil.metin import fold, tr_lower
 from dal.kod.etkilesim import Calisan, Calismadi, Dugum, Etkilesim, dugumler, kucuk, ornek_oyun
 from dal.kod.etkilesim_oku import EtkilesimSonucu, baslik, tariften
+from dal.kod.etkilesim_tamam import cift, ogrenilenle, olmayan_parcalar, yerine_koy
 
 ALAN = "etkilesim"
 OYNA = re.compile(r"^\W*(?:hadi |simdi |tekrar |yeniden |bir daha )?(?:oyna(?:yalim|t|mak istiyorum)?|baslat|basla|calistir|dene(?:yelim)?)"
                   r"(?: hadi| bakalim)?\W*$")
 BIRAK = re.compile(r"^\W*(?:birak|oyunu birak|oyundan cik|programi birak|programi kapat|oyunu kapat|oyunu bitir)\W*$")
 VAZGEC = re.compile(r"^\W*(?:bosver|vazgectim|vazgec|gerek yok|istemiyorum|iptal)\W*$")
+ATLA = re.compile(r"^\W*(?:(?:orayi|onu|o kismi|orasini|bunu) )?(?:atla|cikar|sil)\W*$")
+#: "zar at demek 1 ile 6 arasında bir sayı tut demek"
+_DEMEK = re.compile(r"^\W*(?P<eski>.+?)[\"”'’,]* (?:demek|derken|yani)[ ,:]+(?P<yeni>.+?)(?: (?:demek|demektir|demek istedim|demek istiyorum))?\W*$",
+                    re.S)
 EKLE = re.compile(r"^\W*(?:(?:sunu|bunu|sunlari)(?: da)? ekle|ekle|ayrica|bir de|sunu da yap)\b\W*(?P<ek>.+)$", re.S)
 _YERINE = re.compile(r"^\W*(?:hayir\W+|yanlis\W+)?(?P<eski>.+?) yerine (?P<yeni>.+?)(?: (?:de|desin|yaz|yazsin|olsun|soyle|sor|tut|koy|yap))?\W*$")
 
@@ -41,6 +47,10 @@ class Durum:
     calisan: Calisan | None = None  # oynanıyorsa
     sakli: bool = False
     baska: int = 0  # tarif beklerken araya giren, tarif olmayan mesaj sayısı
+    takilan: tuple[int, int] | None = None  # tarif yarım: anlamadığım kısmın yeri; kullanıcının cevabı oraya konur
+    neden: str = ""  # tarif yarım: niye kuramadım
+    sozler: list[tuple[str, str]] = field(default_factory=list)  # bu tarifte öğrettiği sözler; onaylayınca saklanır
+    okunan: list[tuple[str, str]] = field(default_factory=list)  # daha önce öğrettiği, bu tarifte kullandığım sözler
     taze: bool = True  # son cevap bu programdı: "doğru", "şunu da ekle" ona söylenmiştir
 
 
@@ -52,6 +62,9 @@ class Cevap:
 
 
 # ---------------------------------------------------------------- program → Türkçe
+
+
+_ISARET = {"==": "=", "!=": "≠", ">": ">", "<": "<", ">=": "≥", "<=": "≤"}
 
 
 class _Anlatan:
@@ -101,7 +114,7 @@ class _Anlatan:
             return "bitirme sözünü yazarsan"
         if t == "ad":
             return f"{self.deger(k)} boş değilse"
-        return f"{self.deger(k[1])} {'>' if t == '>' else '<' if t == '<' else '=' if t == '==' else '≠'} {self.deger(k[2])} ise"
+        return f"{self.deger(k[1])} {_ISARET[t]} {self.deger(k[2])} ise"
 
     def blok(self, b: list[Dugum], g: int) -> list[str]:
         out: list[str] = []
@@ -169,6 +182,9 @@ def anlat(d: Durum, bas: str = "") -> Cevap:
                   + (" …" if len(s.eksik) > 6 else "") + ".")
     if s.yazim:
         uyari += "\n\n**Yazım:** " + ", ".join(f"“{a}” sözünü “{b}”" for a, b in dict.fromkeys(s.yazim)) + " diye okudum."
+    if d.okunan:
+        uyari += ("\n\n**Öğrettiğin sözler:** " + ", ".join(f"“{a}” sözünü “{b}”" for a, b in dict.fromkeys(d.okunan))
+                  + " diye okudum.")
     son = "Doğruysa “doğru” yaz, saklarım." if d.ad else "Saklamamı istersen “adı … olsun” yaz."
     metin = (f"{bas or (f'“{d.ad}” programını' if d.ad else 'Programı') + ' senin tarifinden kurdum. Anladığım:'}\n\n{acikla(s.program)}\n\n"
              f"```python\n{s.kod}```\n"
@@ -181,13 +197,15 @@ def anlat(d: Durum, bas: str = "") -> Cevap:
 
 def tarif_iste(ad: str) -> Cevap:
     """"sayı tahmin oyunu yap": ne istendiği belli, nasıl olduğu değil. Uydurmam, sorarım."""
-    return Cevap(f"“{ad}” nasıl bir şey bilmiyorum, uydurmayacağım. Bana kendi cümlelerinle anlatırsan programı yazarım. "
+    ekran = ("Düğmesi, resmi olan bir ekran yapamam; yazıyla konuşan bir program yazarım.\n\n"
+             if re.search(r"\buygulama", fold(tr_lower(ad))) else "")
+    return Cevap(f"{ekran}“{ad}” nasıl bir şey bilmiyorum, uydurmayacağım. Bana kendi cümlelerinle anlatırsan programı yazarım. "
                  "Şunları bilmem yeter:\n\n"
                  "- **Başta** ne yapayım? (sayı tutmak, birini seçmek)\n"
                  "- Sana **ne sorayım**?\n"
                  "- Cevabına göre **ne diyeyim**? (“büyükse \"…\" de, değilse \"…\" de”)\n"
                  "- **Ne zaman biter**? (“bilene kadar”, “5 kere”, “dur yazana kadar”)\n\n"
-                 "Söyleyeceklerimi tırnak içinde yaz; anlamadığım söz olursa söylerim.", durum=Durum(ad=ad))
+                 "Söyleyeceklerimi tırnak içinde yaz; anlamadığım yer olursa yalnız orasını sorarım.", durum=Durum(ad=ad))
 
 
 def anlamadim(s: EtkilesimSonucu, d: Durum) -> Cevap:
@@ -200,8 +218,111 @@ def anlamadim(s: EtkilesimSonucu, d: Durum) -> Cevap:
                  "yazar mısın? Vazgeçersen “boşver” de.", durum=d)
 
 
-def kur(ad: str, tarif: str, programlar: Iterable[Parca] = ()) -> Durum:
-    return Durum(ad=ad, tarif=tarif, sonuc=tariften(tarif, programlar))
+def kur(ad: str, tarif: str, programlar: Iterable[Parca] = (), sozler: dict[str, str] | None = None) -> Durum:
+    """Tarifi okur. ``sozler``: kullanıcının daha önce öğrettiği söyleyişler (yalnız takılırsam denenir)."""
+    tarif, s, okunan = ogrenilenle(tarif, sozler or {}, programlar)
+    return Durum(ad=ad, tarif=tarif, sonuc=s, okunan=okunan)
+
+
+# ---------------------------------------------------------------- yarım kalan tarif: yalnız takıldığım yeri sormak
+
+def _goster(tarif: str, yer: tuple[int, int]) -> str:
+    """Takıldığım kısım, çevresiyle birlikte ve koyu."""
+    a, b = yer
+    once, sonra = tarif[:a].split(), tarif[b:].split()
+    bas = ("… " if len(once) > 10 else "") + " ".join(once[-10:])
+    son = " ".join(sonra[:10]) + (" …" if len(sonra) > 10 else "")
+    ara = "" if not sonra or tarif[b:b + 1] in ".,;:!?" else " "
+    return " ".join(f"{bas} **{' '.join(tarif[a:b].split())}**{ara}{son}".split())
+
+
+def olmayan(d: Durum) -> Cevap | None:
+    """Tarif bende hiç olmayan parçalar istiyorsa: başka sözlerle yazdırmak boşuna, bunu söylerim."""
+    yok = olmayan_parcalar(d.tarif)
+    if not yok:
+        return None
+    satirlar = "\n".join(f"- **{ad}:** " + ", ".join(f"“{x}”" for x in gecen[:5]) + (" …" if len(gecen) > 5 else "") for ad, gecen in yok)
+    return Cevap("Bu programı henüz kuramam. Senin anlatımında bir yanlış yok; istediğin şu parçalar bende yok:\n\n"
+                 f"{satirlar}\n\nBaşka sözlerle yazman bunu değiştirmez, uydurma bir program da yazmam.\n\n"
+                 "Şimdilik soru sormayı, rastgele seçmeyi, koşulu, tekrarı, hak ve puan saymayı biliyorum. Bu parçalar olmadan "
+                 "küçük bir bölümünü tarif edersen onu kurabilirim. Vazgeçersen “boşver” de.", durum=Durum(ad=d.ad))
+
+
+def yarim(d: Durum, bas: str = "Tarifini aklımda tuttum.") -> Cevap:
+    """Kuramadığım tarif: yalnız takıldığım kısmı sorar, kalanını saklar."""
+    s = d.sonuc
+    assert s is not None
+    c = olmayan(d)
+    if c is not None:
+        return c
+    n = Durum(ad=d.ad, tarif=d.tarif, takilan=s.takilan, neden=s.neden, sozler=d.sozler, okunan=d.okunan)
+    neden = f"\n\n({s.neden[:1].upper() + s.neden[1:]}.)" if s.neden else ""
+    if s.takilan is None:
+        ne = (s.neden or "ne yapmamı istediğini bulamadım").rstrip("?")
+        return Cevap(f"{bas} Ama programı kuramadım: {ne}.\n\nEksik olanı yaz, tarifine "
+                     "ekleyeyim. İstersen tarifi baştan da yazabilirsin. Vazgeçersen “boşver” de.", durum=n)
+    return Cevap(f"{bas} Yalnız koyu yazdığım kısmı anlamadım:\n\n> {_goster(d.tarif, s.takilan)}{neden}\n\n"
+                 "**Yalnız o kısmı** başka sözlerle yaz, yerine koyayım; tarifi yeniden yazman gerekmez. O kısım gerekmiyorsa "
+                 "“atla”, vazgeçersen “boşver” de.", durum=n)
+
+
+def tamamla(d: Durum, metin: str, programlar: Iterable[Parca] = (), sozler: dict[str, str] | None = None) -> Cevap | None:
+    """Yarım tarifi beklerken gelen söz: takıldığım kısmın yenisi, eksik olan cümle ya da baştan yazılmış tarif.
+    Hiçbirine benzemiyorsa None."""
+    programlar = list(programlar)
+    f = fold(tr_lower(metin))
+    ayni_boy = len(f) == len(metin)
+    yeni, ciftler = "", list(d.sozler)
+    if d.takilan is not None and ATLA.match(f):
+        a, b = d.takilan
+        return _sonraki(d, d.tarif[:a] + d.tarif[b:].lstrip(" ,"), programlar, sozler, "O kısmı çıkardım.", ciftler)
+    butun = tariften(metin, programlar)
+    uzun = len(metin.split()) >= 0.6 * len(d.tarif.split())
+    if (uzun and (butun.program is not None or butun.adim >= 2)) or (d.takilan is None and butun.program is not None):
+        k = kur(d.ad, metin, programlar, sozler)
+        assert k.sonuc is not None
+        return anlat(k) if k.sonuc.program is not None else yarim(k, "Yeni tarifini aldım.")
+    m = _DEMEK.match(f) if ayni_boy else None
+    y = _YERINE.match(f) if ayni_boy and m is None else None
+    yer = d.takilan
+    soz, acikca = metin, False
+    if m or y:
+        g = m or y
+        assert g is not None
+        eski, soz2 = (metin[g.start(x):g.end(x)].strip(" \"“”'") for x in ("eski", "yeni"))
+        ft = fold(tr_lower(d.tarif))
+        t = re.search(rf"(?<!\w){re.escape(fold(tr_lower(eski)))}(?!\w)", ft) if len(ft) == len(d.tarif) else None
+        if t is not None:
+            yer, soz, acikca = t.span(), soz2, True
+    elif ayni_boy and (e := EKLE.match(f)) is not None:
+        yer, soz = None, metin[e.start("ek"):]
+    soz = re.sub(r"^\W*(?:yani|şey|sey)\s+|\s+(?:demek(?:tir)?|demek istedim|demek istiyorum)\W*$", "", soz.strip(), flags=re.I)
+    if yer is None:
+        yeni = f"{d.tarif.rstrip().rstrip('.')}. {soz}"
+        s = tariften(yeni, programlar)
+        if s.program is not None or (s.takilan is None and s.neden and s.neden != d.neden):
+            return _sonraki(d, yeni, programlar, sozler, "Tarifine ekledim.", ciftler)
+    else:
+        k2 = yerine_koy(d.tarif, yer, soz, d.neden, programlar, acikca)
+        if k2 is not None:
+            c = cift(k2.eski, k2.yeni)
+            return _sonraki(d, k2.tarif, programlar, sozler, "Tamam, o kısmı anladım.", [*ciftler, *([c] if c else [])])
+    if butun.program is not None:
+        return anlat(kur(d.ad, metin, programlar, sozler))
+    if not butun.adim and not butun.fiil:
+        return None
+    ayni = Durum(d.ad, d.tarif, EtkilesimSonucu(neden=d.neden, takilan=d.takilan), sozler=d.sozler, okunan=d.okunan)
+    return yarim(ayni, f"“{metin.strip() if len(metin) <= 80 else metin.strip()[:80] + '…'}” sözünü de anlayamadım; tarifin duruyor.")
+
+
+def _sonraki(d: Durum, tarif: str, programlar: Iterable[Parca], sozler: dict[str, str] | None, bas: str,
+             ciftler: list[tuple[str, str]]) -> Cevap:
+    k = kur(d.ad, tarif, programlar, sozler)
+    k.sozler, k.okunan = ciftler, [*d.okunan, *k.okunan]
+    assert k.sonuc is not None
+    if k.sonuc.program is None:
+        return yarim(k, bas)
+    return anlat(k, f"{bas} “{d.ad}” programını kurdum. Anladığım:" if d.ad else f"{bas} Programı kurdum. Anladığım:")
 
 
 def _satirlar(c: Calisan, yazilan: list[str]) -> str:
@@ -275,7 +396,7 @@ def duzelt(d: Durum, metin: str, programlar: Iterable[Parca] = ()) -> Cevap | No
                      .replace("tarifi yeniden yazar mısın", "yeniden dener misin"), durum=d)
     if d.sonuc is not None and s.kod == d.sonuc.kod:
         return Cevap("Bunu ekleyince program değişmedi; demek ki istediğini anlamadım. Başka türlü söyler misin?", durum=d)
-    return anlat(Durum(d.ad, yeni, s), "Tarifini değiştirip programı yeniden kurdum. Şimdi anladığım:")
+    return anlat(Durum(d.ad, yeni, s, sozler=d.sozler, okunan=d.okunan), "Tarifini değiştirip programı yeniden kurdum. Şimdi anladığım:")
 
 
 # ---------------------------------------------------------------- saklama
@@ -320,4 +441,4 @@ def sakliyi_anlat(p: Parca, d: Durum | None) -> Cevap:
 
 
 __all__ = ["ALAN", "BIRAK", "OYNA", "VAZGEC", "Cevap", "Durum", "anlamadim", "anlat", "baslik", "bul", "cevap_ver", "duzelt",
-           "geri_getir", "kur", "oynat", "sakla", "sakliyi_anlat", "tarif_iste"]
+           "geri_getir", "kur", "olmayan", "oynat", "sakla", "sakliyi_anlat", "tamamla", "tarif_iste", "yarim"]

@@ -98,21 +98,39 @@ def buyuk_is(metin: str) -> str | None:
 
 
 def oyun_istegi(metin: str) -> str | None:
-    """"bana sayı tahmini oyunu yap" → "sayı tahmini oyunu"; kendi ekranı olan işler (site, uygulama) None."""
+    """"bana sayı tahmini oyunu yap" → "sayı tahmini oyunu", "bilet uygulaması yap" → "bilet uygulaması"; sayfası olan
+    işler (site, arayüz) None."""
     m, sozler = _buyuk(metin)
-    if m is None or m.group("en") or m.group("is") not in ("oyun", "bot", "sohbet botu"):
+    if m is None or m.group("en") or m.group("is") not in ("oyun", "bot", "sohbet botu", "uygulama"):
         return None
     ad = konu(" ".join(sozler[:len(m.string[:m.end("is")].split())]))  # "… oyunu yapabilir misin" → "… oyunu"
-    return re.sub(r"(?<=\boyunu)nu$|(?<=\bbot)[ui]$", "", re.sub(r"^benim için\s*", "", ad)) or m.group("is")
+    return re.sub(r"(?<=\boyunu)nu$|(?<=\bbot)[ui]$|(?<=\buygulaması)nı$|(?<=\buygulama)yı$", "", re.sub(r"^benim için\s*", "", ad)) or m.group("is")
+
+
+#: "bunu yap", "ödevimi yap", "yorum yap": yapılacak şeyin adı söylenmemiş ya da bir program değil
+_AD_DEGIL = re.compile(r"(?:bunu|sunu|onu|oyle|boyle|soyle|ayni\w*|daha|tekrar|yeniden|hizli|simdi|hemen|ne|neyi|nasil|yorum|iyilik|saka|espri)"
+                       r"|\w+(?:[iu]m|[iu]n|[iu]m[iu]z)[iu]")
+
+
+def adi_bilinen(metin: str) -> str | None:
+    """"bilgi yarışması yap", "bana bir quiz hazırla" → yapmam istenen şeyin adı. Adında "oyun" ya da "program" geçmesi
+    gerekmez. Ne olduğunu bilmem; tarifini isterim."""
+    i = istek(metin)
+    ad = konu(i.nesne) if i is not None and i.fiil == "yap" else ""
+    if i is not None and ad.endswith(" şey"):  # "kahve siparişi alan bir şey": sözcük atılırsa anlamı kalmaz
+        ad = re.sub(r"^(?:bana|bize)\s+", "", i.nesne)
+    son = fold(tr_lower(ad)).split()[-1:] or [""]
+    return ad if ad and len(ad.split()) <= 6 and not _AD_DEGIL.fullmatch(son[0]) and not re.search(r"\d", ad) else None
 
 
 def anlamadim(y: CumleSonucu, kavram: str) -> str:
     """Program yazılamadıysa neyi bilmediğimi söyleyen cevap."""
-    ad = "kare alma" if y.adim or not kavram else kavram
+    uzun = len(kavram.split()) > 8  # bir ad değil, uzun bir anlatım: olduğu gibi geri yazılmaz
+    ad = "kare alma" if y.adim or not kavram or uzun else kavram
     if y.bilinmeyen:
-        soz = ", ".join(f"“{s}”" for s in dict.fromkeys(y.bilinmeyen))
+        soz = ", ".join(f"“{s}”" for s in list(dict.fromkeys(y.bilinmeyen))[:8])
         bas = (f"Cümlenin bir kısmını anladım ama şunun ne demek olduğunu bilmiyorum: {soz}." if y.adim else
-               f"“{kavram}” ne demek bilmiyorum.")
+               "Yazdığından ne yapmamı istediğini çıkaramadım." if uzun else f"“{kavram}” ne demek bilmiyorum.")
     else:
         bas = f"Sözcükleri tanıyorum ama program kuramadım: {y.neden}."
     return (f"{bas} Tahminle program yazmam, uydurmayacağım.\n\n"

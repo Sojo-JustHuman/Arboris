@@ -234,8 +234,18 @@ class Dal:
         if fy is not None:
             return fy
         y = self._soyle_asil(metin)
-        soru = self._fiil_sor(metin) if y.metin.startswith("Bunu anlayamadım") else None
+        soru = (self._fiil_sor(metin) or self._adi_bilinen(metin)) if y.metin.startswith("Bunu anlayamadım") else None
         return soru or y
+
+    def _adi_bilinen(self, metin: str) -> Yanit | None:
+        """"bilgi yarışması yap": hiçbir şey anlamadım ama bir şey yapmam isteniyor. Adına bakmam, nasıl bir şey olduğunu
+        sorarım; tarifi sonraki mesajda okunur."""
+        from dal.dil.ingilizce import dil_tahmini
+        from dal.kod.cumle_cevap import adi_bilinen
+        from dal.kod.etkilesim_cevap import tarif_iste
+
+        ad = adi_bilinen(self._sade(metin)) if dil_tahmini(metin, "tr") != "en" and self.etkilesim is None else None
+        return self._etkilesim_yanit(metin, tarif_iste(ad)) if ad else None
 
     # ---- istek fiilleri: ekleri kural çözer, bilinmeyen kökün anlamı kullanıcıdan öğrenilir
     def _ogrenilen_fiiller(self) -> dict[str, str]:
@@ -244,6 +254,30 @@ class Dal:
         duran = {b.id for b in bir.store.region(f"{bir.bolge}/fiil") if b.state in USABLE_STATES} if bir.store is not None else None
         return {p.ad: str(p.govde["es"]) for p in bir.alan_parcalari("fiil").values()
                 if duran is None or p.kimlik in duran}
+
+    def _ogrenilen_sozler(self) -> dict[str, str]:
+        """Tarif düzeltirken öğrettiği söyleyişler ("diye bağır" = "yaz"). Dallar'dan silinen anında unutulur."""
+        bir = self.ogretim.birikim
+        duran = {b.id for b in bir.store.region(f"{bir.bolge}/soz") if b.state in USABLE_STATES} if bir.store is not None else None
+        return {str(p.govde["eski"]): str(p.govde["yeni"]) for p in bir.alan_parcalari("soz").values()
+                if duran is None or p.kimlik in duran}
+
+    def _sozleri_ogren(self, d: Any) -> str:
+        """Program onaylandı: tarifte sorup öğrendiğim sözler de doğrudur, saklanır. Cevaba eklenecek cümle döner."""
+        ciftler, d.sozler = list(dict.fromkeys(d.sozler)), []
+        bir = self.ogretim.birikim
+        for eski, yeni in ciftler:
+            ad = fold(tr_lower(eski))
+            if (var := bir.parcalar.get(("soz", ad))) is not None and var.govde["yeni"] != yeni:
+                bir.degistir(Parca("soz", ad, (), {"eski": eski, "yeni": yeni}, (), "?", f"“{eski}” = “{yeni}”",
+                                   "kullanıcının onayı", tarih=time.time()))
+                continue
+            bir.parcalar.pop(("soz", ad), None)  # silinmiş eskisi yeniden öğrenilmeye engel olmasın
+            bir.ekle(Parca("soz", ad, (), {"eski": eski, "yeni": yeni}, (), "?", f"“{eski}” = “{yeni}”",
+                           "kullanıcının onayı", tarih=time.time()))
+        if not ciftler:
+            return ""
+        return " Şunu da öğrendim: " + ", ".join(f"“{a}” = “{b}”" for a, b in ciftler) + ". Bir daha sormam."
 
     def _sade(self, metin: str) -> str:
         """"hesap makinesi yapabilir misin" → "hesap makinesi yap". Program istenmiyorsa metnin kendisi."""
@@ -451,12 +485,20 @@ class Dal:
                 return None
             if ec.VAZGEC.match(f):
                 return ec.Cevap("Tamam, bıraktım.")
-            s = ec.kur(d.ad, metin, self.ogretim.programlar())
-            assert s.sonuc is not None
-            if s.sonuc.program is not None:
-                return ec.anlat(s)
-            if s.sonuc.adim >= 1:
-                return ec.anlamadim(s.sonuc, d)
+            from dal.kod.cumle_cevap import oyun_istegi
+
+            if d.tarif:  # tarifin bir yerinde takılmış, orayı sormuştum
+                if not ec.baslik(metin)[0] and not oyun_istegi(self._sade(metin)) and not metin.strip().endswith("?"):
+                    c = ec.tamamla(d, metin, self.ogretim.programlar(), self._ogrenilen_sozler())
+                    if c is not None:
+                        return c
+            else:
+                s = ec.kur(d.ad, metin, self.ogretim.programlar(), self._ogrenilen_sozler())
+                assert s.sonuc is not None
+                if s.sonuc.program is not None:
+                    return ec.anlat(s)
+                if s.sonuc.adim >= 1 or (s.sonuc.takilan is not None and s.sonuc.fiil >= 3):
+                    return ec.yarim(s)
             d.baska += 1
             if d.baska >= 3:
                 self.etkilesim = None
@@ -472,12 +514,13 @@ class Dal:
             ad = (tr_lower(metin.strip())[m.start(1):m.end(1)] if len(tr_lower(metin.strip())) == len(f) else m.group(1)
                   ).strip(" \"'“”") if m else d.ad
             if not ad:
-                return ec.Cevap("Güzel. Saklamamı istersen adını söyle: “adı … olsun”.", durum=d)
+                return ec.Cevap("Güzel." + self._sozleri_ogren(d) + " Saklamamı istersen adını söyle: “adı … olsun”.", durum=d)
             d.ad = ad
             ec.sakla(self.ogretim.birikim, d)
             d.sakli = True
+            ogrendim = self._sozleri_ogren(d)
             return ec.Cevap(f"Sakladım: “{ad}”. İçinde senin tarifin ve ondan kurduğum program var. “{ad} yap” deyince "
-                            f"yazarım, “{ad} oyna” deyince oynarız.", durum=d)
+                            f"yazarım, “{ad} oyna” deyince oynarız.{ogrendim}", durum=d)
         c = ec.duzelt(d, metin, self.ogretim.programlar())
         if c is None and _PROGRAM_ITIRAZ.match(f):
             return ec.Cevap("Neresi yanlış? Sözle söyle, tarifi değiştireyim: “şunu da ekle: …” ya da “… yerine … olsun”. "
@@ -503,13 +546,16 @@ class Dal:
             return ec.oynat(d) if d is not None and re.search(r"\b(?:oyna|baslat|calistir|ac)\w*\W*$", f) else ec.sakliyi_anlat(p, d)
         ad, _ = ec.baslik(metin)
         acik = bool(ad) or bool(re.search(r"\b(?:program|oyun|kod)\w*", f))
-        if re.search(r"\b(?:sor(?:sun|ar|up|an)?|iste(?:sin|yip|yen)?|tut(?:sun|up|an)?|sec(?:sin|ip|en)?|tahmin ed\w+|benden (?:\w+ ){1,3}al)\b", f):
-            d = ec.kur(konu(ad) if ad else "", metin, self.ogretim.programlar())
+        if re.search(r"\b(?:\w{2,}s[ae]|sor(?:sun|ar|up|an)?|iste(?:sin|yip|yen)?|tut(?:sun|up|an)?|sec(?:sin|ip|en)?|tahmin ed\w+|benden (?:\w+ ){1,3}al)\b", f):
+            d = ec.kur(konu(ad) if ad else "", metin, self.ogretim.programlar(), self._ogrenilen_sozler())
             assert d.sonuc is not None
             if d.sonuc.program is not None:
                 return ec.anlat(d)
-            if acik and d.sonuc.adim >= 2:
-                return ec.anlamadim(d.sonuc, ec.Durum(ad=d.ad))
+            tarif_mi = d.sonuc.tarif_mi and not metin.strip().endswith("?")
+            if ((acik and d.sonuc.fiil >= 3) or tarif_mi) and (yok := ec.olmayan(d)) is not None:
+                return yok
+            if (acik and d.sonuc.adim >= 2) or (d.sonuc.takilan is not None and bool(ad) and d.sonuc.fiil >= 3) or tarif_mi:
+                return ec.yarim(d)
         istenen = oyun_istegi(sade)
         return ec.tarif_iste(istenen) if istenen else None
 
@@ -525,6 +571,8 @@ class Dal:
         ki = kod_istegi(metin)
         buyuk = buyuk_is(metin) if not sessiz and "```" not in metin and not (ki is not None and ki.ornekler) else None
         if buyuk is not None:
+            if self.etkilesim is None:
+                self.etkilesim = Durum()  # yazıyla konuşan hâlini sonraki mesajda tarif edebilir
             return self._duz_yanit(metin, buyuk, "henüz yazamadığım program")
         if "```" in metin or dil_tahmini(metin, "tr") == "en":  # cümle okuyucu yalnızca Türkçe bilir
             return None
@@ -762,6 +810,7 @@ class Dal:
             ist = istek(metin)
             if ys.startswith("Hayır") and ist is not None and self.etkilesim is None:
                 self.etkilesim = Durum(ad=ad_bul(ist.nesne))  # sonraki mesajda tarif edebilir
+                ys += " Ne soracağını, ne yazacağını kendi cümlelerinle tarif de edebilirsin; okuyabilirsem programını kurarım."
             self.son_niyet = Yetenek()
             y = self._ayrinti_kaydet(metin, Yanit(ys, Yetenek()))
             self.son_anlama = {"anlayan": "kurallar", "niyet": {"niyet": "yetenek_sorusu"}}
