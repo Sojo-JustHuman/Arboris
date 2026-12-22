@@ -251,6 +251,14 @@ know" instead of guessing, and learns from the person using it.
   109-task coding test it went from 9 to 26 without any model (`python -m dal.kod olcum`). When the examples are not
   enough to pick a program it says it is not sure, asks for the example that would help and does not count the program
   as learned. An example it cannot read is no longer skipped silently.
+* **Reading a request from its endings (v82.81, Turkish):** "yapabilir misin", "yapıversene", "yapmanı istiyorum" are not
+  memorised one by one; the verb is split into root and endings. It does not guess an unknown verb, it asks "do you want
+  me to make it?"; say yes and it learns the verb and knows it with every ending. It sorted 22 of 26 phrasings correctly
+  at first sight. Two-word verbs ("icat et") are not recognised yet.
+* **Descriptions without full stops or quotes (v82.81, Turkish):** it also reads descriptions written the way people talk,
+  with two conditions in a row and "go back to the start". If it corrected a typing mistake it says so. Of 12
+  descriptions it had never seen it built 4 correctly, said "I don't understand" to 8 and got none wrong; the 12 before
+  that had 2 mistakes. Read what it understood before you approve.
 * **Programs that ask questions (v82.80, Turkish descriptions only for now):** describe a game or a quiz in your own
   words and Arboris builds the program without a language model: "pick a number between 1 and 100, ask me for my guess,
   say 'lower' if it is too big and 'higher' if it is too small, go on until I find it". It writes back what it

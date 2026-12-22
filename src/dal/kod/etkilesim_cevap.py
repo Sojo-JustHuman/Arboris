@@ -124,6 +124,8 @@ class _Anlatan:
                     out += [f"{bosluk}hiçbiri değilse:", *self.blok(d[2], g + 1)]
             elif t == "dur":
                 out.append(f"{bosluk}tekrarlamayı bitiririm")
+            elif t == "tekrar":
+                out.append(f"{bosluk}başa dönerim")
             elif t == "dongu":
                 out += [f"{bosluk}bitene kadar tekrarlarım:", *self.blok(d[1], g + 1)]
             elif t == "kez":
@@ -162,6 +164,11 @@ def anlat(d: Durum, bas: str = "") -> Cevap:
         an = _Anlatan(s.program)
         uyari = ("\n\n**Dikkat:** " + str(len(s.sinama.oyunlar)) + " denemede şu durum hiç olmadı, sınayamadım: "
                  + "; ".join(an.kosul(k) for k in s.sinama.gorulmeyen) + ".")
+    if s.eksik:
+        uyari += ("\n\n**Eksik olabilir:** şu durumlarda ne olacağını söylemedin: " + "; ".join(s.eksik[:6])
+                  + (" …" if len(s.eksik) > 6 else "") + ".")
+    if s.yazim:
+        uyari += "\n\n**Yazım:** " + ", ".join(f"“{a}” sözünü “{b}”" for a, b in dict.fromkeys(s.yazim)) + " diye okudum."
     son = "Doğruysa “doğru” yaz, saklarım." if d.ad else "Saklamamı istersen “adı … olsun” yaz."
     metin = (f"{bas or (f'“{d.ad}” programını' if d.ad else 'Programı') + ' senin tarifinden kurdum. Anladığım:'}\n\n{acikla(s.program)}\n\n"
              f"```python\n{s.kod}```\n"

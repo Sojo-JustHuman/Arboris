@@ -1173,3 +1173,48 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 - K0 25/30, 28 of the 109 tasks, 37 of the 40 sentences: none went down.
 - Not yet: games that look inside a text such as guessing letters, percentages, sums inside a request ("subtract from
   2026"), English descriptions, pictures and buttons.
+
+## 43. Oturum günlüğü: 2026-12-22 (yerel oturum, v82.81) (TR)
+
+- Sorun: "sayı tahmini oyunu yapabilirmisin" yetenek sorusu sanılıyor, "hayır" deniyordu. Söyleyişleri tek tek eklemek
+  çözüm değil: aynı istek binlerce biçimde söylenir.
+- Yeni: `dal/dil/fiil.py` fiili kök ve eklerine ayırır (çatı, -iver, yeterlik, olumsuzluk, kip, kişi, soru). İstek olup
+  olmadığına eklerden karar verir: "yapıversene" istektir; "yaptım", "yapma", "yapmayı seviyorum" değildir.
+- Bilmediği fiili tahmin etmez, sorar: "“tasarlar” sözünü bilmiyorum. Yapmamı mı istiyorsun?" "Evet" denirse kökü saklar,
+  her ekiyle tanır; "hayır" denirse saklamaz. Dallar görünümünde durur, silinebilir.
+- Açıkça: ek kuralları ve altı kök (yap, yaz, oluştur, kodla, geliştir, hazırla) kodda yazılıdır. Kullanıcıdan öğrenilen,
+  öteki köklerin anlamıdır.
+- Ölçüm: üç ayrı söyleyiş seti ilk görüşte 34/41, 22/30, 22/26. Görülen yanlışlardan sonra 40/41, 28/30, 23/26. Cümleleri
+  özelliği yazan el yazdı.
+- Henüz yok: iki sözcüklü fiiller ("icat et", "inşa et"), "yapabilirsin bence" gibi dolaylı istekler, İngilizce.
+- Kullanıcının gerçek bir tarifi (taş kağıt makas, noktasız, tırnaksız) okunamamıştı. Oyuna özel bir şey eklenmedi; tarif
+  okuyucu şunları öğrendi: fiilden sonra ya da ayraçta sayılan seçenekler, arka arkaya iki koşul ("kullanıcı … dediyse
+  sistem … verdiyse"), "başa dön", noktasız cümleler, koşulda tırnaksız söz ("miyav yaz"), küçük yazım yanlışları.
+- Düzelttiği yazımı ve ne olacağı söylenmemiş durumları (iki seçimin karşılaştırıldığı programda) cevabında yazar.
+- Ölçüm: beş ayrı 12'şer tariflik set, ilk görüşte doğru / yanlış / "anlamadım": 2 / 2 / 8, 4 / 0 / 8, 3 / 0 / 9, 5 / 2 / 5,
+  4 / 0 / 8. Eksikler giderildikten sonra ilk dördünde 10, 11, 11 ve 8 program kurdu; sonuncuya göre ayar yapılmadı.
+
+---
+
+## 43. Session log: 2026-12-22 (local session, v82.81) (ENG)
+
+- Problem: "can you make a number guessing game" was taken as a question about abilities and answered "no". Adding
+  phrasings one by one is no fix: the same request can be said in thousands of ways.
+- New: `dal/dil/fiil.py` splits a Turkish verb into its root and endings (voice, -iver, ability, negation, mood, person,
+  question). The endings decide whether it is a request: "yapıversene" is one; "I made", "don't make" and "I like making"
+  are not.
+- It does not guess an unknown verb, it asks: "I don't know the word “tasarlar”. Do you want me to make it?" On "yes" it
+  keeps the root and knows it with every ending; on "no" it keeps nothing. It shows in the branch view and can be deleted.
+- To be clear: the rules for endings and six roots (make, write, create, code, develop, prepare) are written in the code.
+  What is learned from the user is the meaning of the other roots.
+- Measured: three separate sets of phrasings scored 34/41, 22/30 and 22/26 at first sight, and 40/41, 28/30 and 23/26
+  after the mistakes seen were worked on. The same hand wrote the feature and the sentences.
+- Not yet: two-word verbs ("icat et", "inşa et"), indirect requests such as "I think you could make one", English.
+- A real description from the user (rock paper scissors, no full stops, no quotes) could not be read. Nothing specific to
+  that game was added; the reader learned options listed after the verb or in brackets, two conditions in a row ("if the
+  user said … if the system gave …"), "go back to the start", sentences without full stops, unquoted words to print
+  inside a condition, and small typing mistakes.
+- The answer states which spelling it corrected and which cases were left open (in programs that compare two choices).
+- Measured: five separate sets of 12 descriptions, right / wrong / "I don't understand" at first sight: 2 / 2 / 8, 4 / 0 / 8,
+  3 / 0 / 9, 5 / 2 / 5, 4 / 0 / 8. After working on the gaps the first four build 10, 11, 11 and 8 programs; nothing was
+  tuned to the last one.

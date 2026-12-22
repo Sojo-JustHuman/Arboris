@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from dal.dil.sohbet import Dal
+from dal.kod.etkilesim import Calisan
 from dal.kod.etkilesim_oku import tariften
 
 TAHMIN = ('1 ile 10 arasında bir sayı tut. Bana tahminimi sor. '
@@ -63,6 +66,59 @@ def test_tarif_yoksa_oyunu_bilmez_sorar(dal: Dal) -> None:
     assert "```python" in dal.soyle(TAHMIN).metin
 
 
+@pytest.mark.parametrize("soz", [
+    "sayı tahmin oyunu yapabilirmisin", "sayı tahmin oyunu yapabilir misin?",
+    "bana sayı tahmin oyunu yazar mısın lütfen",
+    "sayı tahmin oyunu yapabiliyor musun", "sayı tahmin oyunu kodlar mısın",
+    "sayı tahmin oyunu yapmanı istiyorum",
+    "benim için sayı tahmin oyunu oluşturur musun", "sayı tahmin oyunu istiyorum",
+    "sayı tahmin oyunu yapıversene", "sayı tahmin oyunu yapmaya ne dersin",
+    "yapar mısın bana sayı tahmin oyunu"])
+def test_istek_nasil_soylenirse_soylensin(dal: Dal, soz: str) -> None:
+    assert dal.soyle(soz).metin.startswith("“sayı tahmin oyunu” nasıl bir şey bilmiyorum")
+    assert "```python" in dal.soyle(TAHMIN).metin
+
+
+@pytest.mark.parametrize("soz", ["dün oyun yaptım", "oyun yapmayı seviyorum", "oyun yapma", "oyun nedir",
+                                 "oyun oynayalım", "bu oyunu yapmışlar", "oyunu yapamadım",
+                                 "oyun yapabilir miyim", "oyunu bitirdim"])
+def test_oyundan_soz_etmek_istek_degildir(dal: Dal, soz: str) -> None:
+    dal.soyle(soz)
+    assert dal.etkilesim is None
+
+
+def test_bilinmeyen_fiil_sorulur_ve_ogrenilir(dal: Dal) -> None:
+    y = dal.soyle("zar oyunu tasarlar mısın").metin
+    assert "“tasarlar” sözünü bilmiyorum" in y and dal.etkilesim is None
+    assert "“zar oyunu” nasıl bir şey bilmiyorum" in dal.soyle("evet").metin
+    dal.soyle("boşver")
+    # öğrenilen kök, hiç söylenmemiş eklerle de tanınır
+    assert "“kart oyunu” nasıl bir şey bilmiyorum" in dal.soyle("bana kart oyunu tasarlasana").metin
+
+
+def test_ogrenilen_fiil_kalicidir_silinince_unutulur(tmp_path: Path) -> None:
+    from dal.arayuz.dallar import anlam, sil
+
+    d = Dal(tmp_path / "h")
+    d.soyle("zar oyunu tasarlar mısın")
+    d.soyle("evet")
+    d = Dal(tmp_path / "h")
+    assert d._ogrenilen_fiiller() == {"tasarla": "yap"}
+    (b,) = d.store.region("birikim/fiil")
+    assert "Sen öğrettin" in anlam(d.store, b)["cumle"]
+    sil(d.store, b.id, onay=True)
+    assert d._ogrenilen_fiiller() == {}
+    d.soyle("zar oyunu tasarlar mısın")
+    d.soyle("evet")
+    assert d._ogrenilen_fiiller() == {"tasarla": "yap"}
+
+
+def test_reddedilen_fiil_ogrenilmez(dal: Dal) -> None:
+    dal.soyle("zar oyunu patlat")
+    assert "yapmıyorum" in dal.soyle("hayır").metin
+    assert "“patlat” sözünü bilmiyorum" in dal.soyle("zar oyunu patlat").metin
+
+
 def test_duzelt_oyna_sakla(dal: Dal) -> None:
     dal.soyle("sayı tahmin oyunu yap")
     dal.soyle(TAHMIN)
@@ -86,3 +142,68 @@ def test_duzelt_oyna_sakla(dal: Dal) -> None:
 def test_baska_sozlere_karismaz(dal: Dal, soz: str) -> None:
     y = dal.soyle(soz)
     assert not (y.bilgi or {}).get("etkilesim") and dal.etkilesim is None
+
+
+TAS_KAGIT = (
+    "başta kullanıcıdan 3 kelimeden birini iste taş,kağıt yada makas seçilen değere karşı yine "
+    "aynı 3 değerden "
+    "(taş,kağıt,makas) rastgele bir tanesini seç ve kullanıcının verdiği değerle karşılaştır "
+    "eğer kullanıcı taş dediyse sistem taş çıkardıysa başa dön ve soruyu tekrar sor "
+    "eğer kullanıcı taş dediyse sistem makas verdiyse oyuncu kazandı yaz ve oyunu bitir "
+    "eğer kullanıcı taş dediyse sistem kağıt verdiyse oyuncu kaybetti yaz ve bitir "
+    "kullanıcı kağıt verdiyse sistem kağıt verdiyse başa dön ve soruyu tekrar sor "
+    "eğer kullanıcı kağıt verdiyse sistem taş verdiyse oyuncu kazandı yaz ve oyunu bitir "
+    "eğer kullanıcı kağıt verdiyse sistem makas verdiyse oyunu kaybettin yaz ve bitir "
+    "eğer kullanıcı maka s verdiyse sistem makas verdiyse başa dön ve soruyu tekrar sor "
+    "eğer kullanıcı makas veridyse sistem kağıt verdiyse oyuncu kazandı de ve oyunu bitir ")
+SON = "eğer kullanıcı makas verdiyse sistem taş verdiyse oyuncu kaybetti de ve oyunu bitir"
+
+
+def test_noktasiz_yazilmis_tarif() -> None:
+    """Kullanıcının gerçek tarifi, yazım yanlışlarıyla: dokuz durumun her biri söylediği gibi."""
+    s = tariften(TAS_KAGIT + SON)
+    assert s.program is not None, s
+    assert s.yazim == [("maka s", "makas"), ("veridyse", "verdiyse")] and not s.eksik
+    yener = {("taş", "makas"), ("kağıt", "taş"), ("makas", "kağıt")}
+    for ben in ("taş", "kağıt", "makas"):
+        for sen in ("taş", "kağıt", "makas"):
+            c = Calisan(s.program)
+            c.r.choice = lambda _, sen=sen: sen  # type: ignore[method-assign,misc]
+            c.baslat()
+            cikti = " ".join(c.devam(ben))
+            assert c.bitti == (ben != sen)
+            assert ("kazandı" in cikti) == ((ben, sen) in yener)
+            assert ("kaybetti" in cikti) == (ben != sen and (ben, sen) not in yener)
+
+
+def test_soylenmeyen_durum_bildirilir() -> None:
+    assert tariften(TAS_KAGIT).eksik == ["sen “makas”, ben “taş”"]
+
+
+@pytest.mark.parametrize(("tarif", "olan", "olmayan"), [
+    ("kullanıcıdan bir renk iste eğer kırmızı dediyse dur yaz "
+     "başka bir renk dediyse bekle yaz ve başa dön", "else:", '"renk":'),
+    ("evet mi hayır mı diye sor evet dersem harika yaz hayır dersem üzüldüm yaz "
+     "ikisi de değilse anlamadım yaz ve soruyu tekrar sor", "continue", '"ikisi"'),
+    ("oyuncudan taş, kağıt, makas kelimelerinden birini iste. "
+     "Bilgisayar da aynı kelimelerden rastgele birini seçsin. "
+     "İkisi aynıysa başa dön, değilse bitti yaz ve bitir.", "continue", "kelimelerin"),
+    ("bir sayı tut 1 ile 20 arasında kullanıcıya tahminini sor tahmin sayıdan "
+     "küçükse yukarı yaz ve tekrar sor büyükse aşağı yaz ve tekrar sor "
+     "eşitse kazandın yaz ve oyunu bitir", "random.randint(1, 20)", "else:"),
+])
+def test_tirnaksiz_ve_basa_donen_tarifler(tarif: str, olan: str, olmayan: str) -> None:
+    s = tariften(tarif)
+    assert s.program is not None, s
+    assert olan in s.kod and olmayan not in s.kod
+
+
+@pytest.mark.parametrize("tarif", [
+    "kullanıcıdan 1 ile 3 arasında bir sayı iste aynıysa kazandın yaz",
+    "bir zar at eğer 6 gelirse kazandın yaz",
+    "kullanıcıdan bir kelime iste uzunluğu 5'ten büyükse uzun yaz değilse kısa yaz sonra başa dön",
+    "kullanıcıdan 3 kelimeden birini iste: taş, kağıt. taş derse sert yaz",
+    "kullanıcıdan bir sayı iste sayı 5'ten büyükse logaritmasını yaz"])
+def test_emin_olmadigini_yazmaz(tarif: str) -> None:
+    s = tariften(tarif)
+    assert s.program is None and (s.neden or s.bilinmeyen)

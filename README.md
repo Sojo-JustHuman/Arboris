@@ -227,6 +227,12 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
   "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
   sessizce atlamaz.
+* **İsteği eklerinden anlama (v82.81):** "yapabilir misin", "yapıversene", "yapmanı istiyorum" tek tek ezberlenmez; fiil
+  kök ve eklerine ayrılır. Bilmediği bir fiili tahmin etmez, "yapmamı mı istiyorsun?" diye sorar; "evet" dersen öğrenir ve
+  her ekiyle tanır. İlk kez denenen 26 söyleyişin 22'sini doğru ayırdı. İki sözcüklü fiilleri ("icat et") henüz tanımaz.
+* **Noktasız, tırnaksız tarif (v82.81):** "kullanıcı taş dediyse sistem makas verdiyse kazandın yaz ve bitir", "başa dön"
+  gibi konuşur gibi yazılmış tarifleri de okur. Yazım yanlışını düzelttiyse söyler. Hiç görmediği 12 tarifin 4'ünü doğru
+  kurdu, 8'inde "anlamadım" dedi, yanlış kurduğu olmadı; bir önceki 12'de 2 yanlışı vardı. Ne anladığını okumadan onaylama.
 * **Soru soran programlar (v82.80):** bir oyunu ya da soru-cevabı kendi cümlelerinle tarif et, Arboris programı dil modeli
   kullanmadan kursun: "1 ile 100 arasında bir sayı tut. Bana tahminimi sor. Büyükse "daha küçük" de, küçükse "daha büyük"
   de. Bilene kadar sürsün." Ne anladığını yazar, programı kendi kendine 60 kez oynar, bir kısmını gerçek Python'da

@@ -202,7 +202,8 @@ def yetenek_sorusu(metin: str) -> str | None:
     konu_adi = " ".join(ozel) or asil
     return (f"Hayır, “{konu_adi}” henüz yapabildiğim şeylerden değil; uydurmak istemem. Ne yapabildiğimi görmek "
             "için “ne yapabiliyorsun” diyebilirsin. Bir hesaplama ya da programsa bana örneklerle öğretebilirsin: "
-            f"“{konu_adi} şu demek: girdi -> çıktı, girdi -> çıktı”.")
+            f"“{konu_adi} şu demek: girdi -> çıktı, girdi -> çıktı”. Sana soru soran, oyun gibi bir şeyse nasıl "
+            "işlediğini kendi cümlelerinle anlat, programını kurmayı deneyeyim.")
 
 _AYRINTI_FIILI = re.compile(
     r"\b(acikla\w*|anlat\w*|ac(ar|abilir|sana|iklar)\w*|detaylandir\w*|ayrinti\w*|detay\w*)\b"

@@ -158,7 +158,7 @@ def parca_dali(
             BranchKind.SOYUTLAMA,
             p.bilgi(),
             [],
-            provenance=Provenance.KESFEDILDI,
+            provenance=Provenance.KULLANICI if p.alan == "fiil" else Provenance.KESFEDILDI,
             state=State.ETKIN,
             source_ref=kaynak_dal,
         )

@@ -7,7 +7,7 @@ Adımlar (düğümler):
 
 * ``("sor", ad, soru, tür, dur)``: soru sorar, cevabı ``ad``a koyar (``dur``: bu söz yazılırsa cevap ``None`` olur)
 * ``("rastgele", ad, alt, üst)``, ``("sec", ad, [metinler])``, ``("ata", ad, ifade)``, ``("ekle", liste, ifade)``
-* ``("yaz", [ifadeler])``, ``("eger", [(koşul, blok)], değilse)``, ``("dur",)``
+* ``("yaz", [ifadeler])``, ``("eger", [(koşul, blok)], değilse)``, ``("dur",)``, ``("tekrar",)`` (başa dön)
 * ``("dongu", blok)``, ``("kez", n, sayaç, blok, bitince)``
 
 İki ayrı yerde çalışır ve aynı sonucu vermek zorundadır: buradaki yorumlayıcıda (sohbette oynarken) ve gerçek
@@ -50,6 +50,10 @@ class Calismadi(Exception):
 
 class _Dur(Exception):
     pass
+
+
+class _Tekrar(Exception):
+    """Döngünün başına dön."""
 
 
 def sayi_oku(s: str) -> int | float | None:
@@ -156,12 +160,16 @@ class Calisan:
                 yield from self._blok(d[2])
         elif t == "dur":
             raise _Dur
+        elif t == "tekrar":
+            raise _Tekrar
         elif t == "dongu":
             while True:
                 try:
                     yield from self._blok(d[1])
                 except _Dur:
                     return
+                except _Tekrar:
+                    pass
                 self._say()
         elif t == "kez":
             for i in range(1, d[1] + 1):
@@ -170,6 +178,8 @@ class Calisan:
                     yield from self._blok(d[3])
                 except _Dur:
                     return
+                except _Tekrar:
+                    pass
                 self._say()
             if d[4] is not None:
                 yield from self._blok(d[4])
@@ -321,6 +331,8 @@ class _Yazar:
             return out if d[2] is None else [*out, f"{b}else:", *self._blok(d[2], g + 1)]
         if t == "dur":
             return [f"{b}break"]
+        if t == "tekrar":
+            return [f"{b}continue"]
         if t == "dongu":
             return [f"{b}while True:", *self._blok(d[1], g + 1)]
         out = [f"{b}for {d[2]} in range(1, {d[1] + 1}):", *self._blok(d[3], g + 1)]
@@ -483,6 +495,26 @@ def sina(e: Etkilesim, kac: int = 60) -> Sinama:
             s.hata = "yazdığım program gerçek Python'da beklediğim gibi davranmadı" + (f" ({g.hata})" if g.hata else "")
             return s
     return s
+
+
+def kapsanmayan(e: Etkilesim) -> list[str]:
+    """İki seçimin karşılaştırıldığı programda ne olacağı söylenmemiş durumlar: "sen “taş”, ben “makas”"."""
+    hepsi = list(dugumler(e.govde))
+    sec = [d for d in hepsi if d[0] == "sec"]
+    sor = [d for d in hepsi if d[0] == "sor" and d[3] == "metin"]
+    if len(sec) != 1 or len(sor) != 1:
+        return []
+    kollar = [d for d in hepsi if d[0] == "eger"]
+    if not kollar or any(d[2] is not None for d in kollar) or any(
+            x[0] == "ad" and x[1] not in (sec[0][1], sor[0][1]) for d in kollar for k, _ in d[1] for x in dugumler(k)):
+        return []
+    c, out = Calisan(e), []
+    for ben in sec[0][2]:
+        for sen in sec[0][2]:
+            c.ortam = {sor[0][1]: ben, sec[0][1]: sen}
+            if not any(c.deger(k) for d in kollar for k, _ in d[1]):
+                out.append(f"sen “{ben}”, ben “{sen}”")
+    return out
 
 
 def ornek_oyun(s: Sinama) -> Oyun:
