@@ -42,6 +42,7 @@ class Etkilesim:
     govde: list[Dugum]
     islevler: dict[str, Program] = field(default_factory=dict)  # program içinde çağrılan küçük fonksiyonlar
     adimlar: list[str] = field(default_factory=list)  # tariften ne anlaşıldığı
+    adlar: dict[str, str] = field(default_factory=dict)  # değişken → kullanıcının ona verdiği ad ("canavar_can" → "canavarın canı")
 
 
 class Calismadi(Exception):
@@ -431,15 +432,18 @@ def _adaylar(c: Calisan, e: Etkilesim, r: random.Random) -> list[str]:
     return out + [f"{n:.6f}".rstrip("0").rstrip(".") if isinstance(n, float) else str(n) for n in genis]
 
 
-def oyna(e: Etkilesim, tohum: int, en_cok: int = 60) -> Oyun:
-    """Programı kendi kendine baştan sona oynar."""
+def oyna(e: Etkilesim, tohum: int, en_cok: int = 60, inatci: bool = False) -> Oyun:
+    """Programı kendi kendine baştan sona oynar. ``inatci``: aynı soruya çoğu kez aynı cevabı verir; artıp azalan bir değer
+    ancak öyle sınırına varır."""
+    onceki: dict[str, str] = {}
     r = random.Random(tohum)
     c, o = Calisan(e, random.Random(tohum + 1)), Oyun()
     try:
         o.satirlar += [("program", s) for s in c.baslat()]
         while not c.bitti and len(o.cevaplar) < en_cok:
             assert c.soru is not None
-            cevap = r.choice(_adaylar(c, e, r))
+            cevap = onceki.get(c.soru[0], "") if inatci and r.random() < 0.9 else ""
+            cevap = onceki[c.soru[0]] = cevap or r.choice(_adaylar(c, e, r))
             o.satirlar += [("program", c.soru[3]), ("ben", cevap)]
             o.cevaplar.append(cevap)
             o.satirlar += [("program", s) for s in c.devam(cevap)]
@@ -478,6 +482,10 @@ def sina(e: Etkilesim, kac: int = 60) -> Sinama:
     from dal.kod.kum_havuzu import calistir_toplu
 
     s = Sinama([oyna(e, i) for i in range(kac)])
+    if e.adlar:
+        s.oyunlar += [oyna(e, kac + i, 200, inatci=True) for i in range(20)]
+        if not s.biten:  # 1000'den 10'ar 10'ar inmek uzun sürer
+            s.oyunlar += [oyna(e, kac + 20 + i, 2000, inatci=True) for i in range(6)]
     hatali = next((o for o in s.oyunlar if o.hata), None)
     if hatali is not None:
         s.hata = f"kendi denememde hata verdi ({hatali.hata}); yazdığım son cevap: “{(hatali.cevaplar or [''])[-1]}”"

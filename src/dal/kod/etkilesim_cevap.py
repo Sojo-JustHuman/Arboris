@@ -34,6 +34,7 @@ ATLA = re.compile(r"^\W*(?:(?:orayi|onu|o kismi|orasini|bunu) )?(?:atla|cikar|si
 _DEMEK = re.compile(r"^\W*(?P<eski>.+?)[\"”'’,]* (?:demek|derken|yani)[ ,:]+(?P<yeni>.+?)(?: (?:demek|demektir|demek istedim|demek istiyorum))?\W*$",
                     re.S)
 EKLE = re.compile(r"^\W*(?:(?:sunu|bunu|sunlari)(?: da)? ekle|ekle|ayrica|bir de|sunu da yap)\b\W*(?P<ek>.+)$", re.S)
+_IS_FIILI = frozenset("yaz sor tut koy yap de soyle sec iste ekle azalt artir bitir".split())  # noqa: SIM905
 _YERINE = re.compile(r"^\W*(?:hayir\W+|yanlis\W+)?(?P<eski>.+?) yerine (?P<yeni>.+?)(?: (?:de|desin|yaz|yazsin|olsun|soyle|sor|tut|koy|yap))?\W*$")
 
 
@@ -75,13 +76,15 @@ class _Anlatan:
             if d[0] == "sor":
                 self.adlar[d[1]] = "cevabın"
             elif d[0] == "rastgele":
-                self.adlar[d[1]] = "tuttuğum sayı" + (d[1][len("tutulan"):] and f" ({d[1][len('tutulan'):]})")
+                self.adlar[d[1]] = "bu miktar" if d[1].startswith("miktar") else "tuttuğum sayı" + (d[1][len("tutulan"):] and f" ({d[1][len('tutulan'):]})")
             elif d[0] == "sec":
                 self.adlar[d[1]] = "seçtiğim"
         sorular = [d for d in dugumler(e.govde) if d[0] == "sor"]
         if len({d[1] for d in sorular}) > 1:
             self.adlar |= {d[1]: f"“{self.soru(d[2])}” cevabın" for d in sorular}
         self.adlar |= {"deneme": "deneme sayısı", "dogru": "doğru sayısı", "puan": "puan", "girilenler": "girdiklerin"}
+        self.adlar |= e.adlar
+        self.basladi: set[str] = set()
 
     def soru(self, s: list[Dugum]) -> str:
         return " ".join(str(x[1]) if x[0] in ("metin", "sayi") else self.deger(x) for x in s).rstrip(":? ")
@@ -125,7 +128,8 @@ class _Anlatan:
                 bitir = f" (bitirmek için “{d[4]}”)" if d[4] is not None else ""
                 out.append(f"{bosluk}“{self.soru(d[2])}” diye sorarım{bitir}")
             elif t == "rastgele":
-                out.append(f"{bosluk}{d[2]} ile {d[3]} arasında rastgele bir sayı tutarım")
+                miktar = d[1].startswith("miktar")
+                out.append(f"{bosluk}{d[2]} ile {d[3]} arasında rastgele bir {'miktar seçerim' if miktar else 'sayı tutarım'}")
             elif t == "sec":
                 out.append(f"{bosluk}rastgele birini seçerim: {', '.join(d[2])}")
             elif t == "yaz":
@@ -146,7 +150,11 @@ class _Anlatan:
                 if d[4] is not None:
                     out += [f"{bosluk}{d[1]} kezde bitmezse:", *self.blok(d[4], g + 1)]
             elif t == "ata" and d[2][0] in ("+", "-"):
-                out.append(f"{bosluk}{self.adlar.get(d[1], d[1])} {d[2][2][1]} {'artar' if d[2][0] == '+' else 'azalır'}")
+                kadar = self.deger(d[2][2]) + ("" if d[2][2][0] == "sayi" else " kadar")
+                out.append(f"{bosluk}{self.adlar.get(d[1], d[1])} {kadar} {'artar' if d[2][0] == '+' else 'azalır'}")
+            elif t == "ata" and d[1] in self.e.adlar:
+                out.append(f"{bosluk}{self.adlar[d[1]]} {self.deger(d[2])} {'olur' if g or d[1] in self.basladi else 'ile başlar'}")
+                self.basladi.add(d[1])
             elif t == "ekle":
                 out.append(f"{bosluk}cevabını listeye eklerim")
         return out
@@ -244,7 +252,7 @@ def olmayan(d: Durum) -> Cevap | None:
     satirlar = "\n".join(f"- **{ad}:** " + ", ".join(f"“{x}”" for x in gecen[:5]) + (" …" if len(gecen) > 5 else "") for ad, gecen in yok)
     return Cevap("Bu programı henüz kuramam. Senin anlatımında bir yanlış yok; istediğin şu parçalar bende yok:\n\n"
                  f"{satirlar}\n\nBaşka sözlerle yazman bunu değiştirmez, uydurma bir program da yazmam.\n\n"
-                 "Şimdilik soru sormayı, rastgele seçmeyi, koşulu, tekrarı, hak ve puan saymayı biliyorum. Bu parçalar olmadan "
+                 "Şimdilik soru sormayı, rastgele seçmeyi, koşulu, tekrarı; hak, puan ve senin adlandırdığın değerleri saymayı biliyorum. Bu parçalar olmadan "
                  "küçük bir bölümünü tarif edersen onu kurabilirim. Vazgeçersen “boşver” de.", durum=Durum(ad=d.ad))
 
 
@@ -386,6 +394,8 @@ def duzelt(d: Durum, metin: str, programlar: Iterable[Parca] = ()) -> Cevap | No
         yerler = list(kalip.finditer(ft)) if len(ft) == len(d.tarif) else []
         if not yerler:
             return Cevap(f"Tarifinde “{eski}” geçmiyor, neyi değiştireceğimi bulamadım. Tarifin şöyleydi:\n\n> {d.tarif}", durum=d)
+        if (son := re.search(r"\W(yaz|sor|tut|koy|yap|de|soyle)\W*$", f)) and fold(tr_lower(eski)).split()[-1] in _IS_FIILI:
+            yerine = metin[m.start("yeni"):son.end(1)].strip(" \"“”'")  # "… seç yerine … seç ve yaz": "yaz" da tarifin parçası
         yeni = d.tarif
         for y in reversed(yerler):
             yeni = yeni[:y.start()] + yerine + yeni[y.end():]

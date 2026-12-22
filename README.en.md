@@ -251,11 +251,16 @@ know" instead of guessing, and learns from the person using it.
   109-task coding test it went from 9 to 26 without any model (`python -m dal.kod olcum`). When the examples are not
   enough to pick a program it says it is not sure, asks for the example that would help and does not count the program
   as learned. An example it cannot read is no longer skipped silently.
+* **Values you name yourself (v82.84, Turkish):** in descriptions such as "my budget is 1000, lower it by what I spend,
+  stop when it runs out" it keeps values that go up and down. It has no list of names, it takes them from your
+  description: stock, water, floor, patience, "the monster's health"... If you did not say where a value starts or how much
+  it changes, it asks instead of making it up. Of the last 12 descriptions tried for the first time 7 were built
+  correctly and 1 wrongly; for 4 it showed the part it did not understand.
 * **Asking only about what it is stuck on (v82.83, Turkish):** when it does not understand part of a description it no
   longer asks for the whole thing again; it shows that part, puts your new words in its place and keeps the rest. Approve
   the program and it learns the phrase too (you can delete it in the branch view). What you call the program does not
   matter: for "make a quiz" or "make a ticket app" (said in Turkish) it asks for the description as well. If you ask for something it does not
-  have at all (named values such as health or money, probability, a bag of items, menus) it says so at once. Of 12
+  have at all (probability, a bag of items, menus) it says so at once. Of 12
   descriptions tried for the first time 8 were built correctly with at most two answers, 2 wrongly and 2 not at all.
 * **Reading a request from its endings (v82.81, Turkish):** "yapabilir misin", "yapıversene", "yapmanı istiyorum" are not
   memorised one by one; the verb is split into root and endings. It does not guess an unknown verb, it asks "do you want

@@ -227,10 +227,14 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
   "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
   sessizce atlamaz.
+* **Kendi adlandırdığın değerler (v82.84):** "bütçem 1000 olsun, harcadığım kadar azalt, bütçem biterse bitir" gibi
+  tariflerde artıp azalan değerleri tutar. Adları bilmez, tarifinden çıkarır: stok, su, kat, sabır, "canavarın canı"...
+  Başta kaç olduğunu ya da ne kadar değişeceğini söylemediysen uydurmaz, sorar. İlk kez denenen son 12 tarifin 7'si doğru,
+  1'i yanlış kuruldu; 4'ünde anlamadığı yeri gösterdi.
 * **Takıldığı yeri sorma (v82.83):** tarifin bir yerini anlamazsa bütününü yeniden yazdırmaz; yalnız o kısmı gösterir,
   söylediğini yerine koyar, kalanını aklında tutar. Programı onaylarsan o sözü de öğrenir (Dallar'dan silebilirsin).
   Programın adı önemli değildir: "bilgi yarışması yap" ya da "bilet uygulaması yap" deyince de tarifini ister.
-  İstediğin parça onda hiç yoksa (can ve para gibi adlandırılmış değerler, olasılık, çanta, menü) bunu baştan söyler. İlk
+  İstediğin parça onda hiç yoksa (olasılık, çanta, menü) bunu baştan söyler. İlk
   kez denenen 12 tarifin 8'i en çok iki cevapla doğru kuruldu, 2'si yanlış, 2'si kurulamadı.
 * **İsteği eklerinden anlama (v82.81):** "yapabilir misin", "yapıversene", "yapmanı istiyorum" tek tek ezberlenmez; fiil
   kök ve eklerine ayrılır. Bilmediği bir fiili tahmin etmez, "yapmamı mı istiyorsun?" diye sorar; "evet" dersen öğrenir ve

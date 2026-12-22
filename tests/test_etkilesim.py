@@ -291,7 +291,7 @@ def test_olmayan_parca_basta_soylenir(dal: Dal) -> None:
          'Oyuncu "savaş" derse yüzde 50 ihtimalle kurt sağlığını 15 azaltsın ve '
          '"canın yandı" yaz. Çantasında iksir varsa sağlığını 50 artır. Sağlık 0 olursa programı bitir.')
     y = dal.soyle(t).metin
-    assert "enerjisini" in y and "yüzde 50 ihtimalle" in y and "çantasında" in y
+    assert "enerjisini" not in y.split("**")[0] and "yüzde 50 ihtimalle" in y and "çantasında" in y
     assert t[:60] not in y and "```python" not in y
     assert len(y) < 1200
 

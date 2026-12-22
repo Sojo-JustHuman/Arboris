@@ -1269,3 +1269,41 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
   of the wrong ones was "öbür türlü" (fixed), the other was an answer meant for a different question. The descriptions and
   the answers were written by the same hand as the feature.
 - Next: named values ("my health is 100", "lower my health by 20"), then probability, lists and menus.
+
+## 45. Oturum günlüğü: 2026-12-23 (yerel oturum, v82.84) (TR)
+
+- Yeni: kullanıcının adlandırdığı, artıp azalan değerler (`dal/kod/etkilesim_deger.py`). Kodda "can", "para" gibi bir liste
+  yok: bir sayıyla başlatılan ve tarifte yeniden geçen ad değerdir. Aynı adın iki sahibi olabilir ("canım", "canavarın canı").
+- Başlangıç döngünün dışındadır. "Biterse" ve "0 olursa" 0 ve altıdır; "100 olursa" ulaşınca ya da geçincedir, çünkü değer
+  30'ar 30'ar değişirken tam 100 hiç görülmeyebilir. Anlatımda "≤", "≥" olarak gösterilir.
+- Başlangıcı ya da ne kadar değişeceği söylenmeyen değer uydurulmaz, sorulur. "Azalt" tek başına 1 azaltmaktır.
+- Gösterilen ad kullanıcının sözüdür. "kalem" ile "kalorim" ekten ayırt edilemediği için kök ancak tarifte yalın geçiyorsa
+  kullanılır.
+- Kendi kendine deneme, değer içeren programlarda aynı cevabı üst üste veren uzun oyunlar da oynar; 1000'den 5'er inen bir
+  değer yoksa "hiç bitmedi" sanılıyordu.
+- Ölçüm: ilk kez denenen dört ayrı 12'lik tarif seti, doğru/yanlış/anlamadım: 6/1/5, 4/1/7, 3/1/8, 7/1/4. Aralarda bulunan
+  genel hatalar düzeltildi. Tarifleri özelliği yazan yazdı. Eski 113 ve 160 tariflik setlerde fark yok.
+- Bilinen eksik: "mavi değilse" (öznesiz koşul), "8 karakterden kısaysa", tırnaksız iki sözcüklük cevap ("özür dilerim
+  dersem"), sorudan önce söylenen seçenekler sorulur ya da kurulamaz.
+- Sırada: olasılık ("yüzde 50 ihtimalle"), sonra listeler ve menüler.
+
+---
+
+## 45. Session log: 2026-12-23 (local session, v82.84) (ENG)
+
+- New: values the user names, which go up and down (`dal/kod/etkilesim_deger.py`). There is no list such as "health" or
+  "money" in the code: a name that is given a number and is used again is a value. One name can have two owners ("my
+  health", "the monster's health").
+- The start value stands outside the loop. "Runs out" and "becomes 0" mean 0 or below; "becomes 100" means reaching or
+  passing it, because a value moving in steps of 30 may never be exactly 100. The explanation shows "≤" and "≥".
+- A value whose start or change was not given is asked about, not made up. "Lower it" alone means by 1.
+- The name shown is the user's own word. Endings alone cannot tell "kalem" from "kalorim", so the root is used only if it
+  appears bare in the description.
+- When a program holds values, the self-play also plays long games that repeat the same answer; otherwise a value going
+  down from 1000 in steps of 5 looked as if it "never ended".
+- Measured: four separate sets of 12 descriptions, each tried for the first time, right/wrong/not understood: 6/1/5, 4/1/7,
+  3/1/8, 7/1/4. General mistakes found on the way were fixed in between. The descriptions were written by the same hand as
+  the feature. No difference on the older sets of 113 and 160 descriptions.
+- Known gaps: "if not blue" (no subject), "shorter than 8 characters", unquoted two-word answers and options described
+  before the question are asked about or cannot be built.
+- Next: probability ("with a 50 percent chance"), then lists and menus.

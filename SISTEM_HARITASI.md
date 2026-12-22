@@ -303,7 +303,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `dil.istek_analizi` | Uzun bir isteği maddelere ayırmak: "anladıklarım şunlar, doğru mu?" | 1 | 1 |
 | `dil.konusma` | Konuşma hafızası: konuşmanın tamamında aramak ve önceki sonuçları yeniden kullanmak. | 1 | 1 |
 | `dil.llm` | İsteğe bağlı yerel dil modeli: yalnızca *niyet* çıkarır, cevabı asla vermez. | 2 | 1 |
-| `dil.metin` | Türkçe metin katmanı: küçük harf, sayıların yazımı ve okunuşu, ekler. | 0 | 25 |
+| `dil.metin` | Türkçe metin katmanı: küçük harf, sayıların yazımı ve okunuşu, ekler. | 0 | 26 |
 | `dil.model` | Öğrenilmiş anlayıcı: harf düzeyinde küçük model ve onun dosya biçimi, eğitimi, girdi dili. | 0 | 0 |
 | `dil.model.ag` | Anlama modeli: harf düzeyinde kodlayıcı–çözücü dönüştürücü. | 0 | 2 |
 | `dil.model.anlayici` | Öğrenilmiş anlayıcı: eğitilmiş anlama modeliyle cümleden niyet. | 5 | 2 |
@@ -370,7 +370,8 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `kod.diller` | Dillerin eylem katalogları. Dal eylemleri isimsiz kutular olarak görür. | 3 | 5 |
 | `kod.etkilesim` | Kullanıcıyla konuşan program: soru soran, rastgele sayı tutan, bir şey olana kadar süren küçük programlar. | 3 | 2 |
 | `kod.etkilesim_cevap` | Etkileşimli programı sohbette anlatmak, oynatmak, sözle düzeltmek ve onaylanınca saklamak. | 6 | 1 |
-| `kod.etkilesim_oku` | Tariften etkileşimli program: kullanıcının kendi cümlelerini ``dal.kod.etkilesim``in araçlarına bağlar. | 6 | 2 |
+| `kod.etkilesim_deger` | Kullanıcının adlandırdığı değerler: "canım 100 olsun", "paramdan 15 düş", "canavarın canı 0 olursa". | 1 | 1 |
+| `kod.etkilesim_oku` | Tariften etkileşimli program: kullanıcının kendi cümlelerini ``dal.kod.etkilesim``in araçlarına bağlar. | 7 | 2 |
 | `kod.etkilesim_tamam` | Yarım anlaşılan tarifi tamamlamak: takıldığım kısmın yerine kullanıcının yeni sözünü koymak. | 3 | 1 |
 | `kod.gorev` | Kod görevleri: açıklamayla değil örnekle verilir ("bu girdiye bu çıktı"). | 0 | 8 |
 | `kod.istek` | Sohbetten gelen kod istekleri: "python'da şunu yaz: 3 -> 9, 5 -> 25". | 6 | 7 |

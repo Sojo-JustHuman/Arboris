@@ -5,8 +5,8 @@ buradaki ``yerine_koy`` tarife yerleştirir. Kabul ölçüsü okuyucunun kendisi
 Program onaylanınca "bu söz şu demek" çiftleri saklanır; ``ogrenilenle`` onları **yalnız takıldığım yerde** dener, yani
 zaten anladığım bir tarifin anlamını değiştiremezler.
 
-``olmayan_parcalar`` ise başka sözlerle yazmanın işe yaramayacağı tarifi tanır: istenen iş (olasılık, çanta, kendi
-adlandırdığın değerler…) bende hiç yoktur.
+``olmayan_parcalar`` ise başka sözlerle yazmanın işe yaramayacağı tarifi tanır: istenen iş (olasılık, çanta,
+menü…) bende hiç yoktur.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, dil.metin, kod.etkilesim_oku
@@ -24,9 +24,6 @@ from dal.dil.metin import fold, tr_lower
 from dal.kod.etkilesim_oku import _BOS, _KOSUL_SON, _SE_DEGIL, EtkilesimSonucu, _sayi, tariften
 
 _TIRNAKLI = re.compile(r"\"[^\"]*\"|“[^”]*”|«[^»]*»")
-_DEGER = re.compile(r"\b(?P<ad>[^\W\d]{2,}) \d+ (?:birim |puan |altin |tane )?"
-                    r"(?:azal|art[iı]?r|arttir|eksil|dus|ekle|artsin|kazan|kaybet|olsun|ile basla)\w*")
-_BILDIK = re.compile(r"puan|skor|hak|sans|deneme|tahmin|sayi|dogru|yanlis|en$|toplam|yalniz|sadece|tur$|kez$|kere$")
 _YOK: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("olasılık", re.compile(r"\byuzde \d+ (?:ihtimal|olasilik|sans)\w*|\b\d+ ihtimalle|% ?\d+ (?:ihtimal|olasilik|sans)\w*")),
     ("çanta, eşya listesi", re.compile(r"\b(?:canta|envanter)\w*")),
@@ -45,9 +42,6 @@ def olmayan_parcalar(metin: str) -> list[tuple[str, list[str]]]:
     f = _duz(bos)
     asil = bos if len(f) == len(bos) else f
     out: list[tuple[str, list[str]]] = []
-    adlar = [asil[m.start("ad"):m.end("ad")] for m in _DEGER.finditer(f) if not _BILDIK.match(m.group("ad"))]
-    if adlar:
-        out.append(("senin adlandırdığın, artıp azalan değerler", list(dict.fromkeys(tr_lower(a) for a in adlar))))
     for ad, k in _YOK:
         gecen = [asil[m.start():m.end()] for m in k.finditer(f)]
         if gecen:
