@@ -556,6 +556,13 @@ class Dal:
                 return yok
             if (acik and d.sonuc.adim >= 2) or (d.sonuc.takilan is not None and bool(ad) and d.sonuc.fiil >= 3) or tarif_mi:
                 return ec.yarim(d)
+        elif ec.ARALIK.search(f) and not re.search(r"\?\s*$|\bkac(?: eder)?\W*$", f):  # "1'den 100'e kadar 3'e bölünen sayıları yaz"
+            d = ec.kur(konu(ad) if ad else "", metin, self.ogretim.programlar(), self._ogrenilen_sozler())
+            assert d.sonuc is not None
+            if d.sonuc.program is not None:
+                return ec.anlat(d)
+            if d.sonuc.aralikli:
+                return ec.yarim(d)
         istenen = oyun_istegi(sade)
         return ec.tarif_iste(istenen) if istenen else None
 

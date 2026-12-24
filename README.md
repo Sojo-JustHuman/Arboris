@@ -227,6 +227,14 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
   "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
   sessizce atlamaz.
+* **Sayı aralığını dolaşma (v82.85):** "1'den 100'e kadar 3'e bölünen sayıları yaz", "10'dan 0'a kadar geriye say",
+  "1'den 7'ye kadar her gün için kaç bardak içtiğimi sor, sonunda toplamını yaz". FizzBuzz da böyle kurulur: hangi sayıya ne
+  yazılacağını sen söylersin, içinde hazır bir FizzBuzz yoktur. Belirsizse sorar ("her sayıda mı yapayım, bitince mi?").
+  Söyleyişi bilerek zorlaştırılmış, ilk kez denenen son 12 tarifin 4'ünü doğru kurdu, 8'ini anlamadı, yanlış kurduğu olmadı;
+  önceki setlerde yanlış kurduğu da oldu. Yazım yanlışlarını ("kadr") henüz anlamaz.
+* **Denenen programlar nerede çalışır:** Arboris bir programı ayrı bir süreçte, geçici ve boş bir klasörde, süre sınırıyla dener;
+  Linux'ta bellek ve işlemci sınırı da vardır. **Dosya ve ağ erişimi işletim sistemi düzeyinde kapatılmaz.** Kendi kurduğu
+  programlar dosya ya da ağ kullanan parçalar içermez. Bu, güvenmediğin kodu çalıştırmak için bir koruma değildir.
 * **Kendi adlandırdığın değerler (v82.84):** "bütçem 1000 olsun, harcadığım kadar azalt, bütçem biterse bitir" gibi
   tariflerde artıp azalan değerleri tutar. Adları bilmez, tarifinden çıkarır: stok, su, kat, sabır, "canavarın canı"...
   Başta kaç olduğunu ya da ne kadar değişeceğini söylemediysen uydurmaz, sorar. İlk kez denenen son 12 tarifin 7'si doğru,

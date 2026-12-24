@@ -1307,3 +1307,37 @@ lamba olsun"), (d) `semayla_kesfet`i bölmek.
 - Known gaps: "if not blue" (no subject), "shorter than 8 characters", unquoted two-word answers and options described
   before the question are asked about or cannot be built.
 - Next: probability ("with a 50 percent chance"), then lists and menus.
+
+## 46. Oturum günlüğü: 2026-12-24 (yerel oturum, v82.85) (TR)
+
+- Başlangıcı: Discord'dan gelen bir FizzBuzz tarifi. Kurulamıyordu, çünkü soru sormadan bir sayı aralığını dolaşan parça yoktu.
+- Yeni: `dal/kod/etkilesim_aralik.py` ve "aralik" adımı. Aralık söyleyişi tek bir söze, "3'e bölünen sayıları" gibi gruplar
+  okuyucunun zaten bildiği koşula ("3'e bölünür ise sayıyı") çevrilir. İçinde hazır FizzBuzz yoktur.
+- "Sadece 3'e", "ikisine de", "hiçbirine": tarifte sözü edilen bölenlere bakar. Özel durum ("ikisine de") genelden önce sınanır.
+- "Ama" ve "yerine" istisnadır: o sayılarda baştaki yazma yapılmaz.
+- Her sayıda mı bitince mi, "ona kadar" 10 mu sorulan sayı mı, "say" yazmak mı saymak mı belli değilse sorulur.
+- En çok 5000 sayılık aralık kurulur; girilen aralık sohbette çok uzunsa söylenir, Arboris kilitlenmez.
+- Ölçüm, ilk kez denenen setler, doğru/yanlış/anlamadım: 9/0/5, 4/1/9, 8/0/6, 4/1/7, 4/0/8. Aralarda genel hatalar düzeltildi;
+  tarifleri özelliği yazan yazdı. Eski 113 tariflik sette yalnız eskiden kurulamayan iki aralık tarifi değişti.
+- Bilinen eksik: yazım yanlışı ("kadr"), "sonu 7 ile biten", "yanına … yaz", "5 ile çarpıp yaz", iç içe iki aralık.
+- Sırada: olasılık ("yüzde 50 ihtimalle"), sonra listeler ve menüler.
+
+---
+
+## 46. Session log: 2026-12-24 (local session, v82.85) (ENG)
+
+- It started with a FizzBuzz description sent on Discord. It could not be built: there was no part that walks through a range
+  of numbers without asking a question.
+- New: `dal/kod/etkilesim_aralik.py` and the "aralik" step. The range becomes a single word, and groups such as "the numbers
+  divisible by 3" become the condition the reader already knows. There is no ready-made FizzBuzz inside.
+- "Only by 3", "by both", "by neither" look at the divisors named in the description. The special case ("by both") is
+  checked before the general one.
+- "But" and "instead of" are exceptions: the plain writing is skipped for those numbers.
+- It asks when it is unclear whether something happens at every number or at the end, whether "ona" means 10 or the number
+  asked, and whether "say" means writing or counting.
+- A range has at most 5000 numbers; if a typed range is too long for the chat it says so and does not lock up.
+- Measured on sets tried for the first time, right/wrong/not understood: 9/0/5, 4/1/9, 8/0/6, 4/1/7, 4/0/8. General mistakes
+  were fixed in between; the descriptions were written by the same hand as the feature. In the older set of 113 only two
+  range descriptions changed, which could not be built before.
+- Known gaps: spelling mistakes, "ending in 7", "write … next to it", "multiply by 5 and write", two nested ranges.
+- Next: probability ("with a 50 percent chance"), then lists and menus.

@@ -251,6 +251,16 @@ know" instead of guessing, and learns from the person using it.
   109-task coding test it went from 9 to 26 without any model (`python -m dal.kod olcum`). When the examples are not
   enough to pick a program it says it is not sure, asks for the example that would help and does not count the program
   as learned. An example it cannot read is no longer skipped silently.
+* **Walking through a range of numbers (v82.85, Turkish):** "write the numbers from 1 to 100 that are divisible by 3",
+  "count back from 10 to 0", "for each day from 1 to 7 ask how many glasses I drank, then write the total". FizzBuzz is built
+  the same way: you say what to write for which number, there is no ready-made FizzBuzz inside. When it is unclear it asks
+  ("at every number, or at the end?"). Of the last 12 descriptions, worded to be hard and tried for the first time, 4 were
+  built correctly, 8 were not understood and none was built wrongly; earlier sets did have wrong ones. It does not
+  understand spelling mistakes in these phrases yet.
+* **Where tried programs run:** Arboris tries a program in a separate process, in an empty temporary folder, with a time
+  limit; on Linux there are memory and processor limits too. **File and network access is not blocked at the operating
+  system level.** The programs it builds itself contain no parts that use files or the network. This is not a protection for
+  running code you do not trust.
 * **Values you name yourself (v82.84, Turkish):** in descriptions such as "my budget is 1000, lower it by what I spend,
   stop when it runs out" it keeps values that go up and down. It has no list of names, it takes them from your
   description: stock, water, floor, patience, "the monster's health"... If you did not say where a value starts or how much

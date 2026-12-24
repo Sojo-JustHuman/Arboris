@@ -123,6 +123,8 @@ class Bulucu:
         if not 0 <= j < len(self.s):
             return False
         t, f, asil = self.s[j]
+        if f == "toplam" and j + 2 < len(self.s) and self.sayi(self.s[j + 1][1]) is not None and ATA.match(self.s[j + 2][1]):
+            return True  # "toplam 0 olsun": başka yerde bir nitelemedir ("toplam puan"), burada kullanıcının sayacı
         return (t == "soz" and len(f) > 1 and (f not in self.bos or tr_lower(asil) == "su") and self.sayi(f) is None and not _AD_DEGIL.match(f)
                 and not self.fiil(f) and not EKSI.match(f) and not ARTI.match(f) and not ATA.match(f)
                 and not re.search(r"(?:s[ae]|d[ae]n|nc[ae])$", f))

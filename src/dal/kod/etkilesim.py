@@ -8,7 +8,7 @@ Adımlar (düğümler):
 * ``("sor", ad, soru, tür, dur)``: soru sorar, cevabı ``ad``a koyar (``dur``: bu söz yazılırsa cevap ``None`` olur)
 * ``("rastgele", ad, alt, üst)``, ``("sec", ad, [metinler])``, ``("ata", ad, ifade)``, ``("ekle", liste, ifade)``
 * ``("yaz", [ifadeler])``, ``("eger", [(koşul, blok)], değilse)``, ``("dur",)``, ``("tekrar",)`` (başa dön)
-* ``("dongu", blok)``, ``("kez", n, sayaç, blok, bitince)``
+* ``("dongu", blok)``, ``("kez", n, sayaç, blok, bitince)``, ``("aralik", ad, baş, son, adım, blok)`` (son da içinde)
 
 İki ayrı yerde çalışır ve aynı sonucu vermek zorundadır: buradaki yorumlayıcıda (sohbette oynarken) ve gerçek
 Python'da (kum havuzunda sınanırken).
@@ -49,6 +49,10 @@ class Calismadi(Exception):
     """Program bir girdide hata verdi (sıfıra bölme, boş listenin en büyüğü…)."""
 
 
+class CokUzun(Calismadi):
+    """Girilen sayı aralığı burada çalıştırmak için çok uzun; programın kendisi yanlış değil."""
+
+
 class _Dur(Exception):
     pass
 
@@ -71,6 +75,10 @@ def kucuk(s: str) -> str:
 
 def _metne(v: Any) -> str:
     return str(v)
+
+
+def _aralik(bas: Any, son: Any, adim: int) -> range:
+    return range(int(bas), int(son) + (1 if adim > 0 else -1), adim)
 
 
 # ---------------------------------------------------------------- çalıştırma
@@ -172,6 +180,18 @@ class Calisan:
                 except _Tekrar:
                     pass
                 self._say()
+        elif t == "aralik":
+            sayilar = _aralik(self.deger(d[2]), self.deger(d[3]), d[4])
+            if len(sayilar) > EN_COK_ADIM // 2:
+                raise CokUzun(f"{len(sayilar)} sayıya burada bakamam; programı kendi bilgisayarında çalıştırabilirsin")
+            for i in sayilar:
+                o[d[1]] = i
+                try:
+                    yield from self._blok(d[5])
+                except _Dur:
+                    return
+                except _Tekrar:
+                    pass
         elif t == "kez":
             for i in range(1, d[1] + 1):
                 o[d[2]] = i
@@ -336,6 +356,11 @@ class _Yazar:
             return [f"{b}continue"]
         if t == "dongu":
             return [f"{b}while True:", *self._blok(d[1], g + 1)]
+        if t == "aralik":
+            bas, son = (str(x[1]) if x[0] == "sayi" else f"int({self._kosul(x)})" for x in (d[2], d[3]))
+            yon = 1 if d[4] > 0 else -1
+            son = str(d[3][1] + yon) if d[3][0] == "sayi" else f"{son} {'+' if yon > 0 else '-'} 1"
+            return [f"{b}for {d[1]} in range({bas}, {son}{'' if d[4] == 1 else f', {d[4]}'}):", *self._blok(d[5], g + 1)]
         out = [f"{b}for {d[2]} in range(1, {d[1] + 1}):", *self._blok(d[3], g + 1)]
         return out if d[4] is None else [*out, f"{b}else:", *self._blok(d[4], g + 1)]
 
@@ -447,6 +472,8 @@ def oyna(e: Etkilesim, tohum: int, en_cok: int = 60, inatci: bool = False) -> Oy
             o.satirlar += [("program", c.soru[3]), ("ben", cevap)]
             o.cevaplar.append(cevap)
             o.satirlar += [("program", s) for s in c.devam(cevap)]
+    except CokUzun:
+        pass  # uzun aralık programın yanlışı değildir; bu deneme sayılmaz
     except Calismadi as h:
         o.hata = str(h)
     o.bitti, o.gezilen, o.rastgeleler = c.bitti, set(c.gezilen), c.rastgeleler
@@ -481,8 +508,10 @@ def sina(e: Etkilesim, kac: int = 60) -> Sinama:
     """Programı ``kac`` kez kendi kendine oynar; sonra oyunları gerçek Python'da aynı cevaplarla tekrarlar."""
     from dal.kod.kum_havuzu import calistir_toplu
 
+    if not any(d[0] in ("sor", "rastgele", "sec") for d in dugumler(e.govde)):
+        kac = 1  # soru da şans da yok: her çalıştırma aynıdır
     s = Sinama([oyna(e, i) for i in range(kac)])
-    if e.adlar:
+    if e.adlar and kac > 1:
         s.oyunlar += [oyna(e, kac + i, 200, inatci=True) for i in range(20)]
         if not s.biten:  # 1000'den 10'ar 10'ar inmek uzun sürer
             s.oyunlar += [oyna(e, kac + 20 + i, 2000, inatci=True) for i in range(6)]
