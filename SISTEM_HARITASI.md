@@ -262,7 +262,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `bolucu.hat` | Derlemden sözcük bölücü: say → eğit → ölç → kaydet. Tek komut: | 4 | 1 |
 | `bolucu.on_bolme` | Ön bölme: metni BPE'nin üzerinde çalışacağı ön parçalara ayırır. **Kayıpsızdır.** | 0 | 2 |
 | `core` | Dal çekirdeği: veri modeli, sınır dili, kanıt, yaşam döngüsü ve depo. | 0 | 0 |
-| `core.birikim` | Birikim: her alanda ortak parça kütüphanesi. Çözülen iş, sonraki işin yapı taşı olur. | 3 | 15 |
+| `core.birikim` | Birikim: her alanda ortak parça kütüphanesi. Çözülen iş, sonraki işin yapı taşı olur. | 3 | 16 |
 | `core.boundary` | Sınırlar ve istisnalar (tasarım belgesi, bölüm 6). | 2 | 2 |
 | `core.branch` | Dal: sistemin tek bilgi birimi (tasarım belgesi, bölüm 5). | 4 | 19 |
 | `core.evidence` | Kanıt sayaçları ve onlardan türetilen güven (tasarım belgesi, bölüm 5, 10, 13). | 0 | 15 |
@@ -303,7 +303,7 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `dil.istek_analizi` | Uzun bir isteği maddelere ayırmak: "anladıklarım şunlar, doğru mu?" | 1 | 1 |
 | `dil.konusma` | Konuşma hafızası: konuşmanın tamamında aramak ve önceki sonuçları yeniden kullanmak. | 1 | 1 |
 | `dil.llm` | İsteğe bağlı yerel dil modeli: yalnızca *niyet* çıkarır, cevabı asla vermez. | 2 | 1 |
-| `dil.metin` | Türkçe metin katmanı: küçük harf, sayıların yazımı ve okunuşu, ekler. | 0 | 24 |
+| `dil.metin` | Türkçe metin katmanı: küçük harf, sayıların yazımı ve okunuşu, ekler. | 0 | 26 |
 | `dil.model` | Öğrenilmiş anlayıcı: harf düzeyinde küçük model ve onun dosya biçimi, eğitimi, girdi dili. | 0 | 0 |
 | `dil.model.ag` | Anlama modeli: harf düzeyinde kodlayıcı–çözücü dönüştürücü. | 0 | 2 |
 | `dil.model.anlayici` | Öğrenilmiş anlayıcı: eğitilmiş anlama modeliyle cümleden niyet. | 5 | 2 |
@@ -350,8 +350,11 @@ o dosyanın kaç Arboris dosyasıyla bağlantılı olduğunu gösterir; ayrınt�
 | `kod.derin` | Genel arama: küçük ifadelerden büyüklerini kurar, aynı işi görenlerden yalnızca en kısasını tutar. | 5 | 2 |
 | `kod.diller` | Dillerin eylem katalogları. Dal eylemleri isimsiz kutular olarak görür. | 3 | 5 |
 | `kod.etkilesim` | Kullanıcıyla konuşan program: soru soran, rastgele sayı tutan, bir şey olana kadar süren küçük programlar. | 3 | 2 |
-| `kod.etkilesim_cevap` | Etkileşimli programı sohbette anlatmak, oynatmak, sözle düzeltmek ve onaylanınca saklamak. | 5 | 1 |
-| `kod.etkilesim_oku` | Tariften etkileşimli program: kullanıcının kendi cümlelerini ``dal.kod.etkilesim``in araçlarına bağlar. | 6 | 1 |
+| `kod.etkilesim_aralik` | Bir sayı aralığını dolaşan tarifler: "1'den 100'e kadar 3'e bölünen sayıları yaz", "10'dan 0'a kadar geriye say". | 0 | 1 |
+| `kod.etkilesim_cevap` | Etkileşimli programı sohbette anlatmak, oynatmak, sözle düzeltmek ve onaylanınca saklamak. | 6 | 1 |
+| `kod.etkilesim_deger` | Kullanıcının adlandırdığı değerler: "canım 100 olsun", "paramdan 15 düş", "canavarın canı 0 olursa". | 1 | 1 |
+| `kod.etkilesim_oku` | Tariften etkileşimli program: kullanıcının kendi cümlelerini ``dal.kod.etkilesim``in araçlarına bağlar. | 8 | 2 |
+| `kod.etkilesim_tamam` | Yarım anlaşılan tarifi tamamlamak: takıldığım kısmın yerine kullanıcının yeni sözünü koymak. | 3 | 1 |
 | `kod.gorev` | Kod görevleri: açıklamayla değil örnekle verilir ("bu girdiye bu çıktı"). | 0 | 8 |
 | `kod.istek` | Sohbetten gelen kod istekleri: "python'da şunu yaz: 3 -> 9, 5 -> 25". | 6 | 7 |
 | `kod.k0` | K0 sınavı: Arboris örneksiz bir Türkçe cümleden kaç programı doğru yazabiliyor? | 3 | 1 |

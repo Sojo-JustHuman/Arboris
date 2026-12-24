@@ -16,8 +16,8 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullananlar: arayuz.dallar, dil.aciklama, dil.anlam, dil.anlama, dil.ayrinti, dil.fiil,
         dil.hatira, dil.istek_analizi, dil.konusma, dil.model.onisleme, dil.roller, dil.sohbet,
         dil.uretec, dil.zincir, internet.kavram, kod.cumle, kod.cumle_cevap,
-        kod.etkilesim_cevap, kod.etkilesim_oku, kod.istek, kod.ogretim, kullanici,
-        onegitim.anlama, tampon.katman
+        kod.etkilesim_cevap, kod.etkilesim_deger, kod.etkilesim_oku, kod.etkilesim_tamam,
+        kod.istek, kod.ogretim, kullanici, onegitim.anlama, tampon.katman
 """
 
 from __future__ import annotations

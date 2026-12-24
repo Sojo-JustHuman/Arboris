@@ -24,7 +24,7 @@ Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.branch, core.evidence, core.lifecycle
     Kullananlar: dil.sohbet, invent.engine, kod.__main__, kod.adim, kod.cozucu, kod.cumle,
         kod.cumle_cevap, kod.derin, kod.diller, kod.etkilesim_cevap, kod.etkilesim_oku,
-        kod.kollu, kod.ogretim, kod.olcum, kod.taslar
+        kod.etkilesim_tamam, kod.kollu, kod.ogretim, kod.olcum, kod.taslar
 """
 
 from __future__ import annotations
@@ -158,7 +158,7 @@ def parca_dali(
             BranchKind.SOYUTLAMA,
             p.bilgi(),
             [],
-            provenance=Provenance.KULLANICI if p.alan == "fiil" else Provenance.KESFEDILDI,
+            provenance=Provenance.KULLANICI if p.alan in ("fiil", "soz") else Provenance.KESFEDILDI,
             state=State.ETKIN,
             source_ref=kaynak_dal,
         )
