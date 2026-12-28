@@ -29,7 +29,7 @@ LISTE = "tools/yerel_kalanlar.txt"
 AC, KAPA = "yalniz-yerel " + ">>>", "<<< " + "yalniz-yerel"
 BILINEN = re.compile(
     r"^(src|tests|docs|bench|rust|tools|kisayollar|kartlar|paket|veri/degerlendirme|\.github)/"
-    r"|^experiments/(a2_|a3_|sonuclar_)|^([A-Z_0-9]+(\.en)?\.md|pyproject\.toml|\.gitignore|LICENSE)$")
+    r"|^experiments/(a2_|a3_|sonuclar_)|^([A-Z_0-9]+(\.(en|tr))?\.md|pyproject\.toml|\.gitignore|LICENSE)$")
 #: Arboris'in kullanıcı klasörüne (~/.dal) yazdıkları: hiçbiri depoya giremez
 KISISEL = re.compile(
     r"(^|/)(\.dal|konusmalar|anlama|belgeler|pencere)/|(^|/)(hafiza[^/]*\.jsonl|kullanici\.json|ayarlar\.json"
