@@ -17,7 +17,7 @@ Sonuç ``~/.dal/atlas.json`` olarak saklanır; yeniden keşif yalnızca isteninc
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: kod.kum_havuzu
-    Kullananlar: kod.__main__, kod.acikla, kod.istek, kod.kapsama, kod.taslar
+    Kullananlar: kod.__main__, kod.acikla, kod.istek, kod.kalip, kod.kapsama, kod.taslar
 """
 
 from __future__ import annotations

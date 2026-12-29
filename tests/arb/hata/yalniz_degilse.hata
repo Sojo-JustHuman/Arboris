@@ -1,0 +1,4 @@
+Hata (satır 2, sütun 1): değilse için uygun bir eğer yok.
+Beklenen: önce eğer bloğu
+Bulunan: değilse
+Düzeltme: eğer ile aynı hizaya yazın; sıra: eğer, değilse eğer, değilse, belirsizse.

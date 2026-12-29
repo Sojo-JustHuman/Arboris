@@ -1,0 +1,4 @@
+Hata (satır 2, sütun 1): dön yalnız fonksiyon içinde yazılır.
+Beklenen: fonksiyon gövdesi
+Bulunan: dön
+Düzeltme: bu satırı bir fonksiyonun içine alın.

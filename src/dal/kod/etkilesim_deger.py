@@ -6,7 +6,7 @@ bağlanmaz. Türkçe eklerin çözümü burada, işlerin programa dizilmesi ``da
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: dil.metin
-    Kullananlar: kod.etkilesim_oku
+    Kullananlar: kod.etkilesim_canta, kod.etkilesim_oku
 """
 
 from __future__ import annotations

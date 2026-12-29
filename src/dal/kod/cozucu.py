@@ -19,9 +19,9 @@ sonraki adımı ("yapamam" son cevap değildir).
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, kod.acikla, kod.adim, kod.cekirdek, kod.derin, kod.diller,
-        kod.gorev, kod.kesif, kod.kum_havuzu, kod.taslar, kod.yapilar
-    Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap, kod.istek, kod.k0, kod.kollu,
-        kod.ogretim, kod.olcum
+        kod.gorev, kod.ilgi, kod.kesif, kod.kum_havuzu, kod.rastlanti, kod.taslar, kod.yapilar
+    Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap, kod.gozlem, kod.istek, kod.k0,
+        kod.kollu, kod.ogretim, kod.olcum
 """
 
 from __future__ import annotations
@@ -37,9 +37,11 @@ from typing import Any
 
 from dal.core.birikim import CAGRI, Birikim, Islem, Parca, ortak_tur
 from dal.core.birikim import cagrilan_parcalar as kullanilan_parcalar
+from dal.kod import rastlanti
 from dal.kod.cekirdek import ANLAMLAR
 from dal.kod.diller import Dil
 from dal.kod.gorev import Gorev, yeni_girdiler
+from dal.kod.ilgi import acik_dallar, ogrenilmis
 from dal.kod.kesif import yorumla
 from dal.kod.kum_havuzu import calistir_toplu
 from dal.kod.yapilar import yapi_anlat, yapi_mi
@@ -79,6 +81,8 @@ class Cozum:
     belirsiz: list[tuple[str, tuple[Any, ...], str, str]] = field(default_factory=list)
     #: kanıt zayıfsa (örnekler programı seçmeye yetmiyor) sorulacak girdi ve bu programın ona verdiği sonuç
     zayif: tuple[tuple[Any, ...], str] | None = None
+    #: örneklere rastlantıyla uyması beklenen program sayısı (``kod.rastlanti``; yalnız kısa aramada ölçülür)
+    rastlanti: float = 0.0
     aciklama: str = ""
     #: aramada kullanılabilen kütüphane parçaları (ad → Parca) ve çözümde gerçekten kullanılanlar
     parcalar: dict[str, Parca] = field(default_factory=dict)
@@ -139,6 +143,11 @@ def _imza(g: Gorev) -> tuple[tuple[str, ...], str]:
     return girdi, ortak_tur([o[1] for o in g.ornekler])
 
 
+def _imza_yazisi(g: Gorev) -> str:
+    girdi, donus = _imza(g)
+    return f"{','.join(girdi)}->{donus}"
+
+
 def _parca_adaylari(g: Gorev, k: _Kurucu, parcalar: list[Parca], turler: dict[str, str],
                     zorunlu: set[str] | None = None) -> Iterator[tuple[str, list[Any]]]:
     """Önce önceki görevlerden çıkan parçalarla kurulan adaylar (birikim çekirdeği kurar, en basitten)."""
@@ -149,10 +158,16 @@ def _parca_adaylari(g: Gorev, k: _Kurucu, parcalar: list[Parca], turler: dict[st
     yapraklar.setdefault("sayi", []).extend(sabitler)
     _, hedef = _imza(g)
     islemler = [op for op in _ISLEMLER if k.var(op.ad)]
-    for e in Birikim.adaylar(parcalar, yapraklar, islemler, hedef, zorunlu=zorunlu,
-                             cagri=lambda p, args: (CAGRI, p.ad, *args),
-                             birlestir=lambda op, a, b: k.i(op.ad, a, b)):
-        yield "parçalarla", [k.d("dondur", e)]
+    hazirlar = [p for p in parcalar if not ogrenilmis(p)]
+    gorulen: set[str] = set()
+    # ikinci tur yalnız dilin hazır yapılarıyla: hafızadan açılan dallar bütçeyi doldurup onları dışarıda bırakmasın
+    for secilen in (parcalar, hazirlar) if len(hazirlar) < len(parcalar) else (parcalar,):
+        for e in Birikim.adaylar(secilen, yapraklar, islemler, hedef, zorunlu=zorunlu,
+                                 cagri=lambda p, args: (CAGRI, p.ad, *args),
+                                 birlestir=lambda op, a, b: k.i(op.ad, a, b)):
+            if (yazi := repr(e)) not in gorulen:
+                gorulen.add(yazi)
+                yield "parçalarla", [k.d("dondur", e)]
 
 
 def _adaylar(g: Gorev, k: _Kurucu, parcalar: list[Parca] | None = None,
@@ -359,6 +374,7 @@ def _genel_ara(c: Cozum, dil: Dil, anlam: dict[str, str], birikim: Birikim | Non
     t0 = time.perf_counter()
     parcalar = dict(birikim.alan_parcalari(ALAN)) if birikim is not None else {}
     parcalar.pop(g.ad, None)
+    acik = acik_dallar(g, birikim, ALAN, anlam, _imza_yazisi(g)) if birikim is not None else frozenset()
     if not any(a.startswith("py|") for a in parcalar):
         if hazir_mi := _atlas_taslari():
             parcalar.update({p.ad: p for p in hazir_mi})
@@ -376,7 +392,7 @@ def _genel_ara(c: Cozum, dil: Dil, anlam: dict[str, str], birikim: Birikim | Non
             raise ValueError(p.ad)
         return json.loads(deger)
 
-    s = derin_ara(g, _Kurucu(anlam).ters, list(parcalar.values()), calistir)
+    s = derin_ara(g, _Kurucu(anlam).ters, [p for p in parcalar.values() if p.ad in acik or not ogrenilmis(p)], calistir)
     aile = "genel arama"
     if not s.bulunan or s.zayif or len(s.bulunan[0].govde) > 1:
         # elemanlara tek tek bakmak yetmedi, kanıtı zayıf ya da örnekleri ayrı ayrı kurallara böldü: durumu adım adım izle
@@ -447,8 +463,8 @@ def secerek_coz(g: Gorev, dil: Dil, anlam: dict[str, str], *, birikim: Birikim |
                 c.eksik_dallar.append((v, "tek örnek var; bu dalın ne yaptığı tek örnekten belirlenemez"))
                 continue
             alt = Gorev(f"_{g.ad}_dal", f"{ad} = {v!r} olduğunda", diger, tuple(alt_ornekler))
-            sirali, parcalar = parca_secimi(alt, birikim)
-            ac = ara(alt, dil, anlam, en_cok, sirali, parcalar)
+            sirali, parcalar = parca_secimi(alt, birikim, anlam)
+            ac = ara(alt, dil, anlam, en_cok, sirali, parcalar, tart=False)  # dalın az örneği ayrıca söylenir
             if not ac.bulundu:
                 ac = _genel_ara(ac, dil, anlam, birikim)
             c.deneme += ac.deneme
@@ -491,7 +507,7 @@ def coz(g: Gorev, dil: Dil, anlam: dict[str, str], *, en_cok: int = EN_COK_ADAY,
     c = secerek_coz(g, dil, anlam, birikim=birikim, yalniz_metin=True) \
         if _secici_adaylari(g, yalniz_metin=True) else None
     if c is None:
-        sirali, parcalar = parca_secimi(g, birikim)
+        sirali, parcalar = parca_secimi(g, birikim, anlam)
         c = ara(g, dil, anlam, en_cok, sirali, parcalar)
         if not c.bulundu and _secici_adaylari(g, yalniz_metin=False):  # işlem bir sayıyla kodlanmış olabilir
             s = secerek_coz(g, dil, anlam, birikim=birikim)
@@ -505,18 +521,20 @@ def coz(g: Gorev, dil: Dil, anlam: dict[str, str], *, en_cok: int = EN_COK_ADAY,
     return c
 
 
-def parca_secimi(g: Gorev, birikim: Birikim | None) -> tuple[list[Parca], dict[str, Parca]]:
-    """Denenecek parçalar (sırasıyla) ve çalıştırmak için gereken bütün parçalar (iç içe olanlar dahil)."""
+def parca_secimi(g: Gorev, birikim: Birikim | None, anlam: dict[str, str]) -> tuple[list[Parca], dict[str, Parca]]:
+    """Denenecek parçalar (sırasıyla; hafızadan yalnız bu göreve açılan dallar, ``kod.ilgi``) ve çalıştırmak için
+    gereken bütün parçalar (iç içe olanlar dahil)."""
     if birikim is None:
         return [], {}
     girdi_turleri, donus = _imza(g)
     parcalar = birikim.alan_parcalari(ALAN)
     parcalar.pop(g.ad, None)
-    return birikim.sec(ALAN, girdi_turleri, donus, haric=g.ad), parcalar
+    acik = acik_dallar(g, birikim, ALAN, anlam, _imza_yazisi(g))
+    return [p for p in birikim.sec(ALAN, girdi_turleri, donus, haric=g.ad) if p.ad in acik or not ogrenilmis(p)], parcalar
 
 
 def ara(g: Gorev, dil: Dil, anlam: dict[str, str], en_cok: int, sirali: list[Parca],
-        parcalar: dict[str, Parca]) -> Cozum:
+        parcalar: dict[str, Parca], *, tart: bool = True) -> Cozum:
     """Yalnızca düşünme: adayları kafada çalıştırır, belirsizliğe bakar. Kum havuzuna dokunmaz;
     ayrı bir süreçte çalışabilir."""
     t0 = time.perf_counter()
@@ -552,6 +570,8 @@ def ara(g: Gorev, dil: Dil, anlam: dict[str, str], en_cok: int, sirali: list[Par
                 break
     if c.bulundu and c.govde is not None:
         _belirsizlik(c, uretec, dil, anlam, ornekler)
+        if tart:
+            _rastlanti(c, anlam, sirali)
         c.kod = dil.yaz(c.govde, g.parametreler, parcalar=c.parcalar)
     c.aile_ilk = aile_ilk
     c.saniye = time.perf_counter() - t0
@@ -608,6 +628,7 @@ def ara_dilim(g: Gorev, dil: Dil, anlam: dict[str, str], sirali: list[Parca], pa
     c.tukendi = not c.bulundu and son >= len(liste)
     if c.bulundu and c.govde is not None:
         _belirsizlik(c, iter(liste[baslangic + c.deneme:]), dil, anlam, ornekler)
+        _rastlanti(c, anlam, sirali)
         c.kod = dil.yaz(c.govde, g.parametreler, parcalar=c.parcalar)
     c.saniye = time.perf_counter() - t0
     return c
@@ -758,8 +779,23 @@ def kaydet(c: Cozum, dil: Dil, anlam: dict[str, str], birikim: Birikim | None) -
                                        g.ad, ornekler=[[list(x), y] for x, y in g.ornekler], tarih=time.time()),
                                  bagimliliklar=c.kullanilan_parcalar)
                 yeni = birikim.surum != once
+        elif birikim is not None and c.dogrulandi and c.rastlanti > rastlanti.ESIK:
+            yeni = _aday_tut(c, birikim)
     c.aciklama = aciklama(c, dil, anlam, c.aile_ilk)
     return yeni
+
+
+def _aday_tut(c: Cozum, birikim: Birikim) -> bool:
+    """Kanıtı zayıf program öğrenilmiş sayılmaz ama arama için aday olarak elde kalır: üstüne kurulan program kendi
+    örnekleriyle ayrıca tartılır. Kalıcı yazılmaz; sağlam bir programın yerine geçmez."""
+    g = c.gorev
+    (girdi_turleri, donus), var = _imza(g), birikim.bul(ALAN, g.ad)
+    if "?" in girdi_turleri or donus == "?" or not g.ad or g.ad.startswith("_") or (var is not None and not var.aday):
+        return False
+    birikim.parcalar[(ALAN, g.ad)] = Parca(ALAN, g.ad, tuple(g.parametreler), c.govde, girdi_turleri, donus, g.aciklama,
+                                           g.ad, ornekler=[[list(x), y] for x, y in g.ornekler], aday=True)
+    birikim.surum += 1
+    return True
 
 
 def boyut(x: Any) -> int:
@@ -768,6 +804,21 @@ def boyut(x: Any) -> int:
         return 1 + sum(boyut(y) for y in x[1:] if isinstance(y, (list, tuple))) if x and isinstance(x[0], str) \
             else sum(boyut(y) for y in x)
     return 0
+
+
+def _rastlanti(c: Cozum, anlam: dict[str, str], sirali: list[Parca]) -> None:
+    """Örnekler bu programı seçmeye yetiyor mu? Yetmiyorsa çözüm "zayıf" olur ve sorulacak girdi seçilir."""
+    g, govde = c.gorev, c.govde
+    assert govde is not None
+
+    def calistir(gv: list[Any], x: tuple[Any, ...]) -> str | None:
+        _, deger, hata = yorumla(gv, anlam, dict(zip(g.parametreler, x, strict=True)), c.parcalar)
+        return None if hata else deger
+
+    c.rastlanti, yakin = rastlanti.tart(g.ornekler, (a for _, a in _adaylar(g, _Kurucu(anlam), sirali)), calistir)
+    if c.rastlanti > rastlanti.ESIK:
+        girdiler = [*_uc_girdiler(g), *yeni_girdiler([x for x, _ in g.ornekler], 30, g.ad)]
+        c.zayif = rastlanti.soru(govde, yakin, girdiler, calistir)
 
 
 def _belirsizlik(c: Cozum, uretec: Iterator[tuple[str, list[Any]]], dil: Dil, anlam: dict[str, str],

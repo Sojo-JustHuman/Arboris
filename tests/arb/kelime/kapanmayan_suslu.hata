@@ -1,0 +1,4 @@
+Hata (satır 1, sütun 8): süslü parantez kapanmamış.
+Beklenen: }
+Bulunan: tırnak
+Düzeltme: } ekleyin; süslü parantezin içine tırnak yazılamaz, düz { için \{ yazın.

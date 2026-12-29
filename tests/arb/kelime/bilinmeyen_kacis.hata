@@ -1,0 +1,4 @@
+Hata (satır 1, sütun 7): tanınmayan kaçış: \q
+Beklenen: \" \\ \n \t \{ \}
+Bulunan: \q
+Düzeltme: düz \ için \\ yazın.

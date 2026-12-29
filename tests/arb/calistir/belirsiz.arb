@@ -1,0 +1,8 @@
+yaz belirsiz + 5
+yaz -belirsiz
+yaz 1 + belirsiz == 2
+yaz yakın(belirsiz, 1)
+yaz belirsiz_mi(belirsiz)
+print is_unknown(unknown + 1)
+yaz belirsiz_mi(5)
+yaz belirsiz_mi(boş)

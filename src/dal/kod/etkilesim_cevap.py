@@ -6,7 +6,7 @@ deneme gösterilir, "oyna" denince sohbette oynanır, "şunu da ekle: …" ve "X
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, dil.metin, kod.etkilesim, kod.etkilesim_oku,
-        kod.etkilesim_tamam, kod.ogretim
+        kod.etkilesim_sans, kod.etkilesim_tamam, kod.ogretim
     Kullananlar: dil.sohbet
 """
 
@@ -20,6 +20,7 @@ from typing import Any
 
 from dal.core.birikim import Parca
 from dal.dil.metin import fold, tr_lower
+from dal.kod import etkilesim_sans as sn
 from dal.kod.etkilesim import Calisan, Calismadi, Dugum, Etkilesim, dugumler, kucuk, ornek_oyun
 from dal.kod.etkilesim_oku import EtkilesimSonucu, baslik, tariften
 from dal.kod.etkilesim_tamam import cift, ogrenilenle, olmayan_parcalar, yerine_koy
@@ -80,7 +81,7 @@ class _Anlatan:
                 self.adlar[d[1]] = "cevabın"
             elif d[0] == "rastgele":
                 self.adlar[d[1]] = "bu miktar" if d[1].startswith("miktar") else "tuttuğum sayı" + (d[1][len("tutulan"):] and f" ({d[1][len('tutulan'):]})")
-            elif d[0] == "sec":
+            elif d[0] in ("sec", "listeden"):
                 self.adlar[d[1]] = "seçtiğim"
         sorular = [d for d in dugumler(e.govde) if d[0] == "sor"]
         if len({d[1] for d in sorular}) > 1:
@@ -89,8 +90,9 @@ class _Anlatan:
         self.dolasan = {d[1] for d in dugumler(e.govde) if d[0] == "aralik"}
         self.adlar |= dict.fromkeys(self.dolasan, "sayı")
         if self.dolasan:
-            self.adlar |= {d[1]: "biriken sayılar" for d in dugumler(e.govde) if d[0] == "ekle" and d[2][1] in self.dolasan}
+            self.adlar |= {d[1]: "biriken sayılar" for d in dugumler(e.govde) if d[0] == "ekle" and d[2][1] in self.dolasan and d[1] not in e.adlar}
         self.adlar |= e.adlar
+        self.sanslar, self.sans_kosulu, self.sans_kalani = sn.anlat(e.govde)
         self.basladi: set[str] = set()
 
     def soru(self, s: list[Dugum]) -> str:
@@ -108,17 +110,29 @@ class _Anlatan:
             return f"{x[1].replace('_', ' ')}({self.deger(x[2])})"
         if t == "yuv":
             return self.deger(x[1])
+        if t == "boy":
+            return f"{self.deger(x[1])} içindekilerin sayısı"
+        if t == "kac":
+            return f"{self.deger(x[1])} içindeki {self.deger(x[2])} sayısı"
+        if t == "birles":
+            return f"{self.deger(x[1])} içindekiler"
         if t == "liste":
             return ", ".join(self.deger(a) for a in x[1])
         return f"{self.deger(x[1])} {'×' if t == '*' else '÷' if t == '/' else t} {self.deger(x[2])}"
 
     def kosul(self, k: Dugum) -> str:
         t = k[0]
+        if self.sanslar and repr(k) in self.sans_kosulu:
+            return self.sans_kosulu[repr(k)]
         ic = k[1] if t == "degil" else k
         if ic[0] == "fn" and (m := re.fullmatch(r"(?:sayi_)?(?:(\d+)_\w+_(?:bolunur|kati)|(cift))_mi", ic[1])):
             soz = (f"{m.group(1)} ile tam " + ("bölünmüyorsa" if t == "degil" else "bölünüyorsa")) if m.group(1) else (
                 "tekse" if t == "degil" else "çiftse")
             return f"{self.deger(ic[2])} {soz}"
+        if ic[0] == "icinde":
+            return f"{self.deger(ic[1])} içinde {self.deger(ic[2])} {'yoksa' if t == 'degil' else 'varsa'}"
+        if k[-1] == ("sayi", 0) and k[1][0] == "boy" and t in ("==", ">", "!="):
+            return f"{self.deger(k[1][1])} {'boşsa' if t == '==' else 'boş değilse'}"
         if t in ("ve", "veya"):
             return f"{self.kosul(k[1])} {t} {self.kosul(k[2])}"
         if t == "degil":
@@ -139,18 +153,21 @@ class _Anlatan:
             if t == "sor":
                 bitir = f" (bitirmek için “{d[4]}”)" if d[4] is not None else ""
                 out.append(f"{bosluk}“{self.soru(d[2])}” diye sorarım{bitir}")
+            elif t == "rastgele" and d[1] in self.sanslar:
+                continue
             elif t == "rastgele":
                 miktar = d[1].startswith("miktar")
                 out.append(f"{bosluk}{d[2]} ile {d[3]} arasında rastgele bir {'miktar seçerim' if miktar else 'sayı tutarım'}")
             elif t == "sec":
-                out.append(f"{bosluk}rastgele birini seçerim: {', '.join(d[2])}")
+                out.append(f"{bosluk}rastgele birini seçerim: {', '.join(d[2] if len(d) < 4 else [f'{a} ({sn.pay_yaz(p)})' for a, p in zip(d[2], d[3], strict=True)])}")
             elif t == "yaz":
                 out.append(f"{bosluk}yazarım: {' '.join(self.deger(x) for x in d[1])}")
             elif t == "eger":
                 for k, ic in d[1]:
                     out += [f"{bosluk}{self.kosul(k)}:", *self.blok(ic, g + 1)]
                 if d[2] is not None:
-                    out += [f"{bosluk}hiçbiri değilse:", *self.blok(d[2], g + 1)]
+                    a = d[1][0][0][1][1] if d[1][0][0][0] == "<=" else ""
+                    out += [f"{bosluk}{self.sans_kalani.get(a, 'hiçbiri değilse') if isinstance(a, str) else 'hiçbiri değilse'}:", *self.blok(d[2], g + 1)]
             elif t == "dur":
                 out.append(f"{bosluk}tekrarlamayı bitiririm")
             elif t == "tekrar":
@@ -170,6 +187,18 @@ class _Anlatan:
             elif t == "ata" and d[2][0] in ("+", "-"):
                 kadar = self.deger(d[2][2]) + ("" if d[2][2][0] == "sayi" else " kadar")
                 out.append(f"{bosluk}{self.adlar.get(d[1], d[1])} {kadar} {'artar' if d[2][0] == '+' else 'azalır'}")
+            elif t == "listeden":
+                out.append(f"{bosluk}{self.adlar.get(d[2], d[2])} içinden rastgele birini seçerim")
+            elif t == "cikar":
+                out.append(f"{bosluk}{self.adlar.get(d[1], d[1])} içinden {self.deger(d[2])} çıkarırım (yoksa bir şey olmaz)")
+            elif t == "gez":
+                out.append(f"{bosluk}{self.adlar.get(d[2], d[2])} içindekileri alt alta yazarım")
+            elif t == "ekle" and d[1] in self.e.adlar:
+                out.append(f"{bosluk}{self.adlar[d[1]]} içine {self.deger(d[2])} koyarım")
+            elif t == "ata" and d[2][0] == "liste" and d[1] in self.e.adlar:
+                ne = f"şunlarla başlar: {self.deger(d[2])}" if d[2][1] else "boşalır" if g or d[1] in self.basladi else "boş başlar"
+                out.append(f"{bosluk}{self.adlar[d[1]]} {ne}")
+                self.basladi.add(d[1])
             elif t == "ata" and d[1] in self.e.adlar:
                 out.append(f"{bosluk}{self.adlar[d[1]]} {self.deger(d[2])} {'olur' if g or d[1] in self.basladi else 'ile başlar'}")
                 self.basladi.add(d[1])
@@ -211,11 +240,14 @@ def anlat(d: Durum, bas: str = "") -> Cevap:
                   + (" …" if len(s.eksik) > 6 else "") + ".")
     if s.yazim:
         uyari += "\n\n**Yazım:** " + ", ".join(f"“{a}” sözünü “{b}”" for a, b in dict.fromkeys(s.yazim)) + " diye okudum."
+    if s.duz_yazi:
+        uyari += ("\n\n**Olduğu gibi yazdım:** " + ", ".join(f"“{x}”" for x in dict.fromkeys(s.duz_yazi))
+                  + ". Bir hesap ya da başka bir şey demek istediysen söyle.")
     if d.okunan:
         uyari += ("\n\n**Öğrettiğin sözler:** " + ", ".join(f"“{a}” sözünü “{b}”" for a, b in dict.fromkeys(d.okunan))
                   + " diye okudum.")
     son = "Doğruysa “doğru” yaz, saklarım." if d.ad else "Saklamamı istersen “adı … olsun” yaz."
-    sorulu = any(x[0] in ("sor", "rastgele", "sec") for x in dugumler(s.program.govde))
+    sorulu = any(x[0] in ("sor", "rastgele", "sec", "listeden") for x in dugumler(s.program.govde))
     dene = (f"Kendi kendime {len(s.sinama.biten)} kez sonuna kadar oynadım, bir kısmını gerçek Python'da tekrarladım; aynı sonucu verdi. "
             f"Biri şöyle geçti:" if sorulu else "Çalıştırdım, gerçek Python'da da aynı sonucu verdi. Yazdıkları:")
     oyna = "**“oyna”** yaz, burada oynayalım." if sorulu else "**“çalıştır”** yaz, hepsini burada göstereyim."
@@ -276,7 +308,7 @@ def olmayan(d: Durum) -> Cevap | None:
     satirlar = "\n".join(f"- **{ad}:** " + ", ".join(f"“{x}”" for x in gecen[:5]) + (" …" if len(gecen) > 5 else "") for ad, gecen in yok)
     return Cevap("Bu programı henüz kuramam. Senin anlatımında bir yanlış yok; istediğin şu parçalar bende yok:\n\n"
                  f"{satirlar}\n\nBaşka sözlerle yazman bunu değiştirmez, uydurma bir program da yazmam.\n\n"
-                 "Şimdilik soru sormayı, rastgele seçmeyi, koşulu, tekrarı; hak, puan ve senin adlandırdığın değerleri saymayı biliyorum. Bu parçalar olmadan "
+                 "Şimdilik soru sormayı, rastgele seçmeyi, olasılığı, koşulu, tekrarı; hak, puan ve senin adlandırdığın değerleri saymayı, çanta gibi listelere koyup çıkarmayı biliyorum. Bu parçalar olmadan "
                  "küçük bir bölümünü tarif edersen onu kurabilirim. Vazgeçersen “boşver” de.", durum=Durum(ad=d.ad))
 
 
@@ -344,7 +376,8 @@ def tamamla(d: Durum, metin: str, programlar: Iterable[Parca] = (), sozler: dict
     if not butun.adim and not butun.fiil:
         return None
     ayni = Durum(d.ad, d.tarif, EtkilesimSonucu(neden=d.neden, takilan=d.takilan), sozler=d.sozler, okunan=d.okunan)
-    return yarim(ayni, f"“{metin.strip() if len(metin) <= 80 else metin.strip()[:80] + '…'}” sözünü de anlayamadım; tarifin duruyor.")
+    return yarim(ayni, f"“{metin.strip() if len(metin) <= 80 else metin.strip()[:80] + '…'}” sözünü de anlayamadım; tarifin duruyor. "
+                 "Olduğu gibi yazmamı istediğin bir sözse tırnak içine al.")
 
 
 def _sonraki(d: Durum, tarif: str, programlar: Iterable[Parca], sozler: dict[str, str] | None, bas: str,

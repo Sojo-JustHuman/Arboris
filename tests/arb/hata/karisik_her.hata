@@ -1,0 +1,4 @@
+Hata (satır 2, sütun 7): her ile Türkçe sıra kullanılır.
+Beklenen: liste ya da aralık
+Bulunan: in
+Düzeltme: her n liste içinde: ya da for n in liste: yazın.

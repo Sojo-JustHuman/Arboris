@@ -132,6 +132,42 @@ know" instead of guessing, and learns from the person using it.
   109-task coding test it went from 9 to 26 without any model (`python -m dal.kod olcum`). When the examples are not
   enough to pick a program it says it is not sure, asks for the example that would help and does not count the program
   as learned. An example it cannot read is no longer skipped silently.
+* **Facts that change (v82.89):** if you write "I live in Ankara" and later "I moved to Izmir", it no longer answers Ankara. The
+  older sentence is kept with its date. When it can't tell ("I moved to a new house"), it says so. So far this covers where
+  you live and where you work.
+* **Code map (v82.91):** `python -m dal.kod harita NAME` shows where a function of Arboris lives, what it uses, who uses it and
+  what a change could reach. "Certain" and "possible" links are kept apart; it only reads and shows, it does not change code yet.
+* **Arboris's own language (v82.101, in progress):** a small programming language in `.arb` files, with keywords in Turkish and English
+  (`eğer` = `if`). `python -m dal.arb program.arb` runs one. Values, arithmetic, variables, `if`, `unknown`, functions, `path` and `touches`
+  work today; loops don't yet. The rules are in Turkish: [docs/ARB_DILI.md](docs/ARB_DILI.md).
+* **Learning an unknown function by watching it (v82.92):** `python -m dal.kod ogren FILE.py` runs a function without reading its
+  code, watches what it does to its input, and writes down what it understood; if nothing fits, it says so. It also guesses what the function is *for* (v82.93)
+  from the places that call it, shows the evidence, and says "unclear" when there is none. This part is a guess.
+  `python -m dal.kod amac-ogren` (v82.94) makes it better: it reads the Python packages installed on your computer (nothing is run or sent)
+  and learns what functions with a given structure are usually called. Since v82.95 it
+  says "sure" only above a measured confidence: in our test that was 18% of functions, and 81% of those matched. Otherwise it says it is not sure
+  and shows its closest guess.
+  `python -m dal.kod ogren FILE.py FUNCTION --sakla "name"` (v82.96) writes the learned program into the memory the chat already uses: you
+  can ask for it by name, combine it with others in a sentence, and it becomes a building block for new tasks. Close Arboris before storing.
+  When it meets an operation it has no form for (v82.98) it learns it on its own: it empties the changing parts and keeps the pattern
+  (`_0 ** 2`), and finds how far it is safe by trying it in a separate process with a memory limit. File, network and code-running
+  operations stay closed. If it cannot learn one, it does not store the program and says so.
+  A growing memory does not slow the search down (v82.97): for each task only the related programs are opened, the rest are as if absent.
+  Twenty unrelated tasks took 27 seconds with an empty memory, 27 with 500 stored programs and 34 with 1,500.
+* **Bags and lists (v82.88, Turkish):** "my bag is empty", "add 2 potions to my bag", "take the sword out", "if there is a potion
+  in my bag …, otherwise …", "write how many things are in my bag", "write one of them at random". A list is recognised by
+  how it is used, not from a word list, so a cupboard, a basket or a list of names works too. If a request is ambiguous, it
+  asks. It handled all of the last 12 descriptions tried for the first time correctly; the 12 before that gave 9 right,
+  2 wrong and 1 not understood.
+* **Probability (v82.87, Turkish):** "with a 40 percent chance write caught, otherwise write escaped", "one in three",
+  "70 percent apple, 30 percent pear", "write one of apple, pear and plum at random". Shares in one sentence are a single
+  draw, so two of them never happen together; shares in separate sentences are drawn separately (unless they add up to
+  exactly 100). If you do not say what happens in the remaining share, it asks. It handled all of the last 12 descriptions
+  tried for the first time correctly; the 12 before that gave 7 right, 2 wrong and 3 not understood.
+* **Plain descriptions (v82.86, Turkish):** it also builds descriptions without conditions or repetition: "ask my name, write
+  hello and my name". Unquoted words are written as they are, and it tells you so. Words that say how or what to write
+  ("write it backwards", "write its population") are not taken for text; it asks about them. It handled 10 of the last 12
+  descriptions tried for the first time correctly and asked about 2; two earlier sets had 8 and 9 right, one with 1 wrong.
 * **Walking through a range of numbers (v82.85, Turkish):** "write the numbers from 1 to 100 that are divisible by 3",
   "count back from 10 to 0", "for each day from 1 to 7 ask how many glasses I drank, then write the total". FizzBuzz is built
   the same way: you say what to write for which number, there is no ready-made FizzBuzz inside. When it is unclear it asks
@@ -315,11 +351,18 @@ worked). Fresh arms go first, long hopeless searches fall behind, an arm that ma
 for moves up, and waiting arms age upwards. A sleeping arm wakes only for a part it can use and then tries only
 candidates built with the new parts. Every decision's reason is recorded.
 
-`python -m dal.kod kollar` solves 44 tasks (20 known, 17 composite, 7 unsolvable with today's structures) in a
-mixed order. On a 2-core machine: in order, one arm: 18/44 in 6.5 s; best order (as if someone knew it): 37/44
-in 6.5 s; arms with the simple brain: 39/44 in 18.4 s (half done by 14.1 s); arms with the smart brain: 39/44
-in 15.5 s (half done by 9.3 s). Arms don't depend on order and solve 2 more than even the best order; the cost
-is that on 2 cores they're slower than the best order, because each new part is retried in many arms.
+`python -m dal.kod kollar` solves 44 tasks in a mixed order. Measured in December 2026 (v82.99, a 12-core PC). Every program found
+was also compared with the task's true answer on 200 new inputs:
+
+| | found a program | truly right | wrong | time |
+|---|---|---|---|---|
+| in order, one arm | 42/44 | 34 | 8 | 125 s |
+| arms | 39/44 | 35 | 4 | 10 s |
+
+Arms settle for the short search, so they are much faster and wrong less often; one arm also runs the long search and finds more
+programs, but most of the extra ones fit the examples by coincidence. The cause of the wrong ones is the same in both: the few
+examples given also fit a wrong program. Since v82.100 the short search weighs its evidence too: it works out how many programs would fit
+the examples by coincidence and, if that is high, says "my evidence is weak" and asks for the result of a telling input. Arms are not connected to the chat yet.
 
 ## Step-by-step calculation
 

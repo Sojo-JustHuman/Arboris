@@ -7,7 +7,7 @@ karıştırılır, sıradan anlam çıkarılamaz.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, kod.cekirdek, kod.taslar
-    Kullananlar: kod.__main__, kod.cozucu, kod.istek, kod.kesif, kod.kollu
+    Kullananlar: kod.__main__, kod.cozucu, kod.gozlem, kod.istek, kod.kesif, kod.kollu
 """
 
 from __future__ import annotations

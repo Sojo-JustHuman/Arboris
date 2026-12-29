@@ -9,7 +9,7 @@ yürütmez; her bilginin kaynağı "sen söyledin" ve tarihiyle durur; dosya yal
 paketlerine ve eğitim verisine girmez.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: dil.metin
+    Kullandıkları: dil.durum, dil.metin
     Kullananlar: arayuz.sunucu, dil.sohbet
 """
 
@@ -24,6 +24,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from dal.dil import durum
 from dal.dil.metin import tr_lower
 
 #: anahtar → (soru biçimi, "senin …" biçimi)
@@ -92,7 +93,15 @@ def konusu(metin: str) -> str | None:
     if any(kalip.search(d) for _, kalip in _SORU):
         return "soru"
     m = next((m for _, kalip in _BILDIRIM if (m := kalip.match(d)) is not None), None)
-    return "bildirim" if m is not None and not _YASAK_DEGER.search(m.group(1).strip()) else None
+    if m is not None:
+        return "bildirim" if not _YASAK_DEGER.search(m.group(1).strip()) else None
+    o = _tasinma(metin)
+    return "bildirim" if o is not None and o.tur == "basla" and durum.yalin_yer(o) else None
+
+
+def _tasinma(metin: str) -> durum.Olay | None:
+    """Yaşadığı yeri değiştiren son Türkçe olay ("İzmir'e taşındım", "Ankara'dan ayrıldım")."""
+    return next((o for o in reversed(durum.oku(metin, durum.YASAMA)) if o.tr and o.tur != "hal"), None)
 
 
 class KullaniciBilgisi:
@@ -187,7 +196,25 @@ class KullaniciBilgisi:
                 deger = _ad_bicimi(deger)
             self.kaydet(anahtar, deger, metin.strip())
             return f"Tamam{', ' + self.ad if self.ad else ''}."
-        return None
+        return self._tasindi(metin) if self.acik else None
+
+    def _tasindi(self, metin: str) -> str | None:
+        """Yeni yer açıksa yaşanan yer değişir; değilse eskisinin yanına sonradan yazılan konur."""
+        o = _tasinma(metin)
+        if o is None:
+            return None
+        yer, b = durum.yalin_yer(o) if o.tur == "basla" else "", self.bul("sehir")
+        if yer:
+            self.kaydet("sehir", _ad_bicimi(yer), metin.strip())
+        elif b is not None and (o.tur in ("belirsiz", "basla") or not o.yer or durum.simdiki(
+                [(0.0, durum.Olay(durum.YASAMA, "hal", b["deger"], "", "", True)), (1.0, o)])[1] is not None):
+            b["sonra"], b["sonra_tarih"] = o.cumle[:200], time.time()
+            self._yaz()
+        else:
+            return None
+        if o.cumle.strip(" .!") != metin.strip(" .!"):
+            return None  # başka bir şey de yazmış: asıl anlama sürsün
+        return f"Tamam{', ' + self.ad if self.ad else ''}."
 
     def _soru(self, anahtar: str) -> str:
         if not self.acik:
@@ -198,7 +225,8 @@ class KullaniciBilgisi:
                 return "Henüz kendin hakkında bana bir şey söylemedin."
             satirlar = ["Bana kendin hakkında söylediklerin:"]
             satirlar += [
-                f"• {ANAHTARLAR.get(b['anahtar'], b['anahtar']).capitalize()}: {b['deger']}" for b in bl
+                f"• {ANAHTARLAR.get(b['anahtar'], b['anahtar']).capitalize()}: {b['deger']}"
+                + (f" (sonra “{b['sonra']}” yazdın)" if b.get("sonra") else "") for b in bl
             ]
             satirlar.append("Hepsini Ayarlar'dan görebilir, istediğini silebilirsin.")
             return "\n".join(satirlar)
@@ -206,6 +234,11 @@ class KullaniciBilgisi:
         if b is None:
             return f"Bunu bana henüz söylemedin; {ANAHTARLAR[anahtar]} ne?"
         tarih = time.strftime("%d.%m.%Y", time.localtime(b["tarih"]))
+        if b.get("sonra"):
+            sonra = time.strftime("%d.%m.%Y", time.localtime(b["sonra_tarih"]))
+            return (f"Emin değilim: {tarih} tarihinde “{b['cumle']}” demiştin, "
+                    f"ama sonra ({sonra}) “{b['sonra']}” yazdın. "
+                    f"Şimdi {ANAHTARLAR[anahtar]} neresi?")
         on = {
             "ad": "Adın",
             "yas": "Yaşın",

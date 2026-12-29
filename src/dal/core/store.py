@@ -25,8 +25,8 @@ Eşzamanlılık: tek yazıcı varsayılır. Rust çekirdeği çok okuyuculu olac
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.branch, core.evidence, core.lifecycle
     Kullananlar: dal (kök), arayuz.dallar, core.gorunum, denetim, dil.sohbet, dunya, interfaces,
-        katki, learn.transfer, math.seeds, pipeline.learner, pipeline.merger, pipeline.pipeline,
-        simulasyon.deney1
+        katki, kod.gozlem, learn.transfer, math.seeds, pipeline.learner, pipeline.merger,
+        pipeline.pipeline, simulasyon.deney1
 """
 
 from __future__ import annotations

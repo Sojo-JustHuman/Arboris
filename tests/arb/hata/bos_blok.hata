@@ -1,0 +1,4 @@
+Hata (satır 2, sütun 14): blok boş.
+Beklenen: 4 boşluk içeride en az bir komut
+Bulunan: boş blok
+Düzeltme: alt satıra 4 boşluk içeriden komut yazın.

@@ -1,0 +1,12 @@
+izin: dosya_oku, internet
+kare(x) = x * x
+    özellik: sonuç >= 0
+notlar = [70, 85, 100]
+eğer kare(2) > 3:
+    yaz kare(2)
+belirsizse:
+    yaz "bilmiyorum"
+yaz topla(eşle(süz(notlar, _ > 5), _ * 2))
+x = 0
+x < 10 sürece:
+    x = x + 1

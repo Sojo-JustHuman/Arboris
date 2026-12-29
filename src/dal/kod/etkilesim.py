@@ -6,8 +6,9 @@ Python'da nasıl yazıldığı. Hiçbir oyunun ne olduğunu bilmez; onu kullanı
 Adımlar (düğümler):
 
 * ``("sor", ad, soru, tür, dur)``: soru sorar, cevabı ``ad``a koyar (``dur``: bu söz yazılırsa cevap ``None`` olur)
-* ``("rastgele", ad, alt, üst)``, ``("sec", ad, [metinler])``, ``("ata", ad, ifade)``, ``("ekle", liste, ifade)``
+* ``("rastgele", ad, alt, üst)``, ``("sec", ad, [metinler], paylar?)``, ``("ata", ad, ifade)``, ``("ekle", liste, ifade)``
 * ``("yaz", [ifadeler])``, ``("eger", [(koşul, blok)], değilse)``, ``("dur",)``, ``("tekrar",)`` (başa dön)
+* ``("cikar", liste, ifade)``, ``("listeden", ad, liste)`` (rastgele biri), ``("gez", ad, liste, blok)`` (içindekiler sırayla)
 * ``("dongu", blok)``, ``("kez", n, sayaç, blok, bitince)``, ``("aralik", ad, baş, son, adım, blok)`` (son da içinde)
 
 İki ayrı yerde çalışır ve aynı sonucu vermek zorundadır: buradaki yorumlayıcıda (sohbette oynarken) ve gerçek
@@ -15,12 +16,13 @@ Python'da (kum havuzunda sınanırken).
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: kod.cumle, kod.istek, kod.kum_havuzu
-    Kullananlar: kod.etkilesim_cevap, kod.etkilesim_oku
+    Kullananlar: kod.etkilesim_canta, kod.etkilesim_cevap, kod.etkilesim_oku, kod.etkilesim_sans
 """
 
 from __future__ import annotations
 
 import json
+import math
 import random
 import re
 from collections import Counter
@@ -75,6 +77,18 @@ def kucuk(s: str) -> str:
 
 def _metne(v: Any) -> str:
     return str(v)
+
+
+def _katla(v: Any) -> str:
+    """Listedeki bir şeyi ararken büyük küçük harfe bakılmaz."""
+    return kucuk(str(v))
+
+
+def _agirlik(paylar: Any) -> list[int]:
+    """Kesirli payların tam sayı karşılığı: 1/2, 3/10, 1/5 → 50, 30, 20."""
+    payda = math.lcm(*(p.denominator for p in paylar))
+    payda = 100 if 100 % payda == 0 else payda
+    return [int(p * payda) for p in paylar]
 
 
 def _aralik(bas: Any, son: Any, adim: int) -> range:
@@ -152,12 +166,27 @@ class Calisan:
             o[d[1]] = self.r.randint(d[2], d[3])
             self.rastgeleler.append(o[d[1]])
         elif t == "sec":
-            o[d[1]] = self.r.choice(d[2])
+            o[d[1]] = self.r.choices(d[2], _agirlik(d[3]))[0] if len(d) > 3 else self.r.choice(d[2])
             self.rastgeleler.append(o[d[1]])
         elif t == "ata":
             o[d[1]] = self.deger(d[2])
         elif t == "ekle":
             o[d[1]].append(self.deger(d[2]))
+        elif t == "cikar":
+            v = _katla(self.deger(d[2]))
+            yer = next((i for i, x in enumerate(o[d[1]]) if _katla(x) == v), None)
+            if yer is not None:
+                del o[d[1]][yer]
+        elif t == "listeden":
+            if not o[d[2]]:
+                raise Calismadi(f"“{self.e.adlar.get(d[2], d[2])}” boşken içinden birini seçemem; boşsa ne yapacağımı söyle")
+            o[d[1]] = self.r.choice(o[d[2]])
+            self.rastgeleler.append(o[d[1]])
+        elif t == "gez":
+            for x in list(o[d[2]]):
+                self._say()
+                o[d[1]] = x
+                yield from self._blok(d[3])
         elif t == "yaz":
             yield "yaz", " ".join(_metne(self.deger(x)) for x in d[1])
         elif t == "eger":
@@ -234,6 +263,14 @@ class Calisan:
             return self._deger(x[1]) is None
         if t == "yuv":
             return round(self._deger(x[1]), 2)
+        if t == "boy":
+            return len(self._deger(x[1]))
+        if t == "birles":
+            return ", ".join(map(_metne, self._deger(x[1]))) or "boş"
+        if t in ("icinde", "kac"):
+            v = _katla(self._deger(x[2]))
+            n = sum(_katla(y) == v for y in self._deger(x[1]))
+            return n if t == "kac" else n > 0
         a, b = self._deger(x[1]), self._deger(x[2])
         if t in ("==", "!=") and isinstance(a, str) and isinstance(b, str):
             a, b = kucuk(a), kucuk(b)
@@ -274,6 +311,17 @@ _KUCUK = '''def kucuk(metin):
 '''
 
 
+_KAC_TANE = '''def kac_tane(liste, aranan):
+    return sum(kucuk(str(x)) == kucuk(str(aranan)) for x in liste)
+'''
+_CIKAR = '''def cikar(liste, aranan):
+    for i, x in enumerate(liste):
+        if kucuk(str(x)) == kucuk(str(aranan)):
+            del liste[i]
+            return
+'''
+
+
 def dugumler(x: Any) -> Iterator[Dugum]:
     """Programdaki bütün düğümler."""
     if isinstance(x, tuple) and x and isinstance(x[0], str):
@@ -287,6 +335,10 @@ def _metin_mi(x: Dugum, metinler: set[str]) -> bool:
     return bool(x[0] == "metin" or (x[0] == "ad" and x[1] in metinler))
 
 
+def _kucuk_metin(x: Dugum) -> bool:
+    return bool(x[0] == "metin" and kucuk(x[1]) == x[1])
+
+
 class _Yazar:
     def __init__(self, e: Etkilesim) -> None:
         self.e = e
@@ -296,7 +348,25 @@ class _Yazar:
         self.sorular = [d for d in hepsi if d[0] == "sor"]
         self.kucuk = any(d[4] is not None for d in self.sorular) or any(
             d[0] in ("==", "!=") and (_metin_mi(d[1], self.metinler) or _metin_mi(d[2], self.metinler)) for d in hepsi)
-        self.rastgele = any(d[0] in ("rastgele", "sec") for d in hepsi)
+        self.rastgele = any(d[0] in ("rastgele", "sec", "listeden") for d in hepsi)
+        self.metinler |= {d[1] for d in hepsi if d[0] in ("listeden", "gez")}
+        # içine yalnız tarifte küçük harfle yazılmış sözler konan listede harf büyüklüğüne bakmak gerekmez
+        konan = [(d[1], d[2]) for d in hepsi if d[0] == "ekle"] + [
+            (d[1], v) for d in hepsi if d[0] == "ata" and d[2][0] == "liste" for v in d[2][1]]
+        self.sabit = {a for a, _ in konan} | {d[1] for d in hepsi if d[0] == "ata" and d[2][0] == "liste"}
+        self.sabit -= {a for a, v in konan if not _kucuk_metin(v)}
+        self.metinli = {a for a in {d[1] for d in hepsi if d[0] == "ata" and d[2][0] == "liste"} if all(
+            v[0] == "metin" or (v[0] == "ad" and v[1] in self.metinler) for b, v in konan if b == a)}
+        aranan = [(d[1][1], d[2]) for d in hepsi if d[0] in ("icinde", "kac")]
+        cikan = [(d[1], d[2]) for d in hepsi if d[0] == "cikar"]
+        self.kac_tane = any(not self._sade(a, v) for a, v in aranan)
+        self.cikar = any(not self._sade(a, v) for a, v in cikan)
+        self.kucuk = self.kucuk or self.kac_tane or self.cikar
+        self.kesin: set[int] = set()  # içinde olduğu az önce sınanmış çıkarmalar
+
+    def _sade(self, liste: str, v: Dugum) -> bool:
+        """"iksir" in canta demek yeterli mi?"""
+        return liste in self.sabit and _kucuk_metin(v)
 
     def yaz(self) -> str:
         from dal.kod.istek import _python
@@ -309,6 +379,10 @@ class _Yazar:
             parcalar.append(_KUCUK)
         if sayisal:
             parcalar.append(_SAYI_SOR_DUR if durlu else _SAYI_SOR)
+        if self.kac_tane:
+            parcalar.append(_KAC_TANE)
+        if self.cikar:
+            parcalar.append(_CIKAR)
         dil, _ = _python()
         for ad, p in self.e.islevler.items():
             kod = re.sub(r"^def f\(", f"def {ad}(", dil.yaz(p.govde, p.parametreler, parcalar=p.parcalar), flags=re.M)
@@ -333,7 +407,8 @@ class _Yazar:
         if t == "rastgele":
             return [f"{b}{d[1]} = random.randint({d[2]}, {d[3]})"]
         if t == "sec":
-            return [f"{b}{d[1]} = random.choice([{', '.join(_t(m) for m in d[2])}])"]
+            liste = f"[{', '.join(_t(m) for m in d[2])}]"
+            return [f"{b}{d[1]} = random.choices({liste}, weights={_agirlik(d[3])})[0]" if len(d) > 3 else f"{b}{d[1]} = random.choice({liste})"]
         if t == "ata":
             v = d[2]
             if v[0] == "+" and v[1] == ("ad", d[1]):
@@ -343,11 +418,24 @@ class _Yazar:
             return [f"{b}{d[1]} = {self._ifade(v)}"]
         if t == "ekle":
             return [f"{b}{d[1]}.append({self._ifade(d[2])})"]
+        if t == "cikar":
+            if not self._sade(d[1], d[2]):
+                return [f"{b}cikar({d[1]}, {self._ifade(d[2])})"]
+            al = f"{d[1]}.remove({self._ifade(d[2])})"
+            return [b + al] if id(d) in self.kesin else [f"{b}if {self._ifade(d[2])} in {d[1]}:", f"{b}    {al}"]
+        if t == "listeden":
+            return [f"{b}{d[1]} = random.choice({d[2]})"]
+        if t == "gez":
+            return [f"{b}for {d[1]} in list({d[2]}):", *self._blok(d[3], g + 1)]
         if t == "yaz":
             return [f"{b}print({', '.join(self._kosul(x) for x in d[1])})"]
         if t == "eger":
             out: list[str] = []
             for i, (kosul, blok) in enumerate(d[1]):
+                if kosul[0] == "icinde":
+                    ilk = next((x for x in blok if x[0] != "yaz" and kosul[1][1] in (x[1], x[-1])), None)
+                    if ilk is not None and ilk[0] == "cikar" and ilk[2] == kosul[2]:
+                        self.kesin.add(id(ilk))
                 out += [f"{b}{'elif' if i else 'if'} {self._kosul(kosul)}:", *self._blok(blok, g + 1)]
             return out if d[2] is None else [*out, f"{b}else:", *self._blok(d[2], g + 1)]
         if t == "dur":
@@ -372,7 +460,7 @@ class _Yazar:
 
     def _kosul(self, x: Dugum) -> str:
         s = self._ifade(x)
-        return s[1:-1] if s.startswith("(") and (x[0] in _ISLEM or x[0] in ("ve", "veya", "degil", "yok")) else s
+        return s[1:-1] if s.startswith("(") and (x[0] in _ISLEM or x[0] in ("ve", "veya", "degil", "yok", "icinde")) else s
 
     def _ifade(self, x: Dugum) -> str:
         t = x[0]
@@ -388,6 +476,19 @@ class _Yazar:
             return f"{x[1]}({self._ifade(x[2])})"
         if t in ("ve", "veya"):
             return f"({self._ifade(x[1])} {'and' if t == 've' else 'or'} {self._ifade(x[2])})"
+        if t == "boy":
+            return f"len({self._ifade(x[1])})"
+        if t == "birles":
+            ic = self._ifade(x[1])
+            return f'", ".join({ic if x[1][1] in self.metinli else f"map(str, {ic})"}) or "boş"'
+        if t in ("icinde", "kac"):
+            sade = self._sade(x[1][1], x[2])
+            if t == "kac":
+                return f"{x[1][1]}.count({self._ifade(x[2])})" if sade else f"kac_tane({x[1][1]}, {self._ifade(x[2])})"
+            return f"({self._ifade(x[2])} in {x[1][1]})" if sade else f"(kac_tane({x[1][1]}, {self._ifade(x[2])}) > 0)"
+        if t == "degil" and x[1][0] == "icinde":
+            sade = self._sade(x[1][1][1], x[1][2])
+            return f"({self._ifade(x[1][2])} not in {x[1][1][1]})" if sade else f"(kac_tane({x[1][1][1]}, {self._ifade(x[1][2])}) == 0)"
         if t == "degil":
             return f"(not {self._ifade(x[1])})"
         if t == "yuv":
@@ -439,6 +540,7 @@ def _adaylar(c: Calisan, e: Etkilesim, r: random.Random) -> list[str]:
     degerler = [v for v in c.ortam.values() if v is not None and not isinstance(v, list)]
     hepsi = list(dugumler(e.govde))
     if tur == "metin":
+        out += [x[1] for d in hepsi if d[0] in ("icinde", "kac", "ekle", "cikar") for x in d[1:] if x[0] == "metin"]
         out += [x[1] for d in hepsi if d[0] in ("==", "!=") for x in d[1:] if x[0] == "metin"]
         out += [m for d in hepsi if d[0] == "sec" for m in d[2]] + ["merhaba", "kazak", "Ayşe"]
         return [*out, *(v for v in degerler if isinstance(v, str))]
@@ -485,6 +587,7 @@ _cevaplar = iter({cevaplar!r})
 _sayilar = iter({sayilar!r})
 random.randint = lambda a, b: next(_sayilar)
 random.choice = lambda s: next(_sayilar)
+random.choices = lambda s, weights=None: [next(_sayilar)]
 def input(soru=""):
     print(soru.rstrip() if soru.strip() else soru)
     return next(_cevaplar)
@@ -508,7 +611,7 @@ def sina(e: Etkilesim, kac: int = 60) -> Sinama:
     """Programı ``kac`` kez kendi kendine oynar; sonra oyunları gerçek Python'da aynı cevaplarla tekrarlar."""
     from dal.kod.kum_havuzu import calistir_toplu
 
-    if not any(d[0] in ("sor", "rastgele", "sec") for d in dugumler(e.govde)):
+    if not any(d[0] in ("sor", "rastgele", "sec", "listeden") for d in dugumler(e.govde)):
         kac = 1  # soru da şans da yok: her çalıştırma aynıdır
     s = Sinama([oyna(e, i) for i in range(kac)])
     if e.adlar and kac > 1:
@@ -517,7 +620,7 @@ def sina(e: Etkilesim, kac: int = 60) -> Sinama:
             s.oyunlar += [oyna(e, kac + 20 + i, 2000, inatci=True) for i in range(6)]
     hatali = next((o for o in s.oyunlar if o.hata), None)
     if hatali is not None:
-        s.hata = f"kendi denememde hata verdi ({hatali.hata}); yazdığım son cevap: “{(hatali.cevaplar or [''])[-1]}”"
+        s.hata = hatali.hata if "boşken" in hatali.hata else f"kendi denememde hata verdi ({hatali.hata}); yazdığım son cevap: “{(hatali.cevaplar or [''])[-1]}”"
         return s
     if not s.biten:
         s.hata = "programı kaç kez denediysem hiç bitmedi; nasıl biteceğini söyler misin?"

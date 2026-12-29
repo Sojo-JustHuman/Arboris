@@ -1,0 +1,20 @@
+# her türden değer
+yaz 42
+yaz -7
+yaz 100000000000000000000000000000
+yaz 3.5
+yaz 2.50
+yaz 2.0
+yaz -0.0
+yaz 0.0000001
+yaz 100000000000000000000000.0
+yaz "merhaba İlk ığdır"
+yaz ""
+yaz "küme: \{1, 2\}"
+yaz "iki\nsatır\tsekme \"tırnak\" \\"
+yaz doğru
+yaz yanlış
+yaz boş
+yaz belirsiz
+yaz []
+yaz [1, 2.5, "a \"b\"", doğru, boş, belirsiz, [[], "\{"]]

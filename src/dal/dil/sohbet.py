@@ -546,7 +546,7 @@ class Dal:
             return ec.oynat(d) if d is not None and re.search(r"\b(?:oyna|baslat|calistir|ac)\w*\W*$", f) else ec.sakliyi_anlat(p, d)
         ad, _ = ec.baslik(metin)
         acik = bool(ad) or bool(re.search(r"\b(?:program|oyun|kod)\w*", f))
-        if re.search(r"\b(?:\w{2,}s[ae]|sor(?:sun|ar|up|an)?|iste(?:sin|yip|yen)?|tut(?:sun|up|an)?|sec(?:sin|ip|en)?|tahmin ed\w+|benden (?:\w+ ){1,3}al)\b", f):
+        if re.search(r"\b(?:\w{2,}s[ae]|sor(?:sun|ar|up|an)?|iste(?:sin|yip|yen)?|tut(?:sun|up|an)?|sec(?:sin|ip|en)?|tahmin ed\w+|benden (?:\w+ ){1,3}al|ihtimalle|olasilikla|sansla|rastgele|bos olsun|\w{3,}[ae] (?:\w+ ){1,8}(?:ekle|koy)|\w{3,}[dt][ae] .{2,60} (?:olsun|var)\W.*yaz)\b|(?:\byuzde |%)\d+ .*(?:\byuzde |%)\d+ ", f):
             d = ec.kur(konu(ad) if ad else "", metin, self.ogretim.programlar(), self._ogrenilen_sozler())
             assert d.sonuc is not None
             if d.sonuc.program is not None:

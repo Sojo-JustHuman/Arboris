@@ -5,8 +5,8 @@ buradaki ``yerine_koy`` tarife yerleştirir. Kabul ölçüsü okuyucunun kendisi
 Program onaylanınca "bu söz şu demek" çiftleri saklanır; ``ogrenilenle`` onları **yalnız takıldığım yerde** dener, yani
 zaten anladığım bir tarifin anlamını değiştiremezler.
 
-``olmayan_parcalar`` ise başka sözlerle yazmanın işe yaramayacağı tarifi tanır: istenen iş (olasılık, çanta,
-menü…) bende hiç yoktur.
+``olmayan_parcalar`` ise başka sözlerle yazmanın işe yaramayacağı tarifi tanır: istenen iş (menü,
+çizim…) bende hiç yoktur.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, dil.metin, kod.etkilesim_oku
@@ -25,8 +25,6 @@ from dal.kod.etkilesim_oku import _BOS, _KOSUL_SON, _SE_DEGIL, EtkilesimSonucu, 
 
 _TIRNAKLI = re.compile(r"\"[^\"]*\"|“[^”]*”|«[^»]*»")
 _YOK: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("olasılık", re.compile(r"\byuzde \d+ (?:ihtimal|olasilik|sans)\w*|\b\d+ ihtimalle|% ?\d+ (?:ihtimal|olasilik|sans)\w*")),
-    ("çanta, eşya listesi", re.compile(r"\b(?:canta|envanter)\w*")),
     ("birbirine dönen menüler", re.compile(r"\bmenu\w*|\b(?:ana )?secim ekran\w*")),
     ("çizim, düğme, tuş", re.compile(r"\bciz(?:sin|er|ilsin)?\b|\bok tus\w*|\bbuton\w*|\bdugme\w*")),
 )
@@ -103,6 +101,8 @@ def yerine_koy(tarif: str, yer: tuple[int, int], yeni: str, neden: str = "", pro
     for k, y in adaylar:
         t = _koy(tarif, a, k, y)
         s = tariften(t, programlar)
+        if not acikca and any(_duz(x) in _duz(_TIRNAKLI.sub(" ", y)) for x in s.duz_yazi):
+            continue  # anlamadığım yeri sordum; cevabı da anlamıyorsam onu yazılacak söz sanmam, tırnak isterim
         if _ilerledi(s, a + len(y) + b - k, neden) or (acikca and s.takilan is not None and s.takilan[1] <= a):
             return Yerlesim(t, s, tarif[a:k].strip(), y.strip())
     if len(adaylar) > 1 or (adaylar and adaylar[0][0] != b):  # yeni sözü anladım, bıraktığım koşulu hâlâ anlamıyorum: onu ayrıca sorarım

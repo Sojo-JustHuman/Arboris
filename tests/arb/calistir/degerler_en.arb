@@ -1,0 +1,20 @@
+# her türden değer
+print 42
+print -7
+print 100000000000000000000000000000
+print 3.5
+print 2.50
+print 2.0
+print -0.0
+print 0.0000001
+print 100000000000000000000000.0
+print "merhaba İlk ığdır"
+print ""
+print "küme: \{1, 2\}"
+print "iki\nsatır\tsekme \"tırnak\" \\"
+print true
+print false
+print none
+print unknown
+print []
+print [1, 2.5, "a \"b\"", true, none, unknown, [[], "\{"]]

@@ -1,0 +1,12 @@
+izin: dosya_oku, internet
+kare(x) = x * x
+    özellik: sonuç >= 0
+notlar = [
+    70, 85,  # açık parantezde alt satır
+    100
+]
+eğer kare(2) > 3: yaz kare(2)
+belirsizse: yaz "bilmiyorum"
+yaz notlar.süz(_ > 5).eşle(_ * 2).topla()
+x = 0
+x < 10 sürece: x += 1

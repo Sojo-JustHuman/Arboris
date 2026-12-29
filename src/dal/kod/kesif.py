@@ -13,9 +13,10 @@ uymayan eylem "yeni" diye kaydedilir; Dal onu bilinmeyen davranışıyla yine ku
 Bulguları öğrenen katman yazar (``kaydet``): her biri, kaç denemeyle doğrulandığını taşıyan bir dal.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.branch, core.evidence, core.lifecycle, kod.cekirdek, kod.diller,
-        kod.kum_havuzu, kod.taslar, kod.yapilar
-    Kullananlar: dil.sohbet, kod.__main__, kod.cozucu, kod.cumle, kod.istek, kod.ogretim
+    Kullandıkları: core.branch, core.degerler, core.evidence, core.lifecycle, kod.cekirdek,
+        kod.diller, kod.kum_havuzu, kod.taslar, kod.yapilar
+    Kullananlar: dil.sohbet, kod.__main__, kod.aktar, kod.cozucu, kod.cumle, kod.gozlem,
+        kod.ilgi, kod.istek, kod.ogretim
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from dal.core import degerler
 from dal.core.branch import Branch, BranchKind, Provenance
 from dal.core.evidence import Evidence
 from dal.core.lifecycle import State
@@ -47,10 +49,11 @@ ADIM_SINIRI = 2_000
 
 
 def yorumla(govde: list[Any], anlam: dict[str, str], girdiler: dict[str, Any] | None = None,
-            parcalar: dict[str, Any] | None = None, adim: list[int] | None = None) -> Iz:
+            parcalar: dict[str, Any] | None = None, adim: list[int] | None = None, *, turuyle: bool = False) -> Iz:
     """Dal'ın kendi bilgisi: çekirdek programı, eylemlerin şu anlamları taşıdığını varsayarak çalıştırır.
     ``girdiler``: fonksiyonun parametreleri (ad → değer). ``parcalar``: önceki görevlerden çıkan
-    parçalar (ad → ``Parca``); ``("parca", ad, …)`` düğümü o parçanın programını çalıştırır."""
+    parçalar (ad → ``Parca``); ``("parca", ad, …)`` düğümü o parçanın programını çalıştırır.
+    ``turuyle``: sonuç düz JSON yerine türü korunarak yazılır (``core.degerler``)."""
     cikti: list[str] = []
     ortam: dict[str, Any] = dict(girdiler or {})
     kalan = adim if adim is not None else [ADIM_SINIRI]
@@ -73,10 +76,10 @@ def yorumla(govde: list[Any], anlam: dict[str, str], girdiler: dict[str, Any] | 
         if x[0] == "parca":
             p = (parcalar or {})[x[1]]
             _, d, h = yorumla(p.govde, anlam, dict(zip(p.parametreler, (ifade(a) for a in x[2:]), strict=True)),
-                              parcalar, kalan)
+                              parcalar, kalan, turuyle=True)
             if h or d is None:
                 raise ValueError(f"{x[1]} parçası hata verdi")
-            return json.loads(d)
+            return degerler.oku(d)
         k = KAVRAMLAR[anlam[x[0]]]
         assert k.hesap is not None
         return k.hesap(*(ifade(a) for a in x[1:]))
@@ -112,8 +115,8 @@ def yorumla(govde: list[Any], anlam: dict[str, str], girdiler: dict[str, Any] | 
     except Exception:
         return ("".join(cikti), None, True)
     try:
-        return ("".join(cikti), json.dumps(deger, ensure_ascii=False), False)
-    except ValueError:  # yazıya çevrilemeyecek kadar büyük sayı (binlerce basamak): bu aday hata vermiş sayılır
+        return ("".join(cikti), degerler.yaz(deger) if turuyle else json.dumps(deger, ensure_ascii=False), False)
+    except (ValueError, TypeError):  # yazılamayan değer (binlerce basamaklı sayı, küme): bu aday hata vermiş sayılır
         return ("".join(cikti), None, True)
 
 

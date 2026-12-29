@@ -1,0 +1,4 @@
+Hata (satır 1, sütun 6): süslü parantezin içi boş.
+Beklenen: ifade
+Bulunan: }
+Düzeltme: içine bir ifade yazın; düz süslü parantez için \{ \} kullanın.

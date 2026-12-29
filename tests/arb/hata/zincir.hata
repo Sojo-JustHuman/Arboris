@@ -1,0 +1,4 @@
+Hata (satır 2, sütun 11): karşılaştırmalar zincirlenmez.
+Beklenen: ve ya da veya
+Bulunan: <
+Düzeltme: iki ayrı karşılaştırma yazın: 1 < x ve x < 10.

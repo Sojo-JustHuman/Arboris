@@ -131,7 +131,7 @@ def kollu_coz(gorevler: list[Gorev], dil: Dil, anlam: dict[str, str], birikim: B
     kollar: dict[str, _Kol] = {}
 
     def secilen(k: _Kol) -> tuple[str, ...]:
-        return tuple(p.ad for p in parca_secimi(k.g, birikim)[0])
+        return tuple(p.ad for p in parca_secimi(k.g, birikim, anlam)[0])
 
     def parca_dilimi_bekliyor(k: _Kol) -> bool:
         """Bu kola yarayan parçalar son denediğinden beri değişti mi? (ilgisiz parça yeniden denetmez)"""
@@ -162,7 +162,7 @@ def kollu_coz(gorevler: list[Gorev], dil: Dil, anlam: dict[str, str], birikim: B
         async def isle(ad: str) -> Cozum | None:
             try:
                 while True:
-                    sirali, parcalar = parca_secimi(g, birikim)
+                    sirali, parcalar = parca_secimi(g, birikim, anlam)
                     yalniz: tuple[str, ...] = ()
                     if parca_dilimi_bekliyor(k):
                         kaynak, bas = "parca", 0

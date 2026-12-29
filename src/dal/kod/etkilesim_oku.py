@@ -10,7 +10,8 @@ ile aynı kurallar geçerlidir: anlamadığım tek bir sözcük varsa program ya
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, dil.anlam, dil.metin, kod.cumle, kod.etkilesim,
-        kod.etkilesim_aralik, kod.etkilesim_deger, kod.istek
+        kod.etkilesim_aralik, kod.etkilesim_canta, kod.etkilesim_deger, kod.etkilesim_sans,
+        kod.istek
     Kullananlar: kod.etkilesim_cevap, kod.etkilesim_tamam
 """
 
@@ -26,7 +27,9 @@ from dal.core.birikim import Parca
 from dal.dil.anlam import _YUKLEM_DEGIL
 from dal.dil.metin import fold, tr_lower
 from dal.kod import etkilesim_aralik as ar
+from dal.kod import etkilesim_canta as ct
 from dal.kod import etkilesim_deger as dg
+from dal.kod import etkilesim_sans as sn
 from dal.kod.cumle import _SAYI_SOZ, Olmaz, Program, calistir, cumleden
 from dal.kod.etkilesim import Dugum, Etkilesim, Sinama, dugumler, kapsanmayan, kucuk, python_yaz, sina
 
@@ -44,6 +47,7 @@ class EtkilesimSonucu:
     takilan: tuple[int, int] | None = None  # anlamadığım ilk kısmın tarifteki yeri; tarifin bütünündeyse None
     fiil: int = 0  # tarifte tanıdığım iş ve koşul sözü sayısı
     aralikli: bool = False  # bir sayı aralığını dolaşıyor: "1'den 100'e kadar …"
+    duz_yazi: list[str] = field(default_factory=list)  # tırnaksız yazılmış, olduğu gibi yazdırdığım sözler
     tarif_mi: bool = False  # kurulamasa da yapısı bir program tarifi: sorulan, koşula bağlanan, yazılan şeyler var
 
 
@@ -132,6 +136,16 @@ _SIRA = {"birinci": 0, "ilk": 0, "ikinci": 1, "ucuncu": 2, "dorduncu": 3}
 _KOSUL_BILINEN = re.compile(r"(?:buyuk|kucuk|esit|ayni|farkli|dogru|yanlis|fazla|bil|bul|bit|degil)\w*")
 
 
+#: koşulsuz "… yaz"da yazılacak sözün başında durabilen, söze ait olmayanlar: "sonra ekrana merhaba yaz"
+_SOZDEN_ONCE = frozenset("""sonra ardindan once bana ona kullaniciya oyuncuya ekrana ekranda basta hemen da de""".split())  # noqa: SIM905
+#: Türkçede belirtili nesne bir şeyi gösterir ("fiyatı yaz"), yalın söz kendisidir ("merhaba yaz"). Bunlar söz değildir:
+#: belirtili ya da tamlayanlı söz ("harflerini", "sayının"), nasıl yazılacağı ("tersten", "harfle", "silerek", "Türkçe")
+_SOZ_DEGIL = re.compile(r"\w+(?:l[ae]r[iu]|[aeiu]n[iu]n|\wy[iu]|[^aeiou\Wdtyl][iu]|[aeiu]l[iu]|[dt][ae]n)$"
+                        r"|(?:yuzde|ihtimal|rastgele|rasgele|en|her|olan|hangi|kac|ne)\w{0,6}$")
+#: nasıl yazılacağını söyleyen söz fiilin hemen önünde durur ("büyük harfle yaz"); "hoşça kal"da ise sözün içindedir
+_NASIL = re.compile(r"\w+(?:l[ae]|[iu]p|[ae]r[ae]k|[iu]nc[ae]|[^aeiou\W]ken|c[ae])$")
+
+
 def _sayi(s: str) -> int | float | None:
     if s in _SAYI_SOZ:
         return _SAYI_SOZ[s]
@@ -175,6 +189,9 @@ class _Okuyucu:
         self.son_kars: tuple[Dugum, Dugum] | None = None
         self.liste_adi: dict[str, str] = {}  # döngüde sorulan → biriktiği liste
         self.yazim: list[tuple[str, str]] = []
+        self.duz_yazi: list[str] = []  # koşulsuz, tırnaksız: "merhaba yaz"
+        self.sans_onu: list[_Soz] = []  # "hava yüzde 40 ihtimalle bozacak yaz": ihtimalden önce kalan sözler
+        self.hazir: dict[str, Dugum] = {}  # yazılırken seçilecek olanlar: "elma, armuttan birini yaz"
         self.sonra_basa = False  # tarif "… yaz sonra başa dön" diye bitiyor
         self.karsilastir = False  # "karşılaştır" dendi: ne olacağını ardından gelen koşullar söylemeli
         self.degerler: dict[str, dg.Deger] = {}  # kullanıcının adlandırdığı değerler: "canım 100 olsun"
@@ -183,6 +200,8 @@ class _Okuyucu:
         self.son_deger = ""  # son koşulda adı geçen değer: "100'ü geçerse 100'de sabitle"
         self.araliklar: dict[str, ar.Aralik] = {}  # "1'den 100'e kadar say": dolaşılan aralık
         self.dolasan = ""  # aralığı dolaşan değişken
+        self.paylar: dict[str, tuple[Any, ...]] = {}  # "yüzde 70 elma, yüzde 30 armut": seçeneklerin payları
+        self.son_alinan = ""  # en son sorulan ya da seçilen: "bir eşya sor ve çantama ekle"
         self.sozler = self._degerleri_bul(self._ayir(metin))
         self.sonda = False  # "sonunda …" ya da "topla" dendi: artık girilenlerin hepsinden söz ediliyor
         self.bolenler = self._bolenleri_topla()  # tarifte sözü edilen bölenler: "ikisine de", "sadece 3'e"
@@ -201,12 +220,25 @@ class _Okuyucu:
                 ic = next(g for g in m.groups() if g is not None)
                 out.append(_Soz("tirnak", _duz(ic), ic, m.span()))
                 i = m.end()
+        b = sn.Bulucu(out, _Soz, _sayi, lambda f: next((ad for ad, k in _FIIL if k.match(f)), ""), _kapsa,
+                      lambda f: _SOZ_DEGIL.match(f) is not None)
+        out, self.paylar = b.cevir(), b.paylar
+        self.canta = ct.Bulucu(_Soz, _sayi, lambda f: next((ad for ad, k in _FIIL if k.match(f)), ""), lambda f: f == "degilse" or (
+            f not in _SE_DEGIL and len(f) > 3 and _KOSUL_SON.match(f) is not None) or f == "yoksa", _kapsa, _BOS)
+        out = self.canta.adlari_bul(out)
+        for x in self.canta.listeler:
+            x.ad = self._ad(_duz(x.kokler[0]))
         c = ar.Cevirici(out, _Soz, _sayi, lambda f: next((ad for ad, k in _FIIL if k.match(f)), ""), self._toplu_mu, _BOS)
         out = c.cevir()
         self.araliklar = c.araliklar
         if len(self.araliklar) > 1:
             raise Olmaz("iki ayrı sayı aralığı var; şimdilik bir programda yalnız birini dolaşabiliyorum")
-        return self._yazimi_duzelt(self._secenekler(self._sayili_secenekler(self._sonraki_aralik(self._kadar_araligi(out)))))
+        return self.canta.isleri_bul(self._yazimi_duzelt(self._secenekler(self._sayili_secenekler(self._sonraki_aralik(self._kadar_araligi(out))))))
+
+    @property
+    def tutanlar(self) -> frozenset[str]:
+        """Tur boyunca değişen, kullanıcının adlandırdığı şeyler: değerler ve listeler."""
+        return frozenset(self.degerler) | {x.ad for x in self.canta.listeler}
 
     def _toplu_mu(self, t: str) -> bool:
         """"toplamını", "en büyüğünü": sayıların hepsinden tek bir sonuç mu çıkıyor?"""
@@ -410,7 +442,7 @@ class _Okuyucu:
     def _duz_ayir(s: str, out: list[_Soz], bas: int = 0) -> None:
         diger = {m.start(): m.end() for m in _DIGER.finditer(s)}
         s = _DIGER.sub(lambda m: "değilse".ljust(len(m.group(0))), s)  # yerler kaymasın diye boyu korunur
-        for m in re.finditer(r"(?:(?<!\w)-)?\d+(?:[.,]\d+)?(?:['’]?\w+)?|\w+(?:['’]\w+)*|[.,;:!?()\n]", s):
+        for m in re.finditer(r"(?:(?<!\w)-)?\d+(?:[.,]\d+)?(?:['’]?\w+)?|\w+(?:['’]\w+)*|[.,;:!?()\n]|%(?=\s?\d)", s):
             a = m.group(0)
             yer = (bas + m.start(), bas + diger.get(m.start(), m.end()))
             n = re.fullmatch(r"(-?\d+(?:[.,]\d+)?)['’]?(\w+)?", a)
@@ -418,13 +450,37 @@ class _Okuyucu:
                 out.append(_Soz("soz", n.group(1), n.group(1), yer))
                 if n.group(2):  # "10'dan": ek ayrı söz olur
                     out.append(_Soz("ek", _duz(n.group(2)), n.group(2), yer))
+            elif a == "%":
+                out.append(_Soz("soz", "yuzde", a, yer))
             elif a in ".,;:!?()\n":
                 out.append(_Soz("ayrac", a, a, yer))
             else:
                 out.append(_Soz("soz", _duz(a), a, yer))
 
     @staticmethod
-    def _secenekler(s: list[_Soz]) -> list[_Soz]:
+    def _secenekten_once(s: list[_Soz], j: int) -> bool:
+        """"adımı sor, elma, armuttan birini": biten iş ya da koşul, seçeneklerden önce durur."""
+        f = s[j].f
+        return s[j].tur == "soz" and j + 1 < len(s) and (
+            f in ("degilse", "yoksa", "ise") or _DERSE.match(f) is not None or (
+                (s[j + 1].tur == "ayrac" or s[j + 1].f in ("ve", "sonra")) and any(k.match(f) for ad, k in _FIIL if ad in ("sor", "tut", "yaz"))))
+
+    @staticmethod
+    def _birlesik(s: list[_Soz], sec: list[_Soz]) -> list[_Soz]:
+        """"çay, sıcak süt ya da sudan": virgülle ayrılmışsa virgüllerin arası tek seçenektir."""
+        a, b = (next(i for i, x in enumerate(s) if x is y) for y in (sec[0], sec[-1]))
+        if not any(x.f == "," for x in s[a:b]):
+            return sec
+        kume: list[list[_Soz]] = [[]]
+        for x in s[a:b + 1]:
+            if x.f == "," or (x.tur == "soz" and x.f in _VEYA):
+                kume.append([])
+            elif any(x is y for y in sec):
+                kume[-1].append(x)
+        return [k[0] if len(k) == 1 else _Soz("soz", " ".join(x.f for x in k), " ".join(x.asil for x in k), _kapsa(k)) for k in kume if k]
+
+    @classmethod
+    def _secenekler(cls, s: list[_Soz]) -> list[_Soz]:
         """"taş, kağıt, makastan birini seç" → tek bir "seçenekler" sözü."""
         for i, x in enumerate(s):
             if x.tur != "soz" or x.f not in ("birini", "birisini"):
@@ -435,16 +491,18 @@ class _Okuyucu:
             while j >= 0 and s[j].tur == "ek":
                 j -= 1
             sec: list[_Soz] = []
-            while j >= 0 and s[j].f not in (".", ";", ":", "\n", "sen", "bilgisayar", "aklindan", "once", "sonra", "rastgele",
+            while j >= 0 and s[j].tur not in ("sans", "deger", "secenek", "aralik", "cad") and not cls._secenekten_once(s, j) and s[j].f not in (".", ";", ":", "\n", "sen", "bilgisayar", "aklindan", "once", "sonra", "rastgele",
                                                  "kullanicidan", "oyuncudan", "kullanici", "oyuncu", "benden", "bana", "basta", "sistem"):
                 if s[j].tur in ("soz", "tirnak") and s[j].f not in ("ile", "de", *_VEYA):
                     sec.insert(0, s[j])
                 j -= 1
             if any(y.tur == "tirnak" for y in sec):  # "kırmızı", "mavi" renklerinden birini: sondaki söz seçenek değildir
                 sec = [y for y in sec if y.tur == "tirnak"]
-            y = max((k for k in range(j + 1, i) if s[k].tur == "soz"), default=0)
+            y = max((k for k in range(j + 1, i) if s[k].tur == "soz" and s[k].f not in ("rastgele", "rasgele")), default=0)
             if len(sec) > 2 and s[y] is sec[-1] and s[y - 1] is sec[-2] and re.search(r"l[ae]r[iu]nd[ae]n$", s[y].f):
                 sec.pop()  # "taş, kağıt, makas kelimelerinden birini"
+            if len(sec) > 1 and all(y.tur == "soz" for y in sec):
+                sec = cls._birlesik(s, sec)
             if len(sec) < 2:
                 continue
             adlar = [y.asil if y.tur == "tirnak" else tr_lower(y.asil) for y in sec]
@@ -493,6 +551,20 @@ class _Okuyucu:
                     if s.f in ".;\n!?":
                         cumle += 1
                 continue
+            if s.tur == "sans":
+                kez: list[_Is] = []
+                parca = self._kez(parca, kez)  # "3 kere yüzde 50 ihtimalle …"
+                out += self._cumlele(kez, cumle)
+                self.sans_onu = [p for p in parca if p.tur == "soz" and p.f not in _BOS]
+                out.append(_Is("kosul", ("sans", s.f, i), cumle=cumle))
+                self.adimlar.append(s.asil)
+                continue
+            if s.tur in ("cis", "ckosul", "ckadar"):
+                out += self._cumlele(self._canta_isi(s, parca, out, cumle), cumle)
+                parca = []
+                continue
+            if s.f == "kadar" and i and self.sozler[i - 1].tur == "ckadar":
+                continue
             if s.f == "eger" and s.tur == "soz" and i and self.sozler[i - 1].tur != "ayrac" and out and (
                     out[-1].tur != "kosul" and all(p.f in _BOS for p in parca)):
                 cumle += 1  # noktasız yazılmış: yeni "eğer" yeni cümledir
@@ -538,8 +610,11 @@ class _Okuyucu:
                 bas_deger, govde = self._bastaki_degerler(govde) if tur in ("sor", "tut", "yaz", "de") else ([], govde)
                 if bas_deger:  # "canım 3 tahminimi sor"
                     out += self._cumlele(self._ata(bas_deger), cumle)
-                bagli = tur == "kosul" and out and out[-1].tur == "kosul" and out[-1].cumle == cumle
+                bagli = tur == "kosul" and out and out[-1].tur == "kosul" and out[-1].cumle == cumle and not sn.sansli(out[-1].veri)
                 once = len(self.bilinmeyen)
+                if tur in ("yaz", "de") and any(p is q for p in govde for q in self.sans_onu):
+                    self._takildi([*govde, s])
+                    raise Olmaz("yazılacak sözün ortasında bir ihtimal geçiyor; ihtimali başa al, sözü tırnak içinde yaz")
                 try:
                     yeni = self._is(tur, s, govde if tur == "sor" else [p for p in govde if p.tur != "ayrac"], out)
                 except _Baslangicsiz:
@@ -568,6 +643,36 @@ class _Okuyucu:
         if any(p.tur != "ayrac" and p.f not in _BOS for p in parca):
             self._bitmedi(parca)
         return out
+
+    def _canta_isi(self, s: _Soz, parca: list[_Soz], out: list[_Is], cumle: int) -> list[_Is]:
+        """Bir listeye koyma, ondan çıkarma ya da içine bakma (``dal.kod.etkilesim_canta``)."""
+        x = self.canta.islemler[int(s.f[1:])]
+        if self._yalniz_deger(parca):  # "canım 100, çantam boş"
+            out += self._cumlele(self._ata(parca), cumle)
+            parca = []
+        once: list[_Is] = []
+        parca = self._kez(self._fiilsiz(parca, out, cumle), once)
+        out += self._cumlele(once, cumle)
+        if any(p.tur != "ayrac" and p.f not in _BOS and p.f != "veya" for p in parca):
+            self._bitmedi(parca)
+        try:
+            if s.tur == "cis":
+                self.adimlar.append(s.asil)
+                yeni = [_Is(tur, veri) for tur, veri in ct.isle(self, self.canta, x)]
+                if yeni:
+                    yeni[0].ve = any(p.f == "ve" for p in parca)
+                return yeni
+            k = ct.kosula(self, self.canta, x)
+        except Olmaz:
+            self._takildi([s])
+            raise
+        if s.tur == "ckadar":
+            return [_Is("dongu", ("kosul", k))]
+        bag = next((p.f for p in parca if p.f in ("ve", "veya")), "")
+        if out and out[-1].tur == "kosul" and out[-1].cumle == cumle and not sn.sansli(out[-1].veri) and (
+                bag or ct.listeli(out[-1].veri)):
+            k = (bag or "ve", out.pop().veri, k)
+        return [_Is("kosul", k)]
 
     @staticmethod
     def _cumlele(isler: list[_Is], cumle: int) -> list[_Is]:
@@ -606,10 +711,14 @@ class _Okuyucu:
             return False
         if s.f in ("kere", "kez", "defa"):  # "2 kere 3 kaç eder"
             return _sayi(sonraki.f) is not None and any(p.f == "kac" for p in self.sozler[i + 2:i + 4])
+        if s.f == "var" and re.fullmatch(r"yaz(?:sin)?|de(?:sin)?", sonraki.f):  # "elma var yaz"
+            return not any(p.tur == "deger" for p in parca)
         if s.f == "tutar" and sonraki.f == "kadar":  # "o tutar kadar"
             return True
         if tur in ("kosul", "degilse", "kadar", "bilince", "bilemeyince", "sonunda") or s.tur != "soz":
             return False
+        if s.f == "olsun" and re.fullmatch(r"yaz(?:sin)?", sonraki.f):  # "afiyet olsun yaz": söylenecek sözün parçası
+            return not any(p.tur == "deger" or _sayi(p.f) is not None for p in parca)
         if _DERSE.match(sonraki.f):  # "azalt dersem"
             return not any(p.tur == "deger" or _sayi(p.f) is not None for p in parca)
         veya = [p for p in parca[-4:] if p.f in ("ya", "yada", "veya", "veyahut")]
@@ -670,7 +779,15 @@ class _Okuyucu:
         istek = [t for f, t in turler if kisili or t in ("kosul", "degilse") or not re.search(r"[aeiu]r$", f)]
         kosul, yazilan = istek.count("kosul") + istek.count("degilse"), istek.count("yaz") + istek.count("de")
         alinan = istek.count("sor") + istek.count("tut")
-        return len(turler), yazilan > 0 and ((alinan > 0 and kosul > 0) or (kosul > 1 and yazilan > 1))
+        return len(turler), (yazilan > 0 and ((alinan > 0 and kosul > 0) or (kosul > 1 and yazilan > 1))) or self._duz_tarif_mi() or (
+            yazilan > 0 and any(p.tur in ("sans", "cis", "ckosul") for p in s))
+
+    def _duz_tarif_mi(self) -> bool:
+        """Koşulsuz tarif: önce bir şey sordurur, sonra bir şey yazdırır ("… sor, … yaz"). "… program yaz" kod isteğidir."""
+        f = [p.f if p.tur == "soz" else "" for p in self.sozler]
+        ilk = next((i for i, x in enumerate(f) if i and re.fullmatch(r"(?:sor|iste)(?:s[iu]n)?", x)), len(f))
+        return any(re.fullmatch(r"(?:yaz|soyle|goster)(?:s[iu]n)?", x) and not re.match(r"program|kod|fonksiyon", f[i - 1])
+                   for i, x in enumerate(f) if i > ilk)
 
     @staticmethod
     def _son_mu(s: _Soz, onceki: _Soz | None, sonraki: _Soz | None) -> str:
@@ -757,7 +874,8 @@ class _Okuyucu:
             return [*out, *sorular]
         if tur in ("yaz", "de"):
             kosulda = bool(onceki) and onceki[-1].tur in ("kosul", "degilse", "deger")
-            return [*out, _Is("yaz", self._yazilacak(g, tur == "de", kosulda))]
+            g = self._rastgele_yaz(g)
+            return [*out, _Is("yaz", self._yazilacak(g, tur == "de", kosulda, son.f.startswith("yaz")))]
         if tur in ("arti", "eksi"):
             if any(p.tur == "deger" for p in g):
                 return [*out, *self._degistir(tur, g, son.f)]
@@ -793,6 +911,31 @@ class _Okuyucu:
         if not out and not (onceki and onceki[-1].tur == "dongu"):
             raise Olmaz("neyin ne zamana kadar tekrarlanacağını anlayamadım (ör. “bilene kadar sürsün”, “5 kere tekrarla”)")
         return [*out, _Is("tekrar")]
+
+    def _rastgele_yaz(self, g: list[_Soz]) -> list[_Soz]:
+        """"elma, armuttan rastgele birini yaz", "1 ile 6 arasında rastgele bir sayı yaz": seçip hemen yazmak."""
+        if any(p.f in ("kullanici", "oyuncu", "ben") for p in g):
+            return g  # "kullanıcı taş, kağıttan birini yazsın": yazan ben değilim
+        sec = next((p for p in g if p.tur == "secenek"), None)
+        if sec is not None:
+            _, ad, *kalan = self._tut([sec])[0].veri
+            self.hazir[ad] = ("sec", ad, *kalan)
+            return [_Soz("rast", ad, sec.asil, sec.yer) if p is sec else p for p in g]
+        yer = next((i for i, p in enumerate(g) if p.tur == "soz" and re.match(r"aras", p.f)), None)
+        if yer is None or not any(p.f in ("rastgele", "rasgele") for p in g):
+            return g
+        def uygun(p: _Soz, ek: str = "") -> bool:
+            return p.tur == "ek" or p.f in ("rastgele", "rasgele", "bir") or bool(re.fullmatch(r"(?:tam )?(?:sayi|rakam)" + ek, p.f))
+        a, b = yer, yer + 1
+        while a and (uygun(g[a - 1]) or g[a - 1].f in ("ile", "ve") or _sayi(g[a - 1].f) is not None):
+            a -= 1
+        while a < yer and g[a].f in ("ile", "ve"):
+            a += 1
+        while b < len(g) and uygun(g[b], "(?:y[iu])?"):
+            b += 1
+        _, ad, alt, ust = self._tut([*g[a:b], _Soz("soz", "sayi", "sayı")])[0].veri
+        self.hazir[ad] = ("rastgele", ad, alt, ust)
+        return [*g[:a], _Soz("rast", ad, " ".join(p.asil for p in g[a:b]), _kapsa(g[a:b])), *g[b:]]
 
     def _karsilastir(self, g: list[_Soz]) -> list[_Is]:
         """"kullanıcının verdiği değerle karşılaştır": sonucu ardından gelen koşullar söyler; burada yalnızca neyin
@@ -1051,6 +1194,11 @@ class _Okuyucu:
         return ad
 
     def _tut(self, g: list[_Soz]) -> list[_Is]:
+        cb = next((p for p in g if p.tur == "canta"), None)
+        if cb is not None and self.canta.islemler[int(cb.f[1:])].kip == "rastgele":  # "çantamdan rastgele birini seç"
+            self._tuket([p for p in g if p is not cb])
+            self.adimlar.append(cb.asil)
+            return [_Is("tut", ct.degere(self, self.canta, self.canta.islemler[int(cb.f[1:])]))]
         sec = next((p for p in g if p.tur == "secenek"), None)
         if sec is None and all(p.f in _BOS for p in g):  # "bilgisayar da seçsin": aynı seçeneklerden
             sec = next((s for s in self.sozler if s.tur == "secenek"), None)
@@ -1059,11 +1207,11 @@ class _Okuyucu:
             if k is not None and (self.deger(g[:k]) is not None or all(p.f in _BOS for p in g[:k])):
                 g = g[k + 1:]  # "seçilen değere karşı": neye karşı olduğunu biliyorum
             self._tuket([p for p in g if p is not sec], "ayni")
-            ad = self._ad("secilen")
+            ad = self.son_alinan = self._ad("secilen")
             self.tutulan.append((ad, "metin", "seçtiğim"))
             liste = sec.f.split("\x00")
             self.adimlar.append(f"rastgele birini seç: {sec.asil}")
-            return [_Is("tut", ("sec", ad, liste))]
+            return [_Is("tut", ("sec", ad, liste, *([self.paylar[sec.f]] if sec.f in self.paylar else [])))]
         sayilar = [(i, v) for i, p in enumerate(g) if p.tur == "soz" and isinstance(v := _sayi(p.f), int) and p.f != "bir"]
         aralik = any(re.match(r"aras", p.f) for p in g)
         if not aralik or len(sayilar) < 2:
@@ -1080,7 +1228,7 @@ class _Okuyucu:
         self._tuket([p for p in g if p.tur != "ek" and _sayi(p.f) is None and not re.match(r"aras|sayi|rakam|tam", p.f)], "ile", "farkli")
         out = []
         for _ in range(kac):
-            ad = self._ad("tutulan")
+            ad = self.son_alinan = self._ad("tutulan")
             self.tutulan.append((ad, "sayi", "tuttuğum sayı"))
             out.append(_Is("tut", ("rastgele", ad, alt, ust)))
         self.adimlar.append(f"{alt} ile {ust} arasında rastgele {'bir' if kac == 1 else kac} sayı tut")
@@ -1195,9 +1343,10 @@ class _Okuyucu:
     def _yeni_soru(self, kok: str, tam: str) -> str:
         ad = self._ad(kok)
         self.sorulan.append((ad, tam))
-        self.anilan = ""
+        self.anilan, self.son_alinan = "", ad
         self.beklenen = None
-        if _SAYI_AD.match(kok):
+        tarih = kok in ("gun", "ay") and " " in tam and not tam.startswith("kac ")  # "doğum günümü": "3 Mayıs" da denebilir
+        if _SAYI_AD.match(kok) and not tarih:
             self.turler.setdefault(ad, "?sayi")
         return ad
 
@@ -1236,6 +1385,8 @@ class _Okuyucu:
                 return ("metin", p.asil)
             if p.tur == "secenek":
                 return None
+            if p.tur == "canta":
+                return ct.degere(self, self.canta, ci) if (ci := self.canta.islemler[int(p.f[1:])]).kip in ("boy", "kac") else None
             if (n := _sayi(p.f)) is not None:
                 return ("sayi", n)
         f = [p.f for p in g]
@@ -1389,7 +1540,7 @@ class _Okuyucu:
         if x[0] == "fn":
             d = self.islevler[x[1]].donus
             return "sayi" if d in ("sayi", "ondalik") else "metin" if d == "metin" else ""
-        return "sayi" if x[0] in ("+", "-", "*", "/") else ""
+        return "sayi" if x[0] in ("+", "-", "*", "/", "boy", "kac") else ""
 
     def kars(self, op: str, a: Dugum, b: Dugum) -> Dugum:
         ta, tb = self._turu(a), self._turu(b)
@@ -1711,11 +1862,32 @@ class _Okuyucu:
         "sonuç", sorduğum şeyin adı) düz söz sayılmaz: o zaman anlamadığımı söylerim."""
         son = [p for p in k if p.tur == "soz"]
         return bool(son) and len(k) <= 4 and all(p.tur == "soz" or (p.tur == "deger" and len(k) > 1) for p in k) and not re.search(
-            r"(?:s[iu]n|[iu]m|[iu]n|y)[iu]$", son[-1].f) and not any(re.match(r"metin|metn|kelime|isim|harf|adi$|ismi$|toplam|fark|carpim|bolum|kare|kup|puan|skor|deneme|sonuc|ortalama|kalan|cevap|cevab|sayi|tuttug|sectig", p.f)
+            r"(?:s[iu]n|[iu]m|[iu]n|\w\wy)[iu]$", son[-1].f) and not any(self._DEGER_ADI.match(p.f)
             or (son[0].f not in ("yanlis", "hatali", "dogru") and any(
                 _kok_ayni(p.f, kok.split()[-1]) for _, kok in self.sorulan)) for p in k)
 
-    def _yazilacak(self, g: list[_Soz], de: bool, kosulda: bool = False) -> list[Dugum]:
+    _DEGER_ADI: ClassVar[re.Pattern[str]] = re.compile(
+        r"metin|metn|kelime|isim|harf|adi$|ismi$|toplam|fark|carpim|bolum|kare|kup|puan|skor|deneme|sonuc|ortalama|kalan|cevap|cevab|sayi|tuttug|sectig")
+
+    def _duz_yazi(self, k: list[_Soz]) -> list[Dugum] | None:
+        """Koşulsuz, tırnaksız söz ("merhaba yaz") ve ardındaki değer ("merhaba adımı yaz"). Emin olamadığımda None."""
+        while k and (k[0].f in _SOZDEN_ONCE or k[0].tur == "ayrac"):
+            k = k[1:]
+        bilinen = {a for a, _ in self.sorulan} | set(self.degerler)
+        son: list[Dugum] = []
+        for i in range(1, len(k)):
+            v = self.deger(k[i:])
+            if v is not None and v[0] == "ad" and v[1] in bilinen:
+                k, son = k[:i], [v]
+                break
+        if not k or k[-1].f in _YUKLEM_DEGIL or not self._duz_soz_mu(k) or (not son and _NASIL.match(k[-1].f)) or any(
+                p.tur != "soz" or _sayi(p.f) is not None or _SOZ_DEGIL.match(p.f) for p in k) or len({p.f[:3] for p in k}) < len(k):
+            return None  # "alt alta", "tek tek": nasıl yazılacağıdır
+        soz = " ".join(p.asil for p in k)
+        self.duz_yazi.append(soz)
+        return [("metin", soz), *son]
+
+    def _yazilacak(self, g: list[_Soz], de: bool, kosulda: bool = False, yaz: bool = False) -> list[Dugum]:
         kisim: list[list[_Soz]] = [[]]
         if not any(p.f not in _BOS or p.tur == "tirnak" for p in g) and self.tutulan and not de:  # "sayı tut ve söyle"
             return [("ad", self.tutulan[-1][0])]
@@ -1723,7 +1895,7 @@ class _Okuyucu:
         for p in g:
             if p.tur == "soz" and (p.f == "ve" or (p.f == "ile" and not islem)):
                 kisim.append([])
-            elif p.tur == "tirnak":
+            elif p.tur in ("tirnak", "rast", "canta"):
                 kisim += [[p], []]
             else:
                 kisim[-1].append(p)
@@ -1739,11 +1911,23 @@ class _Okuyucu:
             if k[0].tur == "tirnak":
                 out.append(("metin", k[0].asil))
                 continue
+            if k[0].tur == "rast":
+                out.append(self.hazir[k[0].f])
+                continue
+            if k[0].tur == "canta":
+                ci = self.canta.islemler[int(k[0].f[1:])]
+                v = ct.degere(self, self.canta, ci)
+                if not any(x[0].tur == "tirnak" for x in kisim) and not duz and ci.kip not in ("altalta", "rastgele"):
+                    out.append(("metin", ct.etiket(self.canta, ci)))
+                out.append(v)
+                continue
             if de and tek:
                 out.append(("metin", " ".join(p.asil for p in k if p.f not in ("bana", "sen"))))
                 continue
             v = self.deger(k)
             if v is None:
+                while yaz and not self.dolasan and len(k) > 1 and k[0].f in ("sonra", "ardindan"):
+                    k = k[1:]  # "sonra bitti yaz": sıra sözü, yazılacak sözün parçası değildir
                 kalan = [p for p in k if p.f not in _BOS]
                 if len(kalan) <= 3 and tek and all(p.tur in ("soz", "deger") for p in kalan) and re.search(
                         r"(?:[dt][iu]|s[iu])n(?:[iu]z)?$|^(?:dogru|yanlis|evet|hayir|tebrikler|bravo|aferin|berabere|berabereyiz|gol)$"
@@ -1753,6 +1937,10 @@ class _Okuyucu:
                 if kosulda and self._duz_soz_mu(k):
                     duz = True
                     out.append(("metin", " ".join(p.asil for p in k)))
+                    continue
+                if yaz and not self.dolasan and (soz := self._duz_yazi(k)) is not None:
+                    duz = True
+                    out += soz
                     continue
                 self.bilinmeyen += [p.asil for p in kalan if self.deger([p]) is None] or [p.asil for p in kalan]
                 raise Olmaz(f"“{' '.join(p.asil for p in k)}” ile neyi yazacağımı anlayamadım")
@@ -1822,7 +2010,7 @@ class _Kurucu:
     def __init__(self, o: _Okuyucu, isler: list[_Is]) -> None:
         dogru = ("==", ("ad", o.sorulan[-1][0]), o.dogru()) if o.sorulan and o.tutulan else None
         self.baslangic, isler = self._baslangiclar(o, isler)
-        self.o, self.isler = o, isler if o.dolasan else self._ortuk(isler, dogru, frozenset(o.degerler))
+        self.o, self.isler = o, isler if o.dolasan else self._ortuk(isler, dogru, o.tutanlar)
         isler = self.isler
         self.kosullu_tekrar = self._kosullu_tekrar(isler)
         self.durma: Dugum = None  # "dur" ya da 0 yazıldı mı sınaması: o tur bir deneme sayılmaz
@@ -1843,6 +2031,13 @@ class _Kurucu:
         for ad, d in o.degerler.items():
             if ad in gecen and ad not in out:
                 raise _Baslangicsiz(f"“{d.yazi}” başta kaç olsun, söylemedin (ör. “{d.yazi} 100 olsun”)")
+        for li in o.canta.listeler:
+            if li.ad in out:
+                continue
+            if any(y.tur == "deger" and y.veri[:2] == (li.ad, "ekle") for y in kalan):
+                out[li.ad] = ("ata", li.ad, ("liste", []))  # içine konarak tanıtıldı: boş başlar, açıklamada da söylenir
+            elif any(d == ("ad", li.ad) for y in kalan for d in dugumler(y.veri)) or any(y.tur == "deger" and y.veri[0] == li.ad for y in kalan):
+                raise _Baslangicsiz(f"“{li.yazi}” başta ne içeriyor, söylemedin (ör. “{li.yazi} boş olsun”)")
         return list(out.values()), kalan
 
     @staticmethod
@@ -1923,7 +2118,7 @@ class _Kurucu:
         sonra = [x for x in isler if x.tur == "sonra"]
         blok = self._blok([x for x in isler[bas:] if x.tur != "sonra"])
         son = blok[-1]
-        if self.o.degerler and any(x.tur == "deger" for y in isler for x in [y, *y.ic]):
+        if self.o.tutanlar and any(x.tur == "deger" for y in isler for x in [y, *y.ic]):
             return self._sayaclar([*self._blok(isler[:bas]), ("dongu", self._deger_bitisi(blok)), *self._blok(sonra)])
         if son[0] == "eger" and son[2] is None:
             dallar = [b for _, b in son[1]]
@@ -1946,7 +2141,7 @@ class _Kurucu:
         if not any(d == ("tekrar",) for d in dugumler(blok)):
             return blok
         bitis = [d for d in blok if d[0] == "eger" and d[2] is None and all(
-            _degerli(k, frozenset(self.o.degerler), yalniz=True) and b and b[-1] == ("dur",) for k, b in d[1])]
+            _degerli(k, self.o.tutanlar, yalniz=True) and b and b[-1] == ("dur",) for k, b in d[1])]
         return [*bitis, *(d for d in blok if not any(d is b for b in bitis))]
 
     @staticmethod
@@ -1963,7 +2158,7 @@ class _Kurucu:
         return blok
 
     def kur(self) -> list[Dugum]:
-        return [*self.baslangic, *self._kur()]
+        return sn.indir([*self.baslangic, *self._kur()], self.o._ad)
 
     def _kur(self) -> list[Dugum]:
         o = self.o
@@ -1990,6 +2185,12 @@ class _Kurucu:
         kapali = yer is not None and any(x.tur == "tekrar" for x in isler[yer:yer + 2]) and any(
             y in kalan for y in isler[:yer])
         ic, sonra = self._sonrasi(kalan, isler, yer, kapali)
+        if kez and yer is not None and not any(x.tur in ("tekrar", "topla") for x in isler):
+            # "2 kere “tık” yaz. “Bitti” yaz.": cümlesinde yeni bir şey sorulmuyorsa yalnız o cümle tekrarlanır
+            c = isler[yer].cumle
+            kendi = [x for x in ic if x.cumle == c]
+            if kendi and ic[:len(kendi)] == kendi and not any(y.tur in ("sor", "tut") for x in kendi for y in [x, *x.ic]):
+                ic, sonra = kendi, [*ic[len(kendi):], *sonra]
         if not ic:
             raise Olmaz("neyi tekrarlayacağımı anlayamadım")
         biter = hak is not None or (bitis is not None and bitis[0] == "bilene")
@@ -2072,6 +2273,7 @@ class _Kurucu:
         """Koşullu işleri koşullarına bağlar: aynı cümledeki işler (virgülle de sürse) koşulun içindedir."""
         out: list[_Is] = []
         acik: _Is | None = None
+        dis: _Is | None = None  # şansın içinde kaldığı koşul: "avlan dersem yüzde 50 ihtimalle …"
         sonunda = False
         for i, x in enumerate(isler):
             if x.tur == "bilemezse":
@@ -2082,10 +2284,18 @@ class _Kurucu:
                 continue
             if x.tur in ("kosul", "degilse", "hakbitti"):
                 y = _Is(x.tur, x.veri, [], x.cumle, zaman=x.zaman)
+                if self._sansa_ait(x, dis, isler[i + 1:]):
+                    assert dis is not None
+                    dis.ic.append(y)
+                    acik = y
+                    continue
+                dis = None if x.tur == "kosul" and (sn.sansli(x.veri) or ct.listeli(x.veri)) else y
                 acik, sonunda = y, sonunda
                 out.append(_Is("sonra", y) if sonunda else y)
                 continue
-            if self._ortak_mi(x, out) or (i + 1 < len(isler) and x.tur == "deger" and not x.ve and self._ortak_mi(isler[i + 1], out, x.veri[0])):
+            if dis is not None and acik is not dis and dis.cumle == x.cumle and self._ortak_mi(x, dis.ic):
+                acik = dis
+            elif self._ortak_mi(x, out) or (i + 1 < len(isler) and x.tur == "deger" and not x.ve and self._ortak_mi(isler[i + 1], out, x.veri[0])):
                 acik = None  # "iyi dersem moralimi artır kötü dersem azalt moralimi yaz": yazmak iki durumun da ardındandır
             if acik is not None and x.cumle == acik.cumle and (
                     x.tur in ("yaz", "puan", "deger", "bitir", "topla", "atla", "biriktir") or (x.tur == "tekrar" and self.kosullu_tekrar)):
@@ -2107,13 +2317,40 @@ class _Kurucu:
                 raise Olmaz("bir koşulda ne yapacağımı söylemedin (ör. “büyükse \"daha küçük\" de”)")
         return out
 
+    @staticmethod
+    def _sansa_ait(x: _Is, dis: _Is | None, sonra: list[_Is]) -> bool:
+        """Bu ihtimal (ya da "değilse"si) bir koşulun içinde mi? "avlan dersem yüzde 40 ihtimalle …, değilse …"."""
+        if dis is None:
+            return False
+        if x.tur == "kosul" and sn.sansli(x.veri):
+            return x.cumle == dis.cumle
+        if x.tur == "kosul" and ct.listeli(x.veri):  # "iç dersem çantamda iksir varsa …, yoksa …"
+            return x.cumle == dis.cumle and (not dis.ic or dis.ic[-1].tur in ("kosul", "degilse") or dis.veri is None or dis.veri[0] == "==")
+        if x.tur != "degilse" or not dis.ic or dis.ic[-1].tur != "kosul":
+            return False
+        if ct.listeli(dis.ic[-1].veri):
+            if x.cumle != dis.cumle:
+                raise Olmaz("“değilse” dediğin, listede o olmayınca mı, yoksa ondan önceki koşul olmayınca mı? Listeyse aynı cümlede, "
+                            "virgülle söyle")
+            return True
+        if not sn.sansli(dis.ic[-1].veri):
+            return False
+        paylar = [sn.pay(y.veri) for y in dis.ic if y.tur == "kosul" and sn.sansli(y.veri)]
+        if sum(paylar) >= 1:
+            return False  # paylar tamam: "değilse" dıştaki koşulundur
+        if x.cumle != dis.cumle:
+            raise Olmaz("“değilse” dediğin ihtimal tutmayınca mı, yoksa ondan önceki koşul olmayınca mı? İhtimalse aynı cümlede, "
+                        "virgülle söyle")
+        return True
+
     def _ortak_mi(self, x: _Is, out: list[_Is], ayrica: str = "") -> bool:
         """Her dalı aynı değeri değiştiren koşulların ardından o değeri yazmak son dala değil hepsine aittir ("ve" ile
         bağlanmadıysa). ``ayrica``: aradaki, dalların değiştirmediği ve birlikte yazılan değer ("günü 1 artır günü ve paramı yaz")."""
         dallar = [y for y in out[-2:] if y.tur in ("kosul", "degilse")]
         if x.tur != "yaz" or x.ve or len(dallar) < 2:
             return False
-        adlar = {d[1] for d in x.veri if d[0] == "ad" and d[1] in self.o.degerler}
+        adlar = {d[1] for d in x.veri if d[0] == "ad" and d[1] in self.o.tutanlar} | {
+            d[1][1] for d in x.veri if d[0] in ("birles", "altalta", "boy", "kac")}
         if ayrica and (ayrica not in adlar or any(z.tur == "deger" and z.veri[0] == ayrica for y in dallar for z in y.ic)):
             return False
         return bool(adlar) and all(len(y.ic) == 1 and y.ic[0].tur == "deger" and y.ic[0].veri[0] in adlar for y in dallar)
@@ -2193,7 +2430,7 @@ class _Kurucu:
                 if k == dogru:
                     kollar = [*d[1][:j], (k, b if ("dur",) in b else [*b, ("dur",)]), *d[1][j + 1:]]
                     return [*blok[:i], ("eger", kollar, d[2]), *blok[i + 1:]]
-        if _degerli(dogru, frozenset(self.o.degerler)):  # değer tur içinde değişir: bitişe turun sonunda bakılır
+        if _degerli(dogru, self.o.tutanlar):  # değer tur içinde değişir: bitişe turun sonunda bakılır
             return [*blok, ("eger", [(dogru, [("dur",)])], None)]
         soru = max((i for i, d in enumerate(blok) if d[0] == "sor"), default=-1)
         sonraki = blok[soru + 1] if soru + 1 < len(blok) else None
@@ -2209,6 +2446,15 @@ class _Kurucu:
                 x = x.veri
             if x.tur == "kosul":
                 b = self._blok(x.ic)
+                if acik is not None and (sn.sansli(x.veri) or sn.sansli(acik[0][-1][0])):
+                    paylar = [sn.pay(k) for k, _ in acik[0] if sn.sansli(k)]
+                    if sn.sansli(x.veri) and paylar and acik[1] is None and sum(paylar) < 1 and (
+                            x.cumle == acik[2] or self._yuzu_bulur(sum(paylar), isler, x)):
+                        acik[0].append((x.veri, b))
+                    else:
+                        acik = [[(x.veri, b)], None, x.cumle]
+                        out.append(acik)
+                    continue
                 if acik is not None and any(k == x.veri for k, _ in acik[0]):
                     raise Olmaz("aynı koşulu iki kez okudum; birini yanlış anlamış olmalıyım")
                 if acik is not None and acik[1] is None and self._ayni_konu(acik, x) and self._ayni_zincir(acik, x, isler):
@@ -2227,10 +2473,22 @@ class _Kurucu:
             out += self._tek(x)
         return [("eger", self._ozelden(d[0]) if self.o.dolasan else d[0], d[1]) if isinstance(d, list) else d for d in out]
 
+    @staticmethod
+    def _yuzu_bulur(toplam: Any, isler: list[_Is], x: _Is) -> bool:
+        """"Yüzde 50 ihtimalle A yaz. Yüzde 50 ihtimalle B yaz.": art arda gelen paylar tam 100 ediyorsa tek çekiliştir."""
+        i = next(i for i, y in enumerate(isler) if y is x)
+        for y in isler[i:]:
+            if y.tur != "kosul" or not sn.sansli(y.veri):
+                break
+            toplam += sn.pay(y.veri)
+            if toplam >= 1:
+                return bool(toplam == 1)
+        return False
+
     def _ayni_konu(self, acik: list[Any], x: _Is) -> bool:
         """"yanlışsa canımı azalt, canım 0 olursa bitir": ikinci koşul birincinin "yoksa"sı değildir, ayrıca bakılır."""
         def konu(k: Dugum) -> set[str]:
-            return {d[1] for d in dugumler(k) if d[0] == "ad" and d[1] in self.o.degerler}
+            return {d[1] for d in dugumler(k) if d[0] == "ad" and d[1] in self.o.tutanlar}
         if konu(x.veri) and any(y.tur == "bitir" for y in x.ic) and any(not b or b[-1] != ("dur",) for _, b in acik[0]):
             return False  # "2'den az kalırsa “azaldı”, biterse “bitti” yaz ve bitir": ilki tutunca ikincisi atlanmaz
         return all(konu(k) == konu(x.veri) for k, _ in acik[0])
@@ -2240,6 +2498,9 @@ class _Kurucu:
         """"90'dan büyükse …, 70'ten büyükse …, değilse …" tek bir seçimdir; ayrı konulu iki koşul ayrı sorulur."""
         # "3'e bölünenlerde …, 5'e bölünenlerde …": 15 ikisine de girer
         ayri = all(_bolunme_mi(k) for k in [x.veri, *(k for k, _ in acik[0])])
+        ayri = ayri or (ct.listeli(x.veri) and all(ct.listeli(k) and ct.ayrik(k, x.veri) for k, _ in acik[0]))
+        if ct.listeli(x.veri) and any(ct.listeli(k) and not ct.ayrik(k, x.veri) for k, _ in acik[0]):
+            return True
         if (x.cumle == acik[2] and not ayri) or (x.zaman == "istisna" and acik[0]):
             return True
         if any(_parcalari(k) < _parcalari(x.veri) for k, _ in acik[0]):
@@ -2262,8 +2523,17 @@ class _Kurucu:
             t = self.o.turler.get(ad, "metin").lstrip("?")
             return [("sor", ad, soru, t, x.veri[2] if len(x.veri) > 2 else None)]
         if x.tur == "yaz":
+            alt = next((d for d in x.veri if d[0] == "altalta"), None)
+            if alt is not None:
+                if len(x.veri) > 1:
+                    raise Olmaz("alt alta yazacaklarımı başka bir sözle birlikte yazamam; ayrı bir cümlede söyle")
+                esya = self.o._ad("esya")
+                return [("gez", esya, alt[1][1], [("yaz", [("ad", esya)])])]
+            hazir = [d for d in x.veri if d[0] in ("sec", "rastgele", "listeden")]
+            if hazir:
+                return [*hazir, ("yaz", [("ad", d[1]) if d[0] in ("sec", "rastgele", "listeden") else d for d in x.veri])]
             for d in dugumler(x.veri):  # hiç sayı girilmediyse ortalama, en büyük… yoktur
-                if not any(y[0] == "kez" for y in self.donguler) and d[0] == "fn" and d[2][0] == "ad" and d[2][1] in self.o.liste_adi.values() and \
+                if not any(y[0] == "kez" for y in self.donguler) and d[0] == "fn" and d[2][0] == "ad" and d[2][1] in {*self.o.liste_adi.values(), *(x.ad for x in self.o.canta.listeler)} and \
                         not calistir(self.o.islevler[d[1]], ([],))[0]:
                     return [("eger", [(d[2], [("yaz", x.veri)])], None)]
             return [("yaz", x.veri)]
@@ -2271,6 +2541,10 @@ class _Kurucu:
             return [("ata", "puan", ("+" if x.veri > 0 else "-", ("ad", "puan"), ("sayi", abs(x.veri))))]
         if x.tur == "deger":
             ad, op, v = x.veri[:3]
+            if op in ("ekle", "cikar"):
+                return [*x.veri[3:], (op, ad, v)]
+            if op == "bosalt":
+                return [("ata", ad, ("liste", []))]
             return [*x.veri[3:], ("ata", ad, v if op == "=" else (op, ("ad", ad), v))]
         if x.tur == "bitir":
             return [("dur",)]
@@ -2399,7 +2673,7 @@ def tariften(metin: str, programlar: Iterable[Parca] = ()) -> EtkilesimSonucu:
         if o.bilinmeyen or not isler:
             return EtkilesimSonucu(bilinmeyen=list(dict.fromkeys(o.bilinmeyen)), adim=len(isler), **takildi())
         govde = _Kurucu(o, isler).kur()
-        if not any(d[0] in ("sor", "tut", "rastgele", "sec", "dongu", "kez", "aralik") for d in dugumler(govde)):
+        if not any(d[0] in ("sor", "tut", "rastgele", "sec", "dongu", "kez", "aralik") for d in dugumler(govde)) and not o.canta.listeler:
             raise Olmaz("bu programda bana ne soracağını bulamadım")
         if not any(d[0] == "yaz" for d in dugumler(govde)):
             raise Olmaz("programın ne söyleyeceğini anlatmadın (ör. “bilince \"tebrikler\" de”)")
@@ -2407,7 +2681,7 @@ def tariften(metin: str, programlar: Iterable[Parca] = ()) -> EtkilesimSonucu:
             raise Olmaz("karşılaştırınca ne yapacağımı söylemedin (ör. “aynıysa \"berabere\" yaz”)")
         gecen = {d[1] for d in dugumler(govde) if d[0] == "fn"}
         e = Etkilesim(govde, {ad: p for ad, p in o.islevler.items() if ad in gecen}, o.adimlar,
-                      {ad: d.yazi for ad, d in o.degerler.items()})
+                      {ad: d.yazi for ad, d in o.degerler.items()} | {x.ad: x.yazi for x in o.canta.listeler})
         try:
             s = sina(e)
         except (KeyError, TypeError, ValueError, IndexError) as h:
@@ -2415,7 +2689,7 @@ def tariften(metin: str, programlar: Iterable[Parca] = ()) -> EtkilesimSonucu:
         if s.hata:
             raise Olmaz(s.hata if len(s.hata) <= 200 else s.hata[:200] + "…")
         return EtkilesimSonucu(e, python_yaz(e), s, adim=len(isler), yazim=o.yazim, eksik=kapsanmayan(e),
-                               aralikli=bool(o.araliklar))
+                               aralikli=bool(o.araliklar), duz_yazi=o.duz_yazi)
     except Olmaz as h:
         if isinstance(h, _Baslangicsiz):
             o.takilan = []

@@ -1,0 +1,4 @@
+Hata (satır 1, sütun 1): sayı yanlış yazılmış: 2sayı
+Beklenen: sayıdan sonra boşluk ya da işleç
+Bulunan: 2sayı
+Düzeltme: ad rakamla başlayamaz; sayı ile ad arasına işleç koyun.

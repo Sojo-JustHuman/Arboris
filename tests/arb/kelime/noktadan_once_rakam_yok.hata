@@ -1,0 +1,4 @@
+Hata (satır 1, sütun 5): beklenmeyen nokta.
+Beklenen: sayı ya da fonksiyon çağrısı
+Bulunan: .
+Düzeltme: ondalıklı sayıda noktadan önce rakam yazın (0.5); çağrıda noktanın yanında boşluk olmaz (a.topla()).

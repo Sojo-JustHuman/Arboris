@@ -1,0 +1,4 @@
+Hata (satır 2, sütun 1): satır başında sekme kullanılamaz.
+Beklenen: boşluk
+Bulunan: sekme
+Düzeltme: her blok düzeyi için 4 boşluk yazın.

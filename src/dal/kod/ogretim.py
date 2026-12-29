@@ -12,7 +12,7 @@
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: core.birikim, dil.metin, internet.kavram, kod.acikla, kod.cozucu, kod.gorev,
         kod.istek, kod.kesif, kod.taslar
-    Kullananlar: dil.sohbet, kod.__main__, kod.cumle_cevap, kod.etkilesim_cevap
+    Kullananlar: dil.sohbet, kod.__main__, kod.aktar, kod.cumle_cevap, kod.etkilesim_cevap
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ _OGRET = re.compile(r"^\s*(?P<ad>[^:]+?)\s*(?:şu\s+demek|şudur|şöyle\s+çal�
 _ISLEM_SOZ = (("toplam", "topla", "toplamı"), ("fark", "cikar", "farkı"), ("carpim", "carp", "çarpımı"),
               ("bolum", "bol", "bölümü"))
 _ISLEM_ISARETI = {"topla": "+", "cikar": "−", "carp": "×", "bol": "÷"}
-_TUR_ADI = {"liste": "liste", "sayi": "sayı", "ondalik": "ondalıklı sayı", "metin": "metin", "mantik": "doğru/yanlış",
+_TUR_ADI = {"liste": "liste", "sayi": "sayı", "ondalik": "ondalıklı sayı", "metin": "metin", "mantik": "doğru/yanlış", "demet": "birkaç değer",
             "karisik": "duruma göre değişen türde sonuç"}
 _YAP = re.compile(r"\b(yap|yaz|olustur|kur|hazirla|ver|goster|lazim|ister)\w*")
 _EKLE = re.compile(r"\bekle\w*")
@@ -122,7 +122,7 @@ class Ogretim:
     def programlar(self) -> list[Parca]:
         """Adıyla öğretilmiş programlar (kullanıcının öğrettikleri)."""
         return [p for p in self.birikim.alan_parcalari(ALAN).values()
-                if p.aciklama and p.ornekler and p.kaynak != "atlas"]
+                if p.aciklama and p.ornekler and p.kaynak != "atlas" and not p.aday]
 
     def bul(self, metin: str) -> Parca | None:
         """Metinde adı geçen, öğretilmiş program (en uzun ad önce: "bilimsel hesap makinesi" > "hesap makinesi")."""
@@ -355,6 +355,7 @@ class Ogretim:
 
     def ogret(self, ad: str, ornekler: list[tuple[tuple[Any, ...], Any]]) -> OgretimCevabi:
         eski = self.birikim.bul(ALAN, ad_kimligi(ad))
+        eski = None if eski is not None and eski.aday else eski
         c = self._coz(ad, ornekler)
         if isinstance(c, str):
             return OgretimCevabi(f"“{ad}” için örneklerini okudum ama kullanamadım: {c}.")
@@ -469,10 +470,12 @@ class Ogretim:
                    + "kanıtı senin onayın); örnekleri kendi denemelerim" if p.kaynak in ("tarif", "cümle")
                    else f"Python belgesinden bulup {tarih} tarihinde senin onayınla öğrenmiştim; örnekleri kendi "
                    "denemelerim" if p.kaynak in ("belge", "onay")
+                   else f"{tarih} tarihinde bir fonksiyonu izleyerek öğrenmiştim; kanıtım kendi denemelerim"
+                   if p.kaynak == "izleme"
                    else f"{tarih} tarihinde senin {len(p.ornekler)} örneğinle öğrenmiştim; gerçek Python'da "
                    "doğrulanmıştı")
         return OgretimCevabi(
-            f"“{p.aciklama}” programını {nereden}.\n```python\n{kod}```\n{'Denemelerim' if p.kaynak in ('tarif', 'cümle') else 'Öğrendiğim örnekler'}: {ornek}"
+            f"“{p.aciklama}” programını {nereden}.\n```python\n{kod}```\n{'Denemelerim' if p.kaynak in ('tarif', 'cümle', 'izleme') else 'Öğrendiğim örnekler'}: {ornek}"
             + (" …" if len(p.ornekler) > 6 else "")
             + f"\n\nYeni bir işlem eklemek için: “{p.aciklama} programına … ekle: örnekler”.", kod,
             govde=p.govde, parametreler=p.parametreler, program=p.aciklama)

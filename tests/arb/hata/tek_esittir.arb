@@ -1,0 +1,4 @@
+x = 5
+# karşılaştır
+eğer x = 5:
+    yaz x

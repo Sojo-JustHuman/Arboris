@@ -1,0 +1,4 @@
+yaz "{ad} merhaba # değil"
+print "\"a\" \\ \{b\} \n\t"
+yaz "" # boş
+yaz "t: {a + b}{length(c)}"

@@ -1,7 +1,8 @@
 """Kum havuzu: denenen kodun çalıştığı kapalı alan.
 
 Kod ayrı bir Python sürecinde, yalıtılmış kipte (``-I``: kullanıcı ve ortam ayarları okunmaz),
-geçici ve boş bir klasörde, süre sınırıyla çalışır. Linux'ta bellek ve işlemci sınırı da konur.
+geçici ve boş bir klasörde, süre ve bellek sınırıyla çalışır (Linux'ta işlemci sınırı da konur). Bellek sınırı
+şarttır: ``[0] * 10**9`` süre dolmadan 8 GB ister ve bilgisayarı kilitler.
 Ağ ve dosya erişimini işletim sistemi düzeyinde tam kapatmak bu katmanın işi değildir: Dal'ın
 denediği kod yalnızca katalogdaki eylemlerden kurulur ve katalogda ağ ya da dosya eylemi yoktur.
 
@@ -10,13 +11,14 @@ Gözlem: çıktı (stdout), döndürülen değer (``repr``), hata türü. Dal d�
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
     Kullandıkları: —
     Kullananlar: internet.pybelge, kod.acikla, kod.atlas, kod.cozucu, kod.cumle, kod.etkilesim,
-        kod.k0, kod.kesif, kod.olcum, kodmodel.sinav
+        kod.k0, kod.kalip, kod.kesif, kod.olcum, kodmodel.sinav
 """
 
 from __future__ import annotations
 
 import atexit
 import contextlib
+import functools
 import json
 import os
 import shutil
@@ -27,8 +29,10 @@ import threading
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 SURE = 5.0  # saniye
+BELLEK = 512 * 2**20  # bir sürecin ayırabileceği en çok bellek (Linux'ta koşucunun kendisi koyar)
 
 _KOSUCU = r'''
 import json, sys
@@ -126,6 +130,43 @@ def _gecici_klasor() -> Iterator[str]:
         _sil(klasor)
 
 
+@functools.lru_cache(maxsize=1)
+def _bellek_isi() -> tuple[Any, int]:
+    """Windows'ta bellek sınırı bir "iş nesnesi" ile konur: içine alınan her süreç en çok ``BELLEK`` ayırabilir,
+    fazlası ``MemoryError`` olur. Nesne Arboris açık kaldıkça durur."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Temel(ctypes.Structure):
+        _fields_ = [("surec_suresi", ctypes.c_int64), ("is_suresi", ctypes.c_int64), ("bayraklar", wintypes.DWORD),
+                    ("en_az", ctypes.c_size_t), ("en_cok", ctypes.c_size_t), ("surec_sayisi", wintypes.DWORD),
+                    ("cekirdek", ctypes.c_size_t), ("oncelik", wintypes.DWORD), ("siralama", wintypes.DWORD)]
+
+    class Sinir(ctypes.Structure):
+        _fields_ = [("temel", Temel), ("okuma_yazma", ctypes.c_uint64 * 6), ("surec_bellegi", ctypes.c_size_t),
+                    ("is_bellegi", ctypes.c_size_t), ("tepe1", ctypes.c_size_t), ("tepe2", ctypes.c_size_t)]
+
+    k = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined, unused-ignore]
+    k.CreateJobObjectW.restype = wintypes.HANDLE
+    k.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    k.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    is_ = k.CreateJobObjectW(None, None)
+    s = Sinir()
+    s.temel.bayraklar, s.surec_bellegi = 0x100, BELLEK  # JOB_OBJECT_LIMIT_PROCESS_MEMORY
+    if not is_ or not k.SetInformationJobObject(is_, 9, ctypes.byref(s), ctypes.sizeof(s)):
+        raise OSError("bellek sınırı kurulamadı")
+    return k, is_
+
+
+def _bellek_sinirla(p: subprocess.Popen[str]) -> None:
+    """Koşucu kodu daha almadan çağrılır; sınır konamazsa kod çalıştırılmaz."""
+    if sys.platform != "win32":
+        return
+    k, is_ = _bellek_isi()
+    if not k.AssignProcessToJobObject(is_, int(p._handle)):  # type: ignore[attr-defined, unused-ignore]
+        raise OSError("bellek sınırı konamadı")
+
+
 def _surec(kodlar: list[str], sure: float, klasor: str) -> str:
     """Koşucuyu çalıştırır, çıktısını döner; süre aşılırsa süreci durdurup ``TimeoutExpired`` verir."""
     if _KAPANIYOR.is_set():
@@ -135,6 +176,7 @@ def _surec(kodlar: list[str], sure: float, klasor: str) -> str:
                           env={"PATH": os.environ.get("PATH", "")}) as p:
         _CALISAN.add(p)
         try:
+            _bellek_sinirla(p)
             return p.communicate(json.dumps(kodlar), timeout=sure)[0]
         except BaseException:
             p.kill()

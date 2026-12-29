@@ -1,0 +1,4 @@
+Hata (satır 3, sütun 3): girinti yanlış.
+Beklenen: 4 boşluk
+Bulunan: 2 boşluk
+Düzeltme: her blok düzeyi tam 4 boşluk içeriden yazılır; blok açan satır : ile biter.

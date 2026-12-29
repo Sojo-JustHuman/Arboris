@@ -1,0 +1,9 @@
+ortalama(sayılar: liste) -> sayı = topla(sayılar) / uzunluk(sayılar)
+    gerekir: uzunluk(sayılar) > 0
+    örnek: [2, 4, 6] -> 4
+
+notlar = [70, 85, 100]
+her n notlar:
+    eğer n >= 85: yaz "{n} iyi"
+    değilse: yaz "{n} çalışmalı"
+yaz ortalama(notlar)

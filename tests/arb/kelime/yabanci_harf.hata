@@ -1,0 +1,4 @@
+Hata (satır 1, sütun 4): tanınmayan işaret: é
+Beklenen: dilin bir işareti, ad, sayı ya da metin
+Bulunan: é
+Düzeltme: adlarda yalnız İngiliz ve Türkçe harfleri, rakam ve _ kullanılır.

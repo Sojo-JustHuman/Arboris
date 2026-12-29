@@ -1,0 +1,10 @@
+ortalama(sayılar: list) -> number = sum(sayılar) / length(sayılar)
+    requires: length(sayılar) > 0
+    example: [2, 4, 6] -> 4
+notlar = [70, 85, 100]
+for n in notlar:
+    if n >= 85:
+        print "{n} iyi"
+    else:
+        print "{n} çalışmalı"
+print ortalama(notlar)

@@ -13,7 +13,7 @@ artınca da okunacak yer birkaç mesajdır.
 * Cümlenin **ne dediğini** ``dal.dil.anlam`` çıkarır; çıkarabildiyse önce o söylenir, alıntı altında dayanak olarak kalır.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: dil.anlam, dil.metin
+    Kullandıkları: dil.anlam, dil.durum, dil.metin
     Kullananlar: arayuz.sunucu, dil.anlam, dil.sohbet
 """
 
@@ -371,11 +371,50 @@ class Hatiralar:
     # ------------------------------------------------------------------------------------ cevap
     def yanit(self, metin: str, en: bool = False, kendiliginden: bool = True) -> Hatirlanan | None:
         """Önce cümlelerden çıkarılan anlam, altında alıntı ve tarih; anlam çıkarılamıyorsa yalnızca alıntı."""
-        a = self._anlamca(metin, en, kendiliginden)
+        a = self._durumca(metin, en, kendiliginden) or self._anlamca(metin, en, kendiliginden)
         if a is not None:
             return a
         c = self.cevapla(metin, en, kendiliginden)
         return Hatirlanan(c) if c is not None else None
+
+    def _durumca(self, metin: str, en: bool, kendiliginden: bool) -> Hatirlanan | None:
+        """Zamanla değişen durum (nerede yaşıyorum, nerede çalışıyorum): onu değiştiren olaylarla birlikte, en yenisi önce."""
+        from dal.dil import durum
+
+        acik_soru = konu(metin)  # "what did I say about …": yalnız ne yazıldığı soruluyor
+        if acik_soru is None and not (kendiliginden and soru_mu(metin)):
+            return None
+        d = durum.sorusu(metin, acik_soru or "")
+        if d is None:
+            return None
+        sorgu = " OR ".join(f'"{k}"*' for k in durum.KOKLER[d])
+        with self.kilit:
+            satirlar = [Bulunan(*s) for s in self.db.execute(
+                "SELECT t.konusma, t.zaman, t.kim, t.metin FROM ara JOIN tur t ON t.no = ara.rowid WHERE ara MATCH ? AND "
+                f"t.kim='ben' AND t.soru=0 ORDER BY t.zaman DESC, t.no DESC LIMIT {EN_COK_ADAY}", (sorgu,))]
+        olaylar = [(b, o) for b in reversed(satirlar) for o in durum.oku(b.metin, d)]
+        hal, suphe = durum.simdiki((b.zaman, o) for b, o in olaylar)
+        if hal is None and (suphe is None or acik_soru is None):
+            return None  # başka yoldan aranır
+        ilgili = [(b, o) for b, o in olaylar if o.tur != "ayril" or (suphe is not None and o is suphe[1])]
+        kanit = anlat([Bulunan(b.konusma, b.zaman, b.kim, o.cumle) for b, o in reversed(ilgili)], metin, en)
+        if acik_soru is not None or hal is None:
+            return Hatirlanan(kanit)
+        if suphe is not None:
+            ne = {"yasama": ("where you live", "yaşadığın yer"), "calisma": ("where you work", "çalıştığın yer")}[d]
+            bas = (f"I'm not sure {ne[0]} now: what you wrote later may have changed it." if en else
+                   f"Şu an {ne[1]} neresi, emin değilim: sonradan yazdığın bunu değiştirmiş olabilir.")
+            return Hatirlanan(f"{bas}\n\n{kanit}")
+        z, o = hal
+        if not o.metin:
+            return Hatirlanan(kanit)
+        bas = f"From what you wrote, {o.metin}." if en else f"Yazdığına göre {o.metin}."
+        onceki = next(((b.zaman, x) for b, x in reversed(olaylar) if x.tur in ("hal", "basla") and x is not o and
+                       b.zaman <= z and fold(x.metin) != fold(o.metin)), None)
+        if onceki is not None and onceki[1].metin:
+            bas += (f" (Earlier, on {_tarih(onceki[0], en)}, it was “{onceki[1].metin}”.)" if en else
+                    f" (Daha önce, {_tarih(onceki[0])} tarihinde “{onceki[1].cumle}” demiştin.)")
+        return Hatirlanan(f"{bas}\n\n{kanit}", (o.metin,), kanit)
 
     def _kararlar(self, aralik: tuple[float, float] | None, desen: tuple[str, ...]) -> list[Bulunan]:
         a, b = aralik or (0.0, float("inf"))

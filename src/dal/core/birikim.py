@@ -21,10 +21,11 @@ Kanıt hızı düşürmez: parçayı ilk kez bulmak binlerce aday ister, hazır 
 parçayla kurulan her çözüm yine alanın doğrulayıcısından geçer.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.branch, core.evidence, core.lifecycle
-    Kullananlar: dil.sohbet, invent.engine, kod.__main__, kod.adim, kod.cozucu, kod.cumle,
-        kod.cumle_cevap, kod.derin, kod.diller, kod.etkilesim_cevap, kod.etkilesim_oku,
-        kod.etkilesim_tamam, kod.kollu, kod.ogretim, kod.olcum, kod.taslar
+    Kullandıkları: core.branch, core.degerler, core.evidence, core.lifecycle
+    Kullananlar: dil.sohbet, invent.engine, kod.__main__, kod.adim, kod.aktar, kod.cozucu,
+        kod.cumle, kod.cumle_cevap, kod.derin, kod.diller, kod.etkilesim_cevap,
+        kod.etkilesim_oku, kod.etkilesim_tamam, kod.gozlem, kod.ilgi, kod.kollu, kod.ogretim,
+        kod.olcum, kod.rastlanti, kod.taslar
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ from itertools import product
 from typing import Any
 
 from dal.core.branch import Branch, BranchKind, Provenance
+from dal.core.degerler import ac, sar
 from dal.core.evidence import Outcome
 from dal.core.lifecycle import State
 
@@ -59,6 +61,8 @@ def deger_turu(v: Any) -> str:
         return "metin"
     if isinstance(v, list):
         return "liste"
+    if isinstance(v, tuple):
+        return "demet"
     return TURSUZ
 
 
@@ -81,6 +85,7 @@ class Parca:
     kullanim: int = 0
     ornekler: list[Any] = field(default_factory=list)  # parçayı doğrulayan örnekler: [[girdiler], çıktı]
     tarih: float = 0.0  # ne zaman öğrenildi (unix zamanı)
+    aday: bool = False  # kanıtı zayıf: öğrenilmiş sayılmaz, yalnız aramada denenir; kalıcı yazılmaz
 
     @property
     def imza(self) -> str:
@@ -101,7 +106,7 @@ class Parca:
         if self.aciklama:
             kn["desc"] = self.aciklama
         if self.ornekler:
-            kn["examples"] = self.ornekler
+            kn["examples"] = sar(self.ornekler)
         if self.tarih:
             kn["when"] = self.tarih
         return kn
@@ -112,7 +117,7 @@ class Parca:
         return cls(kn.get("alan", alan), kn["name"], tuple(kn["params"]), kn["body"],
                    tuple(kn.get("types", ())), kn.get("returns", TURSUZ), kn.get("desc", ""),
                    kn.get("origin", ""), b.id, int(getattr(b.evidence, "exact", 0)),
-                   list(kn.get("examples", [])), float(kn.get("when", 0.0)))
+                   ac(list(kn.get("examples", []))), float(kn.get("when", 0.0)))
 
 
 def cagrilan_parcalar(x: Any) -> list[str]:
@@ -169,7 +174,7 @@ def parca_dali(
     return b
 
 
-#: Bir işte parçalarla kurulan en çok aday: kütüphane büyüse de ilgisiz parçalar basit işleri yavaşlatmasın
+#: Bir işte parçalarla kurulan en çok aday: kütüphane büyüse de basit işler yavaşlamasın
 #: (sıralama strateji hafızasına göre olduğu için işe yarayanlar bütçenin başında denenir)
 PARCA_BUTCESI = 1000
 
@@ -195,6 +200,8 @@ class Birikim:
     strateji: dict[str, Counter[str]] = field(default_factory=dict)
     #: her yeni parçada artar: bekleyen bir iş, aradığı sırada kütüphanenin değişip değişmediğini bilir
     surum: int = 0
+    #: alanın bir iş için hesapladığı açık dallar (kütüphane değişince anahtarı da değişir)
+    acik: dict[Any, frozenset[str]] = field(default_factory=dict, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if self.store is None:
@@ -209,7 +216,7 @@ class Birikim:
         """Doğrulanmış bir çözümü parça yapar. Aynı gövde aynı alanda zaten varsa onu döner."""
         anahtar = govde_anahtari(p.govde)
         for q in self.parcalar.values():
-            if q.alan == p.alan and govde_anahtari(q.govde) == anahtar:
+            if q.alan == p.alan and not q.aday and govde_anahtari(q.govde) == anahtar:
                 return q
         if self.store is not None:
             ids = [self.parcalar[(p.alan, a)].kimlik for a in bagimliliklar if (p.alan, a) in self.parcalar]
@@ -221,6 +228,9 @@ class Birikim:
     def degistir(self, p: Parca, bagimliliklar: Sequence[str] = ()) -> Parca:
         """Aynı adlı parça varsa yenisiyle değiştirir: eskisi arşivlenir (silinmez, Dallar'da görünür)."""
         eski = self.parcalar.get((p.alan, p.ad))
+        if eski is not None and eski.aday:  # kanıtı artık yetiyor: aday kalkar, sağlamı yazılır
+            del self.parcalar[(p.alan, p.ad)]
+            eski = None
         if eski is not None and govde_anahtari(eski.govde) == govde_anahtari(p.govde):
             if p.ornekler != eski.ornekler:
                 eski.ornekler = p.ornekler

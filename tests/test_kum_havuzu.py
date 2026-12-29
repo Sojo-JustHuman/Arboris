@@ -50,3 +50,22 @@ def test_klasor_birakilmasa_da_cevap_gelir_kapanista_silinir(monkeypatch: pytest
     monkeypatch.setattr(shutil, "rmtree", gercek)
     kh._kalanlari_sil()
     assert not os.path.exists(denenen[0]) and denenen[0] not in kh._SILINECEK
+
+
+def test_bellek_siniri_bilgisayari_korur() -> None:
+    kod = ("def f():\n    try:\n        return len(bytearray(700 * 2**20))\n"
+           "    except MemoryError:\n        return 'dur'\n")
+    g = kh.calistir(kod)
+    assert g.deger == '"dur"'
+    assert kh.calistir("def f():\n    return len(bytearray(100 * 2**20))\n").deger == str(100 * 2**20)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows'a özgü")
+def test_bellek_siniri_konamazsa_kod_calismaz(monkeypatch: pytest.MonkeyPatch) -> None:
+    class K:
+        def AssignProcessToJobObject(self, *a: Any) -> int:
+            return 0
+    monkeypatch.setattr(kh, "_bellek_isi", lambda: (K(), 1))
+    with pytest.raises(OSError, match="bellek"):
+        kh.calistir("def f():\n    return 1\n")
+    assert not kh._CALISAN

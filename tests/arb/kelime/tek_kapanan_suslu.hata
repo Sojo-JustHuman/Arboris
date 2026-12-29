@@ -1,0 +1,4 @@
+Hata (satır 1, sütun 7): metinde eşi olmayan }.
+Beklenen: { ya da \}
+Bulunan: }
+Düzeltme: düz } için \} yazın.

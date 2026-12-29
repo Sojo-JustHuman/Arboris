@@ -4,14 +4,15 @@
                                                            derlem verilirse gerçek koddaki kapsamayı ölçer
     python -m dal.kod cumle [--ayrinti]                    örnek verilmeden cümleden program yazma sınavı
     python -m dal.kod acikla DOSYA.py                      bir Python dosyasını satır satır açıklar
+    python -m dal.kod harita [AD]                          bir parça ne yapar, kim kullanır, kim sınar
 
 Görev adı verilmezse bütün görevler çözülür ve bir özet yazılır; verilirse o görevin ayrıntılı
 açıklaması da yazılır.
 
 Bağlantılar (otomatik; python -m dal.harita ile güncellenir):
-    Kullandıkları: core.birikim, kod.acikla, kod.atlas, kod.cozucu, kod.cumle_sinavi,
-        kod.diller, kod.gorev, kod.k0, kod.kapsama, kod.kesif, kod.kollu, kod.ogretim,
-        kod.olcum, kod.taslar
+    Kullandıkları: core.birikim, kod.acikla, kod.amac_ogren, kod.atlas, kod.cozucu,
+        kod.cumle_sinavi, kod.diller, kod.gorev, kod.gozlem, kod.k0, kod.kapsama, kod.kesif,
+        kod.kod_haritasi_cevap, kod.kollu, kod.ogretim, kod.olcum, kod.taslar
     Kullananlar: —
 """
 
@@ -82,6 +83,18 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"✗ {x.ad}\n{x.kod}")
         print(cumle_sinavi.rapor(s))
         return 0
+    if args[:1] == ["harita"]:
+        from dal.kod import kod_haritasi_cevap
+
+        return kod_haritasi_cevap.main(args[1:])
+    if args[:1] == ["ogren"]:
+        from dal.kod import gozlem
+
+        return gozlem.main(args[1:])
+    if args[:1] == ["amac-ogren"]:
+        from dal.kod import amac_ogren
+
+        return amac_ogren.main(args[1:])
     if args[:1] == ["kollar"]:
         return _kollar(int(args[1]) if len(args) > 1 else None)
     if args[:1] == ["acikla"] and len(args) == 2:

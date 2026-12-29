@@ -115,6 +115,38 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
   sınavında model kullanmadan 9'dan 26'ya çıktı (`python -m dal.kod olcum`). Örnekler programı seçmeye yetmiyorsa
   "emin değilim" der, hangi örneğin işine yarayacağını sorar ve programı öğrenilmiş saymaz. Okuyamadığı bir örneği artık
   sessizce atlamaz.
+* **Değişen bilgi (v82.89):** "Ankara'da yaşıyorum", sonra "İzmir'e taşındım" yazarsan artık Ankara demez. Eskisi silinmez,
+  tarihiyle durur. Emin olamıyorsa ("yeni bir eve taşındım") öyle söyler. Şimdilik yaşadığın ve çalıştığın yer için.
+* **Kod haritası (v82.91):** `python -m dal.kod harita AD` Arboris'in bir fonksiyonunun nerede durduğunu, neyi kullandığını, onu
+  kimin kullandığını ve değişirse nereye kadar uzanabileceğini gösterir. "Kesin" ile "olası" bağ ayrılır; henüz yalnız okur, kod değiştirmez.
+* **Arboris'in dili (v82.101, yapım aşamasında):** `.arb` uzantılı küçük bir programlama dili; kelimeleri Türkçe ve İngilizcedir
+  (`eğer` = `if`). `python -m dal.arb program.arb` çalıştırır. Bugün değerler, hesap, değişkenler, `eğer`, `belirsiz`, fonksiyonlar, `yol`
+  ve `dokunuş` çalışır; döngüler henüz yok. Yazım kuralları: [docs/ARB_DILI.md](docs/ARB_DILI.md).
+* **Bilmediği fonksiyonu izleyerek öğrenme (v82.92):** `python -m dal.kod ogren DOSYA.py` fonksiyonun kodunu okumadan çalıştırır,
+  girdisine ne yaptığını izler ve anladığını yazar; hiçbir açıklama tutmazsa "anlayamadım" der. Ne *işe yaradığını* da (v82.93) çağrıldığı yerlerden tahmin eder,
+  kanıtını gösterir, kanıt yoksa "belirsiz" der. Bu kısım tahmindir.
+  `python -m dal.kod amac-ogren` (v82.94) onu güçlendirir: bilgisayarında kurulu Python paketlerini okur (çalıştırmaz, bir yere göndermez),
+  hangi yapıdaki fonksiyona genelde ne ad verildiğini öğrenir. v82.95'ten beri
+  yalnız ölçülmüş bir güvenin üstünde "eminim" der: sınavımızda fonksiyonların %18'i böyleydi ve bunların %81'i tuttu. Öbürlerinde emin
+  olmadığını söyler, en yakın tahminini gösterir.
+  `python -m dal.kod ogren DOSYA.py FONKSİYON --sakla "ad"` (v82.96) öğrendiği programı sohbetin zaten kullandığı hafızaya yazar: adıyla
+  istersin, cümlede başka programlarla birleştirirsin, yeni görevlerde yapı taşı olur. Saklarken Arboris kapalı olmalı.
+  Tanımadığı bir işlem görürse (v82.98) onu kendisi öğrenir: değişen yerlerini boşaltıp kalıp olarak saklar (`_0 ** 2`), nereye kadar
+  güvenli olduğunu ayrı ve bellek sınırlı bir süreçte deneyerek bulur. Dosya, internet ve kod çalıştırma kapalıdır. Öğrenemezse saklamaz ve bunu söyler.
+  Hafıza büyüdükçe arama yavaşlamaz (v82.97): her görevde yalnız ilgili programlar açılır, ötekiler yokmuş gibidir. İlgisiz 20 görev boş
+  hafızayla 27, 500 programla 27, 1.500 programla 34 saniye sürdü.
+* **Çanta ve listeler (v82.88):** "çantam boş olsun", "çantama 2 iksir ekle", "kılıcı çıkar", "çantamda iksir varsa …, yoksa …",
+  "çantamda kaç eşya olduğunu yaz", "çantamdan rastgele birini yaz". Adı sözlükten değil kullanılışından tanır: çanta da olur,
+  dolap, sepet, isim listesi de. Ne istediğin belirsizse sorar. İlk kez denenen son 12 tarifin hepsinde doğru davrandı; bir
+  önceki 12'de 9 doğru, 2 yanlış, 1 "anlamadım" vardı.
+* **Olasılık (v82.87):** "yüzde 40 ihtimalle avladın yaz, değilse kaçtı yaz", "üçte bir ihtimalle", "yüzde 70 elma, yüzde
+  30 armut yaz", "elma, armut ve muzdan rastgele birini yaz". Aynı cümledeki paylar tek çekiliştir, ikisi birden olmaz; ayrı
+  cümlelerdekiler ayrı ayrı çekilir (tam 100 ediyorlarsa tek). Payların kalanını söylemediysen sorar. İlk kez denenen son 12
+  tarifin hepsinde doğru davrandı; bir önceki 12'de 7 doğru, 2 yanlış, 3 "anlamadım" vardı.
+* **Düz tarif (v82.86):** koşulu ve tekrarı olmayan tarifi de kurar: "adımı sor, merhaba ve adımı yaz". Tırnaksız söylediğin
+  sözü olduğu gibi yazar ve bunu bildirir. "Tersten yaz", "nüfusunu yaz" gibi nasıl ya da neyi yazacağını anlamadığı sözü
+  metin sanmaz, yerini sorar. İlk kez denenen son 12 tarifin 10'unda doğru davrandı, 2'sinde anlamadığı yeri sordu; önceki
+  iki sette 8 ve 9 doğru, birinde 1 yanlış vardı. "Güle güle" gibi ikilemeleri tırnak içinde yaz.
 * **Sayı aralığını dolaşma (v82.85):** "1'den 100'e kadar 3'e bölünen sayıları yaz", "10'dan 0'a kadar geriye say",
   "1'den 7'ye kadar her gün için kaç bardak içtiğimi sor, sonunda toplamını yaz". FizzBuzz da böyle kurulur: hangi sayıya ne
   yazılacağını sen söylersin, içinde hazır bir FizzBuzz yoktur. Belirsizse sorar ("her sayıda mı yapayım, bitince mi?").
@@ -130,7 +162,7 @@ Her başlığın ayrıntısı aşağıdaki "Teknik ayrıntılar" bölümünde.
 * **Takıldığı yeri sorma (v82.83):** tarifin bir yerini anlamazsa bütününü yeniden yazdırmaz; yalnız o kısmı gösterir,
   söylediğini yerine koyar, kalanını aklında tutar. Programı onaylarsan o sözü de öğrenir (Dallar'dan silebilirsin).
   Programın adı önemli değildir: "bilgi yarışması yap" ya da "bilet uygulaması yap" deyince de tarifini ister.
-  İstediğin parça onda hiç yoksa (olasılık, çanta, menü) bunu baştan söyler. İlk
+  İstediğin parça onda hiç yoksa (menü, çizim) bunu baştan söyler. İlk
   kez denenen 12 tarifin 8'i en çok iki cevapla doğru kuruldu, 2'si yanlış, 2'si kurulamadı.
 * **İsteği eklerinden anlama (v82.81):** "yapabilir misin", "yapıversene", "yapmanı istiyorum" tek tek ezberlenmez; fiil
   kök ve eklerine ayrılır. Bilmediği bir fiili tahmin etmez, "yapmamı mı istiyorsun?" diye sorar; "evet" dersen öğrenir ve
@@ -912,19 +944,18 @@ parçayı bulabilecek kol öne geçer; uzun süre sırada kalanın puanı yaşla
 işine yarayacak parça gelince uyanır ve yalnızca yeni parçalarla kurulan adayları dener. Her kararın nedeni
 kaydedilir ("parça dilimi; bu dilimde çözme tahmini %80; 1 uyuyan kolu uyandırabilir").
 
-`python -m dal.kod kollar` 44 görevi (20 bilinen, 17 birleşik, bugünkü yapılarla çözülemeyen 7) karışık sırayla
-çözer; 2 çekirdekli bir makinede:
+`python -m dal.kod kollar` 44 görevi karışık sırayla çözer. Aralık 2026 ölçümü (v82.99, 12 çekirdekli bilgisayar). Bulunan her
+program ayrıca, görevin gerçek doğrusuyla 200 yeni girdide karşılaştırıldı:
 
-| | çözülen | süre | görevlerin yarısı |
-|---|---|---|---|
-| sırayla, tek kol | 18/44 | 6,5 sn | |
-| sırayla, en iyi sıra (sırayı bilen biri vermiş gibi) | 37/44 | 6,5 sn | |
-| kollar, basit beyin | 39/44 | 18,4 sn | 14,1 sn'de |
-| kollar, akıllı beyin | 39/44 | 15,5 sn | 9,3 sn'de |
+| | program buldu | gerçekten doğru | yanlış | süre |
+|---|---|---|---|---|
+| sırayla, tek kol | 42/44 | 34 | 8 | 125 sn |
+| kollar | 39/44 | 35 | 4 | 10 sn |
 
-Kollar sıradan bağımsızdır ve en iyi sıradan bile 2 görev fazla çözer (yeni parça geldikçe eski görevlere
-döner). Bedeli: 2 çekirdekte en iyi sıradan yavaştır, çünkü her yeni parça birçok kolda yeniden denenir. Daha
-çok çekirdekte süre kısalır.
+Kollar kısa aramayla yetinir, bu yüzden çok daha hızlıdır ve daha az yanılır; tek kol uzun aramayı da yapar, daha çok program
+bulur ama fazladan bulduklarının çoğu örnekleri rastlantıyla tutar. İkisinde de yanlışların nedeni aynıdır: verilen birkaç örnek
+yanlış bir programa da uyuyor. v82.100'den beri kısa arama da kanıtını tartar: örneklere rastlantıyla kaç programın uyacağını hesaplar, çoksa
+"kanıtım zayıf" der ve ayırt eden bir girdinin sonucunu sorar. Kollar henüz sohbete bağlı değildir.
 
 ## Adım adım hesap
 

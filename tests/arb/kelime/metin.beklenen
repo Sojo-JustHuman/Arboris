@@ -1,0 +1,9 @@
+1:1 kelime yaz
+1:5 metin {ad} " merhaba # değil"
+2:1 kelime yaz
+2:7 metin "\"a\" \\ {b} \n\t"
+3:1 kelime yaz
+3:5 metin ""
+3:8 açıklama " boş"
+4:1 kelime yaz
+4:5 metin "t: " {a + b} {length(c)}

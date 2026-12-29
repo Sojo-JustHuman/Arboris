@@ -1,0 +1,4 @@
+Hata (satır 4, sütun 1): çık yalnız döngü içinde yazılır.
+Beklenen: her ya da sürece bloğu
+Bulunan: çık
+Düzeltme: bu satırı silin ya da bir döngünün içine alın.
